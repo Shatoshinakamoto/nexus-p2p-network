@@ -1,0 +1,72 @@
+// Test runs of the network from 2026-12-19 to 2026-12-25, both days included (OMS-N4).
+// Written by scripts/network_status.py from HistoryTest/INDEX.csv; do not edit by hand.
+
+sheet Days
+
+Day : Text
+Passed : Number
+Partial : Number
+Failed : Number
+Invalid : Number
+Share : Number %
+
+| Day | Passed | Partial | Failed | Invalid | Runs | Share |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-19 | 7 | 4 | 1 | 0 | * | * |
+| 2026-12-20 | 11 | 1 | 0 | 0 | * | * |
+| 2026-12-21 | 28 | 0 | 2 | 1 | * | * |
+| 2026-12-22 | 115 | 1 | 13 | 0 | * | * |
+
+Runs  := Passed + Partial + Failed + Invalid
+Share := round(Passed / Runs, 3)
+
+sheet Areas
+
+Area : Text
+Passed : Number
+Partial : Number
+Failed : Number
+Invalid : Number
+Share : Number %
+
+| Area | Passed | Partial | Failed | Invalid | Runs | Share |
+| --- | --- | --- | --- | --- | --- | --- |
+| gateway | 49 | 0 | 2 | 0 | * | * |
+| bench | 23 | 0 | 0 | 0 | * | * |
+| reach | 7 | 0 | 3 | 0 | * | * |
+| fleet | 6 | 0 | 3 | 0 | * | * |
+| node | 9 | 0 | 0 | 0 | * | * |
+| node-go | 7 | 0 | 2 | 0 | * | * |
+| site | 7 | 0 | 1 | 0 | * | * |
+| docs | 6 | 0 | 0 | 1 | * | * |
+| hub | 7 | 0 | 0 | 0 | * | * |
+| security-scan | 4 | 0 | 2 | 0 | * | * |
+| sast | 4 | 0 | 0 | 0 | * | * |
+| ci | 2 | 0 | 0 | 0 | * | * |
+| embodied-gap-board | 1 | 0 | 1 | 0 | * | * |
+| image-scan | 0 | 2 | 0 | 0 | * | * |
+| teleport | 1 | 0 | 1 | 0 | * | * |
+| 32 smaller areas | 28 | 4 | 1 | 0 | * | * |
+
+Runs  := Passed + Partial + Failed + Invalid
+Share := round(Passed / Runs, 3)
+
+// Nodes per cluster, from one saved GET /v1/status answer.
+sheet Clusters
+
+Cluster : Text
+Nodes : Number
+Online : Number
+
+| Cluster | Nodes | Online |
+| --- | --- | --- |
+| no answer saved | 0 | 0 |
+
+sheet Span
+
+Day : Text
+
+| Day |
+| --- |
+| 2026-12-19 |
+| 2026-12-25 |

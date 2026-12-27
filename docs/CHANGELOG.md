@@ -32,6 +32,149 @@
   now uses the Windows file calls and, as on Linux, writes to disk before it replaces the old file.
 - lz4 frames of size 0 no longer lead to arithmetic on a null pointer in the C++ runtime.
 
+## 2026-12-26 - Exact money, numbers with units, scores with their uncertainty, a calculated status report (OMS-N1 to N4)
+
+### Added
+- Payment options priced from exchanges say when their rate was read: `extra.ratesAsOf`. Page:
+  [features/pay-quotes.md](features/pay-quotes.md).
+- A node can send its memory, line speed and latency with their units (`quantities`); the gateway refuses a wrong unit.
+  New node settings `link_bandwidth` and `link_latency`. Page: [features/node-quantities.md](features/node-quantities.md).
+- The benchmark API shows how sure a score is: `se_micro`, `text` such as `0.510(50)`, and `repeats` when a second provider
+  ran the same shard. Page: [files/nexus-bench-api-v1.md](files/nexus-bench-api-v1.md).
+- `scripts/network_status.py` makes the [network status report](features/network-status-report.md) from a sheet. Page:
+  [commands/network-status.md](commands/network-status.md).
+
+### Changed
+- All options of one quote use the same dated copy of the exchange rates.
+- Credits are counted in whole numbers from the first step on.
+
+### Fixed
+- The bonus for a solved run could pay out a few tokens less than its pool, because each share was rounded down. The
+  shares now always add up to the pool.
+
+Tests: [`2026-12-26_143459Z_gateway_1251931`](../HistoryTest/runs/2026-12-26_143459Z_gateway_1251931/RUN.md).
+
+## 2026-12-26 - CI: a short outage of a download server no longer fails the C++ job
+
+### Fixed
+- `.github/workflows/ci-cd.yml`: the C++ job tries the step that downloads its pinned sources up to three times. A single
+  "503" had failed a whole run. The SHA-256 of every file is checked on each attempt, as before.
+
+## 2026-12-26 - Gap reports: one order in every gateway
+
+### Fixed
+- `GET /v1/embodied/gaps` listed two rows in changing order when app and version joined to the same text (app `a`, version `b1`; app
+  `ab`, version `1`). The app decides now.
+
+## 2026-12-26 - Remote hands only for your own machines (ENW-37)
+
+### Added
+- `p2phands serve --fleet-log FILE --fleet-id ID [--fleet-label L]` takes tasks only from the machines on your signed device list.
+  The list is looked up again for every task and every step: a machine that you remove is refused, and a task of it that runs is
+  stopped. Off by default ([features/embodied-hands.md](features/embodied-hands.md), "Only your own machines").
+- Go package `embodiedhands`: `Provider.Requesters`, a list of allowed requesters that may change while the provider runs.
+
+### Security
+- Windows: the device list file (`p2pnode --fleet-log`) is created for your account and SYSTEM only. Until now it took over the
+  rights of its folder. A file from before is closed to other accounts when it is opened the next time.
+- `p2phands serve`, `signal` and `listen` refuse a device list that lost entries they have already seen (an older copy).
+
+## 2026-12-26 - Monthly limits of API keys: a node's token counts are checked (please update)
+
+### Security
+- Both gateways charge a key with the token counts that the answering node reports, and checked them too little. They are now
+  limited to what the request can have. Affected: gateways whose keys have a monthly cap and whose requests are answered by
+  other people's nodes, in `v0.1.0-alpha.1`, `.2`, `.3`, `.5`, in every gateway image published from `main` before this change,
+  and in the TypeScript gateway built from source. **Please update**; severity and advice are in the
+  [SECURITY-LOG](SECURITY-LOG.md) entry of the same day.
+
+### Changed
+- The TypeScript gateway (`decentralized/gateway`) refuses a chat that cannot fit into its key's monthly cap before a node works
+  on it (429 `quota_exceeded`), as the Go gateway does since 2026-12-12. A key with little left is refused earlier than before
+  ([features/request-and-project-caps.md](features/request-and-project-caps.md)).
+- An answer without a usable count is charged with the gateway's estimate, now never with more than the request's output limit.
+
+### Fixed
+- CI checks the 129 shared API cases with both gateways on Linux. It had checked the Go gateway only, so two cases that the
+  TypeScript gateway failed went unnoticed ([features/gateway-conformance.md](features/gateway-conformance.md)). It also runs
+  the 143 tests of the protocol library, the decentralized gateway and the directory, which no job had run.
+- Documents: `DGW_ACCOUNTS_MONTHLY_CAP=none` gives a new account the gateway's cap for new keys, not a key without a cap.
+  [production-readiness.md](production-readiness.md) says that CI on GitHub is back.
+- Building `p2p-winbox-codex` on Windows stops when cargo's folder has a path of more than 20 characters, because of long file
+  names in the Codex repository. [features/codex-windows-sandbox.md](features/codex-windows-sandbox.md) section 4 says what to do.
+- Windows job runner: when Windows refuses to prepare a workspace because the account has only "Modify" on the work folder, usual
+  on a second drive, the message says which right is missing ([features/sandbox-runner.md](features/sandbox-runner.md), section 7).
+  Nothing ran without protection before, and nothing does now.
+
+## 2026-12-26 - Offline security lab: gosec v2.31.0
+
+### Changed
+- Both lab images build gosec v2.31.0. Older versions read a Go package with a very long list of files only in part
+  ([SECURITY-LOG](SECURITY-LOG.md)). Build your lab image again to get it.
+- gosec now also reports a Go package that `go build` refuses, for example one with a C file beside it that does not use cgo.
+  The lab passes that on as "Go could not fully load", with the other results. Its test projects keep their C file in a folder
+  of its own.
+
+## 2026-12-26 - The release workflow stops when a program does not build
+
+### Fixed
+- `.github/workflows/release.yml`: the job that builds the gateway for Linux, macOS and Windows went on when a build failed, and
+  the release then lacked that file without a word. A failed build now stops the job, and nothing is attached. The four pre-releases
+  so far are not affected: `v0.1.0-alpha.3` and `.5` have all five programs, `.1` and `.2` were made before the job existed.
+- Each program must name its system and the released commit, unchanged, in its own build record before it is attached.
+- Nothing is published either when `P2P-AI-Desktop/core/setup-bundle.list` lags behind the sources: the desktop installer carries
+  exactly the files of that list, and CI did not check it (`python3 -I scripts/setup_bundle.py check`).
+
+### Changed
+- The job names the Go line that CI tests with (1.27) instead of 1.24, and every action is pinned by commit. The job that builds
+  may only read; a second one, which never sees the source, attaches the files.
+- [features/release-process.md](features/release-process.md) section 4.5d says how a pre-release is made and checked.
+  [production-readiness.md](production-readiness.md): GitHub runs CI again since 2026-12-17.
+
+### Added
+- `scripts/test_release_workflow.py`, run by CI: the rules above, because only a version tag starts that workflow.
+
+## 2026-12-26 - CI no longer starts by the clock
+
+### Removed
+- The schedule `*/5 * * * *` in `.github/workflows/ci-cd.yml`, there since 2026-12-23 for one complete run on all systems. It had
+  started 13 runs of 15 to 38 minutes on commits that had their own run already, and those stood in line with the runs of new
+  commits. "Run workflow" on the Actions page starts one by hand.
+
+## 2026-12-26 - Embodied commons: names of buttons that send or pay are read whole (please update)
+
+### Security
+- The commons refuses a skill with a step that sends, pays, publishes, deletes or touches credentials. It read some button
+  names only in part, so such a skill could be accepted. Affected: gateways with `GATEWAY_EMBODIED_COMMONS=on` (off by
+  default) of `v0.1.0-alpha.1`, `.2`, `.3`, `.5` and of every image published from `main` between 2026-12-12 and this
+  change. **Please update**; severity and advice are in the [SECURITY-LOG](SECURITY-LOG.md) entry of the same day.
+- The same check now reads a pack's screen map (`atlas`) too, at publish and at each start. A pack whose map names such a step,
+  or cannot be read, is refused.
+- `embodiedpack.IrreversibleSkills` and the new `IrreversibleMapSteps` follow the rule of nexus-database, and pass the same list
+  of 61 targets.
+- Skills whose text repeats a field, or spells one with capital letters, are refused as not readable (`bad_pack`). No program
+  of ours writes such text.
+
+### Changed
+- At each start the gateway checks its stored packs again. A pack that would be refused today is not offered any more; the
+  log names it, and its file stays in `packs/`.
+- A refused pack leaves a log line with the key id, the pack id and the reason code.
+
+### Fixed
+- An app-update warning names the newest version on which a pack fails: 10.0 is newer than 9.0. The versions of a pack are
+  listed oldest first by the same rule.
+
+## 2026-12-26 - Shared folders keep away from what the machine runs
+
+### Security
+- On Windows a folder is also recognised by its other names (junction, short 8.3 name, capital letters). Reading a small state file while
+  another program replaces it is tried again instead of failing; the CI job list could come up empty for a moment.
+- `p2pnode --host-op serve` refuses a folder that holds the checks file or the jobs of a CI runner on the same machine, also through a link or a
+  parent folder, and a folder for writing that holds a program the runner or the terminal starts. It never replaces a file with the content of a
+  checks file, a node's config or an access file, and writes nothing into a bare git repository
+  ([features/fleet-host-access.md](features/fleet-host-access.md)). `p2pnode --ci-op offer` notes what it uses in `<fleet log>.control`.
+  **What you may have to do:** when `serve` now names a folder, share one beside it, or move the runner's files.
+
 ## 2026-12-26 - The gap board gives the same answers as NXDB's own server
 
 ### Added
@@ -67,6 +210,12 @@
 - The page of the training board says that the finished adapter is not sealed on the gateway's disk, that an admin key sees
   jobs for named machines, and how long credits stay held after a failed training.
 
+## 2026-12-26 - Public pages: media jobs do not work with a released engine yet
+
+### Fixed
+- The learn page on chat APIs and the media jobs page no longer say that these jobs work: a NEXUS Engine runtime needs a
+  change (engine pull request 615, not merged) before a node can reach its media routes.
+
 ## 2026-12-26 - A project's check commands belong to its owner; messages and documents that were wrong
 
 ### Security
@@ -92,6 +241,16 @@
 - `p2plab`: empty lists in `findings.json` are `[]`. `tools` and `findings` were `null`.
 - Documents: where `effective_trust` stands in the answer to an approval, and who serves the revocation list of `p2phands`.
 - Tests that depended on the speed of the computer.
+
+## 2026-12-26 - Windows commands for owner-only files
+
+### Fixed
+- The `icacls` commands in the documents and in two error messages now start with `/reset`. `/inheritance:r /grant:r`
+  alone removes inherited entries only, so an entry set on the file itself, such as one for "Users", stayed.
+  Each place now has one form for Command Prompt and one for PowerShell, which does not fill in `%USERNAME%`, ends
+  with `icacls FILE` to check the list, and says to set the rights before the secret goes in.
+- `scripts/p2p.py` (files it overwrites) and `scripts/release-pc.ps1 rotate-key` (a key folder that exists already) run
+  `/reset` first too; `rotate-key` now locks each folder before the key goes into it.
 
 ## 2026-12-26 - The way between my machines opens by itself
 

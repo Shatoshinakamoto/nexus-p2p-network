@@ -18,6 +18,12 @@ import (
 	"time"
 )
 
+// usdPriceOf reads one feed from a fresh snapshot of b.
+func usdPriceOf(b *payPriceBook, f *PayPriceFeed) (*big.Rat, int, error) {
+	r, err := b.snapshot().usd(f)
+	return r.usd, r.sources, err
+}
+
 func TestPayPriceParsersOnRecordedAnswers(t *testing.T) {
 	if len(payExchanges) != 12 || len(payExchanges) != len(publicCryptoExchanges) {
 		t.Fatalf("want the 12 PAY registry exchanges, have %d", len(payExchanges))
@@ -200,7 +206,7 @@ func TestPayPriceBookMedianSpreadStale(t *testing.T) {
 	f := feed()
 	_ = f.validate()
 	b.refresh()
-	p, n, err := b.usdPrice(f)
+	p, n, err := usdPriceOf(b, f)
 	if err != nil || n != 3 || p.Cmp(big.NewRat(1002, 10)) != 0 {
 		t.Fatalf("median: %v %d %v", p, n, err)
 	}
@@ -208,7 +214,7 @@ func TestPayPriceBookMedianSpreadStale(t *testing.T) {
 	// One manipulated exchange: the sources disagree by more than 1 % -> refused.
 	b = testBook(t, feed(), map[string]string{"coinbase": "100", "kraken": "100.4", "okx": "150"})
 	b.refresh()
-	if _, _, err := b.usdPrice(f); err == nil {
+	if _, err := b.snapshot().usd(f); err == nil {
 		t.Fatal("split prices accepted")
 	}
 
@@ -218,7 +224,7 @@ func TestPayPriceBookMedianSpreadStale(t *testing.T) {
 	if len(b.points) != 1 {
 		t.Fatalf("redirect or oversized answer was used: %d points", len(b.points))
 	}
-	if _, _, err := b.usdPrice(f); err == nil {
+	if _, err := b.snapshot().usd(f); err == nil {
 		t.Fatal("one fresh price accepted with min_sources 2")
 	}
 
@@ -226,7 +232,7 @@ func TestPayPriceBookMedianSpreadStale(t *testing.T) {
 	b = testBook(t, feed(), map[string]string{"coinbase": "100", "kraken": "100", "okx": "500"})
 	b.refresh()
 	b.now = func() time.Time { return time.Now().Add(91 * time.Second) }
-	if _, _, err := b.usdPrice(f); err == nil {
+	if _, err := b.snapshot().usd(f); err == nil {
 		t.Fatal("stale prices accepted")
 	}
 }
@@ -390,7 +396,7 @@ func TestPayPriceLiveExchanges(t *testing.T) {
 	if err := all.validate(); err != nil {
 		t.Fatal(err)
 	}
-	p, n, err := b.usdPrice(all)
+	p, n, err := usdPriceOf(b, all)
 	if err != nil {
 		t.Fatalf("live median of the first six: %v", err)
 	}

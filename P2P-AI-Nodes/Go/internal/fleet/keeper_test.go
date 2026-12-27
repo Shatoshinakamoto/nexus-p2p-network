@@ -292,6 +292,49 @@ func TestKeeperNeverRollsBack(t *testing.T) {
 	}
 }
 
+// A program that reads the file again and again (remote hands, signals) refuses an older copy, whose ops all verify, and a
+// deleted file, and goes on when the newest copy is back (CWE-294).
+func TestKeeperFollowRefusesAnOlderCopy(t *testing.T) {
+	s := newStory(t)
+	now := time.Now()
+	k := newTestKeeper(t, s.g.Hash())
+	mustTake(t, k, s.g, s.al, s.at)
+	if _, err := k.Follow(now); err != nil {
+		t.Fatal(err)
+	}
+	older, _ := os.ReadFile(k.Path())
+	mustTake(t, k, s.all()...)
+	newest, _ := os.ReadFile(k.Path())
+	if l, err := k.Follow(now); err != nil || !l.IsRemoved(s.laptop.pub) {
+		t.Fatalf("a longer log was refused: %v", err)
+	}
+	put := func(b []byte) {
+		t.Helper()
+		if err := os.WriteFile(k.Path(), b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put(older)
+	if l, err := k.Load(now); err != nil || l.IsRemoved(s.laptop.pub) {
+		t.Fatalf("test setup: the older copy has to verify by itself: %v", err)
+	}
+	for range 2 { // a refusal does not make the older copy the new memory
+		if l, err := k.Follow(now); err == nil || l != nil {
+			t.Fatal("an older copy was followed")
+		}
+	}
+	if err := os.Remove(k.Path()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := k.Follow(now); err == nil {
+		t.Fatal("a deleted file was followed")
+	}
+	put(newest)
+	if _, err := k.Follow(now); err != nil {
+		t.Fatalf("the newest copy is back: %v", err)
+	}
+}
+
 // The fork rule is the library's (rules 2 and 3): a branch is stored beside what the device holds, nothing is
 // dropped, the deepest branch decides add and label, every remove counts.
 func TestKeeperForkRule(t *testing.T) {

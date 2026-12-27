@@ -1,0 +1,81 @@
+commit 0bf3f7e0767ffc26c1994b3ec947cdf90fe3468c, go1.27.5, node v22.23.5, 4 processors
+== 1. gateway with the race detector; scripts and Compose files
+PASS     go[P2P-AI-Gateways/Go] / Check Go formatting (1 s)
+PASS     go[P2P-AI-Gateways/Go] / go vet ./... (19 s)
+PASS     go[P2P-AI-Gateways/Go] / go test -race ./... (312 s)
+PASS     go[P2P-AI-Gateways/Go] / go build ./... (3 s)
+steps: 4 passed, 0 failed, 0 not run
+PASS     scripts / Parse Bash scripts (0 s)
+NOT RUN  scripts / Parse PowerShell scripts: needs PowerShell
+PASS     scripts / Check the cancel rule, time limits and publish gates of this workflow (0 s)
+PASS     scripts / Check the rules of the release workflow (0 s)
+PASS     scripts / Check developer API docs cover every route (1 s)
+PASS     scripts / Test the documentation bundle generator (1 s)
+PASS     scripts / Check licence registry mirrors stay in sync (0 s)
+PASS     scripts / Check the NEXUS Engine profile contract (0 s)
+PASS     scripts / Check Python script syntax (2 s)
+PASS     scripts / Test P2P Docker network-name normalization (0 s)
+PASS     scripts / Test the runner's test reports and saved logs (1 s)
+PASS     scripts / Test the Compose mock Ollama against the node suite's handler (4 s)
+PASS     scripts / Test how the volunteer setup picks the host or bundled Ollama (1 s)
+PASS     scripts / Test the volunteer setup roles (both, node, gateway) (7 s)
+PASS     scripts / Check where the node's resolver bound applies (3 s)
+PASS     scripts / Test the volunteer hardware profile and applying it to the host Ollama (4 s)
+PASS     scripts / Check the volunteer options list against setup.sh and the Compose files (0 s)
+PASS     scripts / Check Compose hardening and resource limits (2 s)
+PASS     scripts / Validate Compose configuration (0 s)
+PASS     scripts / Validate isolated P2P Compose profile (0 s)
+PASS     scripts / Validate explicit legacy direct-Ollama overlay (0 s)
+steps: 20 passed, 0 failed, 1 not run
+== 2. TypeScript: the job of gateway-core, and the TypeScript and shared API lines of scripts/test-all.sh
+PASS     typescript[decentralized/gateway-core] / npm ci (0 s)
+PASS     typescript[decentralized/gateway-core] / npm test (2 s)
+steps: 2 passed, 0 failed, 0 not run
+==> Gateway core TS (decentralized)
+# tests 82
+# pass 82
+# fail 0
+# skipped 0
+==> Gateway conformance
+Ran 10 tests in 0.004s
+OK
+  go     129 passed, 0 failed, 0 skipped
+  dts    129 passed, 0 failed, 0 skipped
+==> Decentralized TS (protocol)
+# tests 18
+# pass 18
+# fail 0
+# skipped 0
+==> Decentralized TS (gateway)
+# Subtest: cluster routes with DGW_HUB_ADMIN_KEY_FILE: create, move, 409 passed on, bad names refused before the hub, audited
+ok 57 - cluster routes with DGW_HUB_ADMIN_KEY_FILE: create, move, 409 passed on, bad names refused before the hub, audited
+# tests 90
+# pass 90
+# fail 0
+# skipped 0
+==> Decentralized TS (directory)
+# tests 35
+# pass 35
+# fail 0
+# skipped 0
+== 3. code scan (Bandit, gosec for three systems, Semgrep) and its gate
+NOT RUN  sast / Install scanners (exact versions): the same versions are here already
+PASS     sast / Gate script self-test (2 s)
+PASS     sast / Run scanners (reports only; the gate decides) (378 s)
+PASS     sast / SAST gate (new high-severity findings fail) (0 s)
+steps: 3 passed, 0 failed, 1 not run
+== 4. gateway tests with a real Redis server
+--- PASS: TestBenchSharedRealRedis (0.10s)
+--- PASS: TestSharedApprovalsRealRedis (0.00s)
+--- PASS: TestReplicaRelayRealRedis (0.05s)
+--- PASS: TestRealRedisSharedVRAMAcrossReplicas (0.05s)
+--- PASS: TestRealRedisVRAMScript (0.03s)
+--- PASS: TestRealRedisAdminStates (0.05s)
+--- PASS: TestRealRedisKeysUsageAndQuota (0.05s)
+--- PASS: TestRealRedisRateLimit (0.04s)
+--- PASS: TestRealRedisRegistry (0.04s)
+--- PASS: TestRealRedisJobStatus (0.02s)
+--- PASS: TestRealRedisConcurrency (0.04s)
+--- PASS: TestRealRedisModeKeyNames (0.00s)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.546s
+RESULT: everything above passed

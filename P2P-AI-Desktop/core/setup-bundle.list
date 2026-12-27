@@ -287,6 +287,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_unix_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_windows.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_swarm_token_windows_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/bench_uncertainty.go
+644 P2P-AI-Gateways/Go/internal/gateway/bench_uncertainty_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_verify.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_verify_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bounded_state.go
@@ -419,6 +421,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_trust.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_trust_e2e_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_trust_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/embodied_versions.go
+644 P2P-AI-Gateways/Go/internal/gateway/embodied_versions_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/engine_lanes.go
 644 P2P-AI-Gateways/Go/internal/gateway/engine_ledger.go
 644 P2P-AI-Gateways/Go/internal/gateway/engine_ledger_test.go
@@ -428,6 +432,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/engine_shadow_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/enroll_limits.go
 644 P2P-AI-Gateways/Go/internal/gateway/eta.go
+644 P2P-AI-Gateways/Go/internal/gateway/exact_money_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/experience.go
 644 P2P-AI-Gateways/Go/internal/gateway/experience_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/experience_hints.go
@@ -641,6 +646,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/node_attach_timings_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_attach_unloaded_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_busy_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/node_counts.go
+644 P2P-AI-Gateways/Go/internal/gateway/node_counts_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_dial.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_dial_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_embed.go
@@ -652,6 +659,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/node_model_engine_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_model_info.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_model_info_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/node_quantities.go
+644 P2P-AI-Gateways/Go/internal/gateway/node_quantities_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_signin_level_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_state_peer_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/node_workspace.go
@@ -1115,6 +1124,8 @@
 644 P2P-AI-Nodes/Go/cmd/p2phands/idle_other.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/idle_windows.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/main.go
+644 P2P-AI-Nodes/Go/cmd/p2phands/ownmachines.go
+644 P2P-AI-Nodes/Go/cmd/p2phands/ownmachines_test.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/presence_test.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/resync_test.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/revocations.go
@@ -1188,6 +1199,8 @@
 644 P2P-AI-Nodes/Go/embodiedhands/embodiedhands_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/executor.go
 644 P2P-AI-Nodes/Go/embodiedhands/executor_test.go
+644 P2P-AI-Nodes/Go/embodiedhands/requesters.go
+644 P2P-AI-Nodes/Go/embodiedhands/requesters_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/serve_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/signals.go
 644 P2P-AI-Nodes/Go/embodiedhands/signals_test.go
@@ -1195,6 +1208,8 @@
 644 P2P-AI-Nodes/Go/embodiedhands/watch_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/witness.go
 644 P2P-AI-Nodes/Go/embodiedhands/witness_test.go
+644 P2P-AI-Nodes/Go/embodiedpack/atlas.go
+644 P2P-AI-Nodes/Go/embodiedpack/atlas_test.go
 644 P2P-AI-Nodes/Go/embodiedpack/embodiedpack.go
 644 P2P-AI-Nodes/Go/embodiedpack/embodiedpack_test.go
 644 P2P-AI-Nodes/Go/embodiedpack/enw12_vectors_test.go
@@ -1283,6 +1298,7 @@
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_test.go
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_unix.go
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_windows.go
+644 P2P-AI-Nodes/Go/internal/fleet/keeper_windows_test.go
 644 P2P-AI-Nodes/Go/internal/fleetci/client.go
 644 P2P-AI-Nodes/Go/internal/fleetci/config.go
 644 P2P-AI-Nodes/Go/internal/fleetci/config_test.go
@@ -1314,6 +1330,9 @@
 644 P2P-AI-Nodes/Go/internal/guardrail/guardrail_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/access.go
 644 P2P-AI-Nodes/Go/internal/hostapi/client.go
+644 P2P-AI-Nodes/Go/internal/hostapi/control.go
+644 P2P-AI-Nodes/Go/internal/hostapi/control_test.go
+644 P2P-AI-Nodes/Go/internal/hostapi/control_windows_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/fake_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/files.go
 644 P2P-AI-Nodes/Go/internal/hostapi/helpers_test.go
@@ -1321,6 +1340,8 @@
 644 P2P-AI-Nodes/Go/internal/hostapi/hostapi_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/pty_linux.go
 644 P2P-AI-Nodes/Go/internal/hostapi/pty_other.go
+644 P2P-AI-Nodes/Go/internal/hostapi/realpath_other.go
+644 P2P-AI-Nodes/Go/internal/hostapi/realpath_windows.go
 644 P2P-AI-Nodes/Go/internal/hostapi/server.go
 644 P2P-AI-Nodes/Go/internal/hostapi/sessions.go
 644 P2P-AI-Nodes/Go/internal/hostapi/terminal_test.go
@@ -1517,6 +1538,8 @@
 644 P2P-AI-Nodes/Go/internal/node/policy.go
 644 P2P-AI-Nodes/Go/internal/node/pull_quota.go
 644 P2P-AI-Nodes/Go/internal/node/pull_quota_test.go
+644 P2P-AI-Nodes/Go/internal/node/quantities.go
+644 P2P-AI-Nodes/Go/internal/node/quantities_test.go
 644 P2P-AI-Nodes/Go/internal/node/reach_client.go
 644 P2P-AI-Nodes/Go/internal/node/reach_client_test.go
 644 P2P-AI-Nodes/Go/internal/node/reach_mode.go
@@ -1753,6 +1776,8 @@
 644 P2P-AI-Nodes/Go/netguard/netguard.go
 644 P2P-AI-Nodes/Go/netguard/netguard_test.go
 644 P2P-AI-Nodes/Go/netguard/testdata/address-classes.json
+644 P2P-AI-Nodes/Go/quantity/quantity.go
+644 P2P-AI-Nodes/Go/quantity/quantity_test.go
 644 P2P-AI-Nodes/Go/reachagent/reachagent.go
 644 P2P-AI-Nodes/Go/receiptlog/fuzz_test.go
 644 P2P-AI-Nodes/Go/receiptlog/receiptlog.go

@@ -173,6 +173,11 @@ No new module; `go.mod` and `go.sum` are unchanged. Go standard library, `golang
 
 ## 8. Test evidence
 
+Run that checked the next paragraph: [2026-12-26_205858Z_fleet_709f06d](../../HistoryTest/runs/2026-12-26_205858Z_fleet_709f06d/RUN.md).
+
+What `offer` uses (checks file, jobs folder, programs) is written into `<fleet log>.control`, so that
+[the host access](fleet-host-access.md) gives none of it to another machine. `offer` does not start when that file cannot be written.
+
 [2026-12-26_163844Z_fleet-ci_e2d27f8](../../HistoryTest/runs/2026-12-26_163844Z_fleet-ci_e2d27f8/RUN.md): the six changed Go packages with the race detector, 610 tests passed, 0 failed, 8
 skipped (opt-in tests that need other programs), `go vet` for Linux, Windows and macOS, gosec with 0 new findings. Among them:
 strangers and removed devices, unknown checks and commands hidden in names, packs used twice, changed, old and foreign results,

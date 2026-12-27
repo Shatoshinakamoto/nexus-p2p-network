@@ -3,7 +3,7 @@
 // Controls: per-IP/per-key limits, quotas, body caps, SSRF checks, signed node requests, tool-call filtering,
 // no tool execution anywhere (CWE-78/94), trust-level routing (docs/public-network.md section 2), and the optional
 // model catalog (model_catalog.ts: unlisted models 404, catalog models only from nodes proving the pinned digest,
-// CWE-494/CWE-345). See ../../SPEC.md.
+// CWE-494/CWE-345). See P2P-AI-Gateways/SPEC.md.
 import { AuditLog, UsageHistory, USAGE_HOURS, adminSourceAllowed, isAdminPath, loadHistory, parseAdminAllow, saveHistory } from "./admin_observe.js";
 import http from "node:http";
 import https from "node:https";
@@ -13,10 +13,11 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { Config, validateConfig } from "./config.js";
 import {
-  AuthFailTracker, ApiKey, Json, KeyStore, Node, RateLimiter, Registry, Trust, compressMessages, estimateTokens,
-  filterToolCalls, gzipBody, mayUse, modelVramGb, parseTrust, safeEqual, signRequest, stricterTrust, validateMessages,
+  AuthFailTracker, ApiKey, Json, KeyStore, Node, RateLimiter, Registry, Trust, compressMessages, filterToolCalls,
+  gzipBody, mayUse, modelVramGb, parseTrust, promptEstimate, safeEqual, signRequest, stricterTrust, validateMessages,
   validateTools,
 } from "./core.js";
+import { answerTokens, boundNodeCounts } from "./node_counts.js";
 import { LAT_DISPATCH, LAT_FIRST_TOKEN, LAT_NODE_FIRST_CHUNK, LAT_NODE_LOAD, LAT_NODE_PROMPT_EVAL, LAT_TOKEN_RATE, Metrics, classifyRoute } from "./metrics.js";
 import { completionBody, finishReason, isRejectedLocal, modelNotFound, routeApi } from "./api_routes.js";
 import { OPTION_KEYS, capOutput, checkOptions } from "./options.js";
@@ -166,7 +167,6 @@ const toOpenAICalls = (calls: Json[]): Json[] => calls.map((c, i) => ({
   index: i, id: "call_" + randomBytes(6).toString("hex"), type: "function",
   function: { name: c.function.name, arguments: JSON.stringify(c.function.arguments ?? {}) } }));
 const nowIso = (): string => new Date().toISOString();
-const msgText = (msgs: Json[]): string => msgs.map((m) => m.content ?? "").join(" ");
 
 /** t0: arrival time (performance.now()), for the latency metrics (time to first token, dispatch wait). */
 /** Per-request state. rid is the gateway's request id; crid the client's own id when it passed validation; errCode the
@@ -414,7 +414,20 @@ export class Gateway {
     if (key.role === "admin") return;
     const [ok, ra] = this.keyLimit.allow(key.id, key.rps ?? undefined, key.rps ? Math.max(1, Math.floor(key.rps * 2)) : undefined);
     if (!ok) throw new ApiError(429, "rate limit exceeded", "rate_limit_exceeded", ra);
-    if (key.monthlyCap !== null && this.keys.used(key.id).total_tokens >= key.monthlyCap) throw new ApiError(429, "monthly token quota exceeded", "quota_exceeded", 3600);
+    if (!this.keys.fits(key, 1)) throw new ApiError(429, "monthly token quota exceeded", "quota_exceeded", 3600);
+  }
+
+  /**
+   * Refuses a chat that cannot fit into the key's monthly token cap, before any node works on it (PRC-F-38, SPEC.md
+   * section 6; the same rule as the Go gateway, caps.go capPrecheck). Without it a key with one token left could still
+   * start a request of any size (OWASP API4, CWE-770). The measured counts are recorded after the answer, as before.
+   * Preconditions: the key passed enforce(), and capOutput has not run yet (see promptEstimate).
+   * @throws ApiError 429 quota_exceeded with Retry-After; the text is fixed and names no numbers.
+   */
+  capPrecheck(key: ApiKey, canon: Canon): void {
+    if (!this.keys.fits(key, promptEstimate(canon.messages, canon.options, this.cfg.maxOutputTokens))) {
+      throw new ApiError(429, "monthly token quota would be exceeded by this request", "quota_exceeded", 3600);
+    }
   }
 
   async body(c: Ctx): Promise<Json> {
@@ -634,12 +647,16 @@ export class Gateway {
     let last = "no capacity";
     for (const n of nodes) {
       n.inflight++;
+      const before = job.bytesRaw;
       try {
         const r = await this.postNode(n, body, job, signal);
         if (Gateway.nodeError(r)) { n.failures++; last = `node error ${r.status}`; await r.arrayBuffer(); continue; }
         if (r.status >= 400) { await r.arrayBuffer(); throw new ApiError(502, `upstream rejected request (${r.status})`, "upstream_error"); }
         job.tier = n.cluster;
         const out = (await r.json()) as Json;
+        // SECURITY: the node's own token counts, limited to what this request can have, before anything reads them:
+        // metering, usage, speed (node_counts.ts, CWE-1284).
+        boundNodeCounts(out, body, job.bytesRaw - before, this.cfg.maxOutputTokens);
         this.observeNodeStats(n, out);
         return out;
       } catch (e) {
@@ -651,10 +668,16 @@ export class Gateway {
     throw this.failErr(nodes, last);
   }
 
-  /** Latency bookkeeping for one parsed node chunk: the first chunk's time, and the node's stats on the final one. */
-  private nodeChunk(n: Node, obj: Json, started: boolean, sent: number): Json {
+  /**
+   * One parsed node chunk: the first chunk's time and, on the final one, the limits of its token counts and its stats.
+   * @param body the request as sent; promptBytes: its size; sent: when it was sent (performance.now())
+   */
+  private nodeChunk(n: Node, obj: Json, started: boolean, sent: number, body: Json, promptBytes: number): Json {
     if (!started) this.metrics.observeLatency(LAT_NODE_FIRST_CHUNK, n.cluster, (performance.now() - sent) / 1000);
-    if (obj && typeof obj === "object" && obj.done) this.observeNodeStats(n, obj);
+    if (obj && typeof obj === "object" && obj.done) {
+      boundNodeCounts(obj, body, promptBytes, this.cfg.maxOutputTokens); // SECURITY: see callNonStream (CWE-1284)
+      this.observeNodeStats(n, obj);
+    }
     return obj;
   }
 
@@ -664,8 +687,10 @@ export class Gateway {
     for (const n of nodes) {
       n.inflight++; let started = false;
       const sent = performance.now(); // latency: this attempt's time to its first chunk
+      const before = job.bytesRaw;
       try {
         const r = await this.postNode(n, body, job, signal);
+        const size = job.bytesRaw - before;
         if (Gateway.nodeError(r)) { n.failures++; last = `node error ${r.status}`; await r.arrayBuffer(); continue; }
         if (r.status >= 400) { await r.arrayBuffer(); throw new ApiError(502, `upstream rejected request (${r.status})`, "upstream_error"); }
         job.tier = n.cluster;
@@ -675,10 +700,10 @@ export class Gateway {
           let i: number;
           while ((i = buf.indexOf("\n")) >= 0) {
             const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-            if (line) { yield this.nodeChunk(n, JSON.parse(line), started, sent); started = true; }
+            if (line) { yield this.nodeChunk(n, JSON.parse(line), started, sent, body, size); started = true; }
           }
         }
-        if (buf.trim()) { yield this.nodeChunk(n, JSON.parse(buf), started, sent); started = true; }
+        if (buf.trim()) { yield this.nodeChunk(n, JSON.parse(buf), started, sent, body, size); started = true; }
         return;
       } catch (e) {
         if (e instanceof ApiError) throw e;
@@ -698,12 +723,12 @@ export class Gateway {
     const prompt = [{ role: "system", content: "You are a lower-tier assistant. Write concise notes (facts, steps, caveats) that would help answer the final user request. Do not address the user." }, ...small];
     for (let i = 0; i < pre.length; i++) {
       const n = pre[i]; this.noteStage(job, "tier:" + n.cluster, pre.length - i); const t0 = performance.now();
-      let r: Json;
-      try { r = await this.callNonStream([n], nodeBody(c, prompt, false, null, { num_predict: 128, temperature: 0.2 }), job, signal); }
+      const body = nodeBody(c, prompt, false, null, { num_predict: 128, temperature: 0.2 }); let r: Json;
+      try { r = await this.callNonStream([n], body, job, signal); }
       catch (e) { if (e instanceof ApiError) continue; throw e; } // failed lower tier is skipped
       const txt = String(r.message?.content ?? "").trim();
       this.avgStageS = 0.7 * this.avgStageS + 0.3 * ((performance.now() - t0) / 1000);
-      pt += r.prompt_eval_count || estimateTokens(msgText(prompt)); ct += r.eval_count || estimateTokens(txt);
+      const [p, k] = answerTokens(r, body, txt, this.cfg.maxOutputTokens); pt += p; ct += k;
       if (txt) notes.push(`[${n.cluster}] ${txt}`);
     }
     return [notes.length ? notes.join("\n") : null, pt, ct];
@@ -724,6 +749,7 @@ export class Gateway {
     // SECURITY: under the model catalog an unlisted model is not served at all, with the same answer as an unknown one
     // (CWE-494, CWE-204). Listed models still reach only digest-proving nodes (Registry.catalogReason).
     if (this.registry.modelCatalog && !this.registry.modelCatalog.lookup(canon.model)) throw modelNotFound();
+    this.capPrecheck(key, canon); // SECURITY: the monthly cap holds for this request too; before capOutput (CWE-770)
     // SECURITY: every request has a bounded output length (GATEWAY_MAX_OUTPUT_TOKENS) (CWE-770, OWASP API4)
     capOutput(canon.options, this.cfg.maxOutputTokens);
     if (this.globalInflight >= this.cfg.maxConcurrentGlobal) throw new ApiError(503, "gateway busy", "overloaded", 1);
@@ -762,7 +788,7 @@ export class Gateway {
         const r = await this.callNonStream(finals, body, job, ac.signal);
         const msg = r.message ?? { content: r.response ?? "" }; const txt: string = msg.content ?? "";
         const calls = filterToolCalls(msg.tool_calls, canon.tools);
-        const p = r.prompt_eval_count || estimateTokens(msgText(msgs)); const k = r.eval_count || estimateTokens(txt);
+        const [p, k] = answerTokens(r, body, txt, this.cfg.maxOutputTokens);
         pt += p; ct += k; job.state = "done"; job.progress = 1;
         return this.formatFull(c, canon, job, txt, calls, r, pt, ct);
       }
@@ -771,7 +797,7 @@ export class Gateway {
       c.res.writeHead(200, { "Content-Type": isSse(canon) ? "text/event-stream" : "application/x-ndjson", "X-P2P-Job-Id": job.id,
         "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
       try {
-        const [p, k] = await this.streamOut(c, canon, job, gen, first, msgs, t0);
+        const [p, k] = await this.streamOut(c, canon, job, gen, first, body, t0);
         pt += p; ct += k; job.state = "done"; job.progress = 1;
       } catch (e) {
         if (!(e instanceof ApiError)) throw e;
@@ -825,7 +851,7 @@ export class Gateway {
     return ": p2p " + JSON.stringify({ job: job.id, stage: job.stage, progress: Math.round(job.progress * 1000) / 1000, eta_s: Math.round(job.etaS * 100) / 100 }) + "\n\n";
   }
 
-  private async streamOut(c: Ctx, canon: Canon, job: Job, gen: AsyncGenerator<Json>, first: IteratorResult<Json>, msgs: Json[], t0: number): Promise<[number, number]> {
+  private async streamOut(c: Ctx, canon: Canon, job: Job, gen: AsyncGenerator<Json>, first: IteratorResult<Json>, body: Json, t0: number): Promise<[number, number]> {
     const oid = (canon.api === "completions" ? "cmpl-" : "chatcmpl-") + randomBytes(8).toString("hex"); const created = Math.floor(Date.now() / 1000);
     const acc: string[] = []; const calls: Json[] = []; let final: Json = {}; let n = 0; const budget = canon.options.num_predict || 512;
     let firstTokenSeen = false;
@@ -853,7 +879,7 @@ export class Gateway {
       it = await gen.next();
     }
     const txt = acc.join("");
-    const p = final.prompt_eval_count || estimateTokens(msgText(msgs)); const k = final.eval_count || estimateTokens(txt);
+    const [p, k] = answerTokens(final, body, txt, this.cfg.maxOutputTokens);
     if (canon.api === "openai") {
       if (calls.length) w(oai({ tool_calls: toOpenAICalls(calls) }));
       w(oai({}, calls.length ? "tool_calls" : final.done_reason === "length" ? "length" : "stop"));

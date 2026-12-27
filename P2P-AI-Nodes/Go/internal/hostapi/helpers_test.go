@@ -12,12 +12,14 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/ownfile"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 )
 
@@ -41,6 +43,14 @@ func must(t *testing.T, err error) {
 	if err != nil {
 		t.Fatal(err)
 	}
+}
+
+// shellProgram is a shell with a full path on this system.
+func shellProgram() string {
+	if runtime.GOOS == "windows" {
+		return os.Getenv("ComSpec")
+	}
+	return "/bin/sh"
 }
 
 func newMachine(t *testing.T) *machine {
@@ -104,7 +114,7 @@ func newFleet(t *testing.T, n int) []*machine {
 func (m *machine) allow(change func(*Access), devices ...Device) {
 	m.t.Helper()
 	a := &Access{V: 1, Devices: devices, Folders: []Folder{{Name: "work", Path: m.work, Write: true}}, Chats: []Folder{{Name: "agent", Path: m.chats}},
-		Terminal: Shell{Shell: []string{"/bin/sh"}, Folder: m.work}}
+		Terminal: Shell{Shell: []string{shellProgram()}, Folder: m.work}}
 	if change != nil {
 		change(a)
 	}
@@ -112,8 +122,12 @@ func (m *machine) allow(change func(*Access), devices ...Device) {
 	must(m.t, err)
 	tmp := filepath.Join(m.dir, "access.tmp")
 	must(m.t, os.WriteFile(tmp, b, 0o600))
-	must(m.t, os.Rename(tmp, m.accessFile()))
+	// Windows refuses the rename for the moment in which the server reads the old file, so it is tried again.
+	must(m.t, ownfile.Replace(tmp, m.accessFile()))
 }
+
+// log is the name of m's copy of the fleet log.
+func (m *machine) log() string { return filepath.Join(m.dir, "fleet.json") }
 
 func (m *machine) accessFile() string { return filepath.Join(m.dir, "access.json") }
 
@@ -123,7 +137,7 @@ func (m *machine) serve(terminal bool) (stop func()) {
 	ln, err := reach.ListenLoopback("127.0.0.1:0")
 	must(m.t, err)
 	m.addr = ln.Addr().String()
-	s := &Server{Key: m.key, Fleet: m.keeper, Access: AccessFile{File: m.accessFile()}, Terminal: terminal, Sessions: m.list, Now: time.Now,
+	s := &Server{Key: m.key, Fleet: m.keeper, Access: AccessFile{File: m.accessFile(), Log: m.log()}, Terminal: terminal, Sessions: m.list, Now: time.Now,
 		Audit: func(line string) {
 			m.mu.Lock()
 			defer m.mu.Unlock()

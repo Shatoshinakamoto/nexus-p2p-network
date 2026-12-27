@@ -12719,8 +12719,25 @@ curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' "$G
 ### 6. Limitations and known risks
 
 - On a gateway run natively on Windows (not in a container), the run folder and files get no POSIX modes (0700 and
-  0600 elsewhere): protect the gateway's data folder with an owner-only ACL (`icacls <dir> /inheritance:r /grant:r
-  "%USERNAME%":(OI)(CI)F`), as for the gateway's key files.
+  0600 elsewhere): protect the gateway's data folder with an owner-only ACL, as for the gateway's key files. Do it before anything secret is in the folder.
+
+  Command Prompt:
+
+  ```bat
+  icacls <dir> /reset /t
+  icacls <dir> /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"
+  icacls <dir>
+  ```
+
+  PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+  ```powershell
+  icacls <dir> /reset /t
+  icacls <dir> /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F"
+  icacls <dir>
+  ```
+
+  The last command may list only your account.
 - By default every write call needs an approval, and only the run's own key can decide (no hand-over to another
   project member). Three opt-in features approve without a question: approval windows
   ([approval-window-run-trees.md](docs/features/approval-window-run-trees.md)), Autopilot
@@ -26362,7 +26379,21 @@ refusals, caps, relay-off handling); run folder in the plan's evidence section.
 own number (CWE-359). One entry per key per row (a newer report replaces), 200 reports per key per day, 20,000
 entries per gateway, 90 days, memory only. No text fields and no reporter ids anywhere (CWE-20, CWE-359, CWE-294,
 CWE-770). Code: `embodied_gaps.go`, tests `embodied_gaps_test.go`. An agent body in nexus-database prints ready
-bodies for both kinds (`nxdb body gap reports`); sending them stays the node's decision. Which `cannot_do` rows a pack has answered is on
+bodies for both kinds (`nxdb body gap reports`); sending them stays the node's decision.
+
+**The same answers as NXDB's own server (NXDB-68, 2026-12-26).** `nxdb serve --embodied` in nexus-database runs a gap
+board of its own, so a node may report to either. `embodied_nxdb_gaps_test.go` checks that both give the same answer,
+from the vector `P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-gaps-vector.json`, which nexus-database writes
+(`crates/nxdb/tests/embodied_network.rs`, test keys only). It holds 58 single report bodies with whether a board takes
+them (the whole intent menu, the limits, `null`, fractions, text, repeated keys, text after the object), 360 reports of
+14 reporters with the exact lists they lead to (k-anonymity for a row and, on its own, for the reachability median,
+one entry per reporter, the medians, the rounding and the order), and one signed report. The difference is the
+reporter: this gateway knows one by their API key and takes the bare body, while `nxdb serve` gives one token to many
+machines, so there a report carries an Ed25519 signature over `NXDB-GAP-REPORT-V1` (CWE-347). Regenerate the vector in
+nexus-database and tell this side when the board's rules change. Test evidence:
+[`2026-12-26_154729Z_gateway-embodied_4092e21`](HistoryTest/runs/2026-12-26_154729Z_gateway-embodied_4092e21/RUN.md).
+
+Which `cannot_do` rows a pack has answered is on
 the gap board (section 14).
 
 ### 11. Pack v2: app fingerprints, recipes, sounds and vocal gestures (ENW-11, EMB-45, ENW-14)
@@ -36043,7 +36074,9 @@ routes are off without master grants and discovery. Run: `HistoryTest/runs/2026-
 
 ## Media jobs: pictures, speech and music made on NEXUS nodes (ADR-062 MJ1 + MJ2)
 
-Status: **built** 2026-12-07 (gateway and Go node). Off by default. The chat app part (MJ3, Create mode) lives in
+Status: **built** 2026-12-07 (gateway and Go node). Off by default. **Not usable with the current NEXUS Engine runtime
+(found 2026-12-26):** its P2P-AI profile, which a node needs, has no media routes. The repair is in NEXUS Engine pull
+request 615 and is not merged. The chat app part (MJ3, Create mode) lives in
 the private master repository. Design and the maintainer's answers D1-D4: [chat-media-jobs-design.md](docs/features/chat-media-jobs-design.md).
 
 ### 1. Overview
@@ -43546,9 +43579,23 @@ Fix one by hand (the node also does this itself when you own the file):
 chmod 600 node.key
 ```
 
-```powershell
+Command Prompt:
+
+```bat
+icacls .\node.key /reset
 icacls .\node.key /inheritance:r /grant:r "%USERNAME%:F" "*S-1-5-18:F"
+icacls .\node.key
 ```
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls .\node.key /reset
+icacls .\node.key /inheritance:r /grant:r "${env:USERNAME}:F" "*S-1-5-18:F"
+icacls .\node.key
+```
+
+The last command may list only your account and `NT AUTHORITY\SYSTEM`. For a new secret, create the file empty, set the rights, then put the secret in: after `/reset` the file has the folder's entries until the second command.
 
 ### 5. Dependencies
 
@@ -45314,9 +45361,27 @@ None added. Windows APIs: `kernel32` (`GetSystemTimes`, `CreateFileW`), `advapi3
 | Message | Fix |
 |---|---|
 | `identity key file is readable by other accounts and owned by another user` | take ownership (`takeown /f node.key`) or delete the file to create a new identity |
-| `cannot restrict identity key file permissions` | run the node as the file's owner, or fix the ACL with `icacls node.key /inheritance:r /grant:r "%USERNAME%:F" SYSTEM:F` |
+| `cannot restrict identity key file permissions` | run the node as the file's owner, or fix the ACL with the commands below the table |
 | `identity key file is not a regular file` | `identity_key_file` points at a directory, link or device |
 | `cpu_util_pct` stays 0 on Windows | it needs two samples 1 s apart; check after the second heartbeat |
+
+To fix the ACL of `node.key`. Command Prompt:
+
+```bat
+icacls node.key /reset
+icacls node.key /inheritance:r /grant:r "%USERNAME%:F" "*S-1-5-18:F"
+icacls node.key
+```
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls node.key /reset
+icacls node.key /inheritance:r /grant:r "${env:USERNAME}:F" "*S-1-5-18:F"
+icacls node.key
+```
+
+The last command may list only your account and `NT AUTHORITY\SYSTEM`. For a new secret, create the file empty, set the rights, then put the secret in: after `/reset` the file has the folder's entries until the second command.
 
 
 <!-- source: docs/features/node-windows-installer.md -->
@@ -56468,11 +56533,29 @@ No new third-party dependencies. The gateway, p2pshard and `p2psplit` use the Go
 | p2pshard log: `request refused` `bad gateway signature` | `signing_key_file` does not hold the gateway's `GATEWAY_SIGNING_KEY` |
 | p2pshard log: `head run failed` `exit_code 2` | The plan was refused or the config is wrong. The `detail` field has the head's own line, for example `plan refused [UntrustedSigner]` (the trust file lacks the gateway's `trust_line`) or `[NotAssigned]` (`head.peer_id` is not stage 0 of the pipeline) |
 | p2pshard log: `exit_code 1` | Runtime problem: model load, connection to the tail, or session. Check that the tail is listening at `head.connect` |
-| `must be accessible only by this account, SYSTEM and Administrators` (Windows) | `icacls FILE /inheritance:r /grant:r %USERNAME%:F`. Since 2026-11-23 an OWNER RIGHTS entry counts as owner-only when you own the file (Python 3.13+ temporary folders use one) |
+| `must be accessible only by this account, SYSTEM and Administrators` (Windows) | Run the commands below the table. Since 2026-11-23 an OWNER RIGHTS entry counts as owner-only when you own the file (Python 3.13+ temporary folders use one) |
 | Tail: `model file exceeds max_model_bytes` | The stages cap model files at 8 GiB by default. p2pshard, `p2psplit` and the e2e script pass `--max-model-bytes` with the file's size; give it yourself when you start a stage by hand |
 | Split helper: `the gateway does not sign plans` | The gateway runs without `compose.split.yml`: Set up again with the checkbox ticked |
 | Split helper: `the gateway on this computer is not this setup's gateway` | Another setup's gateway answers on the port. Stop it, or open the right setup folder |
 | Split helper: the gateway answers 503 for the split model | The helper is not running or is still loading. See the Models page panel or `split/logs/` |
+
+To make a file owner-only on Windows. Command Prompt:
+
+```bat
+icacls FILE /reset
+icacls FILE /inheritance:r /grant:r "%USERNAME%:F"
+icacls FILE
+```
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls FILE /reset
+icacls FILE /inheritance:r /grant:r "${env:USERNAME}:F"
+icacls FILE
+```
+
+The last command may list only your account. For a new secret, create the file empty, set the rights, then put the secret in: after `/reset` the file has the folder's entries until the second command.
 
 ### 8. Test evidence
 - ADR-038 E5 engine choice (2026-12-07, cloud): gateway Go suite ([run](HistoryTest/runs/2026-12-07_082119Z_gateway_6cf0685/RUN.md)), Go node
@@ -59226,6 +59309,9 @@ sign whether the two adapters agree (`nexus-runtime lora-compare`). The board ta
 both jobs, only when it holds both results and both were kept, and once per pair. Everybody who may see the job sees the
 record, and it stays like a verdict. No credits depend on it.
 
+**One data key, many claims.** A provider signs one data key for up to 30 days, one host card and its benchmark results. The board
+keeps each of them with every claim they are posted for, so every requester finds them; the last claim that goes takes them along.
+
 **Who chooses.** The requester's own program, by accepted earlier work and, when the job asks for one, a benchmark score proven
 on that machine. Up to 64 providers may claim one job.
 
@@ -59238,7 +59324,9 @@ removes them. An offer ends by itself, after 30 days at most.
 The [contributor credits](docs/features/contributor-credits.md) of the gateway, not money. A job may name a `price_cap`; that many credits
 of its poster are held at once. A provider's offer names its price. On the verdict `accepted` the price goes to the provider's
 key as pending credit, and the rest goes back. When the requester fetches the adapter and says nothing for seven days, the
-provider is paid as well. On `rejected`, or when nothing came, nothing is paid. The board only moves credits and never makes
+provider is paid as well. On `rejected`, or when nothing came, nothing is paid. The held credits then stay held until the job's
+own end date, because another provider may still take the job, and a job whose data was sent cannot be withdrawn (409). So give
+a job with a price an early end date. The board only moves credits and never makes
 any, so two keys of one person gain nothing by working for each other. Without `GATEWAY_CREDITS=on` jobs must have a price
 cap of 0.
 
@@ -59257,10 +59345,11 @@ trained first.
 | Forged or changed records | The same checks as the Rust programs before storing and again at every start; a changed file stops the start | NIST SI-7; CWE-345, CWE-347, CWE-636 |
 | Somebody else's data or adapter is read | Files are served to the requester's key and the provider's key only, not even to an admin key; all others get 404 | CWE-639, CWE-204 |
 | The operator reads the training data | The board holds only data sealed to the provider's key (X25519 with ML-KEM-768, AES-256-GCM), and `p2pai train send` refuses a file that is not sealed | NIST AC-4, SC-8; CWE-200 |
+| The operator reads the finished adapter | **Not prevented.** Adapter and receipt lie on the gateway's disk as they are, for at most 30 days, in a folder for the gateway's account only (0700). Parts of the training text can sometimes be read back out of an adapter | CWE-311, CWE-732; section 6 |
 | Private data on its way out | A job with private data, or whose class forbids its placement, is refused even with a valid signature | CWE-200 |
 | A copied offer or claim collects work or credits | An offer names one board and one account in its signed text; claims and results count only from that account | CWE-294, CWE-863 |
 | An old, cheap or dear offer is brought back | Only a newer offer replaces an offer | CWE-294 |
-| Jobs for named machines become known | Shown to the machines they name and their poster only; a wrong key gets the answer for a job that does not exist | NIST AC-3; CWE-204 |
+| Jobs for named machines become known | Shown to the machines they name, their poster and the gateway's admin keys only; a wrong key gets the answer for a job that does not exist | NIST AC-3; CWE-204 |
 | Other bytes under a name | Adapter and receipt must have the content id in the signed result; a package's signed header must fit the claim, and its length must be exact | CWE-345 |
 | A provider is called dishonest by a stranger | Only the one who asked for both trainings may post a comparison, and `agrees` must follow from the signed distance | CWE-863, CWE-345 |
 | Credits from nothing, or paid twice | Transfers only; each claim is settled once under one lock | CWE-362 |
@@ -59295,8 +59384,9 @@ Go standard library and this repository's own packages, so there was no CVE look
 |---|---|
 | One gateway process owns the folder. The board is not shared between replicas | Send `/v1/training` to one replica |
 | Training on the processor only, plain LoRA only, at most 16 MiB of rows per job | Limits of the engine's provider program |
-| A provider whose claim was not chosen waits until its claim runs out (24 hours unless set) | Lower `claim_hours` in the provider file |
+| A provider whose claim was not chosen, or whose job was taken back, is free for the next job in the next round of `p2pai train provide`, which takes the job's file out of the inbox. A nexus-engine from before 2026-12-27 counts the claim until it runs out (24 hours unless set) | Update nexus-engine, or lower `claim_hours` in the provider file |
 | Jobs and claims are visible to every key when the placement is `open` | Name the machines (`trusted`) |
+| The finished adapter is not sealed, so the operator of the gateway can read it. Sealing it needs a key of the requester in the signed job and a new version of the job and result records in nexus-engine | Use a gateway whose operator may see the adapter, or one of your own; or carry the files without a board |
 | Benchmark proof is checked by the requester's program, not by the board | `nexus-distil claims` |
 | The board does not check that two compared jobs asked for the same training | `nexus-distil` does, before it counts the record |
 | A requester could sign a false distance to harm a provider | Its signature stands under it, and whoever holds the data can replay the training from the provider's receipt |
@@ -59324,6 +59414,12 @@ Go standard library and this repository's own packages, so there was no CVE look
 | [`2026-12-26_155349Z_go_53d5fe2`](HistoryTest/runs/2026-12-26_155349Z_go_53d5fe2/RUN.md) | All Go tests of the gateway, node and client modules with the race detector | pass |
 | [`2026-12-26_182305Z_train-board_8d1ee0c`](HistoryTest/runs/2026-12-26_182305Z_train-board_8d1ee0c/RUN.md) | The same job from the side of NEXUS Desktop (LTS-8): the runtime server's order, offers, release and check, with `p2pai train carry` moving the files | pass; the same held-out loss as with the commands (0.9254 before, 0.6616 after) |
 | [`2026-12-26_181341Z_go_8d1ee0c`](HistoryTest/runs/2026-12-26_181341Z_go_8d1ee0c/RUN.md) | All Go tests again, with the carry command and the records of a repeat and of a benchmark effect | pass, 70 packages |
+| [`2026-12-26_201144Z_train-board_1cbd66a`](HistoryTest/runs/2026-12-26_201144Z_train-board_1cbd66a/RUN.md) | The real programs up to the training (`TRAIN_SKIP=1`), with a second job for the same two providers: both jobs show both data keys | pass |
+| [`2026-12-26_200412Z_train-board_e4438ed`](HistoryTest/runs/2026-12-26_200412Z_train-board_e4438ed/RUN.md) | The same with the training: the system stopped the provider for lack of memory, because another training ran beside it | fail, see its note |
+| [`2026-12-26_203830Z_train-board_fac2b22`](HistoryTest/runs/2026-12-26_203830Z_train-board_fac2b22/RUN.md) | With the training of both jobs (`TRAIN_SECOND=1`, 60 rows, 20 steps each): the same provider trains twice with one data key, both adapters are accepted and paid | pass |
+| [`2026-12-26_201518Z_go_c30cba9`](HistoryTest/runs/2026-12-26_201518Z_go_c30cba9/RUN.md) | All Go tests with the race detector, after companion records are kept once per claim | pass, 70 packages |
+| [`2026-12-26_205649Z_go_1f3be89`](HistoryTest/runs/2026-12-26_205649Z_go_1f3be89/RUN.md) | The Go client with the state file that Windows can rename; vetted for Windows, run on Linux | pass |
+| [`2026-12-26_205800Z_go_d8b823f`](HistoryTest/runs/2026-12-26_205800Z_go_d8b823f/RUN.md) | The state file on Windows, 40 rounds of two tests | pass; without the repair 12 of 40 rounds of the first one failed |
 
 
 <!-- source: docs/features/turn-relay.md -->
@@ -75847,7 +75943,7 @@ An ordinary Windows user with Docker Desktop, Python, Node 22, Rust (MSVC) and `
 | `build` | none | `release_app.py build` for each app on `windows` and `linux` |
 | `sign` | cosign passphrase | `release_app.py sign` then `verify` for each app |
 | `publish` | GHCR token, cosign passphrase | `docker login ghcr.io --password-stdin`, `release.py publish --platforms linux/amd64,linux/arm64`, `sign`, `verify --images`, then `docker logout ghcr.io` |
-| `rotate-key` | new cosign passphrase, twice (at least 16 characters) | Renames `%USERPROFILE%\.p2p-ai-release` to `.p2p-ai-release.retired-<UTC stamp>` (never deleted), runs `release.py keygen`, limits the new folder to the owner and SYSTEM (`icacls`), copies the pair to `<BackupDir>\key-<stamp>\`, and writes the new `cosign.pub` to `docs\files\release-signing-key.pub` for a reviewed commit |
+| `rotate-key` | new cosign passphrase, twice (at least 16 characters) | Renames `%USERPROFILE%\.p2p-ai-release` to `.p2p-ai-release.retired-<UTC stamp>` (never deleted), limits the new folder to the owner and SYSTEM (`icacls`, `/reset` first), runs `release.py keygen` into it, copies the pair to `<BackupDir>\key-<stamp>\` (locked the same way before the copy), and writes the new `cosign.pub` to `docs\files\release-signing-key.pub` for a reviewed commit |
 | `delete-test-images` | GHCR token (`delete:packages`) | Deletes the GHCR packages `<prefix name>-<image>` for `-Images`; refuses anything that is not a `p2p-ai-test*` package. **Added 2026-11-17** to remove a test image that was pushed unsigned |
 | `upload` | none (gh's own login) | `release_app.py upload` for each app (draft releases; refuses `-AllowDirty`) |
 
@@ -76122,8 +76218,26 @@ cosign verify --key release-signing-key.pub --insecure-ignore-tlog=true ghcr.io/
 * Builds are not bit-for-bit reproducible yet (package installs at build time; see the OS package
   pinning work in [MASTER-TODO.md](docs/MASTER-TODO.md) section 9).
 * No SLSA provenance attestation yet; the OCI labels and signed checksums are the provenance today.
-* Windows: the key directory gets no ACL from the script; restrict it to your account
-  (`icacls <dir> /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"`).
+* Windows: the key directory gets no ACL from the script; restrict it to your account.
+  Do it on the empty folder, before the keys are put in.
+
+  Command Prompt:
+
+  ```bat
+  icacls <dir> /reset /t
+  icacls <dir> /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"
+  icacls <dir>
+  ```
+
+  PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+  ```powershell
+  icacls <dir> /reset /t
+  icacls <dir> /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F"
+  icacls <dir>
+  ```
+
+  The last command may list only your account.
 
 ### Troubleshooting
 
@@ -78795,9 +78909,11 @@ python3 scripts/history_test.py run --area tracing --kind e2e \
    admin key), and no row is readable in the board's folder;
 5. the provider trains; the gateway is restarted; the requester fetches the adapter, measures it on rows of its own and
    accepts it; the price goes to the provider as pending credit, the rest goes back, nothing is made;
-6. the provider's own switch takes its offer from the board;
-7. the public distillation ledger goes over the board to a third machine, which verifies it;
-8. no row and no key appears in any output or in the gateway's log.
+6. before any data is sent, both providers also claim a second job with the same data keys, and the requester finds those keys
+   and can seal its data (`TRAIN_VIA=commands` only); the job is then taken back, or trained as well at the end (`TRAIN_SECOND=1`);
+7. the provider's own switch takes its offer from the board;
+8. the public distillation ledger goes over the board to a third machine, which verifies it;
+9. no row and no key appears in any output or in the gateway's log.
 
 With `TRAIN_VIA=desktop` the requester works the way NEXUS Desktop does: a runtime server signs the order, shows the offers,
 releases the data only after a confirmed yes and checks the adapter, all through `/v1/nexus/training/orders`, and
@@ -78814,6 +78930,8 @@ its records on the board.
 | `TRAIN_ROWS`, `TRAIN_ROWS_HELD`, `TRAIN_ROWS_CHECK` | no (160, 24, 24) | rows sent, how many of them the provider holds out, rows the requester measures on |
 | `TRAIN_STEPS`, `TRAIN_LR_NANO` | no (40, 200000) | length and learning rate (billionths). With too few steps the loss does not fall enough, the adapter is not accepted, and the script stops there |
 | `TRAIN_VIA` | no (`commands`) | `commands` or `desktop`, see above |
+| `TRAIN_SKIP` | no | `1` stops before the training: steps 1 to 4 and 6 in about a minute with little memory. The last line says so; it proves nothing about the rest |
+| `TRAIN_SECOND` | no | `1` keeps the second job and carries it through as well: the same provider, chosen again for its accepted work, gets the data under the same data key, trains, is accepted and paid. About twice the time. Only with `TRAIN_VIA=commands` |
 | `TRAIN_OUT` | no | a folder that receives the signed records of the run |
 
 Privileges: an ordinary user. Network: loopback only. Keys are random, live in an owner-only temporary folder and are deleted at
@@ -88657,14 +88775,41 @@ Added 2026-11-23 with the native Windows stage programs (`runtime/src/secure_fil
 
 **OWNER RIGHTS** (`S-1-3-4`, added 2026-11-23): this entry stands for whoever owns the file. It counts as allowed only when the file's owner is the stage's account, SYSTEM or Administrators. Python 3.13 and later give temporary folders exactly that ACL (SYSTEM, Administrators, OWNER RIGHTS), which is owner-only. The maintainer PC found the earlier refusal. When a file is refused, the message names the `icacls` fix on Windows and the `chmod` fix on POSIX.
 
-Files under your profile (for example `%USERPROFILE%` or `%TEMP%`) inherit an owner-only DACL. Files on another drive often inherit "Authenticated Users: Modify" and "Users: Read" and are refused. To make a seed owner-only:
-```
+Files under your profile (for example `%USERPROFILE%` or `%TEMP%`) inherit an owner-only DACL. Files on another drive often inherit "Authenticated Users: Modify" and "Users: Read" and are refused. To make a seed owner-only. Command Prompt:
+
+```bat
+icacls D:\p2p\node-b.seed /reset
 icacls D:\p2p\node-b.seed /inheritance:r /grant:r "%USERNAME%:F"
+icacls D:\p2p\node-b.seed
 ```
-To keep a trust file readable but writable only by you:
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls D:\p2p\node-b.seed /reset
+icacls D:\p2p\node-b.seed /inheritance:r /grant:r "${env:USERNAME}:F"
+icacls D:\p2p\node-b.seed
 ```
+
+The last command may list only your account. For a new secret, create the file empty, set the rights, then put the secret in: after `/reset` the file has the folder's entries until the second command.
+
+To keep a trust file readable but writable only by you. Command Prompt:
+
+```bat
+icacls D:\p2p\trust.txt /reset
 icacls D:\p2p\trust.txt /inheritance:r /grant:r "%USERNAME%:F" /grant "*S-1-5-32-545:R"
+icacls D:\p2p\trust.txt
 ```
+
+PowerShell (it does not fill in `%USERNAME%`, and the braces are needed):
+
+```powershell
+icacls D:\p2p\trust.txt /reset
+icacls D:\p2p\trust.txt /inheritance:r /grant:r "${env:USERNAME}:F" /grant "*S-1-5-32-545:R"
+icacls D:\p2p\trust.txt
+```
+
+The last command may list only your account and `BUILTIN\Users` with `(R)`.
 (`S-1-5-32-545` is the built-in Users group.) Symlinks are followed like on POSIX; FIFOs do not exist on Windows. The plan ledger's owner-only mode is applied with `std::filesystem` permissions, which on Windows only clears the read-only flag. Keep the ledger directory under the stage account's profile, or give it an owner-only DACL.
 
 
