@@ -102,7 +102,9 @@ func TestTerminal(t *testing.T) {
 		t.Errorf("%d %v %s", s.code, s.err, s.out)
 	}
 	eventually(t, "nothing of the session is left", func() bool { return !alive(pid) })
-	if log := b.audits(); !strings.Contains(log, "exit=7") || strings.Contains(log, "last words") {
+	// The server writes the session's end line after it has told the caller the exit code.
+	eventually(t, "the end is on record", func() bool { return strings.Contains(b.audits(), "exit=7") })
+	if log := b.audits(); strings.Contains(log, "last words") {
 		t.Errorf("audit: %s", log)
 	}
 }

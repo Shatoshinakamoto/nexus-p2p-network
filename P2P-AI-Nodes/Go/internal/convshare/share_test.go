@@ -534,6 +534,11 @@ func TestDraft(t *testing.T) {
 	if _, err := LoadDraft(out, clean); err != nil {
 		t.Fatal(err)
 	}
+	// Notepad and Windows PowerShell save with a byte-order mark and Windows line ends.
+	must(t, os.WriteFile(out, []byte("\xef\xbb\xbf"+strings.ReplaceAll(string(b), "\n", "\r\n")), 0o600))
+	if _, err := LoadDraft(out, clean); err != nil {
+		t.Fatal("byte-order mark:", err)
+	}
 	for name, change := range map[string][2]string{"word": {`"ok"`, `"ask mueller"`}, "home": {`"ok"`, `"/Users/anna/x"`}, "role": {`"agent"`, `"system"`}, "empty": {`"ok"`, `" "`},
 		"field": {`"v": 1`, `"v": 1, "cmd": "x"`}, "version": {`"v": 1`, `"v": 2`}, "title": {`"Conversation"`, `""`}} {
 		must(t, os.WriteFile(out, []byte(strings.Replace(string(b), change[0], change[1], 1)), 0o600))

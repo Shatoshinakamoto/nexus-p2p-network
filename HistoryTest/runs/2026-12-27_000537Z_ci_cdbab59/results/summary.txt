@@ -1,0 +1,11 @@
+id: 2026-12-27_000537Z_ci_cdbab59
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 76
+failed: 0
+skipped: 14
+count_unit: packages
+exit_code: 0
+duration_s: 1579.1
+commit: cdbab590a5f2bfcf602f59b2c2be4c858672a1bb
+machine: cloud
