@@ -213,7 +213,8 @@ type Arrived struct {
 // Unpack reads the rest of the pack and makes the workspace.
 //
 // Errors: a refusal; the target folder is then as it was before. Security: see the file header.
-func (in *Incoming) Unpack(ctx context.Context, src io.Reader) (*Arrived, error) {
+func (in *Incoming) Unpack(ctx context.Context, src io.Reader) (_ *Arrived, err error) {
+	defer func() { err = stoppedInstead(ctx, err) }()
 	r, m := in.r, &in.Manifest
 	into, err := filepath.Abs(r.Into)
 	if err != nil {

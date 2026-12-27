@@ -807,12 +807,9 @@ func topicVec(text string) []float64 {
 
 // TestContextPoolEmbeddings checks dense and hybrid retrieval (context_pool_embed.go).
 func TestContextPoolEmbeddings(t *testing.T) {
-	ae := agentEnv(t, func(c *Config) {
-		poolOn(c)
-		// The embedding node sends no heartbeats. With the 1 s of agentEnv it counted as offline as soon as the test
-		// took longer, and the search was lexical (Windows CI, 2026-12-26).
-		c.HeartbeatTimeoutSec = 60
-	})
+	// The embedding node below registers once and sends no heartbeat. The tool tests' 1 s heartbeat timeout would take
+	// it offline during a slow run (seen on Windows CI), and every search after that answers with words only.
+	ae := agentEnv(t, func(c *Config) { poolOn(c); c.HeartbeatTimeoutSec = 60 })
 	o := newOllamaMock(t, "nomic-embed-text")
 	o.embedFn = topicVec
 	ae.env.registerOllama(o, "emb", "nomic-embed-text")

@@ -162,6 +162,7 @@ func keeps(dir, p string) bool {
 //
 // Security: the second line behind guard, for a file that no program has noted yet. Names of fields match as the programs
 // that read these files match them, in any letter case.
+// SECURITY: it looks past a byte-order mark as the readers do, so a mark cannot hide such a file (CWE-178).
 func decides(b []byte) bool {
 	var x struct {
 		Schema  json.RawMessage `json:"schema"`
@@ -169,5 +170,5 @@ func decides(b []byte) bool {
 		V       json.RawMessage `json:"v"`
 		Devices json.RawMessage `json:"devices"`
 	}
-	return json.Unmarshal(b, &x) == nil && (string(x.Schema) == `"nexus-ci-checks/1"` || x.Key != nil || x.V != nil && x.Devices != nil)
+	return json.Unmarshal(ownfile.NoBOM(b), &x) == nil && (string(x.Schema) == `"nexus-ci-checks/1"` || x.Key != nil || x.V != nil && x.Devices != nil)
 }

@@ -24,6 +24,15 @@ func load(t *testing.T, text string) (*Config, error) {
 	return LoadConfig(name)
 }
 
+func TestConfigWithByteOrderMark(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the example uses Unix folders")
+	}
+	if _, err := load(t, "\xef\xbb\xbf"+base); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestConfig(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the example uses Unix folders")

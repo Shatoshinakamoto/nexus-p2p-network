@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "76f49c9713c7b758a0a1a5b1b86f63a099703bf576647900171f3daaec63ea6a",
+   "size": 1404
+  },
+  "artifacts/replay.sh": {
+   "sha256": "993f72fe18d712276303388db1bca182910b02ae7d463b290bbc6a047e3577b9",
+   "size": 6580
+  },
+  "command.txt": {
+   "sha256": "d6a36780b17c1a101b7a2c814a6d9c0080b93beee32711584b820a7db65bfcb4",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "b340d796f61d4844a57b72e111f25df6fa3e71ff9dcb4aee0bc55126fec7edaf",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "d627abb183247bf3e584d219abe8ba7ec1d69d5aa9556b3369a68685cc678f67",
+   "size": 14098
+  },
+  "results/summary.txt": {
+   "sha256": "80b5952108f4478a08f7c4b21a5dc3a136a36ad24f3ed534835bd168825ad303",
+   "size": 245
+  }
+ },
+ "previous": {
+  "manifest_sha256": "83b9decb30a903076334b11c3b7c4107009acaa5795401797592eebc5a8962e6",
+  "run_id": "2026-12-26_223022Z_site_243805f"
+ },
+ "run": {
+  "area": "ci",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c1692288d27a3dfc8b02044be76cefb9c9155def",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T23:11:53Z",
+  "dirty": false,
+  "duration_s": 1498.7,
+  "exit_code": 1,
+  "failed": 3,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_231153Z_ci_c169228",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Workflow replay: teleport and byte-order mark repairs",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

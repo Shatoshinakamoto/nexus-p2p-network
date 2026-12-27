@@ -348,6 +348,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/context_pool_embed.go
 644 P2P-AI-Gateways/Go/internal/gateway/context_pool_summaries.go
 644 P2P-AI-Gateways/Go/internal/gateway/context_pool_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/context_pool_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/context_pool_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/context_pool_tools.go
 644 P2P-AI-Gateways/Go/internal/gateway/contributor_accounts.go
 644 P2P-AI-Gateways/Go/internal/gateway/contributor_accounts_test.go
@@ -1737,6 +1739,7 @@
 644 P2P-AI-Nodes/Go/internal/teleport/describe.go
 644 P2P-AI-Nodes/Go/internal/teleport/fuzz_test.go
 644 P2P-AI-Nodes/Go/internal/teleport/git.go
+644 P2P-AI-Nodes/Go/internal/teleport/git_test.go
 644 P2P-AI-Nodes/Go/internal/teleport/helpers_test.go
 644 P2P-AI-Nodes/Go/internal/teleport/hostile_test.go
 644 P2P-AI-Nodes/Go/internal/teleport/log.go
@@ -1753,6 +1756,7 @@
 644 P2P-AI-Nodes/Go/internal/teleport/secrets.go
 644 P2P-AI-Nodes/Go/internal/teleport/source.go
 644 P2P-AI-Nodes/Go/internal/teleport/source_test.go
+644 P2P-AI-Nodes/Go/internal/teleport/stop_test.go
 644 P2P-AI-Nodes/Go/internal/teleport/transfer.go
 644 P2P-AI-Nodes/Go/internal/teleport/transfer_test.go
 644 P2P-AI-Nodes/Go/internal/teleport/unpack.go
