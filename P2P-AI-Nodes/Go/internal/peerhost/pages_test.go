@@ -6,12 +6,12 @@ package peerhost
 // Security: hostile lists, copies and codes; keys are made per run and nothing leaves the loopback interface.
 
 import (
-	"bytes"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -166,7 +166,9 @@ func TestPageOfSeveralPeople(t *testing.T) {
 			if err == nil && e.Type().IsRegular() {
 				b, _ := os.ReadFile(path)
 				for _, s := range []string{"agreed", "plan", "Ann", "Bob", "two"} {
-					if bytes.Contains(b, []byte(s)) {
+					// A three-letter word turns up by chance in base64 (signatures, keys), so only the word standing on its
+					// own counts, as it would in readable text.
+					if regexp.MustCompile(`(^|[^A-Za-z0-9+/_=-])` + s + `($|[^A-Za-z0-9+/_=-])`).Match(b) {
 						t.Errorf("%s holds %q", path, s)
 					}
 				}
