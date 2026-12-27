@@ -1,3 +1,12 @@
+## 2026-12-27 - Shared API cases: a case picked alone brings what it needs
+
+### Fixed
+- `P2P-AI-Gateways/conformance/run.py --only usage` failed on both gateways, and six other cases failed the same way when picked alone:
+  each checks the effect of an earlier case that the filter left out. A case now names those in `needs`, and `--only` runs them
+  too ([files/gateway-conformance-cases.md](files/gateway-conformance-cases.md)). Runs without `--only` are unchanged.
+- `scripts/test-all.ps1` checks the TypeScript gateway against the shared cases too, as `test-all.sh` does: all 129 passed for both gateways
+  on a Windows 11 PC at 940910bbb.
+
 ## 2026-12-26 - CI: a short outage of a download server no longer fails the C++ job
 
 ### Fixed

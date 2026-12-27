@@ -2443,3 +2443,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_230539Z_ci-replay_d5436a7,2026-12-26T23:05:39Z,ci-replay,d5436a7,,cloud container,pass,10,0,0,The workflow on the merged tree before the merge of pull request 819
 2026-12-26_233556Z_release_940910b,2026-12-26T23:35:56Z,release,940910b,,cloud container,invalid,,,,"INVALID (The script built inside the checkout that the recorder was writing its own run folder into, so the build record said the source was changed. Not a fault of the commit; run again from a clean"
 2026-12-26_233653Z_release_940910b,2026-12-26T23:36:53Z,release,940910b,,cloud container,pass,5,0,0,"Test build for pre-release v0.1.0-alpha.6, clean worktree (nothing published)"
+2026-12-27_000100Z_gateway_5c5106a,2026-12-27T00:01:00Z,gateway,5c5106a,,cloud container,pass,11,0,0,Shared API cases: whole suite and every case picked alone
+2026-12-27_001146Z_embodied-network_940910b,2026-12-27T00:11:46Z,embodied-network,940910b,,user PC (Windows),pass,,,,Windows PC: ENW-PC-7 recheck and the shared API cases on both gateways (result as reported)
