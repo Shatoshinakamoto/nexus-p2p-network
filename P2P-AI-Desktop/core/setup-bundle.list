@@ -1349,8 +1349,6 @@
 644 P2P-AI-Nodes/Go/internal/lab/replica_run.go
 644 P2P-AI-Nodes/Go/internal/lab/report.go
 644 P2P-AI-Nodes/Go/internal/lab/scan.go
-644 P2P-AI-Nodes/Go/internal/lab/scan.go
-644 P2P-AI-Nodes/Go/internal/lab/scan.go
 644 P2P-AI-Nodes/Go/internal/lab/select.go
 644 P2P-AI-Nodes/Go/internal/lab/testdata/b5/app.har
 644 P2P-AI-Nodes/Go/internal/lab/testdata/b5/hadolint.json
