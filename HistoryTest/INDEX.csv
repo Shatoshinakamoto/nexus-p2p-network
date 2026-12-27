@@ -2444,3 +2444,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_231153Z_ci_c169228,2026-12-26T23:11:53Z,ci,c169228,,cloud container,fail,0,3,0,Workflow replay: teleport and byte-order mark repairs
 2026-12-26_233716Z_reach_c169228,2026-12-26T23:37:16Z,reach,c169228,,cloud container,pass,2,0,0,The reach tests again after one timing failure in the workflow replay
 2026-12-26_233922Z_gateway_d3b6157,2026-12-26T23:39:22Z,gateway,d3b6157,context pool test repair,cloud container,pass,,,,Cause and repair of the unsteady TestContextPoolEmbeddings
+2026-12-27_000537Z_ci_cdbab59,2026-12-27T00:05:37Z,ci,cdbab59,,cloud container,pass,76,0,14,Workflow replay: teleport batch with the hang repair

@@ -10,6 +10,7 @@
   (Notepad, Windows PowerShell 5.1) are read.
 - A teleport pack that was stopped, or whose git ended on its own, while the files of the last commit were counted no
   longer hangs.
+- The terminal test of host access waits for the session's end line instead of expecting it at once.
 - A link piped into `p2pnode --share-op view` with a byte-order mark before it works; a teleport pack or unpack that is
   stopped at any step says that it was stopped; the page on teleport now says that batch files always arrive byte for byte.
 
