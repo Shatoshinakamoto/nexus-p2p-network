@@ -1,5 +1,3 @@
-//go:build !windows
-
 // netjob_test.go — tests for netjob.go (NBS-36): what a gateway's provider signs about a job of the peer network, with
 // the fake gateway of provider_test.go and the records of swarmplan_test.go.
 //
@@ -41,9 +39,14 @@ func netProv(t *testing.T, f *fakeGW, result []byte) (c *Config, pack func() str
 		t.Fatal(err)
 	}
 	f.onBeat = func() { _ = os.WriteFile(filepath.Join(dir, "beat"), nil, 0o600) }
-	c, _ = newCfg(t, srv.URL, script(t, `cd "`+dir+`"; echo "${NEXUS_BENCH_PACK_CID:-none}" > pack
-while ! test -e beat; do sleep 0.02; done
-cp result "$NEXUS_BENCH_WORKSPACE/result.json"`))
+	runner := filepath.Join(dir, "run.steps")
+	if err := os.WriteFile(runner, []byte(steps(
+		[]string{"write", filepath.Join(dir, "pack"), "$NEXUS_BENCH_PACK_CID"},
+		[]string{"wait-for", filepath.Join(dir, "beat")},
+		[]string{"copy", filepath.Join(dir, "result"), "result.json"})), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c, _ = newCfg(t, srv.URL, standin(t, "steps", runner))
 	c.AdvertKey, c.submitPause = swarmTestKey("P"), time.Millisecond
 	return c, func() string {
 		b, _ := os.ReadFile(filepath.Join(dir, "pack"))

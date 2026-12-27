@@ -1,5 +1,3 @@
-//go:build !windows
-
 // swarmpkg_work_test.go — tests for the look-up of catalog packages in `p2pbench swarm-work` (swarmpkg.go), with the
 // stand-in runtime and the shell runner of swarmwork_test.go.
 //

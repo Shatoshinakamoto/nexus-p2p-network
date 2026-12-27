@@ -1,5 +1,3 @@
-//go:build !windows
-
 // swarmwork_test.go — tests for swarmwork.go (NBS-36) with a stand-in runtime (an in-memory record
 // store behind the runtime's three routes) and shell runners. Providers share one store, as peers do after their
 // runtimes synced. What is open for whom is tested in swarmplan_test.go.
@@ -191,15 +189,13 @@ func newSwarmProv(t *testing.T, rt *fakeRuntime, seed string, admitted ...ed2551
 	}
 	p.put("token", swarmTestToken+"\n", 0o600)
 	p.put("model.gguf", swarmModel, 0o600)
-	p.put("run.sh", "#!/bin/sh\nset -eu\necho \"$NEXUS_BENCH_SUITE $NEXUS_BENCH_SHARD/$NEXUS_BENCH_SHARDS $NEXUS_BENCH_TIER $NEXUS_BENCH_PACK_CID\" >> \""+
-		p.dir+"/runs\"\ncd \""+p.dir+"/answers\"\nf=\"$NEXUS_BENCH_SUITE-$NEXUS_BENCH_SHARD\"\n"+
-		"[ ! -e \"$NEXUS_BENCH_MODEL_CID-$f\" ] || f=\"$NEXUS_BENCH_MODEL_CID-$f\"\ncp \"$f\" \"$NEXUS_BENCH_WORKSPACE/result.json\"\n", 0o700)
+	p.put("run.steps", p.goodRun(), 0o600)
 	keys := []string{pubHex(key)}
 	for _, k := range admitted {
 		keys = append(keys, pubHex(k))
 	}
 	p.SwarmWork = &SwarmWork{Runtime: rt.url, TokenFile: filepath.Join(p.dir, "token"), ModelFile: filepath.Join(p.dir, "model.gguf"),
-		Suites: []string{"gsm8k"}, Key: key, Admitted: keys, Witnesses: 1, MaxStrikes: 3, Runner: []string{filepath.Join(p.dir, "run.sh")},
+		Suites: []string{"gsm8k"}, Key: key, Admitted: keys, Witnesses: 1, MaxStrikes: 3, Runner: standin(t, "steps", filepath.Join(p.dir, "run.steps")),
 		Scratch: filepath.Join(p.dir, "scratch"), RunTimeout: time.Minute, ClaimFor: 10 * time.Minute, MaxJobs: 1,
 		FreeDisk: func(string) int64 { return 100 << 30 }, again: 10 * time.Millisecond}
 	p.answer("gsm8k", 0, 1, 1, 0, 1)
@@ -208,6 +204,13 @@ func newSwarmProv(t *testing.T, rt *fakeRuntime, seed string, admitted ...ed2551
 		t.Fatal(err)
 	}
 	return p
+}
+
+// goodRun notes what it was asked for and hands over the prepared answer.
+func (p *swarmProv) goodRun() string {
+	return steps(
+		[]string{"append", filepath.Join(p.dir, "runs"), "$NEXUS_BENCH_SUITE $NEXUS_BENCH_SHARD/$NEXUS_BENCH_SHARDS $NEXUS_BENCH_TIER $NEXUS_BENCH_PACK_CID"},
+		[]string{"answer", filepath.Join(p.dir, "answers")})
 }
 
 func (p *swarmProv) put(name, content string, mode os.FileMode) {
@@ -512,7 +515,7 @@ func TestSwarmWorkStopAfterARun(t *testing.T) {
 	}
 	// A stop while the runner works is no failure of the job.
 	b := newSwarmProv(t, rt, "B")
-	b.put("run.sh", "#!/bin/sh\nexec sleep 30\n", 0o700)
+	b.put("run.steps", steps([]string{"sleep", "30"}), 0o600)
 	rt.add(swarmJobRec(swarmTestKey("S"), "gsm8k", 1, time.Now().Add(-time.Minute), func(o map[string]any) { o["tier"] = "full" }))
 	ctx, stop = context.WithCancel(context.Background())
 	defer stop()
@@ -536,14 +539,13 @@ func TestSwarmWorkFailures(t *testing.T) {
 	job := swarmJob(swarmTestKey("S"), swarmModel, "gsm8k", 1, now.Add(-time.Minute))
 	cid := sharepkg.CIDOf(job)
 	rt.add(job)
-	good, _ := os.ReadFile(filepath.Join(a.dir, "run.sh"))
-	a.put("run.sh", "#!/bin/sh\necho x >> \""+a.dir+"/runs\"\nexit 1\n", 0o700)
+	a.put("run.steps", steps([]string{"append", filepath.Join(a.dir, "runs"), "x"}, []string{"exit", "1"}), 0o600)
 	for i := range 3 {
 		if rep := a.pass(); rep.Skipped[cid] != "run_failed" || rt.count("claim") != 1 || len(a.runs()) != i+1 {
 			t.Fatalf("failed run %d: %+v, %d claims", i, rep, rt.count("claim"))
 		}
 	}
-	a.put("run.sh", string(good), 0o700)
+	a.put("run.steps", a.goodRun(), 0o600)
 	if rep := a.pass(); rep.Skipped[cid] != "failed_before" || len(a.runs()) != 3 {
 		t.Fatalf("after three failures: %+v", rep)
 	}
@@ -591,7 +593,7 @@ func TestSwarmWorkOnlyTheWinnerRuns(t *testing.T) {
 	}
 	rt2.add(job)
 	// The winner's runner fails, so the job stays open with only the winner's claim.
-	first.put("run.sh", "#!/bin/sh\nexit 1\n", 0o700)
+	first.put("run.steps", steps([]string{"exit", "1"}), 0o600)
 	if rep := first.pass(); rep.Skipped[cid] != "run_failed" || rt2.count("claim") != 1 {
 		t.Fatalf("winner with a failing runner: %+v", rep)
 	}
@@ -865,10 +867,9 @@ func TestSwarmWorkRefusesBadResultsAndSettings(t *testing.T) {
 	both([]byte(strings.Replace(string(swarmResult(a.Key, "gsm8k", []int64{1, 0}, 1, time.Now())), `500000`, `500001`, 1)))
 	fails("a changed result")
 	both(swarmResult(a.Key, "gsm8k", []int64{1, 0}, 1, time.Now()))
-	good, _ := os.ReadFile(filepath.Join(a.dir, "run.sh"))
-	a.put("run.sh", string(good)+"echo more >> \""+a.ModelFile+"\"\n", 0o700)
+	a.put("run.steps", a.goodRun()+steps([]string{"append", a.ModelFile, "more"}), 0o600)
 	fails("a model that changes during the run")
-	a.put("run.sh", string(good), 0o700)
+	a.put("run.steps", a.goodRun(), 0o600)
 	a.put("model.gguf", swarmModel, 0o600)
 	// SECURITY: the same file for both shards would void both statements (CWE-345).
 	a.MaxJobs = 2

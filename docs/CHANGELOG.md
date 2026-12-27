@@ -8,6 +8,8 @@
 - The stand-in runner of the provider tests is the test program itself instead of a shell script, so taking, running and
   sending a shard, a failing runner, a lost lease and "keeps nothing" are no longer skipped on Windows. Tests only; no
   program changes.
+- The tests of `own`, `swarm-work`, the network-job statements and the benchmark kit's packs now also run on Windows,
+  and a new test covers stopping a job there. [Which tests stay out](commands/p2pbench.md#test-evidence).
 
 ## 2026-12-26 - One benchmark queue across a federation (NBS-27)
 

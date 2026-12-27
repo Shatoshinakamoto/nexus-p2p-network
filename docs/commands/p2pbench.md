@@ -362,6 +362,12 @@ p2pbench once --gateway https://gw.example --key-file ~/.config/p2pbench/key --s
 - `swarm-work`: [unit tests](../../HistoryTest/runs/2026-12-22_112518Z_bench_34acd94/RUN.md) and
   [a real runtime with a real model](../../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md).
 
+**Tests that do not run on Windows, by design.** `TestHFSigtermMidDownload` sends SIGTERM to a second process, which
+Windows does not have (the stop paths that do not need a signal are tested by the cancelled-download cases).
+`TestWorkspaceNoticesThatItsLockIsGone` deletes an open lock file, which Windows does not allow, so the case cannot
+arise there. `stop_unix_test.go` (process groups, nice value) has its own Windows counterpart, `stop_windows_test.go`
+(job object, priority class). `TestHFLive` downloads from Hugging Face and runs only when asked for.
+
 ## Limitations
 
 - Needs and caps are self-stated; NBS-16 derives needs from model and pack sizes and checks signed adverts.

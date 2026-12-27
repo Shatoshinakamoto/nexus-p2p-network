@@ -16,6 +16,7 @@ import io
 import json
 import os
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -28,11 +29,10 @@ import bench_kit as K
 import release_app as A
 
 # The stand-in for `nexus-bench pack verify DIR`: the pack says itself what it is; "bad" makes it fail.
-FAKE_BENCH = '''#!%s -I
-import json, sys
+FAKE_BENCH = '''import json, sys
 p = json.load(open(sys.argv[3] + "/pack.json"))
 sys.exit("signature") if p == "bad" else print(json.dumps(p))
-''' % sys.executable
+'''
 
 
 def pack(root: Path, suite: str, content: object = None) -> Path:
@@ -149,13 +149,21 @@ class Verify(Case):
         self.assertIn("error:", err.getvalue())
 
 
-@unittest.skipIf(os.name == "nt", "the stand-in programs need a POSIX system")
 class Parts(Case):
     def setUp(self):
         super().setUp()
         self.bench = self.dir / "nexus-bench"
         self.bench.write_text(FAKE_BENCH)
-        self.bench.chmod(0o755)
+        # The stand-in is a Python file, so it is started through this Python. That needs no shebang or execute bit and
+        # works on Windows too. Every other command runs as given.
+        run = subprocess.run
+
+        def through_python(cmd, **kw):
+            return run([sys.executable, "-I", *cmd] if cmd[0] == str(self.bench) else cmd, **kw)
+
+        patch = mock.patch.object(K.subprocess, "run", through_python)
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def test_packs_are_checked_and_copied(self):
         for suite in ("gsm8k", "bbh"):
@@ -184,7 +192,7 @@ class Parts(Case):
     def test_making_packs(self):
         engine, calls = self.dir / "engine", []
         (engine / "target" / "debug").mkdir(parents=True)
-        self.bench.rename(engine / "target" / "debug" / "nexus-bench")
+        self.bench.rename(engine / "target" / "debug" / K.exe("nexus-bench", K.host_os()))
         with mock.patch.object(K.native_bin, "run", lambda cmd, cwd, env: calls.append(cmd)):
             K.make_packs(engine, self.dir / "packs", self.dir / "keys", ["ifeval"])
         self.assertEqual([c[4:6] if "-I" in c else c[1:3] for c in calls], [["fetch", "ifeval"], ["items", "ifeval"], ["pack", "build"]])
