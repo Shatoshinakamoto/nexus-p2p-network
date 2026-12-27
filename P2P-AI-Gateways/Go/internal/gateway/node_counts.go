@@ -48,7 +48,7 @@ func boundNodeCounts(res, body Map, promptBytes, maxOut int) {
 func outputLimit(body Map, maxOut int) float64 {
 	o, _ := body["options"].(Map)
 	if np := countOf(o["num_predict"]); np >= 1 {
-		return np
+		return float64(np)
 	}
 	return float64(maxOut)
 }
