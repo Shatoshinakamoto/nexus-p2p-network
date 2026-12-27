@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5be86af6eaedf4a5d74db2c64462fc654b1de7bb11725df4444c15c90159b430",
+   "size": 1396
+  },
+  "command.txt": {
+   "sha256": "2c61c2fac08feb0114fe35caf8769cf9bf2ede6401e4e55c575421db478491e3",
+   "size": 97
+  },
+  "environment.md": {
+   "sha256": "47a97cdaeebcf887d8a507c6284b6fc43c463cc72af5b32ba45e576174484748",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "6f774f3ceebd72c218e2efcbb9bf3bb4c07c45becc3b1b340ac08adbb887e037",
+   "size": 114
+  },
+  "results/summary.txt": {
+   "sha256": "7ea96e456a7dd5c768a916c37ddb31a469684a5361b5a4f5bf92d4d145fb4cc9",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1814555b40d538e1343e4b607e1d5d4b49f7f7c3bf8501987ab9aa62dc2417e4",
+  "run_id": "2026-12-27_011645Z_node-go_9775d40"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9775d40fcad587fbbfaaf6c3f085dcc648832183",
+  "count_unit": "tests",
+  "date_utc": "2026-12-27T01:17:26Z",
+  "dirty": false,
+  "duration_s": 0.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_011726Z_bench_9775d40",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 15,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "benchmark scoring thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Benchmark kit tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
