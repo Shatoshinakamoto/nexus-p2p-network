@@ -234,7 +234,7 @@ class BuildPaths(Case):
         with mock.patch.dict(os.environ, {"RUSTFLAGS": "-C target-cpu=native", "CARGO_HOME": "/opt/c"}):
             env = K.engine_env(Path("/home/a b/nexus-engine"))
         flags = env["CARGO_ENCODED_RUSTFLAGS"].split("\x1f")
-        self.assertIn("--remap-path-prefix=/home/a b/nexus-database=nexus-database", flags)
+        self.assertIn(f"--remap-path-prefix={Path('/home/a b/nexus-database')}=nexus-database", flags)
         self.assertEqual(flags[-1], f"--remap-path-prefix={Path('/opt/c')}=cargo")
         self.assertTrue(all(f.startswith("--remap-path-prefix=") for f in flags))
         self.assertEqual(env["CARGO_TARGET_DIR"], str(Path("/home/a b/nexus-engine/target")))

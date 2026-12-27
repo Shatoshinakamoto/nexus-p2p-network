@@ -17,7 +17,6 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -121,22 +120,10 @@ func lease(disk, ram int64) map[string]any {
 		"needs": map[string]any{"disk_mb": disk, "ram_mb": ram, "modality": "text"}}
 }
 
-func script(t *testing.T, body string) string {
-	t.Helper()
-	if runtime.GOOS == "windows" {
-		t.Skip("shell runner scripts are POSIX-only")
-	}
-	p := filepath.Join(t.TempDir(), "runner.sh")
-	if err := os.WriteFile(p, []byte("#!/bin/sh\nset -eu\n"+body+"\n"), 0o700); err != nil {
-		t.Fatal(err)
-	}
-	return p
-}
-
-func newCfg(t *testing.T, gw string, runner string) (*Config, string) {
+func newCfg(t *testing.T, gw string, runner []string) (*Config, string) {
 	scratch := t.TempDir()
 	c := &Config{Gateway: gw, APIKey: "sk-provider-secret", ScratchRoot: scratch, FloorMB: 1000, RAMMB: 8000,
-		Modalities: []string{"text"}, Runner: []string{"/bin/sh", runner}, RunTimeout: time.Minute,
+		Modalities: []string{"text"}, Runner: runner, RunTimeout: time.Minute,
 		Heartbeat: time.Second, Upload: true,
 		FreeDisk: func(string) int64 { return 50_000 * mib }}
 	if err := c.Check(); err != nil {
@@ -161,13 +148,7 @@ func TestRunOnceSubmitsAndKeepsNothing(t *testing.T) {
 	srv := httptest.NewServer(f)
 	defer srv.Close()
 	// The runner sees its job in the environment, must not see the provider's key, and writes result.json.
-	r := script(t, `test -z "${P2P_BENCH_KEY:-}"
-env | grep -q sk-provider-secret && exit 9
-test "$NEXUS_BENCH_SUITE" = gsm8k
-test "$(pwd)" = "$NEXUS_BENCH_WORKSPACE"
-for d in "$HOME" "$TMPDIR" "$TEMP" "$TMP" "$USERPROFILE" "$APPDATA" "$LOCALAPPDATA"; do test "$d" = "$NEXUS_BENCH_WORKSPACE"; done
-printf '{"suite":"%s","cid":"%s"}' "$NEXUS_BENCH_SUITE" "$NEXUS_BENCH_MODEL_CID" > result.json
-dd if=/dev/zero of=model.gguf bs=1024 count=64 2>/dev/null`)
+	r := standin(t, "environment")
 	c, scratch := newCfg(t, srv.URL, r)
 	t.Setenv("P2P_BENCH_KEY", "sk-provider-secret")
 	out := c.RunOnce(context.Background())
@@ -192,7 +173,7 @@ func TestRefusalsSayWhatIsWrong(t *testing.T) {
 	code := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(code) }))
 	defer srv.Close()
-	c, _ := newCfg(t, srv.URL, "/bin/true")
+	c, _ := newCfg(t, srv.URL, standin(t, "nothing"))
 	_, key, _ := ed25519.GenerateKey(nil)
 	for _, k := range []ed25519.PrivateKey{nil, key} {
 		c.AdvertKey = k
@@ -210,7 +191,7 @@ func TestShardThatDoesNotFitIsReleasedBeforeRunning(t *testing.T) {
 	srv := httptest.NewServer(f)
 	defer srv.Close()
 	marker := filepath.Join(t.TempDir(), "ran")
-	c, scratch := newCfg(t, srv.URL, script(t, "touch "+marker))
+	c, scratch := newCfg(t, srv.URL, standin(t, "touch", marker))
 	out := c.RunOnce(context.Background())
 	if out.Err == nil || f.released != 1 {
 		t.Fatalf("outcome %+v released %d", out, f.released)
@@ -224,7 +205,7 @@ func TestRunnerFailureAndLostLeaseKeepNothing(t *testing.T) {
 	f := &fakeGW{lease: lease(1, 1)}
 	srv := httptest.NewServer(f)
 	defer srv.Close()
-	c, scratch := newCfg(t, srv.URL, script(t, "echo partial > partial.txt; exit 3"))
+	c, scratch := newCfg(t, srv.URL, standin(t, "fail", "3"))
 	if out := c.RunOnce(context.Background()); out.Err == nil || f.released != 1 || len(leftovers(t, scratch)) != 0 {
 		t.Fatalf("failure: %+v released %d left %v", out, f.released, leftovers(t, scratch))
 	}
@@ -232,7 +213,7 @@ func TestRunnerFailureAndLostLeaseKeepNothing(t *testing.T) {
 	f2 := &fakeGW{lease: lease(1, 1), lostAfter: 2}
 	srv2 := httptest.NewServer(f2)
 	defer srv2.Close()
-	c2, scratch2 := newCfg(t, srv2.URL, script(t, "sleep 30; echo '{}' > result.json"))
+	c2, scratch2 := newCfg(t, srv2.URL, standin(t, "slow"))
 	start := time.Now()
 	out := c2.RunOnce(context.Background())
 	if out.Err == nil || out.Submitted || f2.submitted != nil || time.Since(start) > 15*time.Second {
@@ -262,7 +243,7 @@ func TestSubmitTriesAgainAndGivesTheShardBack(t *testing.T) {
 			f := &fakeGW{lease: lease(1, 1), answers: c.answers}
 			srv := httptest.NewServer(f)
 			defer srv.Close()
-			cfg, scratch := newCfg(t, srv.URL, script(t, "echo '{}' > result.json"))
+			cfg, scratch := newCfg(t, srv.URL, standin(t, "result"))
 			cfg.submitPause = time.Millisecond
 			out := cfg.RunOnce(context.Background())
 			if out.Submitted != c.ok || (out.Err == nil) != c.ok || (f.submitted != nil) != c.ok {
@@ -280,7 +261,7 @@ func TestSubmitTriesAgainAndGivesTheShardBack(t *testing.T) {
 	f := &fakeGW{lease: lease(1, 1), answers: []int{503}}
 	srv := httptest.NewServer(f)
 	defer srv.Close()
-	cfg, _ := newCfg(t, srv.URL, script(t, "echo '{}' > result.json"))
+	cfg, _ := newCfg(t, srv.URL, standin(t, "result"))
 	cfg.submitPause = time.Hour
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
@@ -292,12 +273,16 @@ func TestSubmitTriesAgainAndGivesTheShardBack(t *testing.T) {
 func TestResultLinkAndHostileLeaseRefused(t *testing.T) {
 	secret := filepath.Join(t.TempDir(), "secret.json")
 	os.WriteFile(secret, []byte(`{"key":"x"}`), 0o600)
-	f := &fakeGW{lease: lease(1, 1)}
-	srv := httptest.NewServer(f)
-	defer srv.Close()
-	c, _ := newCfg(t, srv.URL, script(t, "ln -s "+secret+" result.json"))
-	if out := c.RunOnce(context.Background()); out.Err == nil || f.submitted != nil {
-		t.Fatalf("a linked result.json was submitted: %+v", out) // CWE-59
+	if err := os.Symlink(secret, filepath.Join(t.TempDir(), "probe")); err != nil {
+		t.Log("this system lets us make no links here, so the linked result.json case did not run:", err)
+	} else {
+		f := &fakeGW{lease: lease(1, 1)}
+		srv := httptest.NewServer(f)
+		defer srv.Close()
+		c, _ := newCfg(t, srv.URL, standin(t, "link", secret))
+		if out := c.RunOnce(context.Background()); out.Err == nil || f.submitted != nil {
+			t.Fatalf("a linked result.json was submitted: %+v", out) // CWE-59
+		}
 	}
 	for name, mod := range map[string]func(map[string]any){
 		"traversal job": func(l map[string]any) { l["job"] = "../../etc" },
@@ -312,7 +297,7 @@ func TestResultLinkAndHostileLeaseRefused(t *testing.T) {
 		mod(l)
 		f := &fakeGW{lease: l}
 		srv := httptest.NewServer(f)
-		c, scratch := newCfg(t, srv.URL, script(t, "echo '{}' > result.json"))
+		c, scratch := newCfg(t, srv.URL, standin(t, "result"))
 		if out := c.RunOnce(context.Background()); out.Err == nil || out.Submitted || len(leftovers(t, scratch)) != 0 {
 			t.Fatalf("%s accepted: %+v", name, out)
 		}
@@ -373,9 +358,7 @@ func TestVerifyLeaseRunsItemSliceAndUploads(t *testing.T) {
 	f := &fakeGW{lease: l}
 	srv := httptest.NewServer(f)
 	defer srv.Close()
-	c, _ := newCfg(t, srv.URL, script(t, `test "$NEXUS_BENCH_SHARD" = 1
-test "$NEXUS_BENCH_SHARDS" = 3
-echo '{}' > result.json`))
+	c, _ := newCfg(t, srv.URL, standin(t, "shard", "1", "3"))
 	c.Upload = false
 	if out := c.RunOnce(context.Background()); !out.Submitted || out.Err != nil {
 		t.Fatalf("outcome: %+v", out)
@@ -395,7 +378,7 @@ func TestNoRedirectIsFollowed(t *testing.T) {
 	defer other.Close()
 	srv := httptest.NewServer(http.RedirectHandler(other.URL+"/v1/bench/claim", http.StatusTemporaryRedirect))
 	defer srv.Close()
-	c, _ := newCfg(t, srv.URL, "/nowhere")
+	c, _ := newCfg(t, srv.URL, standin(t, "nothing"))
 	if out := c.RunOnce(context.Background()); out.Err == nil || out.Idle || second != 0 {
 		t.Fatalf("%+v, %d request(s) went to the other address", out, second)
 	}

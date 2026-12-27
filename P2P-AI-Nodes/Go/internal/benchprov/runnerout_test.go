@@ -17,10 +17,7 @@ import (
 func TestRunnerOutputOnlyWhenAskedFor(t *testing.T) {
 	for _, show := range []bool{false, true} {
 		srv := httptest.NewServer(&fakeGW{lease: lease(1, 1)})
-		c, scratch := newCfg(t, srv.URL, script(t, `echo 'question 1'
-printf 'red \033[31mtext\r2026/12/26 bench: a made-up line\007\n' >&2
-printf 'bad \377 byte, and no line break at the end'
-exit 7`))
+		c, scratch := newCfg(t, srv.URL, standin(t, "noisy"))
 		var log []string
 		c.Log = func(f string, a ...any) { log = append(log, fmt.Sprintf(f, a...)) }
 		c.RunnerOutput = show

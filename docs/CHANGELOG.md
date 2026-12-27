@@ -1,3 +1,14 @@
+## 2026-12-27 - Benchmark provider tests on Windows
+
+### Fixed
+- Three provider and kit tests failed on Windows through faults of the tests (a runner path that is not absolute there, a
+  path written with the wrong slashes).
+
+### Changed
+- The stand-in runner of the provider tests is the test program itself instead of a shell script, so taking, running and
+  sending a shard, a failing runner, a lost lease and "keeps nothing" are no longer skipped on Windows. Tests only; no
+  program changes.
+
 ## 2026-12-26 - One benchmark queue across a federation (NBS-27)
 
 ### Added
