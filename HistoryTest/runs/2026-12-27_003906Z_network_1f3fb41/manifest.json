@@ -1,0 +1,78 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "9f6c145f1cba159bbaa85359e92f00f61dbbd81c11ee8977d177ca11deb3fdfc",
+   "size": 1961
+  },
+  "command.txt": {
+   "sha256": "b26dc845296c68a6975a686bdabcfb259b4364666cf6ec27da94348de6a5ae71",
+   "size": 70
+  },
+  "environment.md": {
+   "sha256": "77cd36772afe9602b39fc4223395b3de05b600362b0faf3a914a631358f88096",
+   "size": 126
+  },
+  "logs/net-core.log": {
+   "sha256": "d0a8d1f572a0f60d70c0a1dab6bf832b82c0b6568fdccf7ea65ea51c37ed380a",
+   "size": 24108
+  },
+  "logs/net-gw.log": {
+   "sha256": "cf21e8248475164fb2be93084b0558ff2e56bfde56ee5c9dae693ffdfdf24280",
+   "size": 4744895
+  },
+  "logs/net-tauri.log": {
+   "sha256": "925cfa4fd650de880dec4eb557459e0175bb507a6d1e37e7aef41a80428e7d9e",
+   "size": 17887
+  },
+  "logs/net-testall.log": {
+   "sha256": "4e0b152f227635e4b9f142acc1b8d5e3b0f94476af70009a21a1c011cd66495f",
+   "size": 304718
+  },
+  "results/summary.txt": {
+   "sha256": "c7c3401729f3a45a09fce1dba5d903ee3077e1440b07edc85cc16147d5f926c9",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "063ec9dae6293ff3e3b5f354ed9e4fc53a26be79776a48791f8942acadcc4117",
+  "run_id": "2026-12-26_230539Z_ci-replay_d5436a7"
+ },
+ "run": {
+  "area": "network",
+  "branch_or_pr": "826",
+  "collected_utc": "2026-12-27T00:39:09Z",
+  "commit": "1f3fb41e06f4c4916fef896754cfe492811e617b",
+  "count_unit": "",
+  "date_utc": "2026-12-27T00:39:06Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_003906Z_network_1f3fb41",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1065,
+  "record": "imported",
+  "redactions": {
+   "logs/net-gw.log": {
+    "keylike": 3,
+    "secret": 40
+   },
+   "logs/net-testall.log": {
+    "keylike": 3
+   }
+  },
+  "requested_by": "Finish the spreadsheet feature rows",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PR 826 on main with 819: full test script, Go race tests, scans, desktop",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}
