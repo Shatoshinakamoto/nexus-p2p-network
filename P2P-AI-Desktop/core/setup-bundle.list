@@ -134,6 +134,7 @@
 644 P2P-AI-Gateways/Go/internal/federation/accounts.go
 644 P2P-AI-Gateways/Go/internal/federation/accounts_test.go
 644 P2P-AI-Gateways/Go/internal/federation/boards.go
+644 P2P-AI-Gateways/Go/internal/federation/boards_seal_test.go
 644 P2P-AI-Gateways/Go/internal/federation/boards_test.go
 644 P2P-AI-Gateways/Go/internal/federation/clusters.go
 644 P2P-AI-Gateways/Go/internal/federation/clusters_test.go
@@ -1023,6 +1024,8 @@
 644 P2P-AI-Gateways/Go/internal/master/grants_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/master/grants_state.go
 644 P2P-AI-Gateways/Go/internal/master/grants_state_test.go
+644 P2P-AI-Gateways/Go/internal/master/grants_verify.go
+644 P2P-AI-Gateways/Go/internal/master/grants_verify_test.go
 644 P2P-AI-Gateways/Go/internal/master/origin.go
 644 P2P-AI-Gateways/Go/internal/master/origin_test.go
 644 P2P-AI-Gateways/Go/internal/master/owner.go
