@@ -36,6 +36,9 @@ func (g *Gateway) routeAPI(w http.ResponseWriter, r *http.Request, ip string) (*
 	if e, handled := g.routeModels(w, r, ip); handled {
 		return e, true
 	}
+	if e, handled := g.routeSelection(w, r, ip); handled { // GET /v1/tiers, /v1/combos (client_selection.go)
+		return e, true
+	}
 	if e, handled := g.routeDialects(w, r, ip); handled { // Anthropic Messages, OpenAI Responses (api_dialects.go)
 		return e, true
 	}
@@ -63,6 +66,9 @@ func (g *Gateway) routeAPI(w http.ResponseWriter, r *http.Request, ip string) (*
 		}
 		if le := g.applyRequestLicence(r, k, b, p2pPol, c); le != nil {
 			return le, true
+		}
+		if e := g.resolveAuto(r, k, c); e != nil { // model "auto" (client_selection.go)
+			return e, true
 		}
 		return g.infer(w, r, k, c), true
 	case m == "POST" && (p == "/v1/embeddings" || p == "/api/embed" || p == "/api/embeddings"):

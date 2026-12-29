@@ -40,7 +40,7 @@ export class ConfigError extends Error {}
 export function defaults(): Config {
   return {
     node_name: "", gateway_url: "", gateway_id: "", gateway_public_key_hex: "", identity_key_file: "node.key", enroll_token_file: "", platform_file: "", sandbox_socket: "",
-    ollama_url: "http://127.0.0.1:11434", ollama_allow_remote: false, mode: "PUBLIC", max_loaded_models: 2, allowed_models: [], allow_pull: false, max_model_disk_gb: 0, auto_load: false, serve_public_network: false, serve_master: true,
+    ollama_url: "http://127.0.0.1:11434", ollama_allow_remote: false, mode: "PUBLIC", max_loaded_models: 2, allowed_models: [], allow_pull: false, max_model_disk_gb: 0, auto_load: false, serve_public_network: false, serve_master: false,
     discovery: "off", discovery_directories: [], discovery_denylist: [], discovery_allow_regions: [], discovery_require_terms: false, discovery_probes: 5,
     max_context_tokens: 8192, max_gpu_util_pct: 95, max_cpu_util_pct: 95, max_temp_c: 85, max_ram_util_pct: 95, heartbeat_interval_s: 5,
     rate_limit_per_min: 60, max_concurrent_jobs: 2, compress_min_bytes: 1024, compress_results: true,
@@ -93,6 +93,17 @@ export function parse(text: string): Config {
   // refuses gateway overcommit (NODE-SPEC section 4; CWE-1287, CWE-770). 100 turns the check off on purpose.
   if (typeof cfg.max_ram_util_pct !== "number" || !Number.isFinite(cfg.max_ram_util_pct) || cfg.max_ram_util_pct < 1 || cfg.max_ram_util_pct > 100)
     throw new ConfigError("max_ram_util_pct must be a number from 1 to 100");
+  // SECURITY: numbers only and never negative. A value no reading reaches (above 100 %, above 110 degrees C) used to
+  // switch the check off without a word (CWE-1284, CWE-770); it becomes the bound and is reported, so a node with such a
+  // file still starts after an update. 100 % stays the way to switch a check off.
+  for (const [k, top] of [["max_cpu_util_pct", 100], ["max_gpu_util_pct", 100], ["max_temp_c", 110]] as const) {
+    const val: unknown = cfg[k];
+    if (typeof val !== "number" || !Number.isFinite(val) || val < 0) throw new ConfigError(`${k} must be a number from 0 to ${top}`);
+    if (val > top) {
+      console.error(`config: ${k} is above ${top}, which no reading reaches; using ${top}. Please correct the config file.`);
+      cfg[k] = top;
+    }
+  }
   // SECURITY: the model disk quota bounds what a gateway can make the node download (NODE-SPEC section 4.1; CWE-400,
   // CWE-770). A number only: a string, boolean or null must not silently change it. 0 = no quota, so pulls are refused
   // (deny by default).

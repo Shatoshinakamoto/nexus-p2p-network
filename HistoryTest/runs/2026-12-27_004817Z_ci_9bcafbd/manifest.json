@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "477ac29cc55fdedb58299fe72a016557a78372fcc71fb9891b4f94bbcd49201f",
+   "size": 1377
+  },
+  "artifacts/replay.sh": {
+   "sha256": "993f72fe18d712276303388db1bca182910b02ae7d463b290bbc6a047e3577b9",
+   "size": 6580
+  },
+  "command.txt": {
+   "sha256": "d6a36780b17c1a101b7a2c814a6d9c0080b93beee32711584b820a7db65bfcb4",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "545865e0e73a19b761fd2ed53ded97a34bdb844912aac34729a17c630414ec4d",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "52da28d648fb7aaa4c2ca2b436680686f445743a094158806eeebbd8c1d8a3a2",
+   "size": 9072
+  },
+  "results/summary.txt": {
+   "sha256": "03e88a38cd2ca8450842b49572eaed1812f24959f9362e5593e2d38a6424efdd",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c033ff50ab59788d7583f7a3aef7524897514d446c4c955fefc0b7dd7563e1d7",
+  "run_id": "2026-12-27_003906Z_network_1f3fb41"
+ },
+ "run": {
+  "area": "ci",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9bcafbd1feab070d08bdc6385d34ed9b9b72bfc5",
+  "count_unit": "packages",
+  "date_utc": "2026-12-27T00:48:17Z",
+  "dirty": false,
+  "duration_s": 1435.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_004817Z_ci_9bcafbd",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 77,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Workflow replay: teleport batch on main after 826",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

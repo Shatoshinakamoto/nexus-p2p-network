@@ -1,23 +1,11 @@
 ---
-title: SyncFabric Lease Renewal & Orphan Sweep
-description: Reclaims stale worker leases automatically when heartbeats expire.
-group: Isolation & Scheduling
-order: 130
+title: Slots that free themselves when a gateway crashes
+description: Each running request of an API key holds a lease. A lease is a note in Redis, a small shared database, with an end time. A working gateway keeps moving the end time forward. When a gateway crashes, its leases run out and the slots come back without anyone doing anything.
+group: Several gateways and hubs
+order: 506
 scene: p2p-syncfabric-lease-ttl
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# SyncFabric Lease Renewal & Orphan Sweep
+# Slots that free themselves when a gateway crashes
 
-```lab p2p-syncfabric-lease-ttl
+```gen lab-spec p2p-syncfabric-lease-ttl
 ```
-
-:::plain In plain English
-Reclaims stale worker leases automatically when heartbeats expire.
-:::
-
-:::math Core equations & invariants
-```text
-reclaim iff now - last_hb > ttl_ms
-```
-:::

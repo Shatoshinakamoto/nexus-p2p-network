@@ -1,8 +1,8 @@
 ---
 title: A block store that checks every block
 description: A shared file is cut into blocks. Each block is named by the SHA-256 (a fingerprint) of its own content, and list blocks tie them together under one root. A copied block is stored only if its content matches its name. A block that is already there is not written again.
-group: Isolation & Scheduling
-order: 133
+group: One model on several computers
+order: 208
 scene: p2p-artifact-merkle-store
 ---
 # A block store that checks every block

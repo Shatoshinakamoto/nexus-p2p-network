@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "216dab99602c35e56c774f89bea9b3945647947f4f315b7058e89bd5d47eeef2",
+   "size": 1554
+  },
+  "command.txt": {
+   "sha256": "f7ac274d3e012220b39dc5523d282da10fbc26aef87be6ddba52d454f42e816c",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "13bdf5b413b83438d5a69cf19c07567b8da389c0df8fc81e40b48b5badbc9d3a",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "25273f926c1a6df5fed3d2b7eaf8379ebf32cef6f17051dba1ab4d10576086c6",
+   "size": 30505
+  },
+  "results/summary.txt": {
+   "sha256": "11dd9ee7f1d01133527e615d3ba60d2c95d95e441a7cb1b15e2d07c8c3a49ef5",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "85a0cf6fbf132fbe625d3def381db995c166d1f6db9d65cca6d4b987f908917d",
+  "run_id": "2026-12-26_155349Z_go_53d5fe2"
+ },
+ "run": {
+  "area": "web",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "53d5fe2c4b9feb040e8dd894a19a1a50aa45e0ea",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T15:54:03Z",
+  "dirty": false,
+  "duration_s": 42.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_155403Z_web_53d5fe2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 77,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Web app and desktop view: lint, types, tests, production build",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

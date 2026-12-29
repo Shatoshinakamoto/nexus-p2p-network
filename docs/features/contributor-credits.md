@@ -57,6 +57,11 @@ sequenceDiagram
 * **Which nodes.** Any approved node with a contributor earns, whatever its trust level. Only public-level nodes have
   reputation records and checks, so only their credits can be voided by a strike. A trusted node is trusted by the
   admin who set its level.
+* **Exact amounts (OMS-N1).** Credits are whole tokens. A node's JSON count is read once, checked and cut to a whole
+  number (`countOf`); after that no floating-point number takes part. The bonus percent is read as the decimal you typed.
+  Tokens lost to rounding in a split go to the largest remainders, so the grants always add up to the pool. Tests:
+  `exact_money_test.go` (20,000 random splits, a million ledger movements, and a check that no float enters the money
+  files). Before 2026-12-26 a split could pay out a few tokens less than its pool.
 * **Solved-run bonus (P11-8, opt-in, `GATEWAY_CREDITS_SOLVED_BONUS_PCT`, default 0 = off, 0..50).** Plain credits
   pay only for model tokens, so a tools-only node (sandbox, tests, files) earns nothing. With the bonus on, an agent
   run that ends `completed` with its **last** `run_tests` / `test_matrix` result passing adds a pool of that percent
@@ -83,6 +88,12 @@ sequenceDiagram
   whose benchmark shard the gateway confirmed (another provider's re-run or a reference record agreed) earns that many
   tokens of pending credit, under the pseudo node `bench:<key id>`; a benchmark strike voids it. Shown as `bench` in
   `/v1/usage`. See [benchmark-queue.md](benchmark-queue.md#credits-for-checked-work-nbs-18-follow-up).
+
+* **Training credits (LTS-6, with `GATEWAY_TRAIN_BOARD=on`).** A LoRA job on the [training board](training-board.md#credits)
+  may name the most credits it spends; they are taken from the balance of the key that posts it. When the adapter is accepted
+  the provider's price becomes pending credit of the provider's key, under the pseudo node `train:<first 48 characters of its
+  signing key>`, and the rest goes back. Credits are only moved, never made. Shown as `train` in `/v1/usage`. The board writes
+  the ledger file at once after each booking, so a crash cannot bring back credits that it holds.
 
 ## 3. How it is secure
 
@@ -124,7 +135,7 @@ export GATEWAY_CONTRIBUTOR_TERMS_VERSION=2026-11 # optional
 
 | Setting | Type | Default | Allowed | Effect and security |
 |---|---|---|---|---|
-| `GATEWAY_CREDITS` | bool | `false` | true words | Turns the ledger and credits on. Needs reputation and approval; refused with Redis. |
+| `GATEWAY_CREDITS` | bool | `false` | true words | Turns the ledger and credits on. Needs reputation and approval. With `GATEWAY_REDIS_URL` the ledger is shared in Redis. |
 | `GATEWAY_CREDITS_HOLD_DAYS` | number | `7` | 0.01 to 90 | How long served tokens wait before they can be spent. Longer gives checks more time to catch a bad node. |
 | `GATEWAY_CREDITS_FILE` | path | empty (memory only) | a writable path | Owner-only ledger file, saved by the maintenance loop. Needs `GATEWAY_CREDITS`. Not with `GATEWAY_REDIS_URL`. |
 | `GATEWAY_CREDITS_NEXUS_SAVED` | bool | `false` | `1`, `true`, `yes`, `on` (any case); anything else is off | Also credit prompt tokens a NEXUS node saved by packing, within the bounds in section 2. Needs `GATEWAY_CREDITS`. Secure value: `false` unless you want to reward packing; the bounds keep the per-request ceiling unchanged either way. |
@@ -136,8 +147,8 @@ Approval body fields (admin only): `contributor_key` (optional, id of an existin
 ### Ledger file (`GATEWAY_CREDITS_FILE`)
 
 JSON, version 1: `{"version": 1, "records": {"<key id>": {"months": {...}, "pending": [{"node", "tokens", "at"}],
-"balance", "earned", "spent", "voided", "bonus", "nexus_saved", "bench", "charged": {...}}}}` (`bonus` and `nexus_saved` are
-left out while 0). Written by the gateway only; do not edit it by hand
+"balance", "earned", "spent", "voided", "bonus", "nexus_saved", "bench", "train", "charged": {...}}}}` (`bonus`,
+`nexus_saved`, `bench` and `train` are left out while 0). Written by the gateway only; do not edit it by hand
 (an invalid value stops start-up). Back it up with the approvals file. Who may change it: nobody but the gateway.
 
 ## 5. Dependencies

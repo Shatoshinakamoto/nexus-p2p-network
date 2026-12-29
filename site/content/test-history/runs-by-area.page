@@ -1,13 +1,14 @@
 ---
-title: Runs by Subsystem Area
-description: Complete pass, partial, fail, and invalid verdict breakdown across all P2P-AI subsystem areas archived in HistoryTest/.
+title: Runs by part
+description: How many runs of each part of the project passed, failed, were partial or invalid.
 group: Views
 order: 10
 layout: wide
 ---
-# Runs by Subsystem Area
+# Runs by part
 
-Complete pass, partial, fail, and invalid tally across all **{{history.areas}}** subsystem areas indexed from `HistoryTest/` (`{{history.runs}}` total runs at commit `{{build.commit}}`).
+The {{history.runs}} archived runs cover {{history.areas}} parts of the project. A high number of failed runs is not a bad
+sign by itself: a test that finds a fault is recorded as failed, and the correction gets a new run.
 
 ```gen history-stats
 ```

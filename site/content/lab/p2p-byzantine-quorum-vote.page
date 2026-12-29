@@ -1,23 +1,11 @@
 ---
-title: Byzantine Quorum Consensus (3f + 1)
-description: Tolerates f faulty or malicious nodes when finalizing distributed state.
-group: Networking & Consensus
-order: 117
+title: How many models must agree before an answer is approved
+description: A council sends one question to 2 to 9 seats. Each seat is a model, and seats may share one. The gateway groups the answers that say the same and applies a voting rule. A seat that fails still counts in the total, so silence never helps approval. This is a vote on one answer, not a consensus protocol for shared data.
+group: Asking for an answer
+order: 108
 scene: p2p-byzantine-quorum-vote
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Byzantine Quorum Consensus (3f + 1)
+# How many models must agree before an answer is approved
 
-```lab p2p-byzantine-quorum-vote
+```gen lab-spec p2p-byzantine-quorum-vote
 ```
-
-:::plain In plain English
-Tolerates f faulty or malicious nodes when finalizing distributed state.
-:::
-
-:::math Core equations & invariants
-```text
-quorum >= 2f + 1 out of 3f + 1 nodes
-```
-:::

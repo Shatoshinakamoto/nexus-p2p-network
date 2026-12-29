@@ -193,7 +193,7 @@ None added: Go standard library only (`crypto/aes`, `crypto/cipher`, `crypto/ran
 | Start-up: `a record does not open with GATEWAY_CONNECTOR_KEY_FILE` | Wrong key file; restore the right one, or move the store file away (everyone signs in again) |
 | Run start 409 `connector_not_connected` / `connector_expired` | Connect the connector (again) with `POST /v1/connectors/{id}/connect` |
 | Run start 409 `connector_no_tools` | The operator lists no tools, or the service offers none of them to this sign-in (check scopes and `read_only`) |
-| Run start 502 `connector_unavailable` | The service could not be reached or did not speak MCP Streamable HTTP with a known protocol version |
+| Run start 502 `connector_unavailable` | The service could not be reached or did not speak MCP Streamable HTTP with a known protocol version. The gateway's log has the reason: `connectors: <id> could not be reached: "..."` |
 | Tool result `connector_call_limit` | Raise `max_connector_calls` for the run |
 | Run fails `no_eligible_node` after a connector call | No node at the `connector_trust` level is online; attach a trusted (or, for `own`, private) node, or choose another level |
 | Start-up: `id "settings" is reserved` | Rename the connector; `settings` and `oauth` are route words |

@@ -57,6 +57,7 @@ and stays in shell history (CWE-214).
 | `mission get` / `dossier` | `ID` | The mission record, or the Autopilot completion dossier (JSON; 404 until its checks pass). |
 | `mission events` | `ID [--after N] [--follow] [--follow-max DUR]` (`--follow-max` default 24h) | One event per line (`seq`, UTC time, type, text). `--follow` polls every 2 s until the mission is stopped or completed, Ctrl-C, or `--follow-max`; warns when the gateway says the event chain does not verify. |
 | `mission pause` / `resume` / `stop` | `ID` | Pause, resume or stop the mission; prints the new state. |
+| `train` | `status`, `demand`, `list`, `post`, `get`, `withdraw`, `fetch`, `send`, `push`, `pull`, `provide` | The training board of a gateway: LoRA training on other machines and the shared distillation ledger. All flags: [p2pai-train.md](p2pai-train.md). Added 2026-12-26 (LTS-6). |
 | `version` | | The client version. |
 | `help` | | The usage text. |
 

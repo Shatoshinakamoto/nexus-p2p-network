@@ -1,0 +1,11 @@
+id: 2026-12-26_141315Z_gateway_8c4f450
+verdict: pass
+verdict_reason: Everything that ran passed.
+passed: 2576
+failed: 0
+skipped: 20
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 8c4f450cdfb3dc189e15200618f8435edf63a685
+machine: cloud

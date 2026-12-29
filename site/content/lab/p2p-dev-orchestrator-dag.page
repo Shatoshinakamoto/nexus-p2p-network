@@ -1,8 +1,8 @@
 ---
 title: Places for helper nodes on a Dev-Orchestrator
 description: A Dev-Orchestrator is a gateway that lets computers join without the owner's token. It has a fixed number of places for each model size. A node gets a free place, or waits on a standby list, or is refused. Its model is measured before the place is used.
-group: Isolation & Scheduling
-order: 127
+group: Several gateways and hubs
+order: 508
 scene: p2p-dev-orchestrator-dag
 ---
 # Places for helper nodes on a Dev-Orchestrator

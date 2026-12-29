@@ -1,0 +1,154 @@
+   Compiling p2p-desktop-core v0.1.0 (/home/user/nexus-p2p-network/P2P-AI-Desktop/core)
+    Finished `test` profile [unoptimized] target(s) in 17.34s
+     Running unittests src/lib.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/47067a08fede381f/out/p2p_desktop_core-47067a08fede381f)
+
+running 7 tests
+test files_mcp::tests::a_session_speaks_mcp_and_every_call_is_recorded_without_contents ... ok
+test files_mcp::tests::nothing_is_allowed_without_valid_settings ... ok
+test files_mcp::tests::hidden_names_keys_and_the_tools_own_settings_stay_closed ... ok
+test files_mcp::tests::links_open_nothing_outside_and_pipes_do_not_block ... ok
+test files_mcp::tests::each_rule_allows_what_it_says_and_the_deepest_one_counts ... ok
+test files_mcp::tests::odd_paths_are_refused_and_refusals_do_not_tell_what_exists ... ok
+test files_mcp::tests::writing_replaces_only_when_asked_and_edits_only_one_place ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 145 filtered out; finished in 0.01s
+
+     Running tests/account_live.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/1e5b89247aa3d60c/out/account_live-1e5b89247aa3d60c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/bundle_live.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/7423f617713cc527/out/bundle_live-7423f617713cc527)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/current_setup.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/d3796776541cf297/out/current_setup-d3796776541cf297)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/experimental_live.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/ce9f4abf71fb6cdb/out/experimental_live-ce9f4abf71fb6cdb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/fabric_boards.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/239843bf4794c098/out/fabric_boards-239843bf4794c098)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/federation_live.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/1c578e0ad37517f4/out/federation_live-1c578e0ad37517f4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/file_history_live.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/5029edce9bc6168b/out/file_history_live-5029edce9bc6168b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/gateway_admin.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/96653a4debd06103/out/gateway_admin-96653a4debd06103)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/gateway_keys.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/30be4b894d8391a5/out/gateway_keys-30be4b894d8391a5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/host_check.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/d30481b6008df1ed/out/host_check-d30481b6008df1ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/join_file.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/4c31d35db8770339/out/join_file-4c31d35db8770339)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/join_issue.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/b1176a9887741189/out/join_issue-b1176a9887741189)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/master_list_vectors.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/f4392d5b6070fb96/out/master_list_vectors-f4392d5b6070fb96)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/master_stuns_live.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/cfc62d461b0c01fa/out/master_stuns_live-cfc62d461b0c01fa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/natcheck_live.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/1da5e643b15100f5/out/natcheck_live-1da5e643b15100f5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/network_live.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/1bd396f1e646fbb5/out/network_live-1bd396f1e646fbb5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/ollama.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/2ee656bb8cf7dd35/out/ollama-2ee656bb8cf7dd35)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/options_list.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/41136e215e5d4f77/out/options_list-41136e215e5d4f77)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+     Running tests/pull_live.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/49fac8c2314791ab/out/pull_live-49fac8c2314791ab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/security_live.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/5d25e626ba91590c/out/security_live-5d25e626ba91590c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/slot_board.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/fbd1e0196ab02d5a/out/slot_board-fbd1e0196ab02d5a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/split_info.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/74142a850142dc4e/out/split_info-74142a850142dc4e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/winjobs.rs (/dev/shm/tgt-dc/debug/build/p2p-desktop-core/d58ee8c5263e52d5/out/winjobs-d58ee8c5263e52d5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+exit 0

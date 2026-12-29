@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4e3f50b54503de47c6fcf7ed8abe0d1ee60be287443da1c40ded9ba30cf040db",
+   "size": 2661
+  },
+  "artifacts/ci-failed-tests.txt": {
+   "sha256": "19807087c7242f19b6152eb7452a5780a30edf276b9cbb20f426204879bc0524",
+   "size": 1144
+  },
+  "artifacts/record_wine.sh": {
+   "sha256": "39c7cac98f4f9dabb8be0c71de0362865cf52df6b9a241ef878d6d014bcf1edc",
+   "size": 2326
+  },
+  "command.txt": {
+   "sha256": "924271fb804f8bac2f671ad56449e2da06526c5b76dcb74837b2c57ce78c6759",
+   "size": 94
+  },
+  "environment.md": {
+   "sha256": "3650e208392c08f7b57ed71d04b43d156c7df5b6db4866e8883118ece328d60e",
+   "size": 239
+  },
+  "logs/output.log": {
+   "sha256": "61a5c48eef509d90af6b10a5e69c1fb75f609415d2ab5f49314b9de41721eb1d",
+   "size": 96270
+  },
+  "results/summary.txt": {
+   "sha256": "6c155db026d852634a66731af45f5f2704c639f290a2a1b84a85b9fa39e59ab6",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1b1013a80f1e01cea5f614de3c76ad35a3f6d98cec34efcce04968dc3849bceb",
+  "run_id": "2026-12-22_165630Z_gateway_7666d32"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-windows-gateway-files-1797948600",
+  "collected_utc": "",
+  "commit": "7666d32c71b7921e11aedf46900f6c4366c9cd41",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T16:58:08Z",
+  "dirty": false,
+  "duration_s": 123.4,
+  "exit_code": 1,
+  "failed": 6,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_165808Z_gateway_7666d32",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1774,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "username": 4
+   }
+  },
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 54,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The gateway's Windows build under Wine: the 35 tests that were red on windows-latest",
+  "verdict": "partial",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

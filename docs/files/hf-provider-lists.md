@@ -60,8 +60,8 @@ SHA-1 blob id was left out on purpose: it comes from the same server and SHA-1 i
 
 ## 3. Accepted licences (`data/unx-license-flags.json`)
 
-A byte-identical copy of nexus-engine `registry/unx-license-flags.json` (last changed there in 1410f7e9), SHA-256
-`c9ffbdd4acfa235fc74903999e0372756c575cb61cf29e9147507e72081501a7`; a unit test pins it. Format: JSON,
+A byte-identical copy of nexus-engine `registry/unx-license-flags.json` (last changed there in e78ca219, 2026-12-26), SHA-256
+`fb47b5b2815ae60e905481570f97c14e264246f9e3f0b62804fa01119e885d8e`; a unit test pins it. Format: JSON,
 `licenses[] {id, spdx, flags[]}`. The rule is the existing one of `crates/nexus-share/src/licence.rs` (CSH-22): a listed
 licence is accepted unless it has the flag `unknown` or `no-host`. That refuses today: missing licences, lists of
 licences, `NOASSERTION`, MNPL 0.1, and every id that is not in the file (for example `openrail`).

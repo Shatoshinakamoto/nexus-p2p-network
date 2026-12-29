@@ -1,0 +1,90 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-clients/go/cmd/p2pai	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-clients/go/p2pai	(cached)
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	1.637s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	3.042s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/attach	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/filelock	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/fleet	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	332.127s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/nexusworkflow	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	(cached)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	(cached)
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	23.320s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	1.271s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.222s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.806s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	3.784s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	3.113s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab-artex	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	162.081s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	15.344s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.286s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	(cached)
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	1.176s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	1.357s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/convo	2.054s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/convshare	2.384s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	8.781s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetci	182.210s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetview	10.140s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetway	4.371s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi	20.779s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	26.883s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab/testhelpers	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	2.611s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	85.402s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/ownfile	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	47.979s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	23.650s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport	171.224s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	11.082s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard	(cached)
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/workflowcontract	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	(cached)

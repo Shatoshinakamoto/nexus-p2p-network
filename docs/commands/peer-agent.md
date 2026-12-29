@@ -71,9 +71,8 @@ node scripts\peer-agent.mjs --gateway https://web.example.org
 
 ## Limitations
 
-* The Join page still prints `node cli/peer-agent.mjs ...`, the path from the old folder. The web app's source belongs
-  to the web project and was not changed here, so use `scripts/peer-agent.mjs` instead. That follow-up is tracked in
-  the cleanup pull request.
+* A web app from before 2026-12-26 prints `node cli/peer-agent.mjs ...` on its Join page, the path from the old folder.
+  Use `scripts/peer-agent.mjs` instead.
 * The peer registry is a view for admins. It does not send work to these machines.
 
 ## Troubleshooting

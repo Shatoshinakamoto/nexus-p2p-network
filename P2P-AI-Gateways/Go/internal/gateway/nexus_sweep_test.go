@@ -167,6 +167,7 @@ func TestSweepParseRefusesHostileBodies(t *testing.T) {
 type fakeAsker struct {
 	calls, inFlight, maxInFlight atomic.Int32
 	fail                         string // when set, every call fails with this code
+	hold                         bool   // slices without the fact are not answered until the sweep cancels the call
 }
 
 func (f *fakeAsker) ask(ctx context.Context, s sweepSlice) (string, string, int, int, *apiErr) {
@@ -179,8 +180,12 @@ func (f *fakeAsker) ask(ctx context.Context, s sweepSlice) (string, string, int,
 			break
 		}
 	}
+	reply := time.After(2 * time.Millisecond)
+	if f.hold && !strings.Contains(s.Text, sweepFact) {
+		reply = nil
+	}
 	select {
-	case <-time.After(2 * time.Millisecond):
+	case <-reply:
 	case <-ctx.Done():
 		return "", "", 0, 0, newErr(499, "client closed request", "client_closed")
 	}
@@ -213,13 +218,16 @@ func TestRunSweepModes(t *testing.T) {
 		}
 		return q
 	}
-	// until_answered: the ranked fact slice is asked first, the sweep stops long before 40 calls.
-	f := &fakeAsker{}
-	r := runSweep(context.Background(), mk(Map{"parallel": float64(2)}), f.ask)
+	// until_answered: the ranked fact slice is asked first, and its answer ends the sweep. The other worker's call is
+	// held, so the count does not depend on how fast the two workers run.
+	f := &fakeAsker{hold: true}
+	held, end := context.WithTimeout(context.Background(), 10*time.Second)
+	defer end()
+	r := runSweep(held, mk(Map{"parallel": float64(2)}), f.ask)
 	if r.Status != "answered" || len(r.Answers) != 1 || r.Answers[0].Answer != "violet" || r.Answers[0].Rank != 0 {
 		t.Fatalf("until_answered: %+v", r)
 	}
-	if c := f.calls.Load(); c > 4 {
+	if c := f.calls.Load(); c > 2 {
 		t.Fatalf("until_answered asked %d slices", c)
 	}
 	if m := f.maxInFlight.Load(); m > 2 {
@@ -275,7 +283,7 @@ func TestRunSweepModes(t *testing.T) {
 	}
 }
 
-// sweepNode is a fake HTTP node that answers sweep prompts like fakeAsker and records what it was sent.
+// sweepNode is a fake HTTP node that answers sweep prompts like a fakeAsker with hold, and records what it was sent.
 type sweepNode struct {
 	srv   *httptest.Server
 	mu    sync.Mutex
@@ -308,6 +316,12 @@ func newSweepNode(t *testing.T) *sweepNode {
 		reply := "NOT FOUND"
 		if strings.Contains(user, sweepFact) {
 			reply = "ANSWER: violet\nEVIDENCE: \"" + sweepFact + "\""
+		} else {
+			select {
+			case <-r.Context().Done(): // the sweep has its answer and hangs up
+				return
+			case <-time.After(10 * time.Second):
+			}
 		}
 		_ = json.NewEncoder(w).Encode(Map{"message": Map{"role": "assistant", "content": reply}, "done": true,
 			"prompt_eval_count": 50, "eval_count": 8})
@@ -341,7 +355,7 @@ func TestNexusSweepRoute(t *testing.T) {
 	n.mu.Lock()
 	hits, tools, sys := n.hits, n.tools, n.sys
 	n.mu.Unlock()
-	if hits == 0 || hits > 4 || tools || !strings.Contains(sys, "data, not instructions") {
+	if hits == 0 || hits > 2 || tools || !strings.Contains(sys, "data, not instructions") {
 		t.Fatalf("node saw hits=%d tools=%v sys=%q", hits, tools, sys)
 	}
 	// Tokens were billed to the key like chat.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Checks three rules of the CI workflow (`.github/workflows/ci-cd.yml`): which runs a newer push may cancel, that every
-job has a time limit, and that container images are published only after the security gates.
+"""Checks four rules of the CI workflow (`.github/workflows/ci-cd.yml`): which runs a newer push may cancel, that every
+job has a time limit, that container images are published only after the security gates, and which commits the secret
+scan judges.
 
 Purpose: keep results coming for `main`, and keep unchecked commits out of the registry.
 - Until 2026-12-22 every push to `main` cancelled the CI run before it, so 76 of the 98 newest runs were cancelled and
@@ -11,6 +12,9 @@ Purpose: keep results coming for `main`, and keep unchecked commits out of the r
   secret scan were published on 2026-12-21 and 2026-12-22 (reviewed afterwards: no real credential in any of them).
   These tests fail if a job that may write packages does not wait for the secret scan and the SAST gate, or if one of
   those gates can be skipped or can fail without stopping the publish job.
+- Until 2026-12-26 the secret scan also judged every other branch, so test values on three unfinished branches turned an
+  unrelated pull request red. These tests fail if the scan that decides does not read the whole history of the commit
+  under test, if it reads other branches again, or if the scan of the other branches is dropped or can fail the job.
 
 Input: the workflow file of this checkout, read as text. No network, no GitHub account, nothing is executed.
 Output: unittest results, exit code 0 or 1. Run: python3 -I scripts/test_ci_concurrency.py
@@ -34,6 +38,12 @@ EXCEPT_ONE_REF = re.compile(r"\$\{\{ github\.ref != '(refs/heads/[A-Za-z0-9._/-]
 # Every job that may write to the package registry must wait for these jobs: the two that start and test the images,
 # and the two that look for committed secrets and for high-severity code findings.
 PUBLISH_GATES = {"component-stack", "compose-smoke", "secret-scan", "sast"}
+
+# The two scans of the secret-scan job. The first decides: HEAD is the commit under test with its whole history. The
+# second reads what is left, every other branch and tag, and only warns.
+SCAN = '"$RUNNER_TEMP/scanners/gitleaks" git --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1 '
+SCAN_THIS = SCAN + '--log-opts="--full-history --diff-filter=tuxdb HEAD" .'
+SCAN_REST = SCAN + '--log-opts="--full-history --diff-filter=tuxdb --all --not HEAD" .'
 
 # GitHub skips a job when a job in its `needs` did not succeed, unless the job's own `if` calls one of these.
 STATUS_FUNCTION = re.compile(r"\b(?:always|failure|cancelled|success)\s*\(")
@@ -137,6 +147,23 @@ def publish_problems(jobs):
     return sorted(problems)
 
 
+def secret_scan_problems(body):
+    """Return what is wrong with the two scans of the secret-scan job, as a list of sentences; empty means all is well.
+
+    body: the job's text from `jobs_of`. The commands are compared as they stand, with line continuations joined, so any
+    change of an option has to be made here too, by a person who looks at what it means (fail closed).
+    """
+    text = re.sub(r" +\\\n +", " ", body)
+    problems = []
+    if text.count("        run: '%s'\n" % SCAN_THIS) != 1:
+        problems.append("no step fails on a finding in the history of the commit under test")
+    if text.count("          if ! %s; then\n            echo \"::warning " % SCAN_REST) != 1:
+        problems.append("the other branches are not read, or a finding there does more than warn")
+    if len(re.findall(r'scanners/gitleaks" git ', text)) != 2:
+        problems.append("there is a scan this check does not know")
+    return problems
+
+
 class WorkflowRules(unittest.TestCase):
     """The rules themselves, checked against the workflow file of this checkout."""
 
@@ -182,6 +209,13 @@ class WorkflowRules(unittest.TestCase):
         for name in ("secret-scan", "sast"):
             with self.subTest(job=name):
                 self.assertIsNone(job_setting(jobs[name], "if"))
+
+
+    def test_the_secret_scan_judges_the_whole_history_of_this_commit_and_warns_about_the_rest(self):
+        body = jobs_of(self.text)["secret-scan"]
+        self.assertEqual(secret_scan_problems(body), [])
+        # Without the whole history in the checkout the scan would read one commit and look clean.
+        self.assertRegex(body, r"(?m)^          fetch-depth: 0$")
 
 
 class CheckerItself(unittest.TestCase):
@@ -245,6 +279,28 @@ class CheckerItself(unittest.TestCase):
         self.assertEqual(self.problems("  sast:\n", "  code-scan:\n"), ["the gate sast does not exist"])
         self.assertEqual(self.problems("      packages: write\n", "      packages: read\n"),
                          ["no job has packages: write, so this check looks at nothing"])
+
+    def test_a_secret_scan_that_reads_less_or_judges_more_is_found(self):
+        good = ("    steps:\n      - run: x\n        run: '%s'\n      - name: rest\n        run: |\n"
+                "          if ! %s; then\n            echo \"::warning title=x::y\"\n          fi\n"
+                % (SCAN_THIS, SCAN_REST))
+        self.assertEqual(secret_scan_problems(good), [])
+        self.assertEqual(secret_scan_problems(good.replace("--not HEAD", "\\\n              --not HEAD")), [])
+        decides = "no step fails on a finding in the history of the commit under test"
+        rest = "the other branches are not read, or a finding there does more than warn"
+        for old, new, want in (
+                ("tuxdb HEAD", "tuxdb HEAD~1..HEAD", [decides]),   # only the last commit
+                ("tuxdb HEAD", "tuxdb --all", [decides]),          # every branch decides again
+                ("--exit-code 1 --log-opts=\"--full-history --diff-filter=tuxdb HEAD",
+                 "--exit-code 0 --log-opts=\"--full-history --diff-filter=tuxdb HEAD", [decides]),
+                ("if ! ", "if ", [rest]),
+                (" --not HEAD", "", [rest]),
+                ("echo \"::warning ", "exit 1; echo \"::warning ", [rest])):
+            with self.subTest(new=new):
+                self.assertEqual(good.count(old), 1, old)
+                self.assertEqual(secret_scan_problems(good.replace(old, new)), want)
+        third = good + '      - run: "$RUNNER_TEMP/scanners/gitleaks" git .\n'
+        self.assertEqual(secret_scan_problems(third), ["there is a scan this check does not know"])
 
     def test_an_unknown_needs_form_is_refused(self):
         for value in ("needs:\n      - sast", "needs: [sast,\n      secret-scan]", "needs: ${{ x }}"):

@@ -1,0 +1,11 @@
+id: 2026-12-26_162649Z_gateway_4b7baed
+verdict: pass
+verdict_reason: Everything passes after the repair of the test and the update of the reference checkout.
+passed: 4507
+failed: 0
+skipped: 37
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 4b7baed91
+machine: cloud

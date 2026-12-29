@@ -1,0 +1,14 @@
+gofmt P2P-AI-Gateways/Go ok
+vet and build P2P-AI-Gateways/Go ok
+gofmt P2P-AI-Nodes/Go ok
+vet and build P2P-AI-Nodes/Go ok
+/tmp/net-gw.log: 2184 passed, 0 failed, 20 skipped
+/tmp/net-node.log: 1173 passed, 0 failed, 17 skipped
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/quantity	10.122s
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.151s
+
+OK
+exit 0

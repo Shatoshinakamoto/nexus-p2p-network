@@ -1,0 +1,11 @@
+id: 2026-12-26_162155Z_gateway_dd9ccf1
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 58.7
+commit: dd9ccf15e8b7e99674b4eadd6588a17c2ae5583d
+machine: cloud

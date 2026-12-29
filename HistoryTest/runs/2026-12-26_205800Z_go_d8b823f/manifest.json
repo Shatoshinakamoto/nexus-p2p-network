@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5c6ee741902eb7dd4f5976a69517d4a00d9c3bb2e59102867a8f75d7a2492877",
+   "size": 1598
+  },
+  "command.txt": {
+   "sha256": "9401220e74d17970356ef8cc20148df1bbc92be7d191024822b1d4a4a7f829d4",
+   "size": 42
+  },
+  "environment.md": {
+   "sha256": "3b4f9f6365499dd0dd519b7fc6eda8861678a26d99b36b257a9cb3606b824417",
+   "size": 99
+  },
+  "logs/p2pai-win.txt": {
+   "sha256": "3e29edc50557864ad9bdb83efa63ada39ee40c1a6eccdcc31b31ef2ac958d936",
+   "size": 340
+  },
+  "results/summary.txt": {
+   "sha256": "b25e4c164f330160178a42125ba446b5f7c9af322ecc252cfb5c7ecb01b57620",
+   "size": 255
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b879bb6caa6b03fabb7fd61b613e971f4cdc5e42aed8a4e502d986a8d1fea93d",
+  "run_id": "2026-12-26_205649Z_go_1f3be89"
+ },
+ "run": {
+  "area": "go",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T21:00:55Z",
+  "commit": "d8b823f98abbefe332bd3f304ef9174a60ac9792",
+  "count_unit": "",
+  "date_utc": "2026-12-26T20:58:00Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_205800Z_go_d8b823f",
+  "kind": "unit",
+  "machine": "pc",
+  "passed": 80,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The state file of p2pai train on Windows",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

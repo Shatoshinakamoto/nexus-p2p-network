@@ -14,12 +14,14 @@
  *                          private network address or credential-shaped string
  *                          appears in any published file
  *            4. structure  every page has a title, one main heading and a language
- *            5. headers    vercel.json still restricts connections to loopback
+ *            5. headers    vercel.json lets pages connect to this site only, and every redirect leads to a page
  *            6. ecosystem  links to the other NEXUS sites follow tools/ecosystem.json
  *            7. labs       every Visual Lab spec is sound, its generated scene and page
  *                          files are current, and the source it cites exists
  *            8. diagrams   every diagram was drawn at build time; one that failed
  *                          would be shown to readers as its raw source text
+ *            9. pages      the hand-written pages name only commands, options, routes, scripts and
+ *                          environment variables that exist (tools/lib/page-checks.mjs)
  *
  * Usage:   node check.mjs [--links-only] [--json]
  * Exit codes: 0 no problem found; 1 at least one problem (each is printed with
@@ -44,6 +46,7 @@ import { checkEcosystem } from './ecosystem.mjs';
 import { checkLabs, loadSpecs } from './labs.mjs';
 import { syncLabPages } from './lab-pages.mjs';
 import { validateSpec } from '../assets/lab/studio-model.js';
+import { checkPages } from './lib/page-checks.mjs';
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
@@ -151,7 +154,7 @@ const SCRUB = [
   { name: 'Windows user folder', re: /[A-Z]:\\Users\\[A-Za-z0-9._-]+/g, allow: [/\\Users\\(me|you|user|alice|bob|name|USERNAME|<[^>]*>|%USERNAME%|Public)$/i] },
   { name: 'home folder with a user name', re: /\/(?:home|Users)\/[A-Za-z][A-Za-z0-9._-]+/g, allow: [/\/(home|Users)\/(user|me|you|alice|bob|name|nexus|runner|username|USER|linuxbrew|vscode|node|ubuntu)$/] },
   { name: 'private network address', re: /\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/g,
-    allow: [/^10\.20\.0\.1[25]$/ /* example addresses in a design note */, /^192\.168\.[01]\.\d+$/ /* textbook examples */, /^10\.0\.0\.\d+$/ /* textbook examples */] },
+    allow: [/^10\.20\.0\.1[25]$/ /* example addresses in a design note */, /^192\.168\.[01]\.\d+$/ /* textbook examples */, /^10\.0\.0\.\d+$/ /* textbook examples */, /^172\.16\.0\.0$/ /* name of the reserved range in a rule (RFC 1918) */] },
   { name: 'private key block', re: /-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----/g, allow: [] },
   { name: 'GitHub token', re: /\bgh[pousr]_[A-Za-z0-9]{30,}\b/g, allow: [] },
   { name: 'AWS access key id', re: /\bAKIA[0-9A-Z]{16}\b/g, allow: [] },
@@ -191,10 +194,23 @@ else {
   // SECURITY: these assertions keep a later edit from quietly loosening the policy.
   if (dir('script-src').join(' ') !== "'self'") add('headers', 'vercel.json', `script-src must be 'self' only, found: ${dir('script-src').join(' ')}`);
   if (dir('style-src').join(' ') !== "'self'") add('headers', 'vercel.json', `style-src must be 'self' only, found: ${dir('style-src').join(' ')}`);
-  for (const src of dir('connect-src')) {
-    if (src !== "'self'" && !/^http:\/\/(127\.0\.0\.1|localhost):\*$/.test(src)) add('headers', 'vercel.json', `connect-src allows a non-loopback target: ${src}`);
-  }
+  // No page talks to another address. The servers of this repository send no cross-origin permission, so the loopback
+  // entries that an older version had could not make a page work.
+  if (dir('connect-src').join(' ') !== "'self'") add('headers', 'vercel.json', `connect-src must be 'self' only, found: ${dir('connect-src').join(' ')}`);
   if (!dir('frame-ancestors').includes("'none'")) add('headers', 'vercel.json', "frame-ancestors must be 'none' for pages");
+}
+// SECURITY: a rule for a sub-folder may only be stricter: today the diagram files are the one place with a rule of their
+// own, and it allows no script and no connection at all (CWE-693, CWE-1021).
+for (const h of (vercel.headers || []).filter((x) => x !== base)) {
+  const own = (h.headers.find((x) => x.key === 'Content-Security-Policy') || {}).value;
+  if (own && !own.startsWith("default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")) add('headers', 'vercel.json', `${h.source} loosens the Content-Security-Policy`);
+  if (h.headers.some((x) => x.key === 'X-Frame-Options' && x.value !== 'DENY')) add('headers', 'vercel.json', `${h.source} allows framing`);
+}
+// A redirect to a page of this site has to lead somewhere.
+for (const r of vercel.redirects || []) {
+  const to = r.destination;
+  if (!to.startsWith('/') || /[$:]/.test(to)) continue;
+  if (!existsSync(join(SITE, to.endsWith('/') ? `${to}index.html` : to))) add('links', 'vercel.json', `redirect to a page that does not exist: ${to}`);
 }
 
 /* ---------------------------------------------------------------- 6. links to the other NEXUS sites */
@@ -212,11 +228,11 @@ if (!args.has('--links-only')) {
 // Every Visual Lab that has a spec is checked: its shape, its worked examples, that every slider and
 // case changes the result, its generated scene files, and that every source file and name it cites exists
 // in this repository (see labs.mjs). Its page file must match the spec byte for byte (see lab-pages.mjs).
-// LAB_STRICT also refuses a lab that still uses one of the two old generic engines, whose numbers were
-// not taken from any code. It stays off until every such lab is converted or removed.
+// LAB_STRICT also refuses a lab that has no spec. Until 2026-12-26 such labs were drawn by two generic engines, whose
+// numbers were not taken from any code.
 // SECURITY: a lab that cites code which does not exist, or whose model breaks, fails the check (SSDF PW.7).
 if (!args.has('--links-only')) {
-  const LAB_STRICT = false;
+  const LAB_STRICT = true;
   const labs = await checkLabs({ siteDir: SITE, repoDir: resolve(SITE, '..'), strict: LAB_STRICT });
   for (const p of labs.problems) add('labs', `assets/lab/specs/${p.lab}.js`, p.message);
   const entries = await loadSpecs(SITE);
@@ -241,6 +257,10 @@ if (!args.has('--links-only')) {
     }
   }
 }
+
+/* ---------------------------------------------------------------- 9. hand-written pages */
+
+if (!args.has('--links-only')) for (const p of checkPages({ siteDir: SITE, repoDir: resolve(SITE, '..') }).problems) add('pages', `content/${p.file}`, p.msg);
 
 /* ---------------------------------------------------------------- report */
 

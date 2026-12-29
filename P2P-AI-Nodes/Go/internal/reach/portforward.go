@@ -85,7 +85,7 @@ const (
 const (
 	FwdUnknownKey      = "unknown_key"       // the device's key is not on the serving side's key list
 	FwdPortNotAllowed  = "port_not_allowed"  // the port is not on the serving side's port allow-list
-	FwdTooManyForwards = "too_many_forwards" // the cap on open forwards is reached
+	FwdTooManyForwards = "too_many_forwards" // the cap on open forwards, for one device or for all, is reached
 	FwdTooManyConns    = "too_many_conns"    // the forward's cap on connections at once is reached
 	FwdUnknownForward  = "unknown_forward"   // no such forward for this key (closed, idle, or never opened)
 	FwdTargetDown      = "target_down"       // nothing listens on the loopback port right now
@@ -194,6 +194,9 @@ type PortForwardConfig struct {
 	Keys *DialAllowList
 	// MaxForwards is the most forwards open at once (default 8, at most 64).
 	MaxForwards int
+	// MaxPerDevice is the most forwards one device key may have open at once, 1 to MaxForwards. 0 = automatic: all of
+	// them while one device is allowed, otherwise half of MaxForwards, rounded up.
+	MaxPerDevice int
 	// MaxConns is the most TCP connections of one forward at once (default 16, at most 256).
 	MaxConns int
 	// IdleTimeout closes a forward that carried no connection for this long, and a connection silent this long
@@ -276,6 +279,9 @@ func NewPortForwardServer(cfg PortForwardConfig) (*PortForwardServer, error) {
 	}
 	if cfg.MaxForwards < 1 || cfg.MaxForwards > 64 || cfg.MaxConns < 1 || cfg.MaxConns > 256 {
 		return nil, errors.New("reach: port forwarding allows 1-64 forwards and 1-256 connections per forward")
+	}
+	if cfg.MaxPerDevice < 0 || cfg.MaxPerDevice > cfg.MaxForwards {
+		return nil, errors.New("reach: the forwards per device must be 0 (automatic) or 1 to the most forwards")
 	}
 	if cfg.IdleTimeout == 0 {
 		cfg.IdleTimeout = 10 * time.Minute
@@ -533,6 +539,18 @@ func (s *PortForwardServer) handle(ctx context.Context, raw net.Conn) {
 	}
 }
 
+// perDevice is the number of forwards one device may have open now. The automatic value follows the key list, which can
+// be reloaded while the service runs.
+func (s *PortForwardServer) perDevice() int {
+	switch {
+	case s.cfg.MaxPerDevice > 0:
+		return s.cfg.MaxPerDevice
+	case s.cfg.Keys.Len() <= 1:
+		return s.cfg.MaxForwards
+	}
+	return (s.cfg.MaxForwards + 1) / 2
+}
+
 // open registers a forward and serves its control stream until the device, the operator or a cap ends it.
 // kex is the key exchange word of its session.
 func (s *PortForwardServer) open(ctx context.Context, c net.Conn, br *bufio.Reader, pub ed25519.PublicKey, keyID string, port int, kex string) {
@@ -554,6 +572,19 @@ func (s *PortForwardServer) open(ctx context.Context, c net.Conn, br *bufio.Read
 		conns: map[net.Conn]struct{}{}, lastUsed: now, kex: kex}
 	s.mu.Lock()
 	if len(s.forwards) >= s.cfg.MaxForwards { // SECURITY: cap on open forwards (CWE-770)
+		s.mu.Unlock()
+		s.refuse(c, "open", FwdTooManyForwards, keyID, port)
+		return
+	}
+	// SECURITY: one allowed device may not take every forward and lock the others out (CWE-770). Counted by key, under
+	// the same lock as the insert, so parallel opens cannot pass it together (CWE-367).
+	mine := 0
+	for _, o := range s.forwards {
+		if o.keyID == keyID {
+			mine++
+		}
+	}
+	if mine >= s.perDevice() {
 		s.mu.Unlock()
 		s.refuse(c, "open", FwdTooManyForwards, keyID, port)
 		return
@@ -696,7 +727,7 @@ func ForwardRefusalText(code string) string {
 	case FwdPortNotAllowed:
 		return "the serving machine does not expose this port (its --port-forward-ports list)"
 	case FwdTooManyForwards:
-		return "the serving machine has reached its cap on open forwards"
+		return "no more forwards are free: this device has its share open, or the serving machine has reached its cap for all devices"
 	case FwdTooManyConns:
 		return "this forward has reached its cap on connections at once"
 	case FwdUnknownForward:

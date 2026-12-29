@@ -1,8 +1,8 @@
 ---
 title: CPU and time limits for a container test
 description: A volunteer can let the network start a small set of containers for a test. A compose file lists them, and each one is called a service. Before anything starts, the CPUs of all services are added up and compared with the volunteer's limit. A time limit ends the test.
-group: Isolation & Scheduling
-order: 134
+group: Tests in a closed box
+order: 802
 scene: p2p-cgroup-cpu-quota
 ---
 # CPU and time limits for a container test

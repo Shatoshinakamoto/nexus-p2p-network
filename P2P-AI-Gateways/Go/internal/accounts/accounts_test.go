@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -398,13 +399,14 @@ func TestAuthorizeAttacks(t *testing.T) {
 	f := newFixture(t, nil)
 	_, otp := f.createAccount("carol@example.org")
 	for name, q := range map[string]url.Values{
-		"evil host":      authQuery("p2p-ai-ide", "http://evil.example:5000/cb"),
-		"localhost":      authQuery("p2p-ai-ide", "http://localhost:5000/cb"),
-		"https loopback": authQuery("p2p-ai-ide", "https://127.0.0.1:5000/cb"),
-		"no port":        authQuery("p2p-ai-ide", "http://127.0.0.1/cb"),
-		"user info":      authQuery("p2p-ai-ide", "http://a@127.0.0.1:5000/cb"),
-		"unknown client": authQuery("nope", "http://127.0.0.1:5000/cb"),
-		"web mismatch":   authQuery("site", "https://site.example/cb2"),
+		"evil host":             authQuery("p2p-ai-ide", "http://evil.example:5000/cb"),
+		"localhost":             authQuery("p2p-ai-ide", "http://localhost:5000/cb"),
+		"https loopback":        authQuery("p2p-ai-ide", "https://127.0.0.1:5000/cb"),
+		"no port":               authQuery("p2p-ai-ide", "http://127.0.0.1/cb"),
+		"user info":             authQuery("p2p-ai-ide", "http://a@127.0.0.1:5000/cb"),
+		"unknown client":        authQuery("nope", "http://127.0.0.1:5000/cb"),
+		"9router, not loopback": authQuery("9router", "http://192.168.1.4:5000/cb"),
+		"web mismatch":          authQuery("site", "https://site.example/cb2"),
 	} {
 		resp, body := f.signIn(noRedirect(), q, "carol@example.org", otp, "")
 		if resp.StatusCode != 400 || resp.Header.Get("Location") != "" || !strings.Contains(body, "not valid") {
@@ -535,6 +537,47 @@ func TestLockoutAndSameAnswer(t *testing.T) {
 	}
 	if st, _ := f.tokenCall(url.Values{"grant_type": {"refresh_token"}, "client_id": {"p2p-ai-ide"}}); st != 429 {
 		t.Fatal("token endpoint not rate limited")
+	}
+}
+
+// An address without an account must answer like one with an account through the whole lock cycle (CWE-204): the same
+// status, page and Retry-After at every try, and the same end of the lock.
+func TestLockDoesNotRevealAccounts(t *testing.T) {
+	f := newFixture(t, nil)
+	f.createAccount("erin@example.org")
+	s := f.h.S
+	for round := 0; round < 2; round++ {
+		for i := 1; i <= maxFailures+2; i++ {
+			_, known := s.Authenticate("erin@example.org", "whatever-password", "", "198.51.100.1")
+			_, unknown := s.Authenticate(" Nobody@Example.org ", "whatever-password", "", "198.51.100.1")
+			if known == nil || unknown == nil || *known != *unknown {
+				t.Fatalf("round %d try %d: known %+v, unknown %+v", round, i, known, unknown)
+			}
+			if locked := known.Status == 429; locked != (i > maxFailures) {
+				t.Fatalf("round %d try %d: %+v", round, i, known)
+			}
+		}
+		// Another address without an account is not locked by the first one.
+		if _, e := s.Authenticate("other@example.org", "whatever-password", "", "198.51.100.1"); e.Status != 401 {
+			t.Fatalf("other address: %+v", e)
+		}
+		f.now = f.now.Add(lockFor + time.Second)
+	}
+	// SECURITY: neither the address nor its counter's name reaches the audit trail (CWE-532).
+	if l := f.logs.String(); strings.Contains(strings.ToLower(l), "nobody@") || strings.Contains(l, unknownPrefix) {
+		t.Fatal("audit log names the address or its counter")
+	}
+}
+
+// A flood of made-up addresses cannot grow the failure tables without bound (CWE-770).
+func TestUnknownAddressCountersAreBounded(t *testing.T) {
+	f := newFixture(t, nil)
+	seen := map[string]bool{}
+	for i := 0; i < 200_000; i++ {
+		seen[f.h.S.unknownKey(strconv.Itoa(i)+"@example.org")] = true
+	}
+	if len(seen) > 1<<16 {
+		t.Fatalf("%d counters", len(seen))
 	}
 }
 

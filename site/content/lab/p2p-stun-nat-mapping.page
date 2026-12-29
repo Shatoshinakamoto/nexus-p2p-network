@@ -1,23 +1,11 @@
 ---
-title: Self-Hosted STUN Endpoint Discovery
-description: Discovers external IP:port only after explicit operator consent.
-group: Networking & Consensus
-order: 114
+title: Finding out how your router changes your address
+description: A home router gives your computer another address and port toward the internet. This check asks a few outside servers which address they see. The method is called STUN. If all servers see the same address, other computers can use it to connect directly.
+group: Connections between computers
+order: 401
 scene: p2p-stun-nat-mapping
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Self-Hosted STUN Endpoint Discovery
+# Finding out how your router changes your address
 
-```lab p2p-stun-nat-mapping
+```gen lab-spec p2p-stun-nat-mapping
 ```
-
-:::plain In plain English
-Discovers external IP:port only after explicit operator consent.
-:::
-
-:::math Core equations & invariants
-```text
-nat_type in {cone, symmetric, direct}
-```
-:::

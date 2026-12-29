@@ -27,10 +27,10 @@ package gateway
 //     key (GATEWAY_FEDERATION_KEY_FILE). Neither is logged or returned by any route.
 //
 // Security controls:
-//   - NIST AC-6, AC-3, CWE-269: the hub can send exactly two command types, fed_infer and
-//     fed_cancel. Every other type is refused. There is no command that reads or changes keys,
-//     users, files, nodes or settings, so even a stolen hub key can only spend the federation
-//     key's quota.
+//   - NIST AC-6, AC-3, CWE-269: the hub can send only the command types of the switch in handle (fed_infer, fed_cancel and
+//     the lists fed_experience, fed_accounts, fed_acct_sessions, fed_embodied_heads, fed_hub_listings and
+//     fed_bench_records, each checked by its own feature and refused while that feature is off). Every other
+//     type is refused. There is no command that reads or changes keys, files, nodes or settings.
 //   - NIST SC-8, SC-13, IA-3, CWE-345, CWE-294: strict envelope parsing (missing, null and
 //     unknown fields refused), lifetime at most 300 s, 30 s clock skew, signature over the tagged
 //     layout, and a replay cache keyed on the decoded nonce that keeps every nonce until its
@@ -76,6 +76,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -399,8 +400,33 @@ func newFedMember(g *Gateway) (*fedMember, error) {
 }
 
 // readSecretFile reads a short secret from path (forwarded to internal/federation).
+//
+// SECURITY: on Unix a file that others can read is refused. On Windows file modes say nothing, so the access list is
+// read and other users with access are named in the log (CWE-732, NIST AC-6). It is a warning and not a refusal,
+// because gateways that work today would no longer start; the file's content and path are never logged (CWE-532).
 func readSecretFile(path, label string) (string, error) {
-	return federation.ReadSecretFile(path, label, fedMaxTokenFile)
+	s, err := federation.ReadSecretFile(path, label, fedMaxTokenFile)
+	if err == nil && runtime.GOOS == "windows" {
+		if werr := secretFileShared(path); werr != nil {
+			log.Printf("SECURITY-WARNING: other users of this computer may be able to read %s: %v. Give only your own user access to it.", label, werr)
+		}
+	}
+	return s, err
+}
+
+// secretFileShared reports why somebody besides this user, SYSTEM and the administrators may read the file at path;
+// nil means that nobody else can. The rules are those of the bench swarm's token file.
+func secretFileShared(path string) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return errors.New("its access list cannot be read")
+	}
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return errors.New("its access list cannot be read")
+	}
+	return checkBenchSwarmTokenPermissions(f, st)
 }
 
 // fedHTTPClient builds the TLS client for the hub link.

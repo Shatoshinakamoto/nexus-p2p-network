@@ -617,7 +617,7 @@ func (g *Gateway) nexusSwarm(w http.ResponseWriter, r *http.Request, ip string) 
 		log.Printf("nexus swarm: grant %s run failed (%s)", sg.GrantID, code)
 		return newErr(502, "the swarm run failed", "swarm_run_failed")
 	}
-	ct := int(clampNum(final["tokens"], 1e9))
+	ct := int(clampNum(final["tokens"], float64(q.MaxTokens))) // SECURITY: no more than was asked for (CWE-1284)
 	pt := max(1, (len(q.Prompt)+swarmMsgBytes(q.Messages))/4)
 	g.Keys.RecordModel(key.ID, q.Model, pt, ct)
 	plan := swarmPlanOut(local, ranges)
@@ -673,7 +673,7 @@ func (g *Gateway) swarmHeadOnly(w http.ResponseWriter, r *http.Request, key *API
 		log.Printf("nexus swarm: head-only run failed (%s)", code)
 		return newErr(502, "the swarm run failed", "swarm_run_failed")
 	}
-	ct := int(clampNum(final["tokens"], 1e9))
+	ct := int(clampNum(final["tokens"], float64(q.MaxTokens))) // SECURITY: no more than was asked for (CWE-1284)
 	pt := max(1, (len(q.Prompt)+swarmMsgBytes(q.Messages))/4)
 	g.Keys.RecordModel(key.ID, q.Model, pt, ct)
 	log.Printf("nexus swarm: head-only run with %d stages in %.1f s", q.Stages, time.Since(start).Seconds())

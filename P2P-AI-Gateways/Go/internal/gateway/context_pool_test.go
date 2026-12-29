@@ -807,7 +807,9 @@ func topicVec(text string) []float64 {
 
 // TestContextPoolEmbeddings checks dense and hybrid retrieval (context_pool_embed.go).
 func TestContextPoolEmbeddings(t *testing.T) {
-	ae := agentEnv(t, poolOn)
+	// The embedding node below registers once and sends no heartbeat. The tool tests' 1 s heartbeat timeout would take
+	// it offline during a slow run (seen on Windows CI), and every search after that answers with words only.
+	ae := agentEnv(t, func(c *Config) { poolOn(c); c.HeartbeatTimeoutSec = 60 })
 	o := newOllamaMock(t, "nomic-embed-text")
 	o.embedFn = topicVec
 	ae.env.registerOllama(o, "emb", "nomic-embed-text")
@@ -856,6 +858,34 @@ func TestContextPoolEmbeddings(t *testing.T) {
 	o.mu.Lock()
 	eq(t, o.badSig, 0, "embed calls are signed")
 	o.mu.Unlock()
+
+	// The vector file cannot be read for a moment (a folder in its place gives such an error on every system): that
+	// search is lexical, and the next one uses the vectors again without a new build.
+	vecPath := filepath.Join(ae.env.gw.Cfg.WorkspaceDir, poolDirName, pid, "vectors.json")
+	forget := func() {
+		ae.env.gw.pool.mu.Lock()
+		delete(ae.env.gw.pool.cache, pid)
+		ae.env.gw.pool.mu.Unlock()
+	}
+	if err := os.Rename(vecPath, vecPath+".away"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(vecPath, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	forget()
+	if r := search(viewer, "credentials"); r.json["retrieval"] != "lexical" {
+		t.Fatalf("unreadable vectors: %s", r.text)
+	}
+	if err := os.Remove(vecPath); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(vecPath+".away", vecPath); err != nil {
+		t.Fatal(err)
+	}
+	if r := search(viewer, "credentials"); r.json["retrieval"] != "hybrid" {
+		t.Fatalf("readable again: %s", r.text)
+	}
 
 	// The node fails: the search answers lexically, it does not fail.
 	o.mu.Lock()

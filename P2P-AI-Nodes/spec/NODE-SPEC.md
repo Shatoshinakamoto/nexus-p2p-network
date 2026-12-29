@@ -107,6 +107,11 @@ Optional model sizes (Go node, added 2026-12-06, ADR-039 M3): each `loaded` entr
 `model_class: {model, params_b, class}` for the biggest one (`class` small < 30B, medium < 600B, big). The node works
 these out itself, so its owner sets no class. A gateway uses them only to choose a Dev-Orchestrator slot pool and
 measures the class before using the slot; older gateways ignore them.
+Optional `quantities` (Go node, added 2026-12-26, OMS-N2): `{vram, ram, bandwidth, latency}`, each a text with its unit, for
+example `{"vram": "24GiB", "ram": "64GiB", "bandwidth": "12.5MB/s", "latency": "20ms"}`. `vram` is the largest single device.
+Units: `B kB KB MB GB TB KiB MiB GiB TiB bit`, `ns us µs ms s min h d`, and one of each for a rate. A gateway that reads the
+field answers 400 to a wrong dimension, an unknown unit, a bare number or an unknown name (CWE-1284); `vram` and `ram`
+can only lower the byte fields. Older gateways ignore it; a node that leaves it out is treated as before.
 Optional `platform`: the capability record v1 read from `platform_file` (section 10), sent unchanged. The Go gateway
 validates it field by field and uses it only as a routing hint (`docs/features/peer-capabilities.md`).
 Optional `sandbox` (all five nodes, when `sandbox_socket` is set and the runner answers): the runner's own
@@ -211,7 +216,9 @@ so a node SHOULD NOT run them on its heartbeat loop, or it stops heartbeating an
 until the command ends. The node queues each verified model command for one background model worker and goes on with
 the loop. The worker runs them one at a time, **in the order received**, and the policy check (section 4, the
 allow-list, the model cap, memory and the disk quota of section 4.1) runs when a command's turn comes, so an
-`unload_model` ahead of a `load_model` frees its slot as before. At most 8 commands wait behind the running one; one
+`unload_model` ahead of a `load_model` frees its slot as before. A Go node with several upstreams in `main-first` mode
+refuses `unload_model` from a standby upstream with `resource_exhausted` / `main upstream busy` while the main one has work
+(since 2026-12-26; checked on receipt and again when the command runs). At most 8 commands wait behind the running one; one
 more is refused with `resource_exhausted` / `model queue full` (CWE-770). After shutdown began no queued command starts
 (`unavailable` / `shutting down`), and a running pull stops at its next progress line with the same answer; the node
 waits for the worker as long as for running jobs (section 11). Work on the heartbeat loop never waits for the worker:
@@ -437,9 +444,17 @@ terminal events included). This lets a gateway replica take over a stopped repli
 being counted twice. A node must not send copies to a gateway that did not list the feature (it would count them, and the
 job's `result_sha256` check would fail). Unknown `features` entries are ignored.
 
+**Slot updates** (`slot_update_v1`, optional; added 2026-12-26, Go gateway and Go node). A node that serves several gateways
+reports its free slots with each heartbeat, so after a job of one gateway the others counted it as full for up to one
+interval. To a gateway that lists `"slot_update_v1"` in the auth answer's `features` the node posts
+`{"slot_update": {available_slots, queued, standby}}` (nothing else in the body, no `job_id`) to `/v1/node/events` as soon as
+it has a free slot for that gateway again. The three fields mean the same as in the heartbeat status, and the next heartbeat
+replaces them. The gateway needs the session token and ignores fields that are missing or out of range. The message names no
+other gateway and no job (CWE-200). It is sent once; a lost one does no harm.
+
 ### 3.3 JobEvent (`event` object)
 `{type: queued|scheduled|model_loading|token|completed|error, token?, tool_calls?, reasoning?, result_gzip_b64?, result_sha256?,
-tokens?, token_events?, load_duration?, prompt_eval_duration?, eval_duration?, prompt_eval_count?,
+tokens?, token_events?, load_duration?, prompt_eval_duration?, eval_duration?, prompt_eval_count?, done_reason?,
 nexus_tokens?{original, packed, saved}, nexus_receipt?{execution_mode?, runtime_mode?, quality_tier?, prefix_hash?, elapsed_ms?, images_deduped?},
 error?{code,message}}`. Error codes = proto
 `ErrorCode` names (lower-case). Messages never leak internals.
@@ -478,9 +493,18 @@ is left out, never clamped or guessed. A job that ends without a final chunk (th
 none. The gateway treats all three as untrusted: it range-checks them again and uses them only for its latency metrics and
 its generation-speed estimate; they are not passed on to clients (CWE-20).
 
-**Prompt token count** (optional, `completed` only; Go node since ADR-038 E2, documented 2026-12-04). `prompt_eval_count`
+**Prompt token count** (optional, `completed` only; Go node since ADR-038 E2, all five nodes since 2026-12-26). `prompt_eval_count`
 is copied the same way from the final chunk when it is a whole number in [0, 10^9]. The Go gateway range-checks it
 again (`nodePromptTokens`) and uses it for the prompt token count in usage and in the final Ollama-style chunk.
+
+**Cut answers** (optional, `completed` only; all five nodes and the Go gateway, added 2026-12-26). `done_reason` is `"length"`
+when the engine says so, or when the node itself stopped at its output limit. No other value is sent, and the gateway reads
+every other value as an ordinary end. Clients then see `finish_reason: "length"` (or the word of their dialect).
+
+**Requests the engine refuses** (Go node and Go gateway, added 2026-12-26). When the engine answers 400, 422 or 501 before the
+first token, or fails on pictures or tools that the model cannot take by its own `capabilities`, the job ends with the error
+`invalid_argument`. It says that the request is at fault, not the node: the gateway does not count it as a failure of the
+node, tries the next one, and answers 400 `unsupported_request` when all refuse.
 
 **NEXUS Engine token ledger** (optional, `completed` only; Go node only, added 2026-12-04, ADR-054 C2). When the call
 was served by a NEXUS Engine proxy, `nexus_tokens{original, packed, saved}` holds the prompt tokens before and after
@@ -840,7 +864,7 @@ mode, max_loaded_models, allowed_models, allow_pull, max_model_disk_gb (section 
 max_ram_util_pct, heartbeat_interval_s, rate_limit_per_min, max_concurrent_jobs, compress_min_bytes, compress_results,
 result_copy (always|on_request, ADR-048 A6), ctx_buckets (bool, ADR-048 D32), concurrency_from_ollama (bool, ADR-048 A7),
 max_decompressed_bytes, max_prompt_bytes, max_output_tokens, ollama_allow_remote, tls{ca_file,client_cert_file,client_key_file,pin_sha256,pin_only},
-status_listen, hardware{cpu_cores,ram_gb,gpus[{vendor,model,vram_gb}]}, platform_file. All nodes: sandbox_socket. Go node only: sandbox_addr (loopback `127.0.0.1:<port>` of a Windows runner on the same computer, instead of sandbox_socket; ADR-036). Go and Python nodes: workspace_root (section 3.4). Python node only: gateway_dial, workspace_max_bytes. Python and Go nodes (Go since 2026-12-07): reach{relays,ca_file,allow_private_relay,punch,rendezvous,stun}. Go node only: web_socket, web_allow_unconfined (NB7), compose_socket, gateway_proxy,
+status_listen, hardware{cpu_cores,ram_gb,gpus[{vendor,model,vram_gb}]}, platform_file. Go node only (OMS-N2): link_bandwidth ("12.5MB/s"), link_latency ("20ms"). All nodes: sandbox_socket. Go node only: sandbox_addr (loopback `127.0.0.1:<port>` of a Windows runner on the same computer, instead of sandbox_socket; ADR-036). Go and Python nodes: workspace_root (section 3.4). Python node only: gateway_dial, workspace_max_bytes. Python and Go nodes (Go since 2026-12-07): reach{relays,ca_file,allow_private_relay,punch,rendezvous,stun}. Go node only: web_socket, web_allow_unconfined (NB7), compose_socket, gateway_proxy,
 mcp_host{enabled,node_path,read_only,call_timeout_s,max_concurrent,max_output_bytes,network_isolation} (section 3.4,
 `workspace_tool`; guide `docs/features/node-workspace-tools.md`).
 Go node only (ADR-038 E1, added 2026-12-01): model_engine (`auto` default | `ollama` | `nexus-proxy`; `nexus-runtime`
@@ -882,6 +906,11 @@ bad file, a mapped name missing from the report, a mapped row without `predicted
 speed outside (0, 100000] is a start error. Read once at start.
 Go node only (NR-15 signed cards, added 2026-12-07): fit_signed_cards (object, at most 8 entries, default empty): served model tag to a signed measured fit card file (`nexus-fit --card measured --sign`, at most 64 KiB, relative paths from the config folder). The node sends `fit_signed` for tags it reports. A missing, oversized, unsigned or non-measured card is a start error. Read once at start.
 Go node only (NBS-45, added 2026-12-22): bench_host_cards (object, at most 8 entries, default empty): served model tag to a benchmark host bundle file (`p2pbench host-card`, relative paths from the config folder). The node sends `bench_hosts` (`[{model, card, results, proof}]`, at most 1 MiB together) for tags it reports, only when the bundle verifies for its own id and that tag. A bad tag, an empty path or more than 8 entries is a start error; a missing or bad file is not sent. Files are looked at again once a minute.
+Go node only (SHP-N11, added 2026-12-26): fleet_usage_file (string, default `""` = off): file in which the node counts its
+model jobs, tokens and agent loops per UTC day and model for the owner's own machines (`p2pnode --view-op usage-show`);
+relative paths from the config folder; created with mode 0600. It holds model names and numbers only, never a job id,
+account, prompt or answer, and is not sent to a gateway. A file that cannot be written never stops a job. Read once at
+start. Guide: `docs/features/fleet-views.md`.
 Go node only (P11-5/P11-7, added 2026-12-07): power_mode (`""` default | `eco`) and draftless_spec (list of at most 4
 from `ngram`, `prompt_lookup`, `mtp`, `grammar_jump`, no repeats; sorted at start). Anything else is a start error. The
 node then sends capabilities `power_mode: "eco"` and `draftless_spec[]` only when set. They are routing hints only:
@@ -953,6 +982,9 @@ direct path. Guide: `docs/features/python-node-reach.md`.
 
 `max_ram_util_pct` (number 1-100, default 95; all five nodes): RAM use above this refuses `load_model` and
 `run_inference` with `overloaded` (section 4). 100 turns the RAM check off. Anything else is a config error.
+`max_cpu_util_pct`, `max_gpu_util_pct` (at most 100) and `max_temp_c` (at most 110), all five nodes since 2026-12-26: a larger value
+is set to the bound with a line on stderr, because it would switch the check off unnoticed; a negative value or one that is
+not a number is a config error.
 
 `enroll_token_file` (string, default empty; all five nodes): path of a file holding the gateway enrollment token
 (16-512 visible ASCII characters, surrounding whitespace ignored; relative paths resolve next to the config). When set,
@@ -1030,9 +1062,9 @@ opt-out; the gateway filters too (docs/features/decentralized-network-design.md 
 The node reports the setting in its `capabilities` message as `serve_public_network` (strict boolean; **all five nodes**). The gateway
 sends public-network work only to a node that reported `true`; a node that reports nothing counts as `false`.
 
-`serve_master` (bool, default `true`; **built in all five nodes**, ADR-032 M5, added 2026-11-21): the same gate for
-`origin: "master"`, the work of the P2P-AI master gateway. Default on because sharing with the master is opt-out
-(M1); `false` refuses it with `permission_denied` / `origin_denied`. It is separate from `serve_public_network`, so a
+`serve_master` (bool, default `false`; **built in all five nodes**, ADR-032 M5, added 2026-11-21, opt-in since ADR-037: Go 2026-11-30, the other four 2026-12-26): the same gate for
+`origin: "master"`, the work of the P2P-AI master gateway. Off unless the operator turns it on
+(NIST CM-7); `false` refuses it with `permission_denied` / `origin_denied`. It is separate from `serve_public_network`, so a
 node can serve the master but not strangers' open hubs. A non-boolean value is a config error. Reported in
 `capabilities` as `serve_master`; the gateway sends master work only to a node that reported `true` (a node that
 reports nothing counts as `false`). Master code is a stranger's code for host runners, like public-network code.

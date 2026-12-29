@@ -26,6 +26,10 @@
 // that time, under a new provider id that it prints. Ctrl-C or a stop signal ends serve and removes the
 // registration at once.
 //
+// serve takes tasks only from the owner's own machines with --fleet-log and --fleet-id (ownmachines.go).
+//
+// serve checks a signed revocation list with --revocations and --revocations-key (revocations.go).
+//
 // Environment (secrets come from files, never flags):
 //
 //	P2P_HANDS_GATEWAY    gateway base URL (https; http only with --allow-http, INSECURE, DEV ONLY)
@@ -261,6 +265,9 @@ func serve(args []string) error {
 	sandboxes := fs.String("sandboxes", "vm", "comma-separated sandbox kinds this machine provides")
 	osName := fs.String("os", "windows", "os label, e.g. windows:11")
 	requesters := fs.String("requesters", "", "optional comma-separated requester public keys (only these are accepted)")
+	fleetLog := fs.String("fleet-log", "", "take tasks only from the machines on this device list (p2pnode --fleet-op keep --fleet-log); needs --fleet-id")
+	fleetID := fs.String("fleet-id", "", "the fleet id (64 hex) the device list must have")
+	fleetLabel := fs.String("fleet-label", "", "with --fleet-log: only from machines with this label")
 	executor := fs.String("executor", "dry", "dry | exec")
 	steps := fs.String("steps", "", "dry: JSON file with the steps to gate")
 	dryStepS := fs.Int("dry-step-s", 1, "dry: seconds to wait after each allowed step (0-600); a long wait makes a slow task for tests")
@@ -274,8 +281,15 @@ func serve(args []string) error {
 	yieldWait := fs.Int("yield-wait-s", 0, "yield and resume: pause a running task up to N seconds in total while the person is there, then resume (5-600; 0 = stop at once; needs --yield-idle-s or --presence-file)")
 	execScore := fs.String("executor-score", "", "benchmark host bundle of the executor's fallback model (p2pbench host-card; needs GATEWAY_BENCH_HOSTS=on)")
 	offerS := fs.Int("offer-s", 7200, "how long the body is offered, in seconds (60-28800); serve ends when the time is over")
+	revFrom := fs.String("revocations", "", "signed revocation list of the master: https address or absolute file path; tasks then need a fresh list")
+	revKeys := fs.String("revocations-key", "", "comma-separated Ed25519 public keys (hex) of the master that signs the revocation list")
+	revAge := fs.Int("revocations-max-age-s", 3600, "how old the newest revocation list may be, in seconds (60-86400)")
 	if err := fs.Parse(args); err != nil {
 		return usageErr{err.Error()}
+	}
+	revs, err := newRevocationSource(*revFrom, *revKeys, *revAge, *allowHTTP)
+	if err != nil {
+		return err
 	}
 	// SECURITY: an offer always has an end the owner chose (CWE-613); the range is the gateway's own (CWE-20).
 	if *offerS < 60 || *offerS > 28800 {
@@ -334,12 +348,27 @@ func serve(args []string) error {
 		Policy: embodiedscope.Policy{Node: node, Requesters: split(*requesters),
 			Offers: map[string]embodiedscope.Offer{*capability: {Apps: appList, Sandboxes: sbList}}},
 		Executor: ex, Presence: presence, YieldWait: time.Duration(*yieldWait) * time.Second}
+	// SECURITY: with a device list only the owner's own machines may send tasks, looked up again for every step (ENW-37).
+	if p.Requesters, err = ownMachines(*fleetLog, *fleetID, *fleetLabel, node, func(m string) { fmt.Fprintln(os.Stderr, "p2phands: "+m) }); err != nil {
+		return err
+	}
 	// Ctrl-C and the stop signal of a service manager (on Windows also a closed console window, a logoff or a
 	// shutdown) end serve the same way: the registration is removed at once. Without the second signal a stopped
 	// provider stayed in the body directory, and counted against the two providers a key may have, until the
 	// gateway's 90 s idle limit dropped it.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if revs != nil {
+		// SECURITY: the first list must be there and valid before the body is offered; afterwards every task and every
+		// step uses the newest one, and a task without a fresh list is refused (CWE-636).
+		if err := revs.load(ctx); err != nil {
+			return fmt.Errorf("revocation list: %w", err)
+		}
+		p.Policy.RequireRevocations, p.Policy.RevocationsMaxAge, p.Revocations = true, revs.maxAge, revs.held.Load
+		go revs.keep(ctx, func(m string) { fmt.Fprintln(os.Stderr, m) })
+	} else {
+		fmt.Fprintln(os.Stderr, "note: no revocation list is checked; a withdrawn requester key or scope stays valid until it expires (--revocations)")
+	}
 	if err := p.Register(ctx); err != nil {
 		return err
 	}

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2aff23c287b9e8615c4dadf02dd08507109265dfaea21788d5743bb23239837c",
+   "size": 1826
+  },
+  "command.txt": {
+   "sha256": "7a7955c47a43a64531563113350214f70afd6c9a32a4fd7ea730fd40a28fafc0",
+   "size": 58
+  },
+  "environment.md": {
+   "sha256": "c99965b3283a62b820310134b67e14de3b434d91a0df6928e2710e234531be73",
+   "size": 162
+  },
+  "logs/sast-now2.txt": {
+   "sha256": "7290ab4acff306aa0dbcd4b71ddb1e3b53581f3830a157243c632afaa17163df",
+   "size": 2361
+  },
+  "results/summary.txt": {
+   "sha256": "2385fab47b300b98c463f11bf3548c145c19a4019152bfb14c7b9dcdac811d1e",
+   "size": 210
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3f85dcbe975d828f85f6058adc7a004ff8e5fd1dd7e2b14aa221286a5acc6f9b",
+  "run_id": "2026-12-26_130500Z_gateway_271869e"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "claude/net-windows-gateway-files-1797948600",
+  "collected_utc": "2026-12-26T13:23:33Z",
+  "commit": "d2ba2c173",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:14:30Z",
+  "dirty": false,
+  "duration_s": 340.0,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_131430Z_sast_d2ba2c1",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate after pull request 812 came in from main (pull request 773), with the workflow's own steps",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

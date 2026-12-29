@@ -1,23 +1,11 @@
 ---
-title: Anti-Entropy Merkle Digest Gossip
-description: Syncs only divergent subtrees between peers using compact Merkle roots.
-group: Networking & Consensus
-order: 118
+title: Sending the list of models only when it changed
+description: A gateway that joined a hub reports every few seconds which models it can run. The list can be long and seldom changes. With this option the gateway sends a short fingerprint of the list, and sends the whole list only when the hub does not have that version yet.
+group: Asking for an answer
+order: 110
 scene: p2p-gossip-anti-entropy
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Anti-Entropy Merkle Digest Gossip
+# Sending the list of models only when it changed
 
-```lab p2p-gossip-anti-entropy
+```gen lab-spec p2p-gossip-anti-entropy
 ```
-
-:::plain In plain English
-Syncs only divergent subtrees between peers using compact Merkle roots.
-:::
-
-:::math Core equations & invariants
-```text
-bytes_synced = delta_leaves * leaf_size
-```
-:::

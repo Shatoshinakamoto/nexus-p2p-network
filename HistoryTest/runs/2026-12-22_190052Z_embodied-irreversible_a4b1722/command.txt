@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash /tmp/rec/irr/irr_check.sh /tmp/wt-irr /tmp/nxdb-main /tmp/rec/irr

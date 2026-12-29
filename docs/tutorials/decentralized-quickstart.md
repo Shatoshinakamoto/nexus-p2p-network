@@ -20,7 +20,7 @@ flowchart LR
 
 | Need | Why | Check |
 |---|---|---|
-| Node.js 20 or newer (with npm) | every part of `decentralized/` is TypeScript | `node --version` |
+| Node.js 22.22.2 or newer (with npm) | every part of `decentralized/` is TypeScript | `node --version` |
 | Ollama with one small model | answers the chats | `ollama list` shows e.g. `qwen2.5:3b` (`ollama pull qwen2.5:3b`) |
 | Python 3.10+ | to run the Python node in step 3 (or use another language's node) | `python3 --version` |
 | Go 1.22+, Rust, or a C++ compiler | only for the node in that language, and Go for step 5 | `go version`, `cargo --version` |

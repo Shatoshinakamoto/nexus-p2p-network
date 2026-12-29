@@ -14,7 +14,7 @@ committed in this repository, so Vercel runs no build step and installs nothing.
 | Format | JSON, checked against the schema named in `$schema`. No comments. |
 | Precedence | A key in this file wins over the same setting in the Vercel dashboard. Settings that are not in the file (Root Directory, the connected repository, the production branch, which must be `site-live`) live in the dashboard. |
 | Reload | Merge the change to `main`. The [`site-live` workflow](site-live-workflow.md) then moves the branch `site-live` to that commit and Vercel deploys it. Nothing is reloaded in place. |
-| Local preview | A local preview serves the files in `site/` and does not apply `redirects`. The header rules below are tested by `node site/tools/check.mjs`. |
+| Local preview | `node site/tools/serve.mjs` serves the files in `site/` with these redirects, slashes and headers. `node site/tools/check.mjs` tests the header rules, and `node --test site/tools/browse.test.mjs` follows every old address to a page. |
 | Secrets | None. The file must never hold a token, a key or a private host name. |
 
 ## Keys
@@ -53,17 +53,22 @@ Branch Tracking). While it is still `main`, a deployment of `site-live` is a pre
 
 | `source` (path pattern) | `destination` | `permanent` | Why |
 |---|---|---|---|
-| `/wiki(\.html)?` | `/reference/` | `false` | An address of an earlier version of the site. |
-| `/visuals(\.html)?` | `/lab/` | `false` | An address of an earlier version of the site. |
-| `/status(\.html)?` | `/roadmap/` | `false` | An address of an earlier version of the site. |
-| `/screenshots(\.html)?` | `/gallery/` | `false` | An address of an earlier version of the site. |
-| `/architecture(\.html)?` | `/learn/architecture.html` | `false` | An address of an earlier version of the site. |
-| `/whitepaper(\.html)?` | `/learn/` | `false` | An address of an earlier version of the site. |
-| `/(api|tutorials|examples)\.html` | `/$1/` | `false` | An address of an earlier version of the site. |
+| `/wiki(\.html\|/)?` | `/reference/` | `false` | An address of an earlier version of the site. |
+| `/visuals(\.html\|/)?` | `/lab/` | `false` | An address of an earlier version of the site. |
+| `/status(\.html\|/)?` | `/roadmap/` | `false` | An address of an earlier version of the site. |
+| `/screenshots(\.html\|/)?` | `/gallery/` | `false` | An address of an earlier version of the site. |
+| `/architecture(\.html\|/)?` | `/learn/full-stack-architecture.html` | `false` | An address of an earlier version of the site. Until 2026-12-22 it led to a page that does not exist. |
+| `/whitepaper(\.html\|/)?` | `/learn/` | `false` | An address of an earlier version of the site. |
+| `/(api\|tutorials\|examples)\.html` | `/$1/` | `false` | An address of an earlier version of the site. |
 | `/example/(.*)` | `/examples/` | `false` | An address of an earlier version of the site. |
-| `/lab/p2p-nxdb-remote-snapshot(\.html)?` | `/lab/p2p-artifact-merkle-store.html` | `false` | The lab was removed on 2026-12-22: no code in this repository reads a remote database snapshot. The target shows how pieces of a package are checked. |
-| `/lab/p2p-site-bundle-federation(\.html)?` | `/lab/p2p-lesson-bundle-federation.html` | `false` | The lab was removed on 2026-12-22: no code in this repository shares learned websites. The target shows what gateways do share. |
-| `/lab/p2p-cold-slice-prefetch(\.html)?` | `/lab/p2p-pipeline-stage-split.html` | `false` | The lab was removed on 2026-12-22: no code in this repository fetches model layers ahead of time from a peer. The target shows how layers are split over computers. |
+| `/lab/p2p-nxdb-remote-snapshot(\.html\|/)?` | `/lab/p2p-artifact-merkle-store.html` | `false` | The lab was removed on 2026-12-22: no code in this repository reads a remote database snapshot. The target shows how pieces of a package are checked. |
+| `/lab/p2p-site-bundle-federation(\.html\|/)?` | `/lab/p2p-lesson-bundle-federation.html` | `false` | The lab was removed on 2026-12-22: no code in this repository shares learned websites. The target shows what gateways do share. |
+| `/lab/p2p-cold-slice-prefetch(\.html\|/)?` | `/lab/p2p-pipeline-stage-split.html` | `false` | The lab was removed on 2026-12-22: no code in this repository fetches model layers ahead of time from a peer. The target shows how layers are split over computers. |
+| `/lab/p2p-dp-clip-noise(\.html\|/)?` | `/lab/p2p-multi-krum-filter.html` | `false` | The lab was removed on 2026-12-26: no code in this repository limits updates and adds noise to them (differential privacy). The target shows the checks on an update that do exist. |
+
+Vercel does the slash step of `trailingSlash` first: `/wiki` becomes `/wiki/`, and only then the redirects are looked at.
+A pattern must therefore allow the slash at the end, `(\.html|/)?`. Until 2026-12-26 it did not, and every old address
+without `.html` ended at "not found".
 
 `permanent: false` answers 307, so a redirect can be changed later without browsers remembering the old one.
 
@@ -72,18 +77,22 @@ Branch Tracking). While it is still `main`, a deployment of `site-live` is a pre
 | Paths (`source`) | Header | Value | What it does | Secure value | Reference |
 |---|---|---|---|---|---|
 | `/(.*)` | `X-Content-Type-Options` | `nosniff` | Browsers must not guess a file type, so a text file cannot be run as script. | `nosniff` | CWE-430, ASVS V14.4 |
-| `/(.*)` | `X-Frame-Options` | `DENY` | The page cannot be shown inside a frame on another site (clickjacking). | `DENY` (`SAMEORIGIN` only where the site frames its own example apps) | CWE-1021, ASVS V14.4 |
+| `/(.*)` | `X-Frame-Options` | `DENY` | The page cannot be shown inside a frame on another site (clickjacking). | `DENY` | CWE-1021, ASVS V14.4 |
 | `/(.*)` | `Referrer-Policy` | `strict-origin-when-cross-origin` | Other sites learn only the origin a visitor came from, not the page. | `strict-origin-when-cross-origin` or stricter | CWE-200, ASVS V14.4 |
 | `/(.*)` | `Cross-Origin-Opener-Policy` | `same-origin` | A window opened from another origin gets no handle on this page. | `same-origin` | CWE-1021 |
 | `/(.*)` | `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()` | Camera, microphone, location, payment, USB and interest cohorts are off for the page and its frames. | every unused feature set to `()` | NIST CM-7 (least functionality) |
 | `/(.*)` | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` | Browsers use HTTPS only for two years. | `max-age` of at least one year | CWE-319, NIST SC-8, ASVS V14.4 |
-| `/(.*)` | `Content-Security-Policy` | `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; frame-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'` | Only files from this site may load as script or style; no inline script or style runs. `connect-src` adds loopback so a page served from localhost can reach the reader's own engine. | `script-src 'self'; style-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` | CWE-79, OWASP A03, ASVS V14.4 |
+| `/(.*)` | `Content-Security-Policy` | `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'` | Only files from this site may load as script or style; no inline script or style runs. A page can connect to this site only. | `script-src 'self'; style-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` | CWE-79, OWASP A03, ASVS V14.4 |
 | `/diagrams/(.*)` | `Content-Security-Policy` | `default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'` | Generated diagram files are plain SVG pictures with a style block inside. This rule lets that style apply and allows nothing else: no script, no network, no framing. | `script-src 'self'; style-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` | CWE-79, OWASP A03, ASVS V14.4 |
-| `/examples/apps/(.*)` | `X-Frame-Options` | `SAMEORIGIN` | The example apps are shown in a frame on this site's own tutorial pages, so same-origin framing is allowed there and nowhere else. | `DENY` (`SAMEORIGIN` only where the site frames its own example apps) | CWE-1021, ASVS V14.4 |
-| `/examples/apps/(.*)` | `Content-Security-Policy` | `default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'` | The example apps may show pictures the reader's own engine returns (`blob:`), and may be framed by this site only. | `script-src 'self'; style-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` | CWE-79, OWASP A03, ASVS V14.4 |
 | `/(assets|vendor|diagrams|screenshots)/(.*)` | `Cache-Control` | `public, max-age=3600, must-revalidate` | Static files are cached for an hour and then checked again, so a fix reaches readers within the hour. | short `max-age` with `must-revalidate` | none (availability) |
 
 A later rule adds to or replaces the header of an earlier rule for the paths it matches.
+
+Until 2026-12-22 `connect-src` also allowed `http://127.0.0.1:*` and `http://localhost:*`, and `/examples/apps/` had a rule
+of its own that allowed framing. They were meant for buttons and example apps that call a gateway on the reader's own
+computer. That could not work, because the gateway sends no permission for pages of other addresses
+([features/site-pages.md](../features/site-pages.md)). Both were removed, so a page of the site cannot probe programs on a
+reader's computer even if a mistake let foreign text into it.
 
 ## Annotated example
 
@@ -95,7 +104,7 @@ The comments are for this page only; remove them in a real file.
   "cleanUrls": false,            // keep .html in addresses
   "trailingSlash": true,         // folder addresses end in /
   "git": { "deploymentEnabled": { "**": false, "site-live": true, "site-preview/**": true } }, // deploy site-live and asked-for previews only
-  "redirects": [ { "source": "/old(\\.html)?", "destination": "/new/", "permanent": false } ],
+  "redirects": [ { "source": "/old(\\.html|/)?", "destination": "/new/", "permanent": false } ],
   "headers": [ { "source": "/(.*)", "headers": [
     { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'" }
   ] } ]
@@ -105,7 +114,9 @@ The comments are for this page only; remove them in a real file.
 ## How to change it safely
 
 1. Edit `site/vercel.json` on a branch.
-2. Run `node site/tools/check.mjs`. It fails if the Content-Security-Policy allows inline or remote script or style.
+2. Run `node site/tools/check.mjs`. It fails if the Content-Security-Policy allows inline or remote script or style, a
+   connection to another address or framing, if a rule for a sub-folder is looser than the general one, and if a redirect
+   leads to a page of this site that does not exist.
 3. To see a preview before merging, push the branch under the name `site-preview/<topic>`.
 4. Merge to `main`, wait for the `site-live` workflow and the deployment, then open the site and run `node site/tools/check-ecosystem.mjs --site p2p --live`
    ([command page](../commands/site-check-ecosystem.md)).

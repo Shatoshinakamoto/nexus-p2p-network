@@ -29,18 +29,18 @@ import (
 	"fmt"
 	"io"
 	"net"
-	"net/netip"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"syscall"
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetway"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
-	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport"
 )
 
@@ -64,6 +64,7 @@ type teleportFlags struct {
 	maxMB                                                                    int
 	once, yes                                                                bool
 	set                                                                      []string
+	way                                                                      wayFlags
 }
 
 const teleportPrefix = "teleport-"
@@ -119,7 +120,7 @@ func (a *teleportFlags) check(f fleetFlags) error {
 		return errors.New("--teleport-op must be pack, send, accept, unpack, confirm or status")
 	}
 	needed, more, _ := strings.Cut(spec, "|")
-	for _, n := range strings.Fields(needed) {
+	for _, n := range a.way.needs(needed) {
 		if !slices.Contains(a.set, n) {
 			return fmt.Errorf("%s needs --teleport-%s", a.op, n)
 		}
@@ -131,6 +132,9 @@ func (a *teleportFlags) check(f fleetFlags) error {
 	}
 	if f != (fleetFlags{key: f.key, log: f.log, id: f.id}) {
 		return errors.New("--teleport-op takes --fleet-key, --fleet-log and --fleet-id, and no other --fleet-* argument")
+	}
+	if err := a.way.check(a.op == "send" || a.op == "accept"); err != nil {
+		return err
 	}
 	switch {
 	case a.op != "status" && a.op != "confirm" && f.log == "":
@@ -153,14 +157,15 @@ func (a *teleportFlags) check(f fleetFlags) error {
 // teleportCall is one run of --teleport-op.
 type teleportCall struct {
 	teleportFlags
-	id     *node.Identity // nil for status
-	self   string         // this device's key, 64 hex
-	keeper *fleet.Keeper  // nil without --fleet-log
-	log    *teleport.Log
-	in     io.Reader
-	out    io.Writer
-	err    io.Writer
-	now    func() time.Time
+	id       *node.Identity // nil for status
+	self     string         // this device's key, 64 hex
+	keeper   *fleet.Keeper  // nil without --fleet-log
+	fleetLog string         // file of the fleet log
+	log      *teleport.Log
+	in       io.Reader
+	out      io.Writer
+	err      io.Writer
+	now      func() time.Time
 }
 
 // teleportRun runs one action and returns the exit code. SIGINT and SIGTERM end it; what it was building is removed.
@@ -176,7 +181,7 @@ func teleportRunCtx(ctx context.Context, a teleportFlags, f fleetFlags, configPa
 	if err := a.check(f); err != nil {
 		return bad(err)
 	}
-	c := &teleportCall{teleportFlags: a, in: stdin, out: &lockedWriter{w: stdout}, err: stderr, now: time.Now}
+	c := &teleportCall{teleportFlags: a, fleetLog: f.log, in: stdin, out: &lockedWriter{w: stdout}, err: stderr, now: time.Now}
 	if a.op != "status" {
 		if (configPath != "") == (f.key != "") {
 			return bad(errors.New("give either --config (its identity_key_file is used) or --fleet-key"))
@@ -331,19 +336,13 @@ func (c *teleportCall) receiver() (key, fleetID, label string, err error) {
 	return key, fleetID, label, err
 }
 
-// dial connects to the loopback end of a port forward.
-//
-// Security: CWE-668 / CWE-918; a literal loopback address only, as for every other end of a forward.
-func (c *teleportCall) dial(ctx context.Context) (net.Conn, error) {
-	ap, err := netip.ParseAddrPort(c.peer)
-	if err != nil || !ap.Addr().IsLoopback() || ap.Port() == 0 {
-		return nil, errors.New("--teleport-peer must be a loopback address such as 127.0.0.1:7948, the --listen address of p2preach forward")
-	}
-	conn, err := (&net.Dialer{Timeout: 10 * time.Second}).DialContext(ctx, "tcp", ap.String())
+// dial connects to the inbox of the device to: through the port forward the person named, else over the relays.
+func (c *teleportCall) dial(ctx context.Context, to string) (net.Conn, error) {
+	dial, err := c.way.dialer(c.id, to, fleetway.Teleport, c.peer, "--teleport-peer")
 	if err != nil {
-		return nil, errors.New("nothing answers at " + ap.String() + ": is p2preach forward running there?")
+		return nil, err
 	}
-	return conn, nil
+	return dial(ctx)
 }
 
 // leave is pack and send.
@@ -355,7 +354,7 @@ func (c *teleportCall) leave(ctx context.Context) error {
 	o := teleport.Options{Dir: c.from, Key: c.id.Priv, To: to, FleetID: fleetID, Base: c.bases, LeaveOut: c.leaveOut, NamesOK: c.namesOK,
 		Outside: []string{c.file, c.log.Path()}, MaxBytes: int64(c.maxMB) << 20, Now: c.now()}
 	if c.op == "send" { // ask the other machine first: what it has decides what has to travel
-		conn, err := c.dial(ctx)
+		conn, err := c.dial(ctx, to)
 		if err != nil {
 			return err
 		}
@@ -403,7 +402,7 @@ func (c *teleportCall) leave(ctx context.Context) error {
 	if err := p.Remember(c.log, c.from, c.now()); err != nil {
 		return err
 	}
-	conn, err := c.dial(ctx)
+	conn, err := c.dial(ctx, to)
 	if err != nil {
 		_ = p.Forget(c.log)
 		return err
@@ -474,7 +473,7 @@ func (c *teleportCall) acceptAll(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	ln, err := reach.ListenLoopback(c.listen)
+	ln, err := c.way.listen(c.listen)
 	if err != nil {
 		return errors.New("--teleport-listen must be a free loopback address such as 127.0.0.1:7947")
 	}
@@ -489,6 +488,12 @@ func (c *teleportCall) acceptAll(ctx context.Context) error {
 			stop()
 		}
 	}}
+	end, err := c.way.offer(ctx, c.id, c.keeper, c.fleetLog, fleetway.Teleport, ln, c.err)
+	if err != nil {
+		_ = ln.Close()
+		return err
+	}
+	defer end()
 	c.say("waiting for workspaces on %s; they become new folders in %s", ln.Addr(), c.into)
 	c.emit(map[string]any{"listening": ln.Addr().String()})
 	return box.Serve(ctx, ln)
@@ -518,6 +523,10 @@ func (c *teleportCall) unpack(ctx context.Context) error {
 		return err
 	}
 	c.say("the workspace is in %s", a.Folder)
+	if runtime.GOOS == "windows" {
+		c.say("files have the line ends of the last commit, not those that Git for Windows adds at checkout; " +
+			"a .bat or .cmd file may need Windows line ends (see teleport-workspace.md)")
+	}
 	res := arrived(a, in)
 	if c.receipt != "" {
 		if err := writeReceipt(c.receipt, &a.Receipt); err != nil {

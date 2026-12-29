@@ -1,8 +1,8 @@
 ---
 title: Keys the gateway needs before it starts
 description: The gateway needs an admin key, and a node token when nodes may connect. It checks both before it opens any port. A missing, short or doubly set secret stops the start. The setup script makes long random secrets and hands them over in files.
-group: Isolation & Scheduling
-order: 132
+group: Accounts, keys and protection
+order: 604
 scene: p2p-container-token-gate
 ---
 # Keys the gateway needs before it starts

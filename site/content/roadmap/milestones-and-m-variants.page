@@ -1,40 +1,40 @@
 ---
-title: Milestones & M-Variant Roadmaps
-description: Build-time disambiguation and live status ledger of every P2P-AI milestone series — ADR-039 Multi-Upstream & Dev-Orchestrators (M0–M12), ADR-038 NEXUS Engine Integration (E0a–E11), ADR-032/ADR-037 Master Gateway & P2P-AI-Stuns (Phases 1–6 & M1–M7), and C++20 Distributed Runtime (M0–M8 & TODO.md).
+title: The special plans, step by step
+description: The four plans beside the main one, with the state of every step. One node for several gateways, the NEXUS runtime on the network, the public directory, and the runtime for split models.
 group: Status
 order: 20
 layout: wide
 ---
-# Milestones &amp; `M`-Variant Roadmaps
+# The special plans, step by step
 
-P2P-AI spans multiple subsystems that each number their own milestones (`M0`–`M12` in ADR-039, `M1`–`M7` in ADR-032, `M0`–`M8` in `P2P-AI-Distributed/CPP`, and `E0a`–`E11` in ADR-038). This page parses every canonical plan directly from the repository at build time (`{{build.commit}}`, {{build.date}}) so readers never confuse one `M#` track with another and can inspect exact built-versus-planned status under P2P-AI's **truth rule**.
-
-:::plain Why several plans use `M#` labels
-In P2P-AI, each standalone design track uses short IDs scoped to its own ADR:
-- **ADR-039 (`M0`, `M1a`–`M1c`, `M2`–`M12`)**: Multi-upstream Go nodes, personal Dev-Orchestrator slot pools, IDE sidecars, dual 9router-style/NEXUS routing, and Codex Linux/macOS sandboxes (`{{roadmap.adr039.done}}` of `{{roadmap.adr039.total}}` built &amp; verified).
-- **ADR-038 (`E0a`–`E11`)**: NEXUS Engine auto-detection (`E1a`/`E1b`), per-model parity gate (`E3`), future RCR-1 stage worker (`E4`), swarm grants (`E10`), and standalone NEXUS peering (`E11`) (`{{roadmap.adr038.done}}` of `{{roadmap.adr038.total}}` built &amp; verified).
-- **ADR-032 / ADR-037 (Phases 1–6 &amp; Decisions `M1`–`M7`)**: Opt-in Master Gateway registry and `P2P-AI-Stuns` servers (`{{roadmap.master.done}}` of `{{roadmap.master.total}}` phases built; Phase 6 waits on live domain hosting).
-- **C++20 Distributed Runtime (`M0`–`M8` + `TODO.md`)**: Pipeline-parallel and future tensor-parallel worker runtime (`{{roadmap.cpp.done}}` of `{{roadmap.cpp.total}}` checklist items verified `[x]`, including real Vulkan `Qwen2.5-32B` 46:18 and `qwen3-coder:30b` MoE 36:12 splits on one PC).
+:::plain Why the same number appears twice
+Four plans count their own steps, and two of them use the letter M. "M3" in one plan has nothing to do with "M3" in
+another. This page keeps them apart.
 :::
 
-## Cross-track overview
+| Plan | What it is about |
+|---|---|
+| ADR-039, steps M0 to M12 | One node that works for several gateways, personal slots for a developer, and routing between engines |
+| ADR-038, steps E0 to E11 | The NEXUS runtime as an engine of a node: finding it, comparing it with a reference engine, and work on parts of a model |
+| ADR-032 and ADR-037, phases 1 to 6 | A directory where gateways can list themselves if they want to, and servers that tell a computer its public address |
+| Runtime for split models, M0 to M8 | One model over several cards or computers, written in C++ |
+
+An ADR is a short document that records a decision. All of them are in
+[docs/DECISIONS.md](doc:docs/DECISIONS.md).
+
+## Overview
 
 ```gen roadmap-tracks
 ```
 
-## Full build-time milestone ledgers
+## Every step
 
 ```gen roadmap-m-variants
 ```
 
-## Related status &amp; evidence pages
-
-- [Roadmap &amp; Production Readiness (P0–P4 &amp; G0–G9)](index.html)
-- [Sharded Vulkan, Failover &amp; Soak Benchmarks](../benchmarks/sharded-vulkan-and-soak.html)
-- [TestHistory Archive (`{{history.runs}}` archived runs)](../test-history/index.html)
-
-:::honest Truth rule on every milestone badge
-A milestone is marked **done / verified** only when code is merged, automated tests ran on a named cloud or PC environment, and evidence is archived in `HistoryTest/runs/`. Experimental gates (such as ADR-038 `E3`, where the parity gate is built and tested on mock engines but no `.nexus` model has entered the pass list yet) and single-PC Vulkan sharding runs (where two-machine LAN/WAN S4 remains open) are explicitly labelled rather than overstated.
-
-**Pass 3 (`2026-12-02`) reconciliation &amp; Windows Go verification:** `NEXT_TODO.md` was reconciled from `218` legacy unchecked items down to `27` strictly open multi-machine/GPU/24 h-soak/CI-minutes-blocked items (closing completed items verified in `docs/MASTER-TODO.md` and `HistoryTest/runs/` and marking retired Python/TS/Rust gateway, `NodeBridge`, 4×5 matrix, and Python Node Manager items as superseded under `ADR-025`, `ADR-027`, `ADR-031`, and `ADR-034`); `P2P-AI-Distributed/CPP/docs/ROADMAP.md` (`M0`–`M8`) was annotated with exact status (`M0` Done, `M1` single-host 2-GPU Vulkan verified `2026-11-23` / two-machine LAN S2 open, `M2`–`M6` open, `M7`–`M8` superseded into Go Gateway + `P2P-AI-Desktop` + `p2p-accounts` + Federation Hub). Fresh `2026-12-02` Windows archived runs: Go gateway `5/5` packages PASS (`2026-12-02_204138Z_gateway_38466eb`); Go node `6/8` packages PASS (`2026-12-02_204606Z_node-go_38466eb`, with 5 Windows AppContainer isolation tests exiting `0xC0000142` under the non-interactive subshell; prior interactive desktop pass `2026-12-02_033436Z_node-go_3452118`). Active Claude work continues on `ADR-038` (`E4`–`E10`) and `ADR-039` (`M1c`–`M12`).
+:::honest How to read "done"
+"Done" means that the code is merged and its tests were run and archived. It does not mean that somebody uses it every
+day. Tests of the comparison gate in ADR-038 used stand-in engines, and the split runs were on two cards inside one PC.
 :::
+
+Back to the [roadmap](index.html) or on to the [benchmarks](../benchmarks/index.html).

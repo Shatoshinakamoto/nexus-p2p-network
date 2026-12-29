@@ -157,6 +157,7 @@ built-in secret rules' matching line, bandit's quoted password); all three repor
 | Model broker used as a network side-channel | Broker accepts chat messages only (allow-list: `messages`, `max_tokens`; roles `system`/`user`/`assistant`; no tools, URLs or file refs), rate-limited, one at a time; the runner has no route to Ollama | OWASP LLM01/LLM05, CWE-770 |
 | Secrets / source leaked in the report or to the model | All three report files are redacted (`redact.go`, since 2026-12-12: credential findings keep their location only, token-shaped values and machine paths are removed everywhere) and markup is escaped (CWE-79); model triage sends rule ids, counts and the tool plan only, never source | CWE-532, CWE-200, CWE-79 |
 | A tool fails and the report reads "no findings" | Every tool result is checked (empty, unreadable, over the cap, timed out, or the tool's own "incomplete" signal) and reported as a tool error; tools missing a helper (`requires`) or offline data are skipped with a reason in the tool plan | NIST SI-11, AU-3 |
+| A missing target, an unread file or a run with a network reads as "no findings, offline" | Since 2026-12-26 a missing or linked target ends the run with exit code 1 and no report, files that were not scanned are listed with the reason, and the report's sentence about the network follows the interfaces the engine saw (`none`, `present`, `unknown`) | CWE-636, CWE-754, NIST AU-10 |
 | A catalogue entry asks for the network, a shell, or autonomy it should not have | Strict catalogue validation at every start (no `needs_network`, dynamic = loopback only, `per-run` approval forced for dynamic/destructive/password-audit tools, `{url}` for dynamic tools only, built-ins only from the engine's own list, bare executable names, allow-listed placeholders and env profiles) | NIST AC-6, CM-7, SC-7; CWE-78, CWE-88; OWASP LLM06 |
 | A gated tool runs without the owner's say-so, or the approval is widened in transit | Deny by default at three points: the operator allow-list (`GATEWAY_OFFLINE_LAB_APPROVABLE`), the runner's own validation (it sets `P2P_LAB_APPROVED_TOOLS`, never the job), and the selector; the approved list is signed into the attestation and the gateway refuses a report whose list differs; the gateway logs who approved what; the operator can add gates for tools that run unapproved by default (`GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL`, signed and attested the same way, never able to remove a gate) | NIST AC-6, AU-2, AU-10; OWASP LLM06 |
 | A dynamic tool reaches beyond the lab | Its only target is `{url}`, which exists only while the replica serves on `127.0.0.1` (Listen refuses other addresses); the lab has no network; WhatWeb runs at aggression 1, one thread, no redirects | NIST SC-7; CWE-918 |
@@ -231,7 +232,7 @@ report to `P2P_LAB_OUT` (default `/work/out`). It makes no network calls. See [c
 | Name | Version | Purpose | CVE check |
 |---|---|---|---|
 | Go standard library (`crypto/ed25519`, `regexp` RE2) | Go 1.27.4 | attestation, broker, scanner rules (no catastrophic backtracking) | n/a (stdlib) |
-| gosec | v2.30.0 | Go source security scanner in the lab images (built from source, GOSUMDB-verified; the toolbox builds it from `deploy/lab/gotools` with go.sum pins) | OSV.dev 2026-12-09: no advisories for v2.30.0; govulncheck 2026-12-12 on the toolbox build (Go 1.27.5): none |
+| gosec | v2.31.0 | Go source security scanner in the lab images (built from source, GOSUMDB-verified; the toolbox builds it from `deploy/lab/gotools` with go.sum pins). Not older: earlier versions read a very large package only in part | 2026-12-22: OSV.dev no advisories; govulncheck on the toolbox build (Go 1.27.5): none |
 | Toolbox tools: semgrep 1.189.0, bandit 1.9.4, gitleaks v8.30.1, Go 1.27.5, flawfinder / shellcheck / checksec (Debian 13) | pinned | the catalogue's runnable static tools, in `Dockerfile.sandbox.lab-toolbox-debian13` | 2026-12-12: pip-audit (two semgrep dependencies have advisories, accepted risk: [files/lab-toolbox-requirements.md](../files/lab-toolbox-requirements.md)), govulncheck on gosec and gitleaks: none |
 | whatweb | Debian 13 package (0.5.5 in the snapshot) | WhatWeb fingerprinting of the loopback replica | 2026-12-12: OSV.dev (Debian and Debian:13) none; Debian security tracker lists no open issue for trixie 0.5.5-1. It is a client; its only target is the lab's own replica |
 | Hadolint | v2.16.1 (`docker.io/hadolint/hadolint:v2.16.1@sha256:e34c5043…`) | Dockerfile lint | 2026-12-12: OSV.dev (Hackage `hadolint`) none; it reads files only |
@@ -257,7 +258,8 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
 - Only the first HAR recording (by name) is replayed for dynamic tools; the passive checks read all of them (at
   most 4).
 - gosec type-checks with Go 1.27.5 and no network: a project whose dependencies are not vendored, or whose `go.mod`
-  needs a newer Go, gets a tool error ("could not fully load N packages") with partial results.
+  needs a newer Go, gets a tool error ("could not fully load N packages") with partial results. Since gosec v2.31.0 the same
+  goes for a Go package that `go build` refuses, for example one with a C file beside it that does not use cgo.
 - Redaction removes well-known token formats and credential findings' values; an unusual secret format inside an
   ordinary (non-credential) finding's message could still appear. The reports go to the owner only.
 
@@ -328,7 +330,7 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
 | no model-triage section in the report | no broker socket, or the lab node has no Ollama | set `P2P_LAB_INFER_MODEL` and give the lab node a reachable Ollama, or ignore (triage is optional) |
 | a tool you expected is "not installed in this lab image" in the tool plan | the default image has only the built-in rules and gosec | build the toolbox image (`P2P_LAB_DOCKERFILE=deploy/Dockerfile.sandbox.lab-toolbox-debian13`, `P2P_LAB_IMAGE=p2p-ai/sandbox:lab-toolbox-debian13`) |
 | gosec: "needs the go command" | the image has gosec but no Go toolchain | use the toolbox image |
-| tool error "Go could not fully load N package(s)" | dependencies not vendored, or `go.mod` needs a newer Go than 1.27.5 | run `go mod vendor` in the project before uploading it, or accept partial results |
+| tool error "Go could not fully load N package(s)" | dependencies not vendored, `go.mod` needs a newer Go than 1.27.5, or `go build` refuses the package (for example a C file beside Go files without cgo) | run `go mod vendor` in the project before uploading it, make it build, or accept partial results |
 | tool error "produced no readable output" | the tool crashed, or needed something the lab does not have | run `p2plab plan` and the tool by hand in the same image with `unshare -rn`; report it |
 | semgrep skipped: "offline data set semgrep-rules is not present" | no rule pack at `/opt/p2p-lab/semgrep-rules` or `P2P_LAB_SEMGREP_RULES` | use the toolbox image, or mount a rule folder and set the variable to its absolute path |
 
@@ -394,6 +396,12 @@ rate-limited the cloud container, so the image build and an in-image e2e are PC 
 
 The full gateway→node→lab-runner container path (with a real no-network container and live egress canaries) is a
 PC/cloud container run, tracked as a follow-up.
+
+gosec v2.31.0 (2026-12-26, commit `6f8a97863`):
+
+- [runs/2026-12-26_125016Z_ci-replay_6f8a978](../../HistoryTest/runs/2026-12-26_125016Z_ci-replay_6f8a978/RUN.md) — among the
+  steps of the CI workflow: the lab's 38 tests and the offline end-to-end script with the six real tools in the versions of
+  the lab images, `govulncheck` on the two Go tools. **pass**.
 
 ARTEX engine increment 1 (2026-12-12, commit `51d839f`):
 

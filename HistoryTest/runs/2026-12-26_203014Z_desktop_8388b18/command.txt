@@ -1,0 +1,1 @@
+cargo test --locked files_mcp

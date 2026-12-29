@@ -29,11 +29,13 @@ allowed by default, and irreversible actions cannot be expressed at all.
    session for good (dead-man stop).
 5. **Check each step**: intent and app in scope, executor-classified reversibility within the limit (unknown or
    irreversible is always refused), vault handles named in the scope, step budget left.
-6. **Revocation list** (`SignRevocations` / `ParseRevocations`): the P2P-AI-Private master signs lists of revoked
+6. **Revocation list** (`SignRevocations` / `ParseRevocations`): the private master signs lists of revoked
    scope ids and requester keys (`P2P-EMBODIED-REVOCATIONS-V1\n`); a node pins the master keys. `Session.Revoke`
    stops a live session. On the wire the list is `{"list": "<canonical text>", "sig": "<hex>"}`; the list text has sorted keys
-   (`issued_at, keys, scopes, v`) so it equals the master's `canonicalize()` (P2P-AI-Private
-   `GET /v1/embodied/revocations`, `MASTER_EMBODIED_REVOCATIONS=on`); `TestMasterVector` checks the master's vector.
+   (`issued_at, keys, scopes, v`) so it equals the master's `canonicalize()` (the private master repository
+   `GET /v1/embodied/revocations`, `MASTER_EMBODIED_REVOCATIONS=on`); `TestMasterVector` checks the master's vector. That
+   address and that switch belong to the private master gateway. Nothing in this repository serves or writes a list: without a master,
+   write one with `SignRevocations` and give its file to `p2phands serve --revocations`.
 
 ## 3. How it is secure
 
@@ -68,9 +70,10 @@ Go standard library only.
 
 - The executor (NEXUS saga journal EMB-18, receipts EMB-23) classifies reversibility; a wrong classification is the
   main residual risk, so classification defaults to irreversible when unknown.
-- The library checks a revocation list that it is given; it does not fetch one. `p2phands serve` gives it none, so there
-  a scope or requester that the master revoked is still admitted. A program built on the Go helper sets
-  `Provider.Revocations` and `RequireRevocations`. With `p2phands`, name the requesters you trust (`--requesters`).
+- The library checks a revocation list that it is given; it does not fetch one. Since 2026-12-26 `p2phands serve` fetches and
+  requires the master's list with `--revocations` and `--revocations-key` ([p2phands](../commands/p2phands.md)). Without them
+  a scope or requester that the master revoked is admitted until it expires; then name the requesters you trust
+  (`--requesters`). A program built on the Go helper sets `Provider.Revocations` and `RequireRevocations`.
 
 ## 7. Troubleshooting
 

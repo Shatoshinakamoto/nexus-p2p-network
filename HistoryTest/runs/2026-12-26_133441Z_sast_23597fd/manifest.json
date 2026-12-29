@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3fb55da269cd75df432482fb18ebffc1e19e706afed509db11150ce86962543b",
+   "size": 1581
+  },
+  "command.txt": {
+   "sha256": "9df21bd29ce1fc9db3dfaa1bbac263e64138eb182dad4c9922666cb308e73b90",
+   "size": 77
+  },
+  "environment.md": {
+   "sha256": "16aa823cb9e94fce7bc0438224034b12e636e9942ccc6bb5add2f3cddc3d02da",
+   "size": 123
+  },
+  "logs/sast2.log": {
+   "sha256": "69d8e58aff045eb5e5aede92305899f7cf5efd954736625ac7305c1a0bdf6403",
+   "size": 284
+  },
+  "results/summary.txt": {
+   "sha256": "21f6482bbfb36c7fa3a67dc097015964b2e134d27cc7b52a3dc5e20db5bab46f",
+   "size": 259
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3aaa1269f4288ae63c285404c3d239ea859b2b9141dade2192799d31ec02d062",
+  "run_id": "2026-12-26_133441Z_sast_b5771a7"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "claude/project-thread-asvsel",
+  "collected_utc": "2026-12-26T13:34:41Z",
+  "commit": "23597fd0b77c40afbe8c9ad4a05d65caa2737c72",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:34:41Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_133441Z_sast_23597fd",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Code scan after the review: no new finding",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

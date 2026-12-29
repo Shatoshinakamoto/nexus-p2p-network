@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f879050cc0c860ab558068bdab4e669e07a6ca04c529157fb8c8fbc7461d4807",
+   "size": 1999
+  },
+  "artifacts/netviews-check.sh": {
+   "sha256": "3efeb44895940ecc90dfc7be3f113f8162f54a1ea02a18097691ef5c6fc04f7b",
+   "size": 2277
+  },
+  "command.txt": {
+   "sha256": "0d9145af1c2f0bec8b67cae6840178e37ae209882c5a933d05f42f5adda1f533",
+   "size": 91
+  },
+  "environment.md": {
+   "sha256": "082f11dd8a8c842fdadba2eb7575ae9447ba0158dee528faee78f10895ba66a4",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "eef21d185da9522102f23a713c85a23368cc91741d9763c1e63af0bd9219e2f9",
+   "size": 1399
+  },
+  "results/summary.txt": {
+   "sha256": "9925bcc061ae07f650c78809eeb76a109c369e1f6d4f045f624810eb1f72a660",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4e59c48f0025968aa04c3be7b30d83c213330cb6a15561561ad42a1477cacf70",
+  "run_id": "2026-12-26_143528Z_site_b95c441"
+ },
+ "run": {
+  "area": "fleet-views",
+  "branch_or_pr": "claude/shp-net-views",
+  "collected_utc": "",
+  "commit": "3c4e4c27fde2787bdeff56fdee1d891dd27b86eb",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T16:14:29Z",
+  "dirty": false,
+  "duration_s": 274.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_161429Z_fleet-views_3c4e4c2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {
+   "artifacts/netviews-check.sh": {
+    "email": 1
+   }
+  },
+  "requested_by": "Sheprd concepts thread (cloud), SHP-N11 and SHP-N12",
+  "shortened_logs": [],
+  "skipped": 4,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Layout, sessions and use between my machines (SHP-N12, SHP-N11): checks of the changed Go packages",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

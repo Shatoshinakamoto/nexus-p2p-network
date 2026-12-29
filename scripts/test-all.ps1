@@ -16,6 +16,15 @@ $env:Path += ";" + [Environment]::GetEnvironmentVariable("Path", "Machine") +
     ";$env:USERPROFILE\.cargo\bin"
 if (Test-Path $winLibBin) { $env:Path += ";$winLibBin" }
 
+# Three required tests draw the tray and app icons and are skipped without Pillow; the gate at the end then refuses the
+# whole run. Say so now, not after an hour (an outdated machine lost whole runs to this until 2026-12-26).
+# SECURITY: nothing is installed here; the command names the hash-pinned file (CWE-494).
+# find_spec prints nothing on stderr, which Windows PowerShell 5.1 would turn into an error of its own.
+& python -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('PIL') else 1)"
+if ($LASTEXITCODE -ne 0) {
+    throw "test-all needs Pillow in the Python it uses. Install it with: python -m pip install --require-hashes -r P2P-AI-Nodes/Python/requirements-gui.txt"
+}
+
 # Reports for the skip gate: a temp dir, removed when the script ends.
 $reportDir = Join-Path ([System.IO.Path]::GetTempPath()) ("p2p-ai-reports-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $reportDir | Out-Null

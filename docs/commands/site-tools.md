@@ -1,7 +1,8 @@
 # Site tools: `build.mjs`, `check.mjs`, `serve.mjs`, `vendor.mjs`
 
-*Page added 2026-12-22. Code: `site/tools/`. The two checkers with their own pages are
-[`check-ecosystem.mjs`](site-check-ecosystem.md) and [`check-labs.mjs`](site-check-labs.md).*
+*Page added 2026-12-22. Code: `site/tools/`. The checkers with their own pages are
+[`check-pages.mjs`](site-check-pages.md), [`check-ecosystem.mjs`](site-check-ecosystem.md) and
+[`check-labs.mjs`](site-check-labs.md). How pages are written: [features/site-pages.md](../features/site-pages.md).*
 
 The public documentation site is a static site built from this repository. None of the scripts needs root, none
 listens beyond the own computer, and none calls an API.
@@ -11,6 +12,7 @@ listens beyond the own computer, and none calls an API.
 | `build.mjs` | Builds every page into `site/` | none (a local headless browser draws new Mermaid diagrams) | `site/**.html`, `site/diagrams/`, `site/assets/search-index.json`, `site/assets/history-runs.json`, `site/sitemap.xml`, `site/.generated.json`, the generated lab scenes and lab pages |
 | `check.mjs` | Checks links, page policy, privacy patterns, page structure, headers, the links to the other NEXUS sites, the Visual Labs, and that every diagram was drawn | none | nothing |
 | `serve.mjs` | Serves `site/` on the own computer with the production headers | listens on `127.0.0.1` or `localhost` only | nothing |
+| [`browse.mjs`](site-browse.md) | Opens every page and every Visual Lab in Chromium, desktop and phone, and reports errors and things that do not fit | nothing but its own page server; with `--live` the public site | nothing; with `--shots` pictures in the folder you name |
 | `vendor.mjs` | Copies the pinned three.js build into `site/vendor/three/` with SHA-256 sums | none | `site/vendor/three/` |
 
 Requirements: Node.js 20 or newer. Install the pinned build dependencies once with `cd site/tools && npm ci`
@@ -20,15 +22,17 @@ Requirements: Node.js 20 or newer. Install the pinned build dependencies once wi
 
 ```text
 node site/tools/build.mjs [--no-diagrams] [--quiet]
+node site/tools/build.mjs --page <section>/<id>
 ```
 
 | Flag | Default | Meaning |
 |---|---|---|
 | `--no-diagrams` | off | Do not start a browser for new Mermaid diagrams; they are shown as source text, and `check.mjs` keeps the marks of an earlier build |
 | `--quiet` | off | Print only warnings and the summary |
+| `--page <section>/<id>` | off | Render one hand-written page as a trial, for example `learn/glossary`, and write nothing. Takes 3 to 5 seconds. The value must match a fixed pattern (CWE-22) |
 
 There are no short forms and no environment variables. Exit codes: `0` built; `1` a page failed (the message names
-the file and the generator).
+the file and the generator); `2` wrong value after `--page`.
 
 ### Diagrams
 
@@ -64,7 +68,8 @@ built.
 | `policy` | a page holds an inline script, an inline style, an event handler, or loads something from another origin |
 | `privacy` | a published file holds an e-mail address, a machine name, a user-name path, a private address or something shaped like a credential |
 | `structure` | a page has no title, no main heading or no language |
-| `headers` | `site/vercel.json` no longer restricts connections |
+| `pages` | a hand-written page breaks a rule of [`check-pages.mjs`](site-check-pages.md) |
+| `headers` | `site/vercel.json` lets a page load scripts or styles from elsewhere, connect to another address or be framed, a rule for a sub-folder is looser than the general one, or a redirect leads to a page that does not exist (kind `links`) |
 | `ecosystem` | a link to another NEXUS site breaks a rule of [`site/tools/ecosystem.json`](../files/site-ecosystem.md) |
 | `labs` | a Visual Lab breaks a rule of [`check-labs.mjs`](site-check-labs.md), or its generated files are out of date |
 | `diagram` | a diagram could not be drawn, so the page would show its source text |
@@ -81,6 +86,8 @@ node site/tools/serve.mjs [--port 8080] [--host 127.0.0.1]
 | `--host` | `127.0.0.1` | `127.0.0.1`, `localhost` | Listen address; anything else is refused with exit code 2 |
 
 Exit codes: `0` stopped with Ctrl-C; `1` the port is in use; `2` bad argument. Only `GET` and `HEAD` are answered.
+The redirects of `site/vercel.json` work here too. Like Vercel, the server puts the missing slash behind a folder address
+before it looks at them.
 
 ## `vendor.mjs`
 

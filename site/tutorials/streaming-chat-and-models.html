@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Streaming Chat, Models &amp; Ollama Parity · NEXUS P2P Network</title>
-<meta name="description" content="Query the live entitlement-filtered model catalog with ETag caching, stream OpenAI Server-Sent Events and Ollama NDJSON completions, invoke client-executed tool calls, and test mid-stream cancellation through the Go Gateway.">
+<title>Ask your gateway, live and in two languages · NEXUS P2P Network</title>
+<meta name="description" content="List the models, ask a question, watch the answer arrive in pieces, stop it early, call it from Python and JavaScript, and let the model ask for a tool.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="Streaming Chat, Models &amp; Ollama Parity">
-<meta property="og:description" content="Query the live entitlement-filtered model catalog with ETag caching, stream OpenAI Server-Sent Events and Ollama NDJSON completions, invoke client-executed tool calls, and test mid-stream cancellation through the Go Gateway.">
+<meta property="og:title" content="Ask your gateway, live and in two languages">
+<meta property="og:description" content="List the models, ask a question, watch the answer arrive in pieces, stop it early, call it from Python and JavaScript, and let the model ask for a tool.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -32,140 +32,195 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Tutorials <span class="count">1</span></summary><ul><li><a href="../tutorials/index.html">Overview</a></li></ul></details>
-<details class="side-group" open><summary>Getting Started <span class="count">1</span></summary><ul><li><a href="../tutorials/run-segmented-stack.html">Run the Segmented P2P Stack</a></li></ul></details>
-<details class="side-group" open><summary>Web &amp; API Development <span class="count">2</span></summary><ul><li><a href="../tutorials/web-client-hello.html">Build Your First P2P Web Client</a></li><li><a href="../tutorials/streaming-chat-and-models.html" aria-current="page">Streaming Chat, Models &amp; Ollama Parity</a></li></ul></details>
-<details class="side-group" open><summary>Operations, C++ &amp; Agents <span class="count">7</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">Peer Health, Trust Levels &amp; Scheduler Explain</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">C++20 Distributed Runtime &amp; Benchmarks</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Workspaces, Drafts, Agent Runs &amp; Sandboxes</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">Multi-Upstream Go Node &amp; Slot Arbitration</a></li><li><a href="../tutorials/nexus-engine-and-ide-integration.html">Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></li></ul></details></nav>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/run-without-containers.html">Run a gateway and a node on one computer</a></li><li><a href="../tutorials/streaming-chat-and-models.html" aria-current="page">Ask your gateway, live and in two languages</a></li><li><a href="../tutorials/web-client-hello.html">Your first web page that asks the network</a></li><li><a href="../tutorials/run-segmented-stack.html">Run the container stack with separate networks</a></li></ul></details>
+<details class="side-group" open><summary>The network <span class="count">4</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">See your node, ask why it was chosen, and switch it off</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">One node for two gateways</a></li><li><a href="../tutorials/two-computers-one-tunnel.html">A tunnel between two computers</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">One account, two gateways</a></li></ul></details>
+<details class="side-group" open><summary>Work on the network <span class="count">4</span></summary><ul><li><a href="../tutorials/nexus-engine-and-ide-integration.html">NEXUS Engine, OpenAI programs and the NEXUS P2P IDE on one gateway</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Let a model repair a small program</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Look for weak spots in a program, and put a guard on a model</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">Run a model in two halves and measure it</a></li></ul></details></nav>
 <main id="main" class="main">
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
-<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Web &amp; API Development</span><span class="sep">/</span><span>Streaming Chat, Models &amp; Ollama Parity</span></p>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>First steps</span><span class="sep">/</span><span>Ask your gateway, live and in two languages</span></p>
 <article class="content prose">
-<h1 id="streaming-chat-models--ollama-parity">Streaming Chat, Models &amp; Ollama Parity</h1>
-<p>The Go Gateway serves <strong>both</strong> the OpenAI wire format (<code>/v1/*</code>) and the Ollama wire format (<code>/api/*</code>) on port <code>8080</code>, routing every request through the exact same entitlement allow-list, trust filter (<code>X-P2P-Trust</code>), per-device VRAM reservation, and Ed25519-signed node dispatch.</p>
-<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>You do not need a proprietary SDK to use P2P-AI. Point any OpenAI SDK at <code>http://127.0.0.1:8080/v1</code> or any Ollama client at <code>http://127.0.0.1:8080</code>, pass your user API key as a <code>Bearer</code> token, and the gateway handles finding an online P2P node, signing the work, and streaming tokens back to you live.</p>
+<h1 id="ask-your-gateway-live-and-in-two-languages">Ask your gateway, live and in two languages</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill" href="../reference/features/gateway-api-dialects.html">Reference: Gateway API dialects</a><a class="pill" href="../reference/features/chat-answer-options.html">Reference: Chat answer options</a></p></div>
+
+<p>In the first tutorial you asked one question. Here you use the gateway the way a chat program does: you look at what
+is on offer, read an answer while it is being written, stop it, and do the same from two small programs. It takes about
+twenty minutes.</p>
+<aside class="callout plain"><p class="callout-title">Ordering at a counter</p><div class="callout-body">
+<p>You first read the board to see what is available today. Then you order. You can wait until everything is on the tray,
+or take each thing as soon as it is ready. If you change your mind, you walk away and the kitchen stops. The gateway is
+the counter, and the model is the kitchen.</p>
 </div></aside>
-<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Discover live models with ETag conditional caching<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p><code>GET /v1/models</code> aggregates only models currently loaded on online, non-quarantined, non-draining nodes that meet your key's <code>min_trust</code> and <code>models</code> allow-list.</p>
-<div class="live" data-live="{&quot;method&quot;:&quot;GET&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/v1/models&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:true,&quot;body&quot;:null}"><div class="live-head"><span class="verb verb-get">GET</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/v1/models" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"><span class="chip chip-warn">admin / bearer key</span></span></div><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="curl (ETag revalidation)"><div class="code-title">curl (ETag revalidation)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Initial fetch — capture ETag header</span>
-curl -s -D headers.txt http://127.0.0.1:8080/v1/models \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span>
-
-<span class="hljs-comment"># Conditional re-fetch — returns HTTP 304 Not Modified when catalog is unchanged</span>
-ETAG=$(grep -i <span class="hljs-string">&#x27;^etag:&#x27;</span> headers.txt | awk <span class="hljs-string">&#x27;{print $2}&#x27;</span> | <span class="hljs-built_in">tr</span> -d <span class="hljs-string">&#x27;\r&#x27;</span>)
-curl -s -o /dev/null -w <span class="hljs-string">&#x27;%{http_code}\n&#x27;</span> http://127.0.0.1:8080/v1/models \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
-  -H <span class="hljs-string">&quot;If-None-Match: <span class="hljs-variable">$ETAG</span>&quot;</span></code></pre></div>
-<div class="code" data-lang="sh" data-title="Ollama inventory routes"><div class="code-title">Ollama inventory routes</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/api/tags -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span>
-curl -s http://127.0.0.1:8080/api/ps   -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span>
-curl -s http://127.0.0.1:8080/api/show -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
-  -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;llama3.2:1b&quot;}&#x27;</span></code></pre></div>
-<div class="code" data-lang="go" data-title="Go (p2pai CLI)"><div class="code-title">Go (p2pai CLI)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pai --gateway http:<span class="hljs-comment">//127.0.0.1:8080 models list</span></code></pre></div>
-</div>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>The network from <a href="run-without-containers.html">Run a gateway and a node on one computer</a>, running, and your key in
+the variable <code>P2P_KEY</code>.</li>
+<li><code>curl</code>. For the two programs Python 3 and Node.js 22. We used Python 3.13 and Node.js 22.24.</li>
+<li>With Ollama as the engine, write <code>qwen2.5:0.5b</code> wherever this page says <code>qwen-small</code>.</li>
+</ul>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>See what is on offer<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Save the address of the gateway once, so that the commands stay short. Then ask for the models your key may use.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> GW=http://127.0.0.1:8080
+curl -s <span class="hljs-variable">$GW</span>/v1/models -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;data&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;qwen-small&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;object&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;model&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;owned_by&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;p2p-network&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;p2p&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;clusters&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-string">&quot;edge&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;embeddings&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;engines&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-string">&quot;ollama&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;providers&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;object&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;list&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>The list shows only models that a node has loaded at this moment. <code>providers</code> counts the nodes that offer the model. An
+empty list means that no node is ready.</p>
 </div></section>
-<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Run a non-streaming OpenAI chat completion<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Send a structured OpenAI chat request. Notice the response headers <code>X-Request-Id</code> (<code>req-...</code>) and <code>X-P2P-Job-Id</code> — quote <code>X-Request-Id</code> in logs to correlate the request across gateway and node.</p>
-<div class="live" data-live="{&quot;method&quot;:&quot;POST&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/v1/chat/completions&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:true,&quot;body&quot;:&quot;{\n  \&quot;model\&quot;: \&quot;llama3.2:1b\&quot;,\n  \&quot;stream\&quot;: false,\n  \&quot;max_tokens\&quot;: 128,\n  \&quot;temperature\&quot;: 0.2,\n  \&quot;messages\&quot;: [\n    { \&quot;role\&quot;: \&quot;system\&quot;, \&quot;content\&quot;: \&quot;Answer concisely in two sentences.\&quot; },\n    { \&quot;role\&quot;: \&quot;user\&quot;, \&quot;content\&quot;: \&quot;Why do P2P-AI nodes initiate outbound connections to port 8090?\&quot; }\n  ]\n}&quot;}"><div class="live-head"><span class="verb verb-post">POST</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/v1/chat/completions" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"><span class="chip chip-warn">admin / bearer key</span></span></div><label class="live-label">Request body (edit it, then run)</label><textarea class="live-body" spellcheck="false" rows="11">{
-  "model": "llama3.2:1b",
-  "stream": false,
-  "max_tokens": 128,
-  "temperature": 0.2,
-  "messages": [
-    { "role": "system", "content": "Answer concisely in two sentences." },
-    { "role": "user", "content": "Why do P2P-AI nodes initiate outbound connections to port 8090?" }
-  ]
-}</textarea><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-</div></section>
-<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Stream OpenAI Server-Sent Events (SSE) and cancel cleanly<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Set <code>&quot;stream&quot;: true</code>. The Go gateway emits standard <code>data: {chunk}</code> lines, optional <code>: p2p {status}</code> SSE comments (safely ignored by stock OpenAI clients), and finishes with <code>data: [DONE]</code>. Closing the HTTP socket mid-stream causes the gateway to queue a signed <code>cancel_job</code> command to the node and immediately release your concurrency slot.</p>
-<div class="live" data-live="{&quot;method&quot;:&quot;POST&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/v1/chat/completions&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:true,&quot;token&quot;:true,&quot;body&quot;:&quot;{\n  \&quot;model\&quot;: \&quot;llama3.2:1b\&quot;,\n  \&quot;stream\&quot;: true,\n  \&quot;max_tokens\&quot;: 192,\n  \&quot;temperature\&quot;: 0.5,\n  \&quot;messages\&quot;: [\n    { \&quot;role\&quot;: \&quot;user\&quot;, \&quot;content\&quot;: \&quot;List five short principles of zero-trust networking.\&quot; }\n  ]\n}&quot;}"><div class="live-head"><span class="verb verb-post">POST</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/v1/chat/completions" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"><span class="chip">stream</span><span class="chip chip-warn">admin / bearer key</span></span></div><label class="live-label">Request body (edit it, then run)</label><textarea class="live-body" spellcheck="false" rows="10">{
-  "model": "llama3.2:1b",
-  "stream": true,
-  "max_tokens": 192,
-  "temperature": 0.5,
-  "messages": [
-    { "role": "user", "content": "List five short principles of zero-trust networking." }
-  ]
-}</textarea><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="tabs" data-tabs>
-<div class="code" data-lang="sh" data-title="curl (SSE stream)"><div class="code-title">curl (SSE stream)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -sN http://127.0.0.1:8080/v1/chat/completions \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
-  -H <span class="hljs-string">&quot;X-P2P-Trust: trusted&quot;</span> \
-  -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
-  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;llama3.2:1b&quot;,&quot;stream&quot;:true,&quot;max_tokens&quot;:192,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;List five zero-trust rules.&quot;}]}&#x27;</span></code></pre></div>
-<div class="code" data-lang="python" data-title="Python (OpenAI SDK)"><div class="code-title">Python (OpenAI SDK)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">import</span> os
-<span class="hljs-keyword">from</span> openai <span class="hljs-keyword">import</span> OpenAI
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Ask once and read the headers<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>The option <code>-i</code> also prints the <strong>headers</strong>: short notes that travel in front of the answer.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -si <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;max_tokens&quot;:30,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Name three fruits.&quot;}]}&#x27;</span></code></pre></div>
+<div class="code" data-lang="text" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">HTTP/1.1 200 OK
+Cache-Control: no-store
+X-P2p-Job-Id: job-dc18e2e54ec6c496
+X-Request-Id: req-58eabd5cdb165cb9
 
-client = OpenAI(
-    base_url=<span class="hljs-string">&quot;http://127.0.0.1:8080/v1&quot;</span>,
-    api_key=os.environ[<span class="hljs-string">&quot;P2P_KEY&quot;</span>],
-)
-stream = client.chat.completions.create(
-    model=<span class="hljs-string">&quot;llama3.2:1b&quot;</span>,
-    stream=<span class="hljs-literal">True</span>,
-    max_tokens=<span class="hljs-number">192</span>,
-    messages=[{<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;List five zero-trust rules.&quot;</span>}],
-    extra_headers={<span class="hljs-string">&quot;X-P2P-Trust&quot;</span>: <span class="hljs-string">&quot;trusted&quot;</span>},
-)
-<span class="hljs-keyword">for</span> chunk <span class="hljs-keyword">in</span> stream:
-    delta = chunk.choices[<span class="hljs-number">0</span>].delta.content
-    <span class="hljs-keyword">if</span> delta:
-        <span class="hljs-built_in">print</span>(delta, end=<span class="hljs-string">&quot;&quot;</span>, flush=<span class="hljs-literal">True</span>)
+{"choices":[{"finish_reason":"stop","index":0,"message":{"content":"Sure, here are three fruits:\n\n1. Apple\n2.
+Orange\n3. Banana","role":"assistant"}}],"model":"qwen-small","object":"chat.completion",
+"served_model_engine":"ollama","usage":{"completion_tokens":18,"prompt_tokens":33,"total_tokens":51}}</code></pre></div>
+<ul>
+<li><strong>200</strong> means that it worked. A wrong key gives 401.</li>
+<li><strong>X-Request-Id</strong> is written in the log of the gateway, so you can find this request again.</li>
+<li><strong>usage</strong> counts <strong>tokens</strong>, the word pieces a model reads and writes. They count against the monthly limit of your key.</li>
+</ul>
+<p>Ask the gateway about the job itself with the number from your own answer:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/jobs/job-dc18e2e54ec6c496 -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span></code></pre></div>
+</div></section>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Watch the answer arrive<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Add <code>&quot;stream&quot;:true</code>, and <code>-N</code> so that curl shows each piece at once.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -sN <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;max_tokens&quot;:70,&quot;stream&quot;:true,
+       &quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Tell me a story about a lighthouse.&quot;}]}&#x27;</span></code></pre></div>
+<div class="code" data-lang="text" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">: p2p {"eta_basis":"tokens_per_s","eta_s":9,"job":"job-b591b137d4de06de","progress":0,"stage":"final",...}
+data: {"choices":[{"delta":{"content":"","role":"assistant"},"finish_reason":null,"index":0}],...}
+data: {"choices":[{"delta":{"content":"Once upon a time, in a small town nestled between the mountains,"},...}],...}
+data: {"choices":[{"delta":{"content":" there was a lighthouse that stood tall and proud. ..."},...}],...}
+data: {"choices":[{"delta":{},"finish_reason":"stop","index":0}],...}
+data: [DONE]</code></pre></div>
+<p>The first line is a note of the gateway with an estimate in seconds. Each <code>data:</code> line holds one more piece of text. How
+large the pieces are depends on the engine: the NEXUS Engine we used collects half a sentence or more before it sends.</p>
+</div></section>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Ask in the Ollama form<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Programs written for Ollama use other addresses and another shape. The gateway answers them too, with the same key.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -sN <span class="hljs-variable">$GW</span>/api/chat -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;options&quot;:{&quot;num_predict&quot;:30},&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Name three fruits.&quot;}]}&#x27;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;created_at&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;2026-12-22T17:51:25.327713919Z&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;done&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;content&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Sure, here are three fruits:\n\n1. Apple\n2. Orange\n3. Banana&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;assistant&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;model&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;qwen-small&quot;</span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;created_at&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;2026-12-22T17:51:25.330687707Z&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;done&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;done_reason&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;stop&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;eval_count&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">18</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;content&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;assistant&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;model&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;qwen-small&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;prompt_eval_count&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">33</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;served_model_engine&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;ollama&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>This form streams unless you write <code>&quot;stream&quot;:false</code>. The output limit is called <code>num_predict</code> here, not <code>max_tokens</code>.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Stop early<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Send the question from step 3 again with <code>&quot;max_tokens&quot;:300</code> and press Ctrl+C after some seconds. Look at the window of
+the node:</p>
+<div class="code" data-lang="text" data-title="window of the node"><div class="code-title">window of the node</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">job d11ad25f09eaa1a2 accepted (gateway request req-7aaa013baca36f85)
+job d11ad25f09eaa1a2 ended: error cancelled</code></pre></div>
+<p>The gateway noticed that you left and told the node to stop. The computer of the node does not go on working for nobody.</p>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Ask from Python<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Save this as <code>ask.py</code>. It needs no extra package.</p>
+<div class="code" data-lang="python" data-title="ask.py"><div class="code-title">ask.py</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># ask.py: send one question to the gateway and print the answer piece by piece.</span>
+<span class="hljs-comment"># Uses only Python&#x27;s standard library. The key comes from the environment, never from this file.</span>
+<span class="hljs-keyword">import</span> json, os, urllib.request
+
+gw = os.environ.get(<span class="hljs-string">&quot;GW&quot;</span>, <span class="hljs-string">&quot;http://127.0.0.1:8080&quot;</span>)
+body = {<span class="hljs-string">&quot;model&quot;</span>: <span class="hljs-string">&quot;qwen-small&quot;</span>, <span class="hljs-string">&quot;max_tokens&quot;</span>: <span class="hljs-number">60</span>, <span class="hljs-string">&quot;stream&quot;</span>: <span class="hljs-literal">True</span>,
+        <span class="hljs-string">&quot;messages&quot;</span>: [{<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;Name three fruits.&quot;</span>}]}
+request = urllib.request.Request(gw + <span class="hljs-string">&quot;/v1/chat/completions&quot;</span>, json.dumps(body).encode(),
+    {<span class="hljs-string">&quot;Authorization&quot;</span>: <span class="hljs-string">&quot;Bearer &quot;</span> + os.environ[<span class="hljs-string">&quot;P2P_KEY&quot;</span>], <span class="hljs-string">&quot;Content-Type&quot;</span>: <span class="hljs-string">&quot;application/json&quot;</span>})
+
+<span class="hljs-keyword">with</span> urllib.request.urlopen(request, timeout=<span class="hljs-number">120</span>) <span class="hljs-keyword">as</span> answer:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;job:&quot;</span>, answer.headers[<span class="hljs-string">&quot;X-P2P-Job-Id&quot;</span>])
+    <span class="hljs-keyword">for</span> line <span class="hljs-keyword">in</span> answer:                       <span class="hljs-comment"># one line at a time, as it arrives</span>
+        text = line.decode().strip()
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> text.startswith(<span class="hljs-string">&quot;data: &quot;</span>) <span class="hljs-keyword">or</span> text == <span class="hljs-string">&quot;data: [DONE]&quot;</span>:
+            <span class="hljs-keyword">continue</span>                          <span class="hljs-comment"># empty lines, comments and the end mark</span>
+        piece = json.loads(text[<span class="hljs-number">6</span>:])
+        <span class="hljs-keyword">if</span> <span class="hljs-string">&quot;error&quot;</span> <span class="hljs-keyword">in</span> piece:
+            <span class="hljs-keyword">raise</span> SystemExit(<span class="hljs-string">&quot;the answer broke off: &quot;</span> + piece[<span class="hljs-string">&quot;error&quot;</span>][<span class="hljs-string">&quot;message&quot;</span>])
+        <span class="hljs-built_in">print</span>(piece[<span class="hljs-string">&quot;choices&quot;</span>][<span class="hljs-number">0</span>][<span class="hljs-string">&quot;delta&quot;</span>].get(<span class="hljs-string">&quot;content&quot;</span>, <span class="hljs-string">&quot;&quot;</span>), end=<span class="hljs-string">&quot;&quot;</span>, flush=<span class="hljs-literal">True</span>)
 <span class="hljs-built_in">print</span>()</code></pre></div>
-<div class="code" data-lang="js" data-title="JavaScript (ReadableStream)"><div class="code-title">JavaScript (ReadableStream)</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">const</span> ctl = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AbortController</span>();
-<span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">&#x27;http://127.0.0.1:8080/v1/chat/completions&#x27;</span>, {
+<div class="code" data-lang="text" data-title="python3 ask.py"><div class="code-title">python3 ask.py</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">job: job-536b11bdc04c01fd
+Sure, here are three fruits:
+
+1. Apple
+2. Orange
+3. Banana</code></pre></div>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>Ask from JavaScript<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>The same for Node.js. Save it as <code>ask.mjs</code> and start it as before, with <code>node</code> in the place of <code>python3</code>. It prints the
+same three fruits.</p>
+<div class="code" data-lang="js" data-title="ask.mjs"><div class="code-title">ask.mjs</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment">// ask.mjs: the same as ask.py, in JavaScript for Node.js. No package is needed.</span>
+<span class="hljs-keyword">const</span> gw = process.<span class="hljs-property">env</span>.<span class="hljs-property">GW</span> ?? <span class="hljs-string">&#x27;http://127.0.0.1:8080&#x27;</span>;
+<span class="hljs-keyword">const</span> answer = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`<span class="hljs-subst">${gw}</span>/v1/chat/completions`</span>, {
   <span class="hljs-attr">method</span>: <span class="hljs-string">&#x27;POST&#x27;</span>,
-  <span class="hljs-attr">headers</span>: {
-    <span class="hljs-string">&#x27;Content-Type&#x27;</span>: <span class="hljs-string">&#x27;application/json&#x27;</span>,
-    <span class="hljs-title class_">Authorization</span>: <span class="hljs-string">`Bearer <span class="hljs-subst">${apiKey}</span>`</span>,
-  },
-  <span class="hljs-attr">redirect</span>: <span class="hljs-string">&#x27;error&#x27;</span>,
-  <span class="hljs-attr">signal</span>: ctl.<span class="hljs-property">signal</span>,
-  <span class="hljs-attr">body</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({
-    <span class="hljs-attr">model</span>: <span class="hljs-string">&#x27;llama3.2:1b&#x27;</span>,
-    <span class="hljs-attr">stream</span>: <span class="hljs-literal">true</span>,
-    <span class="hljs-attr">max_tokens</span>: <span class="hljs-number">192</span>,
-    <span class="hljs-attr">messages</span>: [{ <span class="hljs-attr">role</span>: <span class="hljs-string">&#x27;user&#x27;</span>, <span class="hljs-attr">content</span>: <span class="hljs-string">&#x27;List five zero-trust rules.&#x27;</span> }],
-  }),
+  <span class="hljs-attr">headers</span>: { <span class="hljs-attr">authorization</span>: <span class="hljs-string">`Bearer <span class="hljs-subst">${process.env.P2P_KEY}</span>`</span>, <span class="hljs-string">&#x27;content-type&#x27;</span>: <span class="hljs-string">&#x27;application/json&#x27;</span> },
+  <span class="hljs-attr">body</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">model</span>: <span class="hljs-string">&#x27;qwen-small&#x27;</span>, <span class="hljs-attr">max_tokens</span>: <span class="hljs-number">60</span>, <span class="hljs-attr">stream</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">messages</span>: [{ <span class="hljs-attr">role</span>: <span class="hljs-string">&#x27;user&#x27;</span>, <span class="hljs-attr">content</span>: <span class="hljs-string">&#x27;Name three fruits.&#x27;</span> }] }),
 });
-<span class="hljs-keyword">const</span> reader = res.<span class="hljs-property">body</span>.<span class="hljs-title function_">getReader</span>();
-<span class="hljs-keyword">const</span> decoder = <span class="hljs-keyword">new</span> <span class="hljs-title class_">TextDecoder</span>();
-<span class="hljs-keyword">let</span> buf = <span class="hljs-string">&#x27;&#x27;</span>;
-<span class="hljs-keyword">for</span> (;;) {
-  <span class="hljs-keyword">const</span> { value, done } = <span class="hljs-keyword">await</span> reader.<span class="hljs-title function_">read</span>();
-  <span class="hljs-keyword">if</span> (done) <span class="hljs-keyword">break</span>;
-  buf += decoder.<span class="hljs-title function_">decode</span>(value, { <span class="hljs-attr">stream</span>: <span class="hljs-literal">true</span> });
-  <span class="hljs-comment">// Split SSE frames on &quot;\n\n&quot; and parse &quot;data: &quot; JSON payloads</span>
-}</code></pre></div>
-</div>
+<span class="hljs-keyword">if</span> (!answer.<span class="hljs-property">ok</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`status <span class="hljs-subst">${answer.status}</span>: <span class="hljs-subst">${<span class="hljs-keyword">await</span> answer.text()}</span>`</span>);
+
+<span class="hljs-keyword">let</span> rest = <span class="hljs-string">&#x27;&#x27;</span>;
+<span class="hljs-keyword">for</span> <span class="hljs-keyword">await</span> (<span class="hljs-keyword">const</span> part <span class="hljs-keyword">of</span> answer.<span class="hljs-property">body</span>.<span class="hljs-title function_">pipeThrough</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">TextDecoderStream</span>())) {
+  <span class="hljs-keyword">const</span> lines = (rest + part).<span class="hljs-title function_">split</span>(<span class="hljs-string">&#x27;\n&#x27;</span>);
+  rest = lines.<span class="hljs-title function_">pop</span>();                         <span class="hljs-comment">// the last line may not be complete yet</span>
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> line <span class="hljs-keyword">of</span> lines) {
+    <span class="hljs-keyword">if</span> (!line.<span class="hljs-title function_">startsWith</span>(<span class="hljs-string">&#x27;data: &#x27;</span>) || line === <span class="hljs-string">&#x27;data: [DONE]&#x27;</span>) <span class="hljs-keyword">continue</span>;
+    <span class="hljs-keyword">const</span> piece = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(line.<span class="hljs-title function_">slice</span>(<span class="hljs-number">6</span>));
+    <span class="hljs-keyword">if</span> (piece.<span class="hljs-property">error</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(piece.<span class="hljs-property">error</span>.<span class="hljs-property">message</span>);
+    process.<span class="hljs-property">stdout</span>.<span class="hljs-title function_">write</span>(piece.<span class="hljs-property">choices</span>[<span class="hljs-number">0</span>].<span class="hljs-property">delta</span>.<span class="hljs-property">content</span> ?? <span class="hljs-string">&#x27;&#x27;</span>);
+  }
+}
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>();</code></pre></div>
+<p>This runs on your computer, not in a web page. A key inside a web page can be read by every visitor.</p>
 </div></section>
-<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Call Ollama-compatible chat and embeddings routes<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Ollama endpoints use NDJSON (<code>application/x-ndjson</code>) when streaming and accept <code>options.num_ctx</code> (up to <code>131072</code>, which triggers dynamic KV-cache VRAM reservation in the Go scheduler).</p>
-<div class="live" data-live="{&quot;method&quot;:&quot;POST&quot;,&quot;target&quot;:&quot;gateway&quot;,&quot;path&quot;:&quot;/api/chat&quot;,&quot;id&quot;:&quot;&quot;,&quot;stream&quot;:false,&quot;token&quot;:true,&quot;body&quot;:&quot;{\n  \&quot;model\&quot;: \&quot;llama3.2:1b\&quot;,\n  \&quot;stream\&quot;: false,\n  \&quot;options\&quot;: { \&quot;num_predict\&quot;: 64, \&quot;temperature\&quot;: 0 },\n  \&quot;messages\&quot;: [\n    { \&quot;role\&quot;: \&quot;user\&quot;, \&quot;content\&quot;: \&quot;Reply with one word: what cryptographic curve signs P2P-AI jobs?\&quot; }\n  ]\n}&quot;}"><div class="live-head"><span class="verb verb-post">POST</span><span class="live-url"><code class="live-base" data-live-base="gateway">http://127.0.0.1:8080</code><input class="live-path" type="text" value="/api/chat" spellcheck="false" autocomplete="off" aria-label="Request path"></span><span class="live-tags"><span class="chip chip-warn">admin / bearer key</span></span></div><label class="live-label">Request body (edit it, then run)</label><textarea class="live-body" spellcheck="false" rows="9">{
-  "model": "llama3.2:1b",
-  "stream": false,
-  "options": { "num_predict": 64, "temperature": 0 },
-  "messages": [
-    { "role": "user", "content": "Reply with one word: what cryptographic curve signs P2P-AI jobs?" }
-  ]
-}</textarea><div class="live-actions"><button type="button" class="btn btn-primary" data-live-run>Run against local service</button><button type="button" class="btn" data-live-curl>Copy as curl</button><span class="live-status" role="status" aria-live="polite"></span></div><div class="live-out"><div class="live-pane" data-live-pane="yours" hidden><p class="live-meta">Your local service answered:</p><pre><code class="hljs"></code></pre></div></div></div>
-<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># OpenAI embeddings (routed to nodes advertising embed_v1 in capabilities)</span>
-curl -s http://127.0.0.1:8080/v1/embeddings \
-  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
-  -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
-  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;nomic-embed-text&quot;,&quot;input&quot;:[&quot;Control plane&quot;,&quot;Data plane&quot;]}&#x27;</span></code></pre></div>
+<section class="step" id="step-8" data-step="8"><h3 class="step-title"><span class="step-num">8</span>Let the model ask for a tool<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>A model does not know the weather. You can tell it which <strong>tools</strong> your program has. Then it can answer with a wish
+instead of a text.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,
+  &quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;What is the weather in Paris?&quot;}],
+  &quot;tools&quot;:[{&quot;type&quot;:&quot;function&quot;,&quot;function&quot;:{&quot;name&quot;:&quot;get_weather&quot;,&quot;description&quot;:&quot;Get the weather of a city&quot;,
+    &quot;parameters&quot;:{&quot;type&quot;:&quot;object&quot;,&quot;properties&quot;:{&quot;city&quot;:{&quot;type&quot;:&quot;string&quot;}},&quot;required&quot;:[&quot;city&quot;]}}}]}&#x27;</span></code></pre></div>
+<div class="code" data-lang="json" data-title="answer, shortened"><div class="code-title">answer, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;choices&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;finish_reason&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;tool_calls&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;index&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;content&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;assistant&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;tool_calls&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;call_1d57fceb8650&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;function&quot;</span><span class="hljs-punctuation">,</span>
+   <span class="hljs-attr">&quot;function&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;get_weather&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;arguments&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;{\&quot;city\&quot;:\&quot;Paris\&quot;}&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>This step needs Ollama behind the node. With a NEXUS Engine behind the node you get
+<code>{&quot;error&quot;:{&quot;code&quot;:&quot;upstream_error&quot;,&quot;message&quot;:&quot;node error 503&quot;,...}}</code>, because that engine takes tools only without
+streaming, and a node always asks with streaming. The answer above comes from a gateway that was connected straight to
+the NEXUS Engine.</p>
+<p>The gateway did not look up any weather. Your program does that, and sends the result back as one more message:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s <span class="hljs-variable">$GW</span>/v1/chat/completions -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;qwen-small&quot;,&quot;messages&quot;:[
+  {&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;What is the weather in Paris?&quot;},
+  {&quot;role&quot;:&quot;assistant&quot;,&quot;content&quot;:null,&quot;tool_calls&quot;:[{&quot;id&quot;:&quot;call_1&quot;,&quot;type&quot;:&quot;function&quot;,
+    &quot;function&quot;:{&quot;name&quot;:&quot;get_weather&quot;,&quot;arguments&quot;:&quot;{\&quot;city\&quot;:\&quot;Paris\&quot;}&quot;}}]},
+  {&quot;role&quot;:&quot;tool&quot;,&quot;tool_call_id&quot;:&quot;call_1&quot;,&quot;content&quot;:&quot;14 degrees, light rain&quot;}]}&#x27;</span></code></pre></div>
+<div class="code" data-lang="text" data-title="the text in the answer"><div class="code-title">the text in the answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">The weather in Paris is currently 14 degrees, with light rain. It's a pleasant day to explore the city and enjoy
+the beautiful weather.</code></pre></div>
+<p>This second request worked through the node.</p>
 </div></section>
-<aside class="callout secure"><p class="callout-title">Generation bounds enforced automatically</p><div class="callout-body">
-<p>Even if a client passes <code>&quot;num_predict&quot;: -1</code> or omits <code>max_tokens</code>, the gateway caps output tokens at <code>GATEWAY_MAX_OUTPUT_TOKENS</code> (default <code>4096</code>), drops unknown option keys before signing the node job, and rejects out-of-range temperature/top-p/stop parameters with HTTP <code>400</code> (<code>CWE-20</code>, <code>CWE-770</code>).</p>
+<aside class="callout honest"><p class="callout-title">What to keep in mind</p><div class="callout-body">
+<ul>
+<li>The person who runs the node can read your questions and the answers. Here that is you.</li>
+<li>We ran every step on one Linux computer on 22 December 2026 with a NEXUS Engine and other port numbers. We did not
+run them with Ollama. In <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-12_100400Z_toolkits_a3417ab/RUN.md" rel="noopener noreferrer" class="src-link">an archived run</a> a larger
+model on Ollama used tools through a gateway and a node.</li>
+<li>A model this small often gets facts wrong and may ignore a tool. Look at the shape of the answers, not at their wisdom.</li>
+<li><code>finish_reason</code> is <code>stop</code> in this form also when <code>max_tokens</code> cut the text.</li>
+</ul>
 </div></aside>
-<p>Next: <a href="peer-health-and-scheduler-explain.html">Peer Health &amp; Scheduler Explain</a>.</p>
+<h2 id="stop-and-clean-up">Stop and clean up</h2>
+<p>Nothing keeps running from these steps. Delete <code>ask.py</code> and <code>ask.mjs</code> if you do not need them. The page of the first
+tutorial says how to stop the gateway, the node and the engine.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../learn/chat-apis.html">All request forms and what differs from the originals</a></li>
+<li><a href="peer-health-and-scheduler-explain.html">See which node answered and why</a></li>
+<li><a href="web-client-hello.html">Build a first web page that asks the network</a></li>
+</ul>
 
 </article>
 
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/web-client-hello.html"><span>Previous</span>Build Your First P2P Web Client</a><a class="pager-next" href="../tutorials/peer-health-and-scheduler-explain.html"><span>Next</span>Peer Health, Trust Levels &amp; Scheduler Explain</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/run-without-containers.html"><span>Previous</span>Run a gateway and a node on one computer</a><a class="pager-next" href="../tutorials/web-client-hello.html"><span>Next</span>Your first web page that asks the network</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l3"><a href="#step-1">1. Discover live models with ETag conditional caching</a></li><li class="toc-l3"><a href="#step-2">2. Run a non-streaming OpenAI chat completion</a></li><li class="toc-l3"><a href="#step-3">3. Stream OpenAI Server-Sent Events (SSE) and cancel cleanly</a></li><li class="toc-l3"><a href="#step-4">4. Call Ollama-compatible chat and embeddings routes</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l3"><a href="#step-1">1. See what is on offer</a></li><li class="toc-l3"><a href="#step-2">2. Ask once and read the headers</a></li><li class="toc-l3"><a href="#step-3">3. Watch the answer arrive</a></li><li class="toc-l3"><a href="#step-4">4. Ask in the Ollama form</a></li><li class="toc-l3"><a href="#step-5">5. Stop early</a></li><li class="toc-l3"><a href="#step-6">6. Ask from Python</a></li><li class="toc-l3"><a href="#step-7">7. Ask from JavaScript</a></li><li class="toc-l3"><a href="#step-8">8. Let the model ask for a tool</a></li><li class="toc-l2"><a href="#stop-and-clean-up">Stop and clean up</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
@@ -184,6 +239,5 @@ curl -s http://127.0.0.1:8080/v1/embeddings \
   <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
 </dialog>
 <script type="module" src="../assets/site.js"></script>
-<script type="module" src="../assets/live.js"></script>
 </body>
 </html>

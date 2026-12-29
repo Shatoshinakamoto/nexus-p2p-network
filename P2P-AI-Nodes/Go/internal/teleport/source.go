@@ -30,6 +30,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -73,7 +74,9 @@ type lookOptions struct {
 	loose    bool     // a path in leaveOut that did not change is no error
 	also     []string // paths to compare even if git does not name them
 	outside  []string // files the caller is going to write; one inside the checkout is refused
-	person   bool     // use the person's own list of ignored files and their line-end setting (the sending machine)
+	// commitOnly reads the commit and the state of the checkout, and no uncommitted change.
+	commitOnly bool
+	person     bool // use the person's own list of ignored files and their line-end setting (the sending machine)
 	// each gets every changed and new file with the bytes that travel, in the order of Files.
 	each func(f File, content []byte) error
 }
@@ -197,6 +200,9 @@ func look(ctx context.Context, g *git, o lookOptions) (*Look, error) {
 	if l.tree, err = readTree(ctx, g, l.Head); err != nil {
 		return nil, err
 	}
+	if o.commitOnly {
+		return l, nil
+	}
 	return l, l.changes(ctx, o)
 }
 
@@ -257,22 +263,21 @@ func readTree(ctx context.Context, g *git, commit string) ([]treeFile, error) {
 func checkTreeLimit(ctx context.Context, g *git, commit string) error {
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	inR, inW := io.Pipe()
-	outR, outW := io.Pipe()
-	done := make(chan error, 1)
-	go func() {
-		err := g.run(runCtx, inR, outW, "cat-file", "--batch")
-		_ = inR.Close()
-		_ = outW.CloseWithError(io.EOF)
-		done <- err
-	}()
+	// git's own pipes are used, with no copy in between. A copy from a pipe of ours would still be waiting for the next
+	// question after git was stopped, Wait would wait for it, and we would wait for git's answer: for ever (CWE-833).
+	args := []string{"cat-file", "--batch"}
+	cmd, errText := g.prepare(runCtx, nil, args)
+	inW, err := cmd.StdinPipe()
+	if err != nil {
+		return notStarted(ctx)
+	}
+	outR, err := cmd.StdoutPipe()
+	if err != nil || cmd.Start() != nil {
+		return notStarted(ctx)
+	}
 	abort := func(err error) error {
 		cancel()
-		_ = inW.Close()
-		_ = outR.Close()
-		if gerr := <-done; err == nil && gerr != nil {
-			return gerr
-		}
+		_ = g.ended(runCtx, cmd, errText, args)
 		return err
 	}
 	br := bufio.NewReaderSize(outR, 64<<10)
@@ -381,7 +386,7 @@ func checkTreeLimit(ctx context.Context, g *git, commit string) error {
 		return abort(err)
 	}
 	_, _ = io.Copy(io.Discard, br)
-	return <-done
+	return g.ended(runCtx, cmd, errText, args)
 }
 
 // named puts the path into a refusal about its name.
@@ -526,7 +531,7 @@ func (l *Look) changes(ctx context.Context, o lookOptions) error {
 		}
 		if c.tree >= 0 {
 			f.State, f.Added = StateChanged, false
-			if windowsEnds {
+			if windowsEnds && !batchFile(c.path) {
 				if as, ok := asCommitted(committed, b); ok {
 					if b = as; bytes.Equal(b, committed) && c.exec == l.tree[c.tree].exec {
 						l.Notes.LineEnds++
@@ -680,7 +685,11 @@ func (l *Look) candidates(ctx context.Context, inTree map[string]int, o lookOpti
 // defaultExcludes is the list of ignored files git uses when the person set none.
 func defaultExcludes() string {
 	base := os.Getenv("XDG_CONFIG_HOME")
-	if home, err := os.UserHomeDir(); base == "" && err == nil {
+	if base == "" {
+		home := os.Getenv("HOME") // git looks here first, on Windows too, where Go does not
+		if home == "" {
+			home, _ = os.UserHomeDir()
+		}
 		base = filepath.Join(home, ".config")
 	}
 	if filepath.IsAbs(base) {
@@ -737,6 +746,12 @@ func readFile(root *os.Root, p string) ([]byte, error) {
 		return nil, refuse(RefusedTooLarge, "%s is larger than %d MiB", p, maxFileBytes>>20)
 	}
 	return b, nil
+}
+
+// batchFile reports whether cmd.exe runs the file: such a file can break without its Windows line ends, so it travels as it is.
+func batchFile(p string) bool {
+	e := strings.ToLower(path.Ext(p))
+	return e == ".bat" || e == ".cmd"
 }
 
 // asCommitted returns work with plain line ends when every line of it ends the Windows way and the committed version has

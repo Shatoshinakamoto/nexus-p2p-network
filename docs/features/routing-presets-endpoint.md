@@ -7,7 +7,7 @@
 
 ## 1. Overview
 
-The routing studio in P2P-AI-Private (`master/web/src/studio/routing.ts`) builds a **routing preset**. A preset holds
+The routing studio in the private master repository (`master/web/src/studio/routing.ts`) builds a **routing preset**. A preset holds
 the two routing request headers (`X-P2P-Engine-Policy` and `X-P2P-Route`) and the `GATEWAY_*` settings they need.
 Before this page's work a preset lived only in the operator's browser. With `GATEWAY_ROUTING_PROFILES=on` a gateway can:
 

@@ -160,7 +160,7 @@ func (g *Gateway) handleWorkspaceDelta(w http.ResponseWriter, r *http.Request, k
 	if e != nil {
 		return e
 	}
-	_, view, e := g.startDelta(k, id, opt.OS, opt.DraftID)
+	_, view, e := g.startDelta(k, id, opt.OS, opt.DraftID, opt.ConfirmFlow)
 	if e != nil {
 		return e
 	}
@@ -176,7 +176,10 @@ func (g *Gateway) handleWorkspaceDelta(w http.ResponseWriter, r *http.Request, k
 //
 // draftID, when set, must be the draft the copy was made from: a collection always goes where the
 // copy came from (main or that draft), so naming another draft is a 409, never a silent switch.
-func (g *Gateway) startDelta(k *APIKey, id, osWant, draftID string) (*deltaSync, Map, *apiErr) {
+//
+// confirmFlow is the caller's confirm_flow_change; it counts only for the project owner and only for a
+// collection into main (flow_guard.go). A draft takes any change; its promote asks.
+func (g *Gateway) startDelta(k *APIKey, id, osWant, draftID string, confirmFlow bool) (*deltaSync, Map, *apiErr) {
 	if g.attach == nil || !g.Cfg.WorkspaceSync || g.uploads == nil {
 		return nil, nil, newErr(503, "workspace sync is not enabled on this gateway", "service_unavailable")
 	}
@@ -261,7 +264,7 @@ func (g *Gateway) startDelta(k *APIKey, id, osWant, draftID string) (*deltaSync,
 	g.uploads.workers.Add(1)
 	go func() {
 		defer g.uploads.workers.Done()
-		a.awaitDelta(id, ds, &cp, k.ID, cid, ch, offline)
+		a.awaitDelta(id, ds, &cp, k.ID, cid, ch, offline, confirmFlow)
 	}()
 	return ds, view, nil
 }
@@ -415,7 +418,7 @@ func (a *nodeAttach) receiveFile(w http.ResponseWriter, r *http.Request, ip stri
 
 // awaitDelta waits for the node's answer, checks it, waits for the scans and commits. It
 // always ends the upload grant and deletes every received file it does not commit.
-func (a *nodeAttach) awaitDelta(pid string, ds *deltaSync, cp *projectSync, keyID, cid string, ch chan Map, offline time.Duration) {
+func (a *nodeAttach) awaitDelta(pid string, ds *deltaSync, cp *projectSync, keyID, cid string, ch chan Map, offline time.Duration, confirmFlow bool) {
 	if ds.done != nil {
 		defer close(ds.done)
 	}
@@ -474,7 +477,7 @@ func (a *nodeAttach) awaitDelta(pid string, ds *deltaSync, cp *projectSync, keyI
 				// only on promote (ADR-035 U4a, CWE-15).
 				updated, removed, merged, conflicts, newVersion, err = g.commitDeltaToDraft(pid, keyID, cp, out, recs)
 			} else {
-				updated, removed, merged, conflicts, err = g.commitDelta(pid, keyID, cp, out, recs)
+				updated, removed, merged, conflicts, err = g.commitDelta(pid, keyID, cp, out, recs, confirmFlow)
 				if updated != nil {
 					newVersion = updated.Version
 				}
@@ -731,7 +734,7 @@ func (g *Gateway) mergeDelta(cur map[string]*WorkspaceEntry, merged bool, cp *pr
 	return files, gone, nil
 }
 
-func (g *Gateway) commitDelta(pid, keyID string, cp *projectSync, out *deltaOutcome, recs map[string]*Attachment) (*Project, []string, bool, []string, error) {
+func (g *Gateway) commitDelta(pid, keyID string, cp *projectSync, out *deltaOutcome, recs map[string]*Attachment, confirmFlow bool) (*Project, []string, bool, []string, error) {
 	var removed, conflicts []string
 	merged := false
 	now := time.Now().Unix()
@@ -739,6 +742,11 @@ func (g *Gateway) commitDelta(pid, keyID string, cp *projectSync, out *deltaOutc
 		merged = p.Version != cp.Version
 		files, gone, err := g.mergeDelta(p.Files, merged, cp, out, recs, now, keyID)
 		if err != nil {
+			return err
+		}
+		// SECURITY: a model that edits these files in its copy must not steer the next run without the owner's
+		// confirmation (flow_guard.go; CWE-862, CWE-269, OWASP LLM06). The copy keeps the work.
+		if _, err := g.checkFlowChange(p, keyID, confirmFlow, files); err != nil {
 			return err
 		}
 		before := p.Files
@@ -818,6 +826,9 @@ func (g *Gateway) commitDeltaToDraft(pid, keyID string, cp *projectSync, out *de
 
 // deltaCommitReason maps a commit error to a fixed reason code.
 func deltaCommitReason(err error) string {
+	if e := flowChangeErr(err); e != nil {
+		return e.code
+	}
 	switch {
 	case errors.Is(err, errProjectConflict):
 		return "version_conflict"

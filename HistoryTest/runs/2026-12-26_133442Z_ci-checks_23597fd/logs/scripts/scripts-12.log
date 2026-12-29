@@ -1,0 +1,19 @@
+test_all_addresses_warns (__main__.OllamaPick.test_all_addresses_warns) ... ok
+test_bad_value_refused (__main__.OllamaPick.test_bad_value_refused) ... ok
+test_bundled_wins_over_host (__main__.OllamaPick.test_bundled_wins_over_host) ... ok
+test_desktop_loopback_ollama_is_used_even_with_nvidia (__main__.OllamaPick.test_desktop_loopback_ollama_is_used_even_with_nvidia) ... ok
+test_host_ollama_alias (__main__.OllamaPick.test_host_ollama_alias) ... ok
+test_host_without_answer_warns (__main__.OllamaPick.test_host_without_answer_warns) ... ok
+test_linux_bridge_ollama_is_used (__main__.OllamaPick.test_linux_bridge_ollama_is_used) ... ok
+test_linux_loopback_only_falls_back_with_hint (__main__.OllamaPick.test_linux_loopback_only_falls_back_with_hint) ... ok
+test_linux_public_bridge_answer_is_ignored (__main__.OllamaPick.test_linux_public_bridge_answer_is_ignored) ... ok
+test_loopback_listen_no_warning (__main__.OllamaPick.test_loopback_listen_no_warning) ... ok
+test_missing_model_warns (__main__.OllamaPick.test_missing_model_warns) ... ok
+test_mock_with_ollama_refused (__main__.OllamaPick.test_mock_with_ollama_refused) ... ok
+test_no_host_ollama_bundled_with_nvidia_overlay (__main__.OllamaPick.test_no_host_ollama_bundled_with_nvidia_overlay) ... ok
+test_old_version_warns (__main__.OllamaPick.test_old_version_warns) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 12.425s
+
+OK

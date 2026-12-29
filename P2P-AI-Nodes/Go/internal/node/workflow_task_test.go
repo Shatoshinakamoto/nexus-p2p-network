@@ -12,6 +12,7 @@ func setupWorkflowNode(t *testing.T, allowEgress bool, maxArtBytes int64) (*Mock
 	t.Helper()
 	gw := NewMockGateway()
 	ol := NewMockOllama(map[string]string{"qwen2.5-coder:7b": d1})
+	ol.Loaded["qwen2.5-coder:7b"] = true // a step runs on a loaded model only, like any run
 	t.Cleanup(func() { gw.Close(); ol.Close() })
 	cfgJSON, _ := json.Marshal(map[string]any{
 		"node_name":              "wf-node",
@@ -20,6 +21,7 @@ func setupWorkflowNode(t *testing.T, allowEgress bool, maxArtBytes int64) (*Mock
 		"gateway_public_key_hex": hexStr(gw.Pub),
 		"identity_key_file":      filepath.Join(t.TempDir(), "k"),
 		"ollama_url":             ol.URL,
+		"allowed_models":         []string{"qwen2.5-coder:7b"},
 		"status_listen":          "",
 		"hardware":               map[string]any{"cpu_cores": 4, "ram_gb": 16},
 		"max_cpu_util_pct":       100,
@@ -221,4 +223,69 @@ func TestWorkflowWorkerDispatchBoundaryEnforcement(t *testing.T) {
 			t.Fatalf("expected cancelled result, got %#v", taskRes)
 		}
 	})
+}
+
+// TestWorkflowStepKeepsTheOwnersLimits: a step with a model passes the checks of an ordinary run and holds a slot.
+func TestWorkflowStepKeepsTheOwnersLimits(t *testing.T) {
+	now := time.Date(2026, 12, 26, 12, 0, 0, 0, time.UTC)
+	run := func(n *Node, gw *MockGateway, id string, mod func(map[string]any)) map[string]any {
+		body := makeWorkflowEnv(n.Ident.PeerID, "lease-"+id, now.Add(-time.Minute), now.Add(5*time.Minute))
+		if mod != nil {
+			mod(body)
+		}
+		gw.Send(cmd(id, "run_workflow_task", body), EnvOpts{})
+		cycle(t, n)
+		waitFor(t, func() bool { return gw.Result(id) != nil })
+		return gw.Result(id)
+	}
+	start := func(maxArt int64) (*MockGateway, *MockOllama, *Node) {
+		gw, ol, n := setupWorkflowNode(t, false, maxArt)
+		n.wf.nowFn = func() time.Time { return now }
+		cycle(t, n)
+		return gw, ol, n
+	}
+	refused := func(res map[string]any, code, what string) {
+		t.Helper()
+		if res["ok"] != false || errCode(res) != code {
+			t.Errorf("%s: want %s, got %#v", what, code, res)
+		}
+	}
+
+	gw, ol, n := start(1 << 20)
+	refused(run(n, gw, "no-prompt", func(b map[string]any) { delete(b, "prompt") }), "invalid_argument", "model without a prompt")
+	refused(run(n, gw, "no-model", func(b map[string]any) { delete(b, "model") }), "invalid_argument", "prompt without a model")
+	if res := run(n, gw, "neither", func(b map[string]any) { delete(b, "model"); delete(b, "prompt") }); res["ok"] != true {
+		t.Errorf("a step without a model: %#v", res)
+	}
+	n.Cfg.Mode = "PRIVATE"
+	refused(run(n, gw, "private", func(b map[string]any) { b["origin"] = "public" }), "permission_denied", "public step on a private node")
+	n.Cfg.Mode = "PUBLIC"
+
+	// Every slot taken by other jobs: the step is refused as busy, and the same lease may be sent again later.
+	var keys []string
+	for i := 0; i < 64; i++ {
+		k := "other-" + string(rune('A'+i%26)) + string(rune('a'+i/26))
+		if n.Exec.AdmitFrom(n.Upstream(), k) != "" {
+			break
+		}
+		keys = append(keys, k)
+	}
+	refused(run(n, gw, "busy", nil), "resource_exhausted", "no free slot")
+	for _, k := range keys {
+		n.Exec.Release(k)
+	}
+	if res := run(n, gw, "again", func(b map[string]any) { b["lease"].(map[string]any)["lease_id"] = "lease-busy" }); res["ok"] != true {
+		t.Errorf("after a slot came free: %#v", res)
+	}
+	waitFor(t, func() bool { n.Exec.mu.Lock(); defer n.Exec.mu.Unlock(); return len(n.Exec.active) == 0 })
+
+	ol.mu.Lock()
+	delete(ol.Loaded, "qwen2.5-coder:7b")
+	ol.mu.Unlock()
+	refused(run(n, gw, "unloaded", nil), "permission_denied", "a model that is not loaded")
+
+	gw, _, n = start(4) // the mock answers more than four bytes
+	refused(run(n, gw, "cut", func(b map[string]any) {
+		b["task"].(map[string]any)["budget"].(map[string]any)["max_artifact_bytes"] = 4
+	}), "resource_exhausted", "an answer longer than the limit")
 }

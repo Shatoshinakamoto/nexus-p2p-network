@@ -1,0 +1,11 @@
+id: 2026-12-22_191531Z_gateway_bec3b7e
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 2029
+failed: 0
+skipped: 20
+count_unit: tests
+exit_code: 0
+duration_s: 222.4
+commit: bec3b7ec04d07ca1956f15001fcd6a73d0592936
+machine: cloud

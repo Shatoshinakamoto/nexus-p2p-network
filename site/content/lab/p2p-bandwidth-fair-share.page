@@ -1,8 +1,8 @@
 ---
 title: Sharing one node's job slots between gateways
 description: A node is a computer that runs AI jobs. It can serve more than one gateway, but it only has so many job slots. Each gateway gets a share of the slots by its weight. A gateway may go over its share only while no other gateway has jobs waiting.
-group: Federation & Universal Accounts
-order: 153
+group: Several gateways and hubs
+order: 505
 scene: p2p-bandwidth-fair-share
 ---
 # Sharing one node's job slots between gateways

@@ -1,8 +1,8 @@
 ---
 title: What a gateway shares in its public diagnostics
 description: A gateway can publish a few values about itself, such as how many nodes are online. Nothing is shared at first. The owner allows whole groups of values, or only the values they name. The memory test behind some of the benchmark values has strict limits.
-group: Federation & Universal Accounts
-order: 150
+group: Several gateways and hubs
+order: 514
 scene: p2p-diag-collector-caps
 ---
 # What a gateway shares in its public diagnostics

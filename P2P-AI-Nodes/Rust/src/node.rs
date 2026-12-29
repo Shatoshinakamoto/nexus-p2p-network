@@ -659,7 +659,7 @@ impl Node {
                 let body = cmd.get(typ).cloned().unwrap_or(Value::Null);
                 // Every verified command is recorded once; post_result ends it (metadata only, CWE-200).
                 self.act.begin(st(&cmd, "command_id"), typ, &body);
-                // ADR-032: the same gate for the master gateway's origin "master" and serve_master (opt-out).
+                // ADR-032: the same gate for the master gateway's origin "master" and serve_master (opt-in).
                 let origin = st(&body, "origin");
                 let refused = (origin == "public_network" && !self.cfg.serve_public_network)
                     || (origin == "master" && !self.cfg.serve_master);

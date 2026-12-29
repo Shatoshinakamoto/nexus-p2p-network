@@ -26,7 +26,7 @@ temporary directory that it deletes at the end. It never needs root and never us
 
 | Option | Argument | Default | Allowed values | Description |
 |---|---|---|---|---|
-| `-g`, `--gateway` | comma-separated list | `go` | `go`, `dts` | Gateways to test, in this order. The Go gateway is the only gateway since ADR-031 (`python`, `ts` and `rust` were removed). `dts` (opt-in) is `decentralized/gateway`; it builds the protocol library, `decentralized/gateway-core` and itself, and follows the `ts` rules for cases limited to some gateways. |
+| `-g`, `--gateway` | comma-separated list | `go` | `go`, `dts` | Gateways to test, in this order. `go` is `P2P-AI-Gateways/Go`; `python`, `ts` and `rust` were removed with ADR-031. `dts` is the TypeScript gateway in `decentralized/gateway`; it builds the protocol library, `decentralized/gateway-core` and itself, and follows the `ts` rules for cases limited to some gateways. **The default checks the Go gateway only**; name both after a change to the API, as CI on Linux does. |
 | `--cases` | path | `cases.json` next to the script | a suite file, format in [files/gateway-conformance-cases.md](../files/gateway-conformance-cases.md) | Use another suite file, for example while writing new cases. It is validated before anything starts. |
 | `--only` | text | all cases | any text | Run only cases whose id contains the text. Setup cases (`setup.*`) and cases that save a value for later cases always run, so the selected cases have what they need. |
 | `--no-build` | none | off (build first) | | Use existing builds. By default the runner builds the Go gateway into its temporary directory and, for `dts`, runs `npm run build` (and `npm ci` when `node_modules` is missing) in the three decentralized packages. |
@@ -51,8 +51,7 @@ None of these is given a dangerous flag. The gateways run with `GATEWAY_LISTEN=1
 | Variable | Effect |
 |---|---|
 | `GATEWAY_*` | **Removed** from the gateways' environment, so local settings cannot change the result. The runner sets its own (listen address, fresh random admin key, enrollment token, signing key and metrics token, high rate limits, each profile's settings). |
-| `CARGO_NET_OFFLINE` | Passed through to cargo (`true` builds from the local cache). |
-| `PATH` | Must find `go`, `node`/`npm` and `cargo` for the gateways selected. |
+| `PATH` | Must find `go` for the Go gateway, and `node` and `npm` for `dts`. |
 
 ## Output and exit codes
 
@@ -68,18 +67,15 @@ failure, then a summary per gateway. Secrets are always printed as `<redacted>`.
 ## Examples
 
 ```bash
-# Basic: everything.
+# Basic: every case against the Go gateway.
 python3 P2P-AI-Gateways/conformance/run.py
 
-# Common: two gateways, already built, with a report for a pull request.
-python3 P2P-AI-Gateways/conformance/run.py -g go,python --no-build --report /tmp/conformance.json
+# Common: both gateways, with a report for a pull request.
+python3 P2P-AI-Gateways/conformance/run.py -g go,dts --report /tmp/conformance.json
 
 # Advanced: work on the trust cases in a copy of the suite, keep logs, print details.
 cp P2P-AI-Gateways/conformance/cases.json /tmp/cases.json   # edit it
 python3 P2P-AI-Gateways/conformance/run.py --cases /tmp/cases.json --only trust --keep-logs /tmp/conf-logs -v
-
-# Offline Rust build (crates already cached).
-CARGO_NET_OFFLINE=true python3 P2P-AI-Gateways/conformance/run.py -g rust
 ```
 
 ## `test_run.py`

@@ -13,7 +13,6 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"path/filepath"
 	"slices"
 	"sort"
 	"strconv"
@@ -49,6 +48,9 @@ type Node struct {
 	platform map[string]any // capability record v1 from platform_file, or nil
 	// sandboxBusy is set while a run_job is forwarded to the sandbox runner (one at a time).
 	sandboxBusy atomic.Bool
+	// slotUpdates (under mu): the gateway reads slot updates; slotTelling: one is on its way (slot_update.go).
+	slotUpdates bool
+	slotTelling atomic.Bool
 	// sandboxUp is whether the last capabilities sent carried a sandbox record;
 	// sandboxCheck is when Cycle last asked the runner (unix nanoseconds). See refreshSandbox.
 	sandboxUp    atomic.Bool
@@ -197,18 +199,11 @@ func NewNode(cfg Config) (*Node, error) {
 		// NODE-SPEC section 4.1: without a quota every pull is refused; say so once instead of failing silently.
 		fmt.Fprintln(os.Stderr, "warning: allow_pull is on but max_model_disk_gb is 0: every model pull is refused until a quota is set")
 	}
-	if err := newUpstreamSessions(n, workspaceRootOf(cfg)); err != nil {
+	if err := newUpstreamSessions(n, cfg.WorkspaceRoot); err != nil {
 		return nil, err
 	}
+	n.watchSlots()
 	return n, nil
-}
-
-// workspaceRootOf is the work-copy root of the config (a temp folder when unset).
-func workspaceRootOf(cfg Config) string {
-	if cfg.WorkspaceRoot == "" {
-		return filepath.Join(os.TempDir(), "p2pnode-workspaces")
-	}
-	return cfg.WorkspaceRoot
 }
 
 // newSession builds the parts of one upstream session: node key, enrollment token, gateway client and pin, command
@@ -242,12 +237,17 @@ func newSession(cfg Config, ol *Ollama, platform map[string]any) (*Node, error) 
 	if err != nil {
 		return nil, err
 	}
-	wm, err := NewWorkspaceManager(workspaceRootOf(cfg), DefaultWorkspaceLimits())
-	if err != nil {
-		return nil, err
+	var wm *WorkspaceManager // nil: this node keeps no project copies and lists no workspace feature
+	if cfg.WorkspaceRoot != "" {
+		if wm, err = NewWorkspaceManager(cfg.WorkspaceRoot, DefaultWorkspaceLimits()); err != nil {
+			return nil, err
+		}
 	}
 	n := &Node{Cfg: cfg, Ident: id, enroll: enrollTok, platform: platform, Ol: ol, gw: gw, Workspaces: wm, verifier: NewEnvelopeVerifier(cfg.GatewayID, pub), HW: DetectHardware(cfg.Hardware), stop: make(chan struct{}), wf: newWorkflowTracker()}
 	if cfg.MCPHost.Enabled {
+		if wm == nil {
+			return nil, cfgErr("mcp_host needs workspace_root: its tools work in project copies") // fail closed (CM-6)
+		}
 		th, err := NewToolHost(cfg.MCPHost, wm, fsWorkspaceKit())
 		if err != nil {
 			return nil, err
@@ -304,11 +304,14 @@ func (n *Node) Register() error {
 	}
 	n.mu.Lock()
 	n.token = str(auth, "session_token")
-	n.eventSeq = false
+	n.eventSeq, n.slotUpdates = false, false
 	if fs, ok := auth["features"].([]any); ok {
 		for _, f := range fs {
 			if f == "event_seq_v1" {
 				n.eventSeq = true
+			}
+			if f == slotUpdateFeature {
+				n.slotUpdates = true
 			}
 		}
 	}
@@ -495,7 +498,9 @@ func (n *Node) Capabilities() map[string]any {
 		// ADR-037 P3: which work this node takes (role.go); the gateway routes by it and the node enforces it.
 		"role": n.Cfg.Role,
 		// PRC-H-06: attestation level of the hardware claims.
-		"attestation_status": attestationStatus}
+		"attestation_status": attestationStatus,
+		// OMS-N2: the same sizes with their units, plus the optional line speed and latency (quantities.go).
+		"quantities": n.quantitiesWire()}
 	if n.servesModels() {
 		// ADR-038 E1: the engine inference goes to now, and the NEXUS Engine handshake record while Nexus is in use.
 		// Informational for the gateway; it never widens what the node may do.
@@ -804,9 +809,9 @@ func (n *Node) HandleEnvelope(e *Envelope) {
 		}
 	case "load_model", "unload_model":
 		// ADR-039 M1: a standby upstream may not load a model while the main upstream is busy, or the two could make
-		// the backend swap big models back and forth (CWE-400). Unloads need no guard: the main session's
-		// Reconcile keeps max_loaded_models.
-		if str(cmd, "type") == "load_model" && !n.Exec.Sched.AllowLoad(n.Upstream()) {
+		// the backend swap big models back and forth (CWE-400). An unload has the same guard: it would take away the
+		// model the main upstream is using. HandleCommand checks an unload again when its turn comes.
+		if !n.Exec.Sched.AllowLoad(n.Upstream()) {
 			n.result(str(cmd, "command_id"), false, "resource_exhausted", "main upstream busy", nil)
 			n.act.Settle(actID)
 			return
@@ -931,6 +936,12 @@ func (n *Node) HandleCommand(cmd map[string]any) {
 	case "load_model":
 		n.load(cid, sub(body, "model"), tags)
 	case "unload_model":
+		// SECURITY: a standby upstream may not unload while main has work (CWE-400, CWE-863). Checked here too, because
+		// main may have become busy while this command waited behind a long load on the model worker (CWE-367).
+		if !n.Exec.Sched.AllowLoad(n.Upstream()) {
+			n.result(cid, false, "resource_exhausted", "main upstream busy", nil)
+			return
+		}
 		for _, m := range loaded {
 			if m.Digest == digest {
 				n.modelMu.Lock()
@@ -1348,6 +1359,8 @@ func (n *Node) Run(once bool) int {
 	}
 	if n.Cfg.StatusListen != "" {
 		if err := n.startStatus(); err != nil {
+			// The operator's own setting and the system's reason (such as "address already in use"), on their own terminal.
+			fmt.Fprintf(os.Stderr, "status page: status_listen %q: %v\n", n.Cfg.StatusListen, err)
 			return 1
 		}
 	}

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c node --test site/tools/*.test.mjs && node site/tools/check.mjs && node site/tools/check-pages.mjs && node site/tools/check-labs.mjs --strict && { node site/tools/browse.mjs --size desktop & p1=$!; node site/tools/browse.mjs --size phone & p2=$!; wait $p1; a=$?; wait $p2; b=$?; exit $((a|b)); }
