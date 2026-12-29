@@ -355,3 +355,90 @@ func (m *mockNode) count() int {
 	defer m.mu.Unlock()
 	return m.hits
 }
+
+func (e *env) nodeByName(name string) *Node {
+	e.t.Helper()
+	var found *Node
+	e.gw.Reg.View(func(v RegView) {
+		for _, n := range v.Nodes() {
+			if n.Name == name {
+				found = n
+			}
+		}
+	})
+	if found == nil {
+		e.t.Fatalf("missing node %s", name)
+	}
+	return found
+}
+
+func TestExcludePeersHeader(t *testing.T) {
+	// Default GATEWAY_PEER_PICK=off: exclusions must still work because they only narrow.
+	e := setup(t, nil)
+	n1 := e.addNode("peer-one", 24, Map{"models": []string{"m"}})
+	n2 := e.addNode("peer-two", 24, Map{"models": []string{"m"}})
+	id1 := publicPeerID(e.nodeByName("peer-one"))
+	id2 := publicPeerID(e.nodeByName("peer-two"))
+	if id1 == id2 {
+		t.Fatal("distinct nodes must have distinct public peer ids")
+	}
+	k := adminKey // no per-key rate limit: this test sends a dozen requests at once
+
+	// Excluding peer-one routes strictly to peer-two (and deduplicates repeated valid ids).
+	for i := 0; i < 3; i++ {
+		res, _, txt := e.callH("/v1/chat/completions", k, chat("hi", nil), one("X-P2P-Exclude-Peers", id1+", "+id1))
+		eq(t, res.StatusCode, 200, txt)
+	}
+	eq(t, n1.count(), 0, "excluded peer-one must receive zero requests")
+	eq(t, n2.count(), 3, "non-excluded peer-two must serve all three requests")
+
+	// Excluding both fails closed with uniform 503 no_eligible_peer (CWE-636, CWE-204).
+	res, m, txt := e.callH("/v1/chat/completions", k, chat("hi", nil), one("X-P2P-Exclude-Peers", id1+","+id2))
+	eq(t, res.StatusCode, 503, txt)
+	eq(t, refusalCode(m), "no_eligible_peer", txt)
+	if strings.Contains(txt, id1) || strings.Contains(txt, "peer-one") {
+		t.Fatalf("refusal leaked peer id or node name: %s", txt)
+	}
+
+	// Model "auto" honors exclusions too.
+	auto := chat("hi", nil)
+	auto["model"] = "auto"
+	res, m, txt = e.callH("/v1/chat/completions", k, auto, one("X-P2P-Exclude-Peers", id1+","+id2))
+	eq(t, res.StatusCode, 503, txt)
+	eq(t, refusalCode(m), "no_eligible_peer", txt)
+
+	// Negative input validation cases (CWE-20, CWE-113, CWE-400, CWE-444).
+	tooMany := strings.TrimSuffix(strings.Repeat(id1+",", maxExcludedPeers+1), ",")
+	for _, bad := range []string{
+		"not-a-peer-id",
+		id1 + ",",
+		"," + id1,
+		tooMany,
+		strings.Repeat("a", maxExcludedPeers*32+1),
+	} {
+		res, _, txt = e.callH("/v1/chat/completions", k, chat("hi", nil), one("X-P2P-Exclude-Peers", bad))
+		eq(t, res.StatusCode, 400, "bad header should fail 400: "+txt)
+		if strings.Contains(txt, "not-a-peer-id") || strings.Contains(txt, "X-Evil") {
+			t.Fatalf("400 response echoed untrusted input: %s", txt)
+		}
+	}
+	// Go's HTTP client refuses CRLF on the wire, so verify parseExcludePeers directly as defense in depth.
+	crlfReq, _ := http.NewRequest("POST", "/v1/chat/completions", nil)
+	crlfReq.Header = http.Header{"X-P2p-Exclude-Peers": {"peer-000000000000000000000000\r\nX-Evil: 1"}}
+	if _, pe := parseExcludePeers(crlfReq); pe == nil || pe.status != 400 || strings.Contains(pe.msg, "X-Evil") {
+		t.Fatalf("CRLF header value must fail closed 400 without echoing input, got %+v", pe)
+	}
+	dupHdr := http.Header{"X-P2p-Exclude-Peers": {id1, id2}}
+	res, _, txt = e.callH("/v1/chat/completions", k, chat("hi", nil), dupHdr)
+	eq(t, res.StatusCode, 400, "repeated header must fail 400: "+txt)
+
+	// Conflicting X-P2P-Peer + X-P2P-Exclude-Peers fails closed (503 peer_not_available).
+	e2 := setup(t, func(c *Config) { c.Fabric.PeerPick = "all" })
+	only := e2.addNode("only", 24, Map{"models": []string{"m"}})
+	onlyID := publicPeerID(e2.nodeByName("only"))
+	hdr := http.Header{"X-P2p-Peer": {onlyID}, "X-P2p-Exclude-Peers": {onlyID}}
+	res, m, txt = e2.callH("/v1/chat/completions", e2.userKey(-1), chat("hi", nil), hdr)
+	eq(t, res.StatusCode, 503, txt)
+	eq(t, refusalCode(m), "peer_not_available", txt)
+	eq(t, only.count(), 0, "conflicting peer exclusion must never hit node")
+}
