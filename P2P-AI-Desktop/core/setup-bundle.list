@@ -1039,6 +1039,8 @@
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/invalid/job.null-task-array.json
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/invalid/job.unknown-field.json
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/job.read-only.example.json
+644 P2P-AI-Gateways/Go/internal/pooltier/pooltier.go
+644 P2P-AI-Gateways/Go/internal/pooltier/pooltier_test.go
 644 P2P-AI-Gateways/Go/internal/registry/approval_claims.go
 644 P2P-AI-Gateways/Go/internal/registry/approval_claims_test.go
 644 P2P-AI-Gateways/Go/internal/registry/batch5_test.go
