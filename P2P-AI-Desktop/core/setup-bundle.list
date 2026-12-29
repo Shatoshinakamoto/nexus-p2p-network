@@ -295,6 +295,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/bench_verify_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bounded_state.go
 644 P2P-AI-Gateways/Go/internal/gateway/bounded_state_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/cad3d_capability.go
+644 P2P-AI-Gateways/Go/internal/gateway/cad3d_capability_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/caps.go
 644 P2P-AI-Gateways/Go/internal/gateway/caps_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/catalog_routes_test.go
@@ -1080,6 +1082,7 @@
 644 P2P-AI-Gateways/Go/internal/syncfabric/board_checked_test.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board_fuzz_test.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/crdt.go
+644 P2P-AI-Gateways/Go/internal/syncfabric/crdt_cap_test.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/doc.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/envelope.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/fuzz_test.go

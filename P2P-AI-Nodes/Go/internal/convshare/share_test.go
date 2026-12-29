@@ -553,11 +553,34 @@ func FuzzOpen(f *testing.F) {
 	if err != nil {
 		f.Fatal(err)
 	}
-	env, _ := k.seal(Part{Title: "x", Parts: 1, Expires: 1, Messages: []convo.Message{{Role: convo.Agent, Text: "y"}}})
+	// Separate key used to check arbitrary fuzz inputs: seal() uses a fresh random GCM nonce
+	// per process, so comparing parent seed bytes against a worker-local env would always differ.
+	otherKey, err := newKeys(bytes.Repeat([]byte{0x42}, 32), nil)
+	if err != nil {
+		f.Fatal(err)
+	}
+	env, err := k.seal(Part{Title: "x", Parts: 1, Expires: 1, Messages: []convo.Message{{Role: convo.Agent, Text: "y"}}})
+	if err != nil {
+		f.Fatal(err)
+	}
 	f.Add(env)
 	f.Fuzz(func(t *testing.T, b []byte) {
-		if p, err := k.open(b, 0); err == nil && !bytes.Equal(b, env) {
-			t.Fatalf("a made-up envelope opened: %+v", p)
+		// Arbitrary input (including a valid envelope from another key) must never open under otherKey.
+		if p, err := otherKey.open(b, 0); err == nil {
+			t.Fatalf("a made-up or cross-key envelope opened: %+v", p)
+		}
+		// Any byte mutation to a real freshly sealed envelope must fail authentication under k.
+		if len(b) > 0 {
+			tampered := append([]byte(nil), env...)
+			idx := int(b[0]) % len(tampered)
+			mask := b[0]
+			if mask == 0 {
+				mask = 0x55
+			}
+			tampered[idx] ^= mask
+			if p, err := k.open(tampered, 0); err == nil {
+				t.Fatalf("a tampered envelope opened: %+v", p)
+			}
 		}
 	})
 }
