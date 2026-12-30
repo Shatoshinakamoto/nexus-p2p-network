@@ -139,8 +139,12 @@
 644 P2P-AI-Gateways/Go/internal/dht/server_test.go
 644 P2P-AI-Gateways/Go/internal/dht/token.go
 644 P2P-AI-Gateways/Go/internal/dht/token_peerstore_test.go
+644 P2P-AI-Gateways/Go/internal/directroute/handoff.go
+644 P2P-AI-Gateways/Go/internal/directroute/handoff_test.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/packs.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/packs_test.go
+644 P2P-AI-Gateways/Go/internal/etaquality/eval.go
+644 P2P-AI-Gateways/Go/internal/etaquality/eval_test.go
 644 P2P-AI-Gateways/Go/internal/fairsched/fairqueue.go
 644 P2P-AI-Gateways/Go/internal/fairsched/fairqueue_test.go
 644 P2P-AI-Gateways/Go/internal/federation/accounts.go
@@ -1046,6 +1050,8 @@
 644 P2P-AI-Gateways/Go/internal/master/origin_test.go
 644 P2P-AI-Gateways/Go/internal/master/owner.go
 644 P2P-AI-Gateways/Go/internal/master/owner_test.go
+644 P2P-AI-Gateways/Go/internal/mtlspin/policy.go
+644 P2P-AI-Gateways/Go/internal/mtlspin/policy_test.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/contract.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/contract_test.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/invalid/job.cyclic-dag.json
@@ -1073,6 +1079,8 @@
 644 P2P-AI-Gateways/Go/internal/pooltier/router_test.go
 644 P2P-AI-Gateways/Go/internal/protoneg/negotiate.go
 644 P2P-AI-Gateways/Go/internal/protoneg/negotiate_test.go
+644 P2P-AI-Gateways/Go/internal/quantmatrix/matrix.go
+644 P2P-AI-Gateways/Go/internal/quantmatrix/matrix_test.go
 644 P2P-AI-Gateways/Go/internal/registry/approval_claims.go
 644 P2P-AI-Gateways/Go/internal/registry/approval_claims_test.go
 644 P2P-AI-Gateways/Go/internal/registry/batch5_test.go
@@ -1113,6 +1121,8 @@
 644 P2P-AI-Gateways/Go/internal/sched/replay/replay.go
 644 P2P-AI-Gateways/Go/internal/sched/replay/replay_test.go
 644 P2P-AI-Gateways/Go/internal/sched/replay/search.go
+644 P2P-AI-Gateways/Go/internal/secscanpack/manifest.go
+644 P2P-AI-Gateways/Go/internal/secscanpack/manifest_test.go
 644 P2P-AI-Gateways/Go/internal/sharddrift/drift.go
 644 P2P-AI-Gateways/Go/internal/sharddrift/drift_test.go
 644 P2P-AI-Gateways/Go/internal/sharedindex/sharedindex.go
@@ -1120,6 +1130,8 @@
 644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint_test.go
 644 P2P-AI-Gateways/Go/internal/stagelease/lease.go
 644 P2P-AI-Gateways/Go/internal/stagelease/lease_test.go
+644 P2P-AI-Gateways/Go/internal/stageshard/verify.go
+644 P2P-AI-Gateways/Go/internal/stageshard/verify_test.go
 644 P2P-AI-Gateways/Go/internal/streamschema/events.go
 644 P2P-AI-Gateways/Go/internal/streamschema/events_test.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board.go
@@ -1146,6 +1158,8 @@
 644 P2P-AI-Gateways/Go/internal/uploads/policy.go
 644 P2P-AI-Gateways/Go/internal/waitboard/waitboard.go
 644 P2P-AI-Gateways/Go/internal/waitboard/waitboard_test.go
+644 P2P-AI-Gateways/Go/internal/wanbench/report.go
+644 P2P-AI-Gateways/Go/internal/wanbench/report_test.go
 644 P2P-AI-Gateways/Go/internal/wanplace/planner.go
 644 P2P-AI-Gateways/Go/internal/wanplace/planner_test.go
 644 P2P-AI-Nodes/Go/.gitignore
