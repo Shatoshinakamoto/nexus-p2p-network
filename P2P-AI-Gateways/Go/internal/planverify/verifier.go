@@ -9,6 +9,7 @@ import (
 	"crypto/ed25519"
 	"encoding/binary"
 	"errors"
+	"strconv"
 	"sync"
 )
 
@@ -21,6 +22,8 @@ const (
 	MaxClockSkewSec int64 = 30
 	// DefaultMaxCachedNonces bounds replay-cache memory (`CWE-400`).
 	DefaultMaxCachedNonces = 4096
+	// MaxFieldBytes caps each string field inside Plan (`CWE-400`).
+	MaxFieldBytes = 4096
 )
 
 // Plan is the canonical execution-plan envelope signed by the gateway.
@@ -67,9 +70,9 @@ func CanonicalBytes(p Plan) []byte {
 }
 
 func appendLenStr(b []byte, s string) []byte {
-	var sz [4]byte
-	binary.BigEndian.PutUint32(sz[:], uint32(len(s)))
-	b = append(b, sz[:]...)
+	// Netstring length prefix avoids integer narrowing casts (gosec G115, CWE-345).
+	b = strconv.AppendInt(b, int64(len(s)), 10)
+	b = append(b, ':')
 	return append(b, s...)
 }
 
@@ -110,6 +113,9 @@ func NewVerifier(gatewayPub ed25519.PublicKey, peerID string, maxCache int) (*Ve
 // records the nonce until expiry (failing closed if the cache is full).
 func (v *Verifier) Verify(p Plan, sig []byte, nowUnix int64) error {
 	if p.PlanID == "" || p.PeerID == "" || p.ModelSHA == "" || p.LayerStart < 0 || p.LayerEnd <= p.LayerStart {
+		return ErrInvalidPlan
+	}
+	if len(p.PlanID) > MaxFieldBytes || len(p.PeerID) > MaxFieldBytes || len(p.ModelSHA) > MaxFieldBytes {
 		return ErrInvalidPlan
 	}
 	if p.ExpiresAt <= p.IssuedAt || p.ExpiresAt-p.IssuedAt > MaxLifetimeSec {
