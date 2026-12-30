@@ -1051,6 +1051,8 @@
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/invalid/job.null-task-array.json
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/invalid/job.unknown-field.json
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/job.read-only.example.json
+644 P2P-AI-Gateways/Go/internal/planverify/verifier.go
+644 P2P-AI-Gateways/Go/internal/planverify/verifier_test.go
 644 P2P-AI-Gateways/Go/internal/pooltier/config.go
 644 P2P-AI-Gateways/Go/internal/pooltier/config_test.go
 644 P2P-AI-Gateways/Go/internal/pooltier/pooltier.go
@@ -1106,6 +1108,8 @@
 644 P2P-AI-Gateways/Go/internal/sharedindex/sharedindex.go
 644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint.go
 644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint_test.go
+644 P2P-AI-Gateways/Go/internal/streamschema/events.go
+644 P2P-AI-Gateways/Go/internal/streamschema/events_test.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board_checked.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board_checked_test.go
