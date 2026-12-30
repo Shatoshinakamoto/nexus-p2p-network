@@ -108,6 +108,8 @@
 644 P2P-AI-Gateways/Go/internal/attach/workspace_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go
 644 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt_test.go
+644 P2P-AI-Gateways/Go/internal/benchmeta/meta.go
+644 P2P-AI-Gateways/Go/internal/benchmeta/meta_test.go
 644 P2P-AI-Gateways/Go/internal/compressneg/negotiate.go
 644 P2P-AI-Gateways/Go/internal/compressneg/negotiate_test.go
 644 P2P-AI-Gateways/Go/internal/contextpool/build.go
@@ -137,6 +139,8 @@
 644 P2P-AI-Gateways/Go/internal/dht/server_test.go
 644 P2P-AI-Gateways/Go/internal/dht/token.go
 644 P2P-AI-Gateways/Go/internal/dht/token_peerstore_test.go
+644 P2P-AI-Gateways/Go/internal/domainpacks/packs.go
+644 P2P-AI-Gateways/Go/internal/domainpacks/packs_test.go
 644 P2P-AI-Gateways/Go/internal/fairsched/fairqueue.go
 644 P2P-AI-Gateways/Go/internal/fairsched/fairqueue_test.go
 644 P2P-AI-Gateways/Go/internal/federation/accounts.go
@@ -1051,6 +1055,12 @@
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/invalid/job.null-task-array.json
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/invalid/job.unknown-field.json
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/job.read-only.example.json
+644 P2P-AI-Gateways/Go/internal/paritycheck/parity.go
+644 P2P-AI-Gateways/Go/internal/paritycheck/parity_test.go
+644 P2P-AI-Gateways/Go/internal/peerhello/handshake.go
+644 P2P-AI-Gateways/Go/internal/peerhello/handshake_test.go
+644 P2P-AI-Gateways/Go/internal/pipelinestage/validate.go
+644 P2P-AI-Gateways/Go/internal/pipelinestage/validate_test.go
 644 P2P-AI-Gateways/Go/internal/planverify/verifier.go
 644 P2P-AI-Gateways/Go/internal/planverify/verifier_test.go
 644 P2P-AI-Gateways/Go/internal/pooltier/config.go
@@ -1108,6 +1118,8 @@
 644 P2P-AI-Gateways/Go/internal/sharedindex/sharedindex.go
 644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint.go
 644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint_test.go
+644 P2P-AI-Gateways/Go/internal/stagelease/lease.go
+644 P2P-AI-Gateways/Go/internal/stagelease/lease_test.go
 644 P2P-AI-Gateways/Go/internal/streamschema/events.go
 644 P2P-AI-Gateways/Go/internal/streamschema/events_test.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board.go
@@ -1132,6 +1144,8 @@
 644 P2P-AI-Gateways/Go/internal/uploads/manager_shared_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/manager_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/policy.go
+644 P2P-AI-Gateways/Go/internal/waitboard/waitboard.go
+644 P2P-AI-Gateways/Go/internal/waitboard/waitboard_test.go
 644 P2P-AI-Gateways/Go/internal/wanplace/planner.go
 644 P2P-AI-Gateways/Go/internal/wanplace/planner_test.go
 644 P2P-AI-Nodes/Go/.gitignore
