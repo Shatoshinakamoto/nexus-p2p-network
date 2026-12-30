@@ -128,6 +128,8 @@
 644 P2P-AI-Gateways/Go/internal/contextpool/text.go
 644 P2P-AI-Gateways/Go/internal/contextpool/vectors.go
 644 P2P-AI-Gateways/Go/internal/contextpool/vectors_test.go
+644 P2P-AI-Gateways/Go/internal/ctxbucket/bucket.go
+644 P2P-AI-Gateways/Go/internal/ctxbucket/bucket_test.go
 644 P2P-AI-Gateways/Go/internal/dht/bencode.go
 644 P2P-AI-Gateways/Go/internal/dht/dht_test.go
 644 P2P-AI-Gateways/Go/internal/dht/krpc.go
@@ -1061,6 +1063,8 @@
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/invalid/job.null-task-array.json
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/invalid/job.unknown-field.json
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/job.read-only.example.json
+644 P2P-AI-Gateways/Go/internal/opcap/caps.go
+644 P2P-AI-Gateways/Go/internal/opcap/caps_test.go
 644 P2P-AI-Gateways/Go/internal/paritycheck/parity.go
 644 P2P-AI-Gateways/Go/internal/paritycheck/parity_test.go
 644 P2P-AI-Gateways/Go/internal/peerhello/handshake.go
@@ -1105,6 +1109,8 @@
 644 P2P-AI-Gateways/Go/internal/replacefile/replacefile.go
 644 P2P-AI-Gateways/Go/internal/replacefile/replacefile_test.go
 644 P2P-AI-Gateways/Go/internal/replacefile/replacefile_windows_test.go
+644 P2P-AI-Gateways/Go/internal/replayfilter/filter.go
+644 P2P-AI-Gateways/Go/internal/replayfilter/filter_test.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel_test.go
 644 P2P-AI-Gateways/Go/internal/sched/evict/evict.go
@@ -1126,6 +1132,10 @@
 644 P2P-AI-Gateways/Go/internal/sharddrift/drift.go
 644 P2P-AI-Gateways/Go/internal/sharddrift/drift_test.go
 644 P2P-AI-Gateways/Go/internal/sharedindex/sharedindex.go
+644 P2P-AI-Gateways/Go/internal/slsaprov/provenance.go
+644 P2P-AI-Gateways/Go/internal/slsaprov/provenance_test.go
+644 P2P-AI-Gateways/Go/internal/spdxagg/aggregate.go
+644 P2P-AI-Gateways/Go/internal/spdxagg/aggregate_test.go
 644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint.go
 644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint_test.go
 644 P2P-AI-Gateways/Go/internal/stagelease/lease.go
@@ -1146,8 +1156,12 @@
 644 P2P-AI-Gateways/Go/internal/syncfabric/hlc.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/merkle.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/syncfabric_test.go
+644 P2P-AI-Gateways/Go/internal/toolrank/rank.go
+644 P2P-AI-Gateways/Go/internal/toolrank/rank_test.go
 644 P2P-AI-Gateways/Go/internal/tpcollect/plan.go
 644 P2P-AI-Gateways/Go/internal/tpcollect/plan_test.go
+644 P2P-AI-Gateways/Go/internal/trustfilter/filter.go
+644 P2P-AI-Gateways/Go/internal/trustfilter/filter_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/clamd.go
 644 P2P-AI-Gateways/Go/internal/uploads/documents.go
 644 P2P-AI-Gateways/Go/internal/uploads/documents_fuzz_test.go
