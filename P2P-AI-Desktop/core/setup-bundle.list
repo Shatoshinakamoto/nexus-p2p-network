@@ -145,6 +145,8 @@
 644 P2P-AI-Gateways/Go/internal/directroute/handoff_test.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/packs.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/packs_test.go
+644 P2P-AI-Gateways/Go/internal/egresspolicy/terms.go
+644 P2P-AI-Gateways/Go/internal/egresspolicy/terms_test.go
 644 P2P-AI-Gateways/Go/internal/etaquality/eval.go
 644 P2P-AI-Gateways/Go/internal/etaquality/eval_test.go
 644 P2P-AI-Gateways/Go/internal/fairsched/fairqueue.go
@@ -1033,6 +1035,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/workspaces_test.go
 644 P2P-AI-Gateways/Go/internal/guardrail/guardrail.go
 644 P2P-AI-Gateways/Go/internal/guardrail/guardrail_test.go
+644 P2P-AI-Gateways/Go/internal/kvacct/account.go
+644 P2P-AI-Gateways/Go/internal/kvacct/account_test.go
 644 P2P-AI-Gateways/Go/internal/licence/adr056_test.go
 644 P2P-AI-Gateways/Go/internal/licence/classify.go
 644 P2P-AI-Gateways/Go/internal/licence/classify_test.go
@@ -1042,6 +1046,8 @@
 644 P2P-AI-Gateways/Go/internal/licence/licence_test.go
 644 P2P-AI-Gateways/Go/internal/licence/license_matrix_test.go
 644 P2P-AI-Gateways/Go/internal/licence/or_accepted_test.go
+644 P2P-AI-Gateways/Go/internal/licroute/gate.go
+644 P2P-AI-Gateways/Go/internal/licroute/gate_test.go
 644 P2P-AI-Gateways/Go/internal/master/grants_helpers.go
 644 P2P-AI-Gateways/Go/internal/master/grants_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/master/grants_state.go
@@ -1132,12 +1138,16 @@
 644 P2P-AI-Gateways/Go/internal/sharddrift/drift.go
 644 P2P-AI-Gateways/Go/internal/sharddrift/drift_test.go
 644 P2P-AI-Gateways/Go/internal/sharedindex/sharedindex.go
+644 P2P-AI-Gateways/Go/internal/sjfqueue/queue.go
+644 P2P-AI-Gateways/Go/internal/sjfqueue/queue_test.go
 644 P2P-AI-Gateways/Go/internal/slsaprov/provenance.go
 644 P2P-AI-Gateways/Go/internal/slsaprov/provenance_test.go
 644 P2P-AI-Gateways/Go/internal/spdxagg/aggregate.go
 644 P2P-AI-Gateways/Go/internal/spdxagg/aggregate_test.go
 644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint.go
 644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint_test.go
+644 P2P-AI-Gateways/Go/internal/stagegate/gate.go
+644 P2P-AI-Gateways/Go/internal/stagegate/gate_test.go
 644 P2P-AI-Gateways/Go/internal/stagelease/lease.go
 644 P2P-AI-Gateways/Go/internal/stagelease/lease_test.go
 644 P2P-AI-Gateways/Go/internal/stageshard/verify.go
