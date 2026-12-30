@@ -1059,6 +1059,8 @@
 644 P2P-AI-Gateways/Go/internal/pooltier/receipts_test.go
 644 P2P-AI-Gateways/Go/internal/pooltier/router.go
 644 P2P-AI-Gateways/Go/internal/pooltier/router_test.go
+644 P2P-AI-Gateways/Go/internal/protoneg/negotiate.go
+644 P2P-AI-Gateways/Go/internal/protoneg/negotiate_test.go
 644 P2P-AI-Gateways/Go/internal/registry/approval_claims.go
 644 P2P-AI-Gateways/Go/internal/registry/approval_claims_test.go
 644 P2P-AI-Gateways/Go/internal/registry/batch5_test.go
@@ -1116,6 +1118,8 @@
 644 P2P-AI-Gateways/Go/internal/syncfabric/hlc.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/merkle.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/syncfabric_test.go
+644 P2P-AI-Gateways/Go/internal/tpcollect/plan.go
+644 P2P-AI-Gateways/Go/internal/tpcollect/plan_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/clamd.go
 644 P2P-AI-Gateways/Go/internal/uploads/documents.go
 644 P2P-AI-Gateways/Go/internal/uploads/documents_fuzz_test.go
