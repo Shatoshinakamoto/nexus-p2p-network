@@ -18,6 +18,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/waitboard"
 	"io"
 	"log"
 	"log/slog"
@@ -281,6 +282,9 @@ type Gateway struct {
 	// uaclMesh: UACL Master Gateway granular opt-in, decentralized diagnostics feed & polyglot mesh discovery state.
 	uaclMesh     *uaclMeshState
 	uaclMeshOnce sync.Once
+	// waitBoard: U40 bounded non-interrupting parallel wait timers, allocated lazily on first use (CCR-5).
+	waitBoard     *waitboard.Board
+	waitBoardOnce sync.Once
 }
 
 func New(cfg Config) *Gateway {
@@ -1134,6 +1138,9 @@ func (g *Gateway) shutdown() {
 	if g.scheds != nil {
 		g.scheds.close() // stops the schedule clock and cancels scheduled runs in flight (schedules.go)
 	}
+	if g.waitBoard != nil {
+		g.waitBoard.Close() // releases any active OS wait timers cleanly (U40 / WAIT-04)
+	}
 	if g.channels != nil {
 		g.channels.close() // stops the Telegram poll and waits for channel answers in flight (channels.go)
 	}
@@ -1809,6 +1816,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	}
 	// A-10 opt-in marketplace, capacity adverts/reservations, deploy previews & usage receipts (a10_http.go).
 	if handled, e := g.a10MarketplaceRoute(w, r, ip); handled {
+		return e
+	}
+	// U40/U41/U42: parallel wait timers, 10-domain starter packs, SPEC2PROJ DAG check & benchmeta badges.
+	if handled, e := g.waitPackBenchRoute(w, r, ip); handled {
 		return e
 	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.
