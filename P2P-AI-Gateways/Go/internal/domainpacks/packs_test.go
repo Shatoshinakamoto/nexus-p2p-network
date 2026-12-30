@@ -7,8 +7,8 @@ import (
 
 func TestCatalogInvariants(t *testing.T) {
 	cat := Catalog()
-	if len(cat) != 8 {
-		t.Fatalf("expected 8 domain packs, got %d", len(cat))
+	if len(cat) != 10 {
+		t.Fatalf("expected 10 domain packs, got %d", len(cat))
 	}
 	seen := make(map[string]bool, len(cat))
 	for _, p := range cat {

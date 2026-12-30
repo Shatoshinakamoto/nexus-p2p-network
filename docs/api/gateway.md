@@ -567,6 +567,14 @@ also limit them to listed networks. Every change is written to the audit log.
 | `POST` | `/v1/p2p/deploy-previews` | user | A-10, off unless `GATEWAY_A10_MARKETPLACE=on`: publishes an immutable artifact preview through a public HTTPS relay after secret-scan and license-gate checks | `a10_http.go`, `deploy_preview.go` |
 | `POST` | `/v1/p2p/deploy-previews/rollback` | user | A-10, off unless `GATEWAY_A10_MARKETPLACE=on`: rolls back a tenant's project to a prior immutable deployment; refuses cross-tenant requests | `a10_http.go`, `deploy_preview.go` |
 | `POST` | `/v1/p2p/usage-receipts` | user | A-10, off unless `GATEWAY_A10_MARKETPLACE=on`: records an Ed25519-signed `nexus-usage-receipt/v1` meter snapshot with idempotency deduplication and SHA-256 dispute chaining | `a10_http.go`, `usage_receipt.go` |
+| `GET` | `/v1/agent/waits` | user | U40 (`WAIT-04`): lists this key's parallel wait timers (tenant-isolated, lazy allocation, zero idle goroutines) | `wait_pack_bench_api.go`, `internal/waitboard` |
+| `POST` | `/v1/agent/waits` | user | U40 (`WAIT-04`): registers a bounded non-interrupting wait timer (`duration_secs` `1..900`, up to 16 active / 7,200 s budget per key, up to 8 `wake_on` event IDs) | `wait_pack_bench_api.go` |
+| `DELETE` | `/v1/agent/waits/{id}` | user (owner only) | U40 (`WAIT-04`): cancels a wait timer owned by this key; unknown or other keys' IDs return uniform 404 (`CWE-639`) | `wait_pack_bench_api.go` |
+| `POST` | `/v1/agent/waits/event` | user | U40 (`WAIT-04`): wakes every active wait timer of this key subscribed to `event_id` | `wait_pack_bench_api.go` |
+| `POST` | `/v1/agent/waits/ready` | user | U40 (`WAIT-04`): filters candidate tasks to those whose `blocked_by` wait IDs have resolved for this key | `wait_pack_bench_api.go` |
+| `GET` | `/v1/packs` | user | U42 (`PACK-02`): returns the 10 declarative opt-in domain starter packs (`default_enabled: false`, `silent_download_allowed: false`) | `wait_pack_bench_api.go`, `internal/domainpacks` |
+| `POST` | `/v1/spec2proj/validate` | user | U42 (`PACK-04`): validates a `SPEC2PROJ` task DAG for acyclicity, relative-path safety (`CWE-22`), and zero concurrent file-ownership overlap | `wait_pack_bench_api.go`, `internal/domainpacks` |
+| `POST` | `/v1/bench/badges` | user | U41 (`RUBRIC-05`): returns strictly separated labeled badges for task score, retrieval MRR, regression MAE, judge MAE (with calibrated `w_judge`), and Multi-Rater Agreement, plus `MEA`/`MRA` alias warnings | `wait_pack_bench_api.go`, `internal/benchmeta` |
 
 ## Other gateway languages (removed)
 

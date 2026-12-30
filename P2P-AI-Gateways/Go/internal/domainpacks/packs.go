@@ -65,7 +65,7 @@ var allHardware = []HardwareProfile{
 	HwCPULowRAM,
 }
 
-// Catalog returns the 8 curated starter packs grounded in U37 native MCP catalog IDs.
+// Catalog returns the 10 curated starter packs grounded in U37 native MCP catalog IDs.
 func Catalog() []Pack {
 	hw := func() []HardwareProfile {
 		return append([]HardwareProfile(nil), allHardware...)
@@ -142,6 +142,24 @@ func Catalog() []Pack {
 			DefaultEnabled:       false,
 			OptInMCPIDs:          []string{"data-sql-readonly", "data-jupyter-sandbox", "search-arxiv-searxng", "memory-vector-qdrant"},
 			ModelRoleSlots:       []string{"reasoning", "embeddings", "citation-judge"},
+			SupportedHardware:    hw(),
+			SilentDownloadPolicy: "deny",
+		},
+		{
+			ID:                   "pack-docs-architecture",
+			Title:                "Technical Docs, Diagrams, Specs & Knowledge Bases",
+			DefaultEnabled:       false,
+			OptInMCPIDs:          []string{"docs-context7", "docs-convert-md", "diagrams-excalidraw", "productivity-obsidian"},
+			ModelRoleSlots:       []string{"assistant", "embeddings", "fast-router"},
+			SupportedHardware:    hw(),
+			SilentDownloadPolicy: "deny",
+		},
+		{
+			ID:                   "pack-ml-finetune",
+			Title:                "ML Evaluation, LoRA Fine-Tuning & Dataset Hygiene",
+			DefaultEnabled:       false,
+			OptInMCPIDs:          []string{"data-jupyter-sandbox", "code-intel-pack", "sandbox-exec-e2b", "core-fs"},
+			ModelRoleSlots:       []string{"reasoning", "fast-router", "cross-family-judge"},
 			SupportedHardware:    hw(),
 			SilentDownloadPolicy: "deny",
 		},
