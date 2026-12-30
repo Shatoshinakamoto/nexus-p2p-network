@@ -148,6 +148,8 @@
 644 P2P-AI-Gateways/Go/internal/federation/clusters_test.go
 644 P2P-AI-Gateways/Go/internal/federation/hub_audit.go
 644 P2P-AI-Gateways/Go/internal/federation/hub_audit_test.go
+644 P2P-AI-Gateways/Go/internal/federation/hub_entries.go
+644 P2P-AI-Gateways/Go/internal/federation/hub_entries_test.go
 644 P2P-AI-Gateways/Go/internal/federation/hub_helpers.go
 644 P2P-AI-Gateways/Go/internal/federation/hub_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/federation/infer.go
@@ -1053,6 +1055,8 @@
 644 P2P-AI-Gateways/Go/internal/pooltier/config_test.go
 644 P2P-AI-Gateways/Go/internal/pooltier/pooltier.go
 644 P2P-AI-Gateways/Go/internal/pooltier/pooltier_test.go
+644 P2P-AI-Gateways/Go/internal/pooltier/receipts.go
+644 P2P-AI-Gateways/Go/internal/pooltier/receipts_test.go
 644 P2P-AI-Gateways/Go/internal/pooltier/router.go
 644 P2P-AI-Gateways/Go/internal/pooltier/router_test.go
 644 P2P-AI-Gateways/Go/internal/registry/approval_claims.go
@@ -1098,6 +1102,8 @@
 644 P2P-AI-Gateways/Go/internal/sharddrift/drift.go
 644 P2P-AI-Gateways/Go/internal/sharddrift/drift_test.go
 644 P2P-AI-Gateways/Go/internal/sharedindex/sharedindex.go
+644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint.go
+644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint_test.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board_checked.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board_checked_test.go
