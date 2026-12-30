@@ -1101,31 +1101,33 @@ type hubEntrySpec struct {
 // is unreadable, gets no entries (fail closed).
 func hubEntries(memberTrust Trust, c *hubCapacity) map[Trust]hubEntrySpec {
 	out := map[Trust]hubEntrySpec{}
-	// SECURITY: a member deeper than MaxFederationDepth is not routed (CWE-835, CWE-400).
-	if c == nil || c.quota <= 0 || c.usageUnavailable || c.maxConc <= 0 || c.depth > MaxFederationDepth {
+	if c == nil {
 		return out
 	}
-	add := func(lvl Trust, cm hubCapModel) {
-		s := out[lvl]
-		if s.digests == nil {
-			s.digests = map[string]string{}
-		}
-		s.models = append(s.models, cm.name)
-		// The digest pins the catalog check only when every node of the member reports the same one.
-		if len(cm.digests) == 1 {
-			s.digests[modelKey(cm.name)] = cm.digests[0]
-		}
-		out[lvl] = s
-	}
+	summaries := make([]federation.HubCapModelSummary, 0, len(c.models))
 	for _, cm := range c.models {
-		hi := cm.nodes[TrustPrivate] + cm.nodes[TrustTrusted]
-		lo := cm.nodes[TrustPublic]
-		switch {
-		case memberTrust == TrustTrusted && hi > 0:
-			add(TrustTrusted, cm)
-		case hi > 0 || lo > 0:
-			add(TrustPublic, cm)
-		}
+		summaries = append(summaries, federation.HubCapModelSummary{
+			Name:        cm.name,
+			ModelKey:    modelKey(cm.name),
+			Digests:     cm.digests,
+			HighNodes:   cm.nodes[TrustPrivate] + cm.nodes[TrustTrusted],
+			PublicNodes: cm.nodes[TrustPublic],
+		})
+	}
+	plan := federation.PlanHubEntries(
+		memberTrust == TrustTrusted,
+		c.quota,
+		c.usageUnavailable,
+		c.maxConc,
+		c.depth,
+		MaxFederationDepth,
+		summaries,
+	)
+	if p, ok := plan["trusted"]; ok {
+		out[TrustTrusted] = hubEntrySpec{models: p.Models, digests: p.Digests}
+	}
+	if p, ok := plan["public"]; ok {
+		out[TrustPublic] = hubEntrySpec{models: p.Models, digests: p.Digests}
 	}
 	return out
 }
