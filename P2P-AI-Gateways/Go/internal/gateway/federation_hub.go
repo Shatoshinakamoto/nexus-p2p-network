@@ -1543,15 +1543,7 @@ func hubAnswer(v any, promptLen int, opts Map) (hubAns, bool) {
 // audit writes one structured federation hub record. SECURITY: never prompts, answers, tokens
 // or keys (CWE-532); member ids are 40 hex and other values were pattern-checked (CWE-117).
 func (h *fedHub) audit(event, mid string, fields Map) {
-	attrs := []any{"event", event, "member_id", mid}
-	keys := make([]string, 0, len(fields))
-	for k := range fields {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	for _, k := range keys {
-		attrs = append(attrs, k, fields[k])
-	}
+	attrs := federation.SortedAuditAttrs(event, mid, fields)
 	if h.g.log != nil {
 		h.g.log.Info("federation_hub", attrs...)
 	}
