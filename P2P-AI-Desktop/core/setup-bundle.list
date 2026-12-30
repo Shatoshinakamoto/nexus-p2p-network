@@ -51,6 +51,8 @@
 644 P2P-AI-Gateways/Go/internal/agent/api_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/agent/approval_helpers.go
 644 P2P-AI-Gateways/Go/internal/agent/approval_helpers_test.go
+644 P2P-AI-Gateways/Go/internal/agent/approval_timing.go
+644 P2P-AI-Gateways/Go/internal/agent/approval_timing_test.go
 644 P2P-AI-Gateways/Go/internal/agent/approval_types.go
 644 P2P-AI-Gateways/Go/internal/agent/approval_types_test.go
 644 P2P-AI-Gateways/Go/internal/agent/approve_guard.go
@@ -1081,6 +1083,8 @@
 644 P2P-AI-Gateways/Go/internal/sched/replay/replay.go
 644 P2P-AI-Gateways/Go/internal/sched/replay/replay_test.go
 644 P2P-AI-Gateways/Go/internal/sched/replay/search.go
+644 P2P-AI-Gateways/Go/internal/sharddrift/drift.go
+644 P2P-AI-Gateways/Go/internal/sharddrift/drift_test.go
 644 P2P-AI-Gateways/Go/internal/sharedindex/sharedindex.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board_checked.go
