@@ -1834,6 +1834,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	if handled, e := g.batch48Route(w, r, ip); handled {
 		return e
 	}
+	// Batch 49: OpenLife safety invariants, StrideKV scheduler, 4-bucket HorizonKV receipts & SmolSwarm board.
+	if handled, e := g.batch49Route(w, r, ip); handled {
+		return e
+	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.
 	if handled, e := g.payoutsRoute(w, r, ip); handled { // NSR-33b payout totals (pay_served.go)
 		return e

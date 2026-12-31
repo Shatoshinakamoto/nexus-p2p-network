@@ -591,6 +591,10 @@ also limit them to listed networks. Every change is written to the audit log.
 | `POST` | `/v1/toolchains/check-release` | user | Batch 48 (`FTLC` dual-compiler gate): refuses `ftlc-dev-check` and `blood-check-exp` for signed production release artifacts and recommends the release fallback | `batch48_api.go`, `internal/toolchains` |
 | `POST` | `/v1/bench/anti-goodhart-gate` | user | Batch 48 (`_ilmo4UVkdU`): blocks promotions where synthetic pass rates diverge from real-traffic/shadow parity or independent review is missing | `batch48_api.go`, `internal/agent` |
 | `POST` | `/v1/rattle/validate-contract` | user | Batch 48 (`anthropics/rattle`): validates `requires`/`ensures` leaf invariant descriptors and witness references without executing code | `batch48_api.go`, `internal/rattlecheck` |
+| `POST` | `/v1/openlife/evaluate` | user | Batch 49 (`OpenLife` `arXiv:2606.31046`): evaluates deny-by-default autonomous agent invariants (adaptive wakes, anti-slop cap, CAPTCHA pause, unsolicited-token quarantine, quote-only escrow, one-way doors) | `batch49_api.go`, `internal/openlife` |
+| `POST` | `/v1/kv/stride-plan` | user | Batch 49 (`iPPLab/StrideKV`): uniform `s=2` batch-synchronized periodic KV refresh planner & adaptive stall estimator (realistic `+34.4%–66.0%` vs ShadowKV note) | `batch49_api.go`, `internal/stridekv` |
+| `POST` | `/v1/kv/validate-receipt` | user | Batch 49 (`ashhart/HKV` `issues/1`): validates honest 4-bucket memory receipts (weights, SSM/linear state, active hot decode KV, cold SSD bytes) | `batch49_api.go`, `internal/kvreceipt` |
+| `POST` | `/v1/swarm/validate-board` | user | Batch 49 (`huggingface/smol-swarm`): validates async shared message-board protocol (`PLAN`/`CLAIM`/`VERIFY`/`CHALLENGE`/`FINAL`, independent verify required) | `batch49_api.go`, `internal/smolswarm` |
 
 ## Other gateway languages (removed)
 
