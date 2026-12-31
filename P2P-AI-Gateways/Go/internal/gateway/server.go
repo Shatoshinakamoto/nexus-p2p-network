@@ -1822,6 +1822,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	if handled, e := g.waitPackBenchRoute(w, r, ip); handled {
 		return e
 	}
+	// Batch 46: OWASP LLM06 MCP tool-poisoning canary scan, MPA k-of-n export gate & off-hours anomaly audit.
+	if handled, e := g.securityAuditRoute(w, r, ip); handled {
+		return e
+	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.
 	if handled, e := g.payoutsRoute(w, r, ip); handled { // NSR-33b payout totals (pay_served.go)
 		return e
