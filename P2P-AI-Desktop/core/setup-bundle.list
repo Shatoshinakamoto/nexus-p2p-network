@@ -1099,12 +1099,16 @@
 644 P2P-AI-Gateways/Go/internal/master/owner_test.go
 644 P2P-AI-Gateways/Go/internal/mcppoison/canary.go
 644 P2P-AI-Gateways/Go/internal/mcppoison/canary_test.go
+644 P2P-AI-Gateways/Go/internal/monorepo/manifest.go
+644 P2P-AI-Gateways/Go/internal/monorepo/manifest_test.go
 644 P2P-AI-Gateways/Go/internal/mpagate/approval.go
 644 P2P-AI-Gateways/Go/internal/mpagate/approval_test.go
 644 P2P-AI-Gateways/Go/internal/mtlspin/policy.go
 644 P2P-AI-Gateways/Go/internal/mtlspin/policy_test.go
 644 P2P-AI-Gateways/Go/internal/netbalance/balance.go
 644 P2P-AI-Gateways/Go/internal/netbalance/balance_test.go
+644 P2P-AI-Gateways/Go/internal/netbalance/v7.go
+644 P2P-AI-Gateways/Go/internal/netbalance/v7_test.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/contract.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/contract_test.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/invalid/job.cyclic-dag.json
@@ -1172,6 +1176,8 @@
 644 P2P-AI-Gateways/Go/internal/rsmath/fair_econ_test.go
 644 P2P-AI-Gateways/Go/internal/rsmath/rsmath.go
 644 P2P-AI-Gateways/Go/internal/rsmath/rsmath_test.go
+644 P2P-AI-Gateways/Go/internal/rsmath/v7.go
+644 P2P-AI-Gateways/Go/internal/rsmath/v7_test.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel_test.go
 644 P2P-AI-Gateways/Go/internal/sched/evict/evict.go
