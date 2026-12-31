@@ -43,6 +43,8 @@
 644 P2P-AI-Gateways/Go/internal/accounts/tokens.go
 644 P2P-AI-Gateways/Go/internal/accounts/totp.go
 644 P2P-AI-Gateways/Go/internal/accounts/webauthn.go
+644 P2P-AI-Gateways/Go/internal/affectedtest/planner.go
+644 P2P-AI-Gateways/Go/internal/affectedtest/planner_test.go
 644 P2P-AI-Gateways/Go/internal/agent/agent_args.go
 644 P2P-AI-Gateways/Go/internal/agent/agent_environment.go
 644 P2P-AI-Gateways/Go/internal/agent/agent_repair.go
@@ -151,12 +153,16 @@
 644 P2P-AI-Gateways/Go/internal/domainpacks/contracts_test.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/dynamic.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/dynamic_test.go
+644 P2P-AI-Gateways/Go/internal/domainpacks/llmstxt.go
+644 P2P-AI-Gateways/Go/internal/domainpacks/llmstxt_test.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/packs.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/packs_test.go
 644 P2P-AI-Gateways/Go/internal/egresspolicy/terms.go
 644 P2P-AI-Gateways/Go/internal/egresspolicy/terms_test.go
 644 P2P-AI-Gateways/Go/internal/etaquality/eval.go
 644 P2P-AI-Gateways/Go/internal/etaquality/eval_test.go
+644 P2P-AI-Gateways/Go/internal/evalcache/cache.go
+644 P2P-AI-Gateways/Go/internal/evalcache/cache_test.go
 644 P2P-AI-Gateways/Go/internal/fairsched/fairqueue.go
 644 P2P-AI-Gateways/Go/internal/fairsched/fairqueue_test.go
 644 P2P-AI-Gateways/Go/internal/federation/accounts.go
@@ -293,6 +299,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker.go
 644 P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/batch3_eval_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/batch47_api.go
+644 P2P-AI-Gateways/Go/internal/gateway/batch47_api_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_windows_test.go
@@ -1184,6 +1192,8 @@
 644 P2P-AI-Gateways/Go/internal/syncfabric/hlc.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/merkle.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/syncfabric_test.go
+644 P2P-AI-Gateways/Go/internal/teecfg/profile.go
+644 P2P-AI-Gateways/Go/internal/teecfg/profile_test.go
 644 P2P-AI-Gateways/Go/internal/toolrank/rank.go
 644 P2P-AI-Gateways/Go/internal/toolrank/rank_test.go
 644 P2P-AI-Gateways/Go/internal/tpcollect/plan.go

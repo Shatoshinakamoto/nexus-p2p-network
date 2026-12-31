@@ -587,6 +587,10 @@ also limit them to listed networks. Every change is written to the audit log.
 | `POST` | `/v1/security/format-check` | user | Batch 47 (`CWE-502`): validates model artifact paths against the non-executable allow-list (blocking `.pt`/`.pth`/`.bin`/`.pkl`/`.ckpt`/`.joblib`) | `batch47_api.go`, `internal/secscanpack` |
 | `POST` | `/v1/spec2proj/affected-tests` | user | Batch 47 (`blood test` pattern): maps changed relative paths to minimal affected Go/Rust/TS/docs validation targets without shell execution | `batch47_api.go`, `internal/affectedtest` |
 | `POST` | `/v1/tee/validate-profile` | user | Batch 47 (`FKyHOTY-9Jg`): validates H100/B200 confidential GPU TEE serving profiles and rejects the 30–40% synchronous bounce-buffer trap | `batch47_api.go`, `internal/teecfg` |
+| `GET` | `/v1/toolchains` | user | Batch 48 (`Blood`/`FTLC`): lists the 7 opt-in deny-by-default developer/sandbox toolchain descriptors (`blood-check-exp`, `ftlc-dev-check`, and release compilers) | `batch48_api.go`, `internal/toolchains` |
+| `POST` | `/v1/toolchains/check-release` | user | Batch 48 (`FTLC` dual-compiler gate): refuses `ftlc-dev-check` and `blood-check-exp` for signed production release artifacts and recommends the release fallback | `batch48_api.go`, `internal/toolchains` |
+| `POST` | `/v1/bench/anti-goodhart-gate` | user | Batch 48 (`_ilmo4UVkdU`): blocks promotions where synthetic pass rates diverge from real-traffic/shadow parity or independent review is missing | `batch48_api.go`, `internal/agent` |
+| `POST` | `/v1/rattle/validate-contract` | user | Batch 48 (`anthropics/rattle`): validates `requires`/`ensures` leaf invariant descriptors and witness references without executing code | `batch48_api.go`, `internal/rattlecheck` |
 
 ## Other gateway languages (removed)
 
