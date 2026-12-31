@@ -83,6 +83,38 @@ var catalog = []Toolchain{
 		},
 	},
 	{
+		ID:                     "bloodv2-bv2ir",
+		Title:                  "BloodV2 Polyglot IR & .bv2 Checker (Experimental)",
+		License:                "MIT",
+		DefaultEnabled:         false,
+		SilentDownloadAllowed:  false,
+		DevCheckOnly:           true,
+		ReleaseCompilerAllowed: false,
+		ExperimentalOnWindows:  false,
+		PeerCapabilityTag:      "toolchain:bloodv2-bv2ir",
+		AttestationLabel:       "dev-check-only",
+		Warnings: []string{
+			"Public fork of anomalyco/blood (MIT); dev-check/IR-lowering only until full native parity.",
+			"Always compile final release artifacts with rust-cargo or clang-gcc-msvc.",
+		},
+	},
+	{
+		ID:                     "nexus-polycc",
+		Title:                  "nexus-polycc Polyglot Fast-Check Driver (Experimental)",
+		License:                "MIT-with-runtime-exception",
+		DefaultEnabled:         false,
+		SilentDownloadAllowed:  false,
+		DevCheckOnly:           true,
+		ReleaseCompilerAllowed: false,
+		ExperimentalOnWindows:  true,
+		PeerCapabilityTag:      "toolchain:nexus-polycc",
+		AttestationLabel:       "dev-check-only",
+		Warnings: []string{
+			"Renamed fork of rysana-os/ftlc; never emit 'FTLC' as nexus-polycc's brand (Rysana, Inc. trademark).",
+			"Strictly dev-check-only; release builds must use production compiler (clang-gcc-msvc).",
+		},
+	},
+	{
 		ID:                     "rust-cargo",
 		Title:                  "Rust / Cargo (Release Toolchain)",
 		License:                "MIT-OR-Apache-2.0",
@@ -149,7 +181,7 @@ var catalog = []Toolchain{
 	},
 }
 
-// Catalog returns defensive copies of all 7 curated toolchain descriptors.
+// Catalog returns defensive copies of all 9 curated toolchain descriptors.
 func Catalog() []Toolchain {
 	out := make([]Toolchain, len(catalog))
 	for i, tc := range catalog {
@@ -181,7 +213,7 @@ func CheckReleaseCompiler(id string) (ReleaseCheckVerdict, error) {
 	}
 	fallback := ""
 	if !tc.ReleaseCompilerAllowed {
-		if tc.ID == "ftlc-dev-check" {
+		if tc.ID == "ftlc-dev-check" || tc.ID == "nexus-polycc" {
 			fallback = "clang-gcc-msvc"
 		} else {
 			fallback = "rust-cargo"
