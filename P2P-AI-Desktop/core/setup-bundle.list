@@ -88,6 +88,8 @@
 644 P2P-AI-Gateways/Go/internal/agent/workspace_tool.go
 644 P2P-AI-Gateways/Go/internal/agent/write_guard.go
 644 P2P-AI-Gateways/Go/internal/agent/write_guard_test.go
+644 P2P-AI-Gateways/Go/internal/anomaly/egress_audit.go
+644 P2P-AI-Gateways/Go/internal/anomaly/egress_audit_test.go
 644 P2P-AI-Gateways/Go/internal/api/a2a_helpers.go
 644 P2P-AI-Gateways/Go/internal/api/a2a_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/api/bench_helpers.go
@@ -145,6 +147,8 @@
 644 P2P-AI-Gateways/Go/internal/dht/token_peerstore_test.go
 644 P2P-AI-Gateways/Go/internal/directroute/handoff.go
 644 P2P-AI-Gateways/Go/internal/directroute/handoff_test.go
+644 P2P-AI-Gateways/Go/internal/domainpacks/contracts.go
+644 P2P-AI-Gateways/Go/internal/domainpacks/contracts_test.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/dynamic.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/dynamic_test.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/packs.go
@@ -852,6 +856,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/scratch_tools_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/sec_scan_tools.go
 644 P2P-AI-Gateways/Go/internal/gateway/sec_scan_tools_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/security_audit_api.go
+644 P2P-AI-Gateways/Go/internal/gateway/security_audit_api_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/selftrain.go
 644 P2P-AI-Gateways/Go/internal/gateway/selftrain_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/selftrain_test.go
@@ -1064,6 +1070,10 @@
 644 P2P-AI-Gateways/Go/internal/master/origin_test.go
 644 P2P-AI-Gateways/Go/internal/master/owner.go
 644 P2P-AI-Gateways/Go/internal/master/owner_test.go
+644 P2P-AI-Gateways/Go/internal/mcppoison/canary.go
+644 P2P-AI-Gateways/Go/internal/mcppoison/canary_test.go
+644 P2P-AI-Gateways/Go/internal/mpagate/approval.go
+644 P2P-AI-Gateways/Go/internal/mpagate/approval_test.go
 644 P2P-AI-Gateways/Go/internal/mtlspin/policy.go
 644 P2P-AI-Gateways/Go/internal/mtlspin/policy_test.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/contract.go
@@ -1139,6 +1149,8 @@
 644 P2P-AI-Gateways/Go/internal/sched/replay/replay.go
 644 P2P-AI-Gateways/Go/internal/sched/replay/replay_test.go
 644 P2P-AI-Gateways/Go/internal/sched/replay/search.go
+644 P2P-AI-Gateways/Go/internal/secscanpack/format_gate.go
+644 P2P-AI-Gateways/Go/internal/secscanpack/format_gate_test.go
 644 P2P-AI-Gateways/Go/internal/secscanpack/manifest.go
 644 P2P-AI-Gateways/Go/internal/secscanpack/manifest_test.go
 644 P2P-AI-Gateways/Go/internal/sharddrift/drift.go
