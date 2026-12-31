@@ -49,6 +49,8 @@
 644 P2P-AI-Gateways/Go/internal/agent/agent_environment.go
 644 P2P-AI-Gateways/Go/internal/agent/agent_repair.go
 644 P2P-AI-Gateways/Go/internal/agent/agent_test.go
+644 P2P-AI-Gateways/Go/internal/agent/anti_goodhart.go
+644 P2P-AI-Gateways/Go/internal/agent/anti_goodhart_test.go
 644 P2P-AI-Gateways/Go/internal/agent/api_helpers.go
 644 P2P-AI-Gateways/Go/internal/agent/api_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/agent/approval_helpers.go
@@ -301,6 +303,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/batch3_eval_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/batch47_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/batch47_api_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/batch48_api.go
+644 P2P-AI-Gateways/Go/internal/gateway/batch48_api_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_windows_test.go
@@ -1115,6 +1119,8 @@
 644 P2P-AI-Gateways/Go/internal/protoneg/negotiate_test.go
 644 P2P-AI-Gateways/Go/internal/quantmatrix/matrix.go
 644 P2P-AI-Gateways/Go/internal/quantmatrix/matrix_test.go
+644 P2P-AI-Gateways/Go/internal/rattlecheck/contract.go
+644 P2P-AI-Gateways/Go/internal/rattlecheck/contract_test.go
 644 P2P-AI-Gateways/Go/internal/registry/approval_claims.go
 644 P2P-AI-Gateways/Go/internal/registry/approval_claims_test.go
 644 P2P-AI-Gateways/Go/internal/registry/batch5_test.go
@@ -1194,6 +1200,8 @@
 644 P2P-AI-Gateways/Go/internal/syncfabric/syncfabric_test.go
 644 P2P-AI-Gateways/Go/internal/teecfg/profile.go
 644 P2P-AI-Gateways/Go/internal/teecfg/profile_test.go
+644 P2P-AI-Gateways/Go/internal/toolchains/catalog.go
+644 P2P-AI-Gateways/Go/internal/toolchains/catalog_test.go
 644 P2P-AI-Gateways/Go/internal/toolrank/rank.go
 644 P2P-AI-Gateways/Go/internal/toolrank/rank_test.go
 644 P2P-AI-Gateways/Go/internal/tpcollect/plan.go
