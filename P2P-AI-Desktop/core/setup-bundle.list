@@ -309,6 +309,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/batch49_api_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/batch50_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/batch50_api_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/batch51_api.go
+644 P2P-AI-Gateways/Go/internal/gateway/batch51_api_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_windows_test.go
@@ -1082,6 +1084,8 @@
 644 P2P-AI-Gateways/Go/internal/licence/or_accepted_test.go
 644 P2P-AI-Gateways/Go/internal/licroute/gate.go
 644 P2P-AI-Gateways/Go/internal/licroute/gate_test.go
+644 P2P-AI-Gateways/Go/internal/littlebit/budget.go
+644 P2P-AI-Gateways/Go/internal/littlebit/budget_test.go
 644 P2P-AI-Gateways/Go/internal/master/grants_helpers.go
 644 P2P-AI-Gateways/Go/internal/master/grants_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/master/grants_state.go
@@ -1111,6 +1115,8 @@
 644 P2P-AI-Gateways/Go/internal/opcap/caps_test.go
 644 P2P-AI-Gateways/Go/internal/openlife/policy.go
 644 P2P-AI-Gateways/Go/internal/openlife/policy_test.go
+644 P2P-AI-Gateways/Go/internal/openlife/proofs.go
+644 P2P-AI-Gateways/Go/internal/openlife/proofs_test.go
 644 P2P-AI-Gateways/Go/internal/paritycheck/parity.go
 644 P2P-AI-Gateways/Go/internal/paritycheck/parity_test.go
 644 P2P-AI-Gateways/Go/internal/peerhello/handshake.go
@@ -1159,6 +1165,8 @@
 644 P2P-AI-Gateways/Go/internal/replacefile/replacefile_windows_test.go
 644 P2P-AI-Gateways/Go/internal/replayfilter/filter.go
 644 P2P-AI-Gateways/Go/internal/replayfilter/filter_test.go
+644 P2P-AI-Gateways/Go/internal/rsmath/rsmath.go
+644 P2P-AI-Gateways/Go/internal/rsmath/rsmath_test.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel_test.go
 644 P2P-AI-Gateways/Go/internal/sched/evict/evict.go
