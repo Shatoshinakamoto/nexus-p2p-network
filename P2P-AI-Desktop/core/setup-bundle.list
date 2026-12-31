@@ -765,6 +765,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/pay_prices.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_prices_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_quotes.go
+644 P2P-AI-Gateways/Go/internal/gateway/pay_quotes_corridor_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_quotes_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_replica_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/pay_served.go
@@ -1102,6 +1103,8 @@
 644 P2P-AI-Gateways/Go/internal/mpagate/approval_test.go
 644 P2P-AI-Gateways/Go/internal/mtlspin/policy.go
 644 P2P-AI-Gateways/Go/internal/mtlspin/policy_test.go
+644 P2P-AI-Gateways/Go/internal/netbalance/balance.go
+644 P2P-AI-Gateways/Go/internal/netbalance/balance_test.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/contract.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/contract_test.go
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/invalid/job.cyclic-dag.json
@@ -1165,6 +1168,8 @@
 644 P2P-AI-Gateways/Go/internal/replacefile/replacefile_windows_test.go
 644 P2P-AI-Gateways/Go/internal/replayfilter/filter.go
 644 P2P-AI-Gateways/Go/internal/replayfilter/filter_test.go
+644 P2P-AI-Gateways/Go/internal/rsmath/fair_econ.go
+644 P2P-AI-Gateways/Go/internal/rsmath/fair_econ_test.go
 644 P2P-AI-Gateways/Go/internal/rsmath/rsmath.go
 644 P2P-AI-Gateways/Go/internal/rsmath/rsmath_test.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel.go
