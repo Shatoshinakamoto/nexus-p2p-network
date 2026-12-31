@@ -319,3 +319,51 @@ func TestPickPowerOfTwo(t *testing.T) {
 		}
 	}
 }
+
+func TestWhitepaperV5ControlHelpers(t *testing.T) {
+	// AIMD: additive increase under low RTT delta; multiplicative decrease on bloat or loss.
+	inc, err := AIMDStep(10, 1, 15, 5, 20, 1.5, 0.5, false)
+	if err != nil || inc != 11.5 {
+		t.Fatalf("expected AIMD increase 11.5, got %v err=%v", inc, err)
+	}
+	dec, err := AIMDStep(10, 1, 15, 25, 20, 1.5, 0.5, false)
+	if err != nil || dec != 5 {
+		t.Fatalf("expected AIMD decrease 5, got %v err=%v", dec, err)
+	}
+	lossDec, err := AIMDStep(1.5, 1, 15, 0, 20, 1.5, 0.5, true)
+	if err != nil || lossDec != 1 {
+		t.Fatalf("expected AIMD floor 1, got %v err=%v", lossDec, err)
+	}
+
+	// Retry storm amplification: p=0.5, m=3 -> 1.875; p=0.8, m=3 -> 2.952.
+	a5, err := RetryStormAmplification(0.5, 3)
+	if err != nil || a5 != 1.875 {
+		t.Fatalf("expected 1.875, got %v err=%v", a5, err)
+	}
+	a8, err := RetryStormAmplification(0.8, 3)
+	if err != nil || a8 != 2.952 {
+		t.Fatalf("expected 2.952, got %v err=%v", a8, err)
+	}
+
+	// ISP cap allowance: 1200 GB/mo * 10% / 30d = 4.0 GB/day.
+	capGB, err := MonthlyCapAllowanceGB(1200, 0.10, 30)
+	if err != nil || capGB != 4 {
+		t.Fatalf("expected 4.0 GB/day, got %v err=%v", capGB, err)
+	}
+
+	// Weighted HRW score scales linearly with peer weight.
+	s1, err := WeightedHRWScore(1, 0.5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s10, err := WeightedHRWScore(10, 0.5)
+	if err != nil || math.Abs(s10-10*s1) > 0.002 {
+		t.Fatalf("expected linear HRW scaling, got s1=%v s10=%v err=%v", s1, s10, err)
+	}
+	if _, err := RetryStormAmplification(1.0, 3); err == nil {
+		t.Fatal("expected error for failProb=1.0")
+	}
+	if _, err := WeightedHRWScore(1, 1.0); err == nil {
+		t.Fatal("expected error for hashDraw=1.0")
+	}
+}

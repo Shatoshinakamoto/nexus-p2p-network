@@ -281,3 +281,57 @@ func round3(v float64) float64 {
 func round4(v float64) float64 {
 	return math.Round(v*10000) / 10000
 }
+
+// AIMDStep updates a token-bucket pacing rate (Mbps) using delay-triggered
+// additive-increase / multiplicative-decrease (Whitepaper v3/v5 §2.10).
+func AIMDStep(currentRateMbps, minRateMbps, maxRateMbps, rttDeltaMs, rttThresholdMs, addStepMbps, beta float64, packetLoss bool) (float64, error) {
+	if !isFinitePos(currentRateMbps) || !isFinitePos(minRateMbps) || !isFinitePos(maxRateMbps) || minRateMbps > maxRateMbps {
+		return 0, errors.New("rate bounds must be finite > 0 with min <= max")
+	}
+	if !isFiniteNonNeg(rttDeltaMs) || !isFiniteNonNeg(rttThresholdMs) || !isFinitePos(addStepMbps) || !isFinitePos(beta) || beta >= 1 {
+		return 0, errors.New("invalid AIMD control parameters")
+	}
+	if packetLoss || rttDeltaMs > rttThresholdMs {
+		next := currentRateMbps * beta
+		if next < minRateMbps {
+			next = minRateMbps
+		}
+		return round3(next), nil
+	}
+	next := currentRateMbps + addStepMbps
+	if next > maxRateMbps {
+		next = maxRateMbps
+	}
+	return round3(next), nil
+}
+
+// RetryStormAmplification returns total load multiplier (1 - p^(m+1))/(1 - p)
+// for failure probability p in [0, 1) and maxRetries m >= 0 (§2.15).
+func RetryStormAmplification(failProb float64, maxRetries int) (float64, error) {
+	if !isFiniteNonNeg(failProb) || failProb >= 1 || maxRetries < 0 || maxRetries > 32 {
+		return 0, errors.New("fail_prob must be in [0, 1) and max_retries in 0..32")
+	}
+	if failProb == 0 {
+		return 1, nil
+	}
+	return round4((1 - math.Pow(failProb, float64(maxRetries+1))) / (1 - failProb)), nil
+}
+
+// MonthlyCapAllowanceGB computes daily safe byte budget for an ISP cap (e.g.,
+// 1,200 GB/mo * 10% share / 30 days = 4.0 GB/day; default 0 for metered opt-out).
+func MonthlyCapAllowanceGB(monthlyCapGB, optInFraction float64, daysInMonth int) (float64, error) {
+	if !isFiniteNonNeg(monthlyCapGB) || !isFiniteNonNeg(optInFraction) || optInFraction > 1 || daysInMonth < 28 || daysInMonth > 31 {
+		return 0, errors.New("invalid monthly cap parameters")
+	}
+	return round3((monthlyCapGB * optInFraction) / float64(daysInMonth)), nil
+}
+
+// WeightedHRWScore computes weighted Rendezvous (HRW) score -weight / ln(u)
+// for uniform hash draw u in (0, 1) so higher-capacity peers hold proportionally
+// larger shard slices with O(1/N) churn relocation (§2.15).
+func WeightedHRWScore(weight, uniformHashDraw float64) (float64, error) {
+	if !isFinitePos(weight) || !isFinitePos(uniformHashDraw) || uniformHashDraw >= 1 {
+		return 0, errors.New("weight must be > 0 and uniform_hash_draw in (0, 1)")
+	}
+	return round4(-weight / math.Log(uniformHashDraw)), nil
+}
