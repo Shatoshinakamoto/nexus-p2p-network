@@ -56,8 +56,8 @@ func TestBatch48Routes(t *testing.T) {
 	if st, _ := do("", http.MethodGet, "/v1/toolchains", nil); st != 401 {
 		t.Fatalf("expected 401, got %d", st)
 	}
-	if st, res := do(userKey, http.MethodGet, "/v1/toolchains", nil); st != 200 || res["count"].(float64) != 7 {
-		t.Fatalf("expected 7 toolchains, got %d (%v)", st, res)
+	if st, res := do(userKey, http.MethodGet, "/v1/toolchains", nil); st != 200 || res["count"].(float64) != 9 {
+		t.Fatalf("expected 9 toolchains, got %d (%v)", st, res)
 	}
 	if st, _ := do(userKey, http.MethodPost, "/v1/toolchains/check-release", map[string]any{"toolchain_id": "ftlc-dev-check"}); st != 422 {
 		t.Fatalf("expected 422 ftlc release blocked, got %d", st)
