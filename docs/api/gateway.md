@@ -582,6 +582,11 @@ also limit them to listed networks. Every change is written to the audit log.
 | `POST` | `/v1/security/mcp-poison-scan` | user | Batch 46 (`OWASP LLM06`): scans untrusted MCP tool outputs for prompt-injection directives, hidden bidi/zero-width runes, secret prefixes, and caller canary leaks (zero raw secret echo) | `security_audit_api.go`, `internal/mcppoison` |
 | `POST` | `/v1/security/mpa-verify` | user | Batch 46 (`RAND SL3–SL4`): verifies domain-separated `k-of-n` (`k >= 2`) Ed25519 Multi-Party Authorization export quorums separating `weights`, `code`, `adapter`, and `trust_list` | `security_audit_api.go`, `internal/mpagate` |
 | `POST` | `/v1/security/anomaly-eval` | user | Batch 46 (`RAND SL3–SL4`): scores off-hours/holiday credential-ASN pivots, admin bursts, missing MPA receipts, and bulk egress spikes without logging raw secrets | `security_audit_api.go`, `internal/anomaly` |
+| `GET` | `/v1/packs/llms-txt` | user | Batch 47 (`7K14OLdGvu8`): returns offline version-pinned `llms.txt` cheatsheets for all 10 domain starter packs (optional `?pack_id=`) | `batch47_api.go`, `internal/domainpacks` |
+| `POST` | `/v1/packs/validate-contract` | user | Batch 47 (`7K14OLdGvu8`): validates static `needs`/`fails`/`provide` capability contracts and optional detached Ed25519 manifest signatures (`NEXUS-PACK-MANIFEST-V1`) | `batch47_api.go`, `internal/domainpacks` |
+| `POST` | `/v1/security/format-check` | user | Batch 47 (`CWE-502`): validates model artifact paths against the non-executable allow-list (blocking `.pt`/`.pth`/`.bin`/`.pkl`/`.ckpt`/`.joblib`) | `batch47_api.go`, `internal/secscanpack` |
+| `POST` | `/v1/spec2proj/affected-tests` | user | Batch 47 (`blood test` pattern): maps changed relative paths to minimal affected Go/Rust/TS/docs validation targets without shell execution | `batch47_api.go`, `internal/affectedtest` |
+| `POST` | `/v1/tee/validate-profile` | user | Batch 47 (`FKyHOTY-9Jg`): validates H100/B200 confidential GPU TEE serving profiles and rejects the 30–40% synchronous bounce-buffer trap | `batch47_api.go`, `internal/teecfg` |
 
 ## Other gateway languages (removed)
 
