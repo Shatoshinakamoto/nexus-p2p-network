@@ -108,6 +108,8 @@
 644 P2P-AI-Gateways/Go/internal/attach/workspace_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go
 644 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt_test.go
+644 P2P-AI-Gateways/Go/internal/benchmeta/distill_gate.go
+644 P2P-AI-Gateways/Go/internal/benchmeta/distill_gate_test.go
 644 P2P-AI-Gateways/Go/internal/benchmeta/meta.go
 644 P2P-AI-Gateways/Go/internal/benchmeta/meta_test.go
 644 P2P-AI-Gateways/Go/internal/compressneg/negotiate.go
@@ -143,6 +145,8 @@
 644 P2P-AI-Gateways/Go/internal/dht/token_peerstore_test.go
 644 P2P-AI-Gateways/Go/internal/directroute/handoff.go
 644 P2P-AI-Gateways/Go/internal/directroute/handoff_test.go
+644 P2P-AI-Gateways/Go/internal/domainpacks/dynamic.go
+644 P2P-AI-Gateways/Go/internal/domainpacks/dynamic_test.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/packs.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/packs_test.go
 644 P2P-AI-Gateways/Go/internal/egresspolicy/terms.go
@@ -1182,6 +1186,8 @@
 644 P2P-AI-Gateways/Go/internal/uploads/manager_shared_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/manager_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/policy.go
+644 P2P-AI-Gateways/Go/internal/waitboard/mcp.go
+644 P2P-AI-Gateways/Go/internal/waitboard/mcp_test.go
 644 P2P-AI-Gateways/Go/internal/waitboard/waitboard.go
 644 P2P-AI-Gateways/Go/internal/waitboard/waitboard_test.go
 644 P2P-AI-Gateways/Go/internal/wanbench/report.go

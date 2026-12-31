@@ -579,6 +579,9 @@ also limit them to listed networks. Every change is written to the audit log.
 | `POST` | `/v1/spec2proj/validate` | user | U42 (`PACK-04`): validates a `SPEC2PROJ` task DAG for acyclicity, relative-path safety (`CWE-22`), and zero concurrent file-ownership overlap | `wait_pack_bench_api.go`, `internal/domainpacks` |
 | `POST` | `/v1/bench/badges` | user | U41 (`RUBRIC-05`): returns strictly separated labeled badges for task score, retrieval MRR, regression MAE, judge MAE (with calibrated `w_judge`), and Multi-Rater Agreement, plus `MEA`/`MRA` alias warnings | `wait_pack_bench_api.go`, `internal/benchmeta` |
 | `POST` | `/v1/bench/distill-gate` | user | U41 (`RUBRIC-04/05`): gates candidate distillation/SFT samples by calibrated `w_judge` and enforces the CAD draft-only banner cap (`3/10`) | `wait_pack_bench_api.go`, `internal/benchmeta` |
+| `POST` | `/v1/security/mcp-poison-scan` | user | Batch 46 (`OWASP LLM06`): scans untrusted MCP tool outputs for prompt-injection directives, hidden bidi/zero-width runes, secret prefixes, and caller canary leaks (zero raw secret echo) | `security_audit_api.go`, `internal/mcppoison` |
+| `POST` | `/v1/security/mpa-verify` | user | Batch 46 (`RAND SL3–SL4`): verifies domain-separated `k-of-n` (`k >= 2`) Ed25519 Multi-Party Authorization export quorums separating `weights`, `code`, `adapter`, and `trust_list` | `security_audit_api.go`, `internal/mpagate` |
+| `POST` | `/v1/security/anomaly-eval` | user | Batch 46 (`RAND SL3–SL4`): scores off-hours/holiday credential-ASN pivots, admin bursts, missing MPA receipts, and bulk egress spikes without logging raw secrets | `security_audit_api.go`, `internal/anomaly` |
 
 ## Other gateway languages (removed)
 
