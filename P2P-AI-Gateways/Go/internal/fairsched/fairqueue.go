@@ -16,7 +16,6 @@ package fairsched
 
 import (
 	"errors"
-	"sort"
 )
 
 // Priority separates foreground interactive work from background batch jobs (`CCR-1`).
@@ -77,7 +76,6 @@ func newLane() lane {
 func (l *lane) push(it Item) {
 	if _, exists := l.tenants[it.TenantID]; !exists {
 		l.order = append(l.order, it.TenantID)
-		sort.Strings(l.order)
 	}
 	l.tenants[it.TenantID] = append(l.tenants[it.TenantID], it)
 }
@@ -128,8 +126,10 @@ func (l *lane) removeTenantAt(idx int) {
 	tid := l.order[idx]
 	delete(l.tenants, tid)
 	delete(l.deficit, tid)
-	l.order = append(l.order[:idx], l.order[idx+1:]...)
-	if idx < l.cursor || l.cursor >= len(l.order) {
+	last := len(l.order) - 1
+	l.order[idx] = l.order[last]
+	l.order = l.order[:last]
+	if len(l.order) == 0 || l.cursor >= len(l.order) {
 		l.cursor = 0
 	}
 }
