@@ -154,4 +154,37 @@ func TestWaitPackBenchRoutesAuthIsolationAndValidation(t *testing.T) {
 	if len(badges["badges"].([]any)) != 2 {
 		t.Fatalf("expected 2 separated badges, got %v", badges["badges"])
 	}
+
+	// WaitBoard MCP tool listing and tenant-bound dispatch.
+	if st, tools := do(userA, http.MethodGet, "/v1/agent/waits/mcp-tools", nil); st != 200 || tools["count"].(float64) != 5 {
+		t.Fatalf("expected 5 wait MCP tools, got %d (%v)", st, tools)
+	}
+	if st, res := do(userA, http.MethodPost, "/v1/agent/waits/mcp-call", map[string]any{
+		"tool":      "nexus_wait_list",
+		"arguments": map[string]any{},
+	}); st != 200 || res["ok"] != true {
+		t.Fatalf("expected mcp-call list 200, got %d (%v)", st, res)
+	}
+
+	// Dynamic custom domain pack manifest validator.
+	validPack := `{"schema":"nexus.custom-domain-packs.v1","packs":[{"id":"pack-robotics-ros2","title":"Robotics","default_enabled":false,"silent_download_allowed":false,"requires_draft_banner":true,"opt_in_mcp_ids":["core-fs"],"model_role_slots":["coder"],"supported_hardware":["nvidia-cuda"]}]}`
+	if st, res := do(userA, http.MethodPost, "/v1/packs/validate-custom", map[string]any{"json": validPack}); st != 200 || res["count"].(float64) != 1 {
+		t.Fatalf("expected valid custom pack 200, got %d (%v)", st, res)
+	}
+	badPack := `{"schema":"nexus.custom-domain-packs.v1","packs":[{"id":"pack-robotics-ros2","title":"Robotics","default_enabled":false,"silent_download_allowed":true,"requires_draft_banner":true,"opt_in_mcp_ids":["core-fs"],"model_role_slots":["coder"],"supported_hardware":["nvidia-cuda"]}]}`
+	if st, _ := do(userA, http.MethodPost, "/v1/packs/validate-custom", map[string]any{"json": badPack}); st != 422 {
+		t.Fatalf("expected 422 for silent_download_allowed=true, got %d", st)
+	}
+
+	// Calibrated rubric distillation gate enforces draft-only banner cap at 3.
+	if st, res := do(userA, http.MethodPost, "/v1/bench/distill-gate", map[string]any{
+		"rubric_id":        "spatial-cad-blueprint-v2",
+		"raw_score":        9,
+		"has_draft_banner": false,
+		"cal_items":        50,
+		"judge_mae_micro":  100000,
+		"agreement_micro":  850000,
+	}); st != 200 || res["decision"].(map[string]any)["accepted"] != false {
+		t.Fatalf("expected distill-gate refusal without draft banner, got %d (%v)", st, res)
+	}
 }

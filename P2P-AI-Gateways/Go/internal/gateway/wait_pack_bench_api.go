@@ -6,9 +6,13 @@
 //   - DELETE /v1/agent/waits/{id}      (cancel tenant-owned wait timer; 404 cross-tenant)
 //   - POST   /v1/agent/waits/event     (wake timers subscribed to event_id)
 //   - POST   /v1/agent/waits/ready     (filter tasks whose blocker waits resolved)
+//   - GET    /v1/agent/waits/mcp-tools (list 5 native WaitBoard MCP tool schemas)
+//   - POST   /v1/agent/waits/mcp-call  (dispatch tenant-isolated nexus_wait_* MCP call)
 //   - GET    /v1/packs                 (10 declarative opt-in domain starter packs)
+//   - POST   /v1/packs/validate-custom (validate user-supplied dynamic pack JSON)
 //   - POST   /v1/spec2proj/validate    (SPEC2PROJ DAG + safe path + ownership check)
 //   - POST   /v1/bench/badges          (strictly separated task/meta-metric badges)
+//   - POST   /v1/bench/distill-gate    (calibrated rubric gate for distillation/SFT)
 // Security:
 //   - CWE-306 / CWE-862: g.auth(ip, r, false) enforced before every route.
 //   - CWE-639 / CWE-203: tenant key derived solely from authenticated k.ID;
@@ -66,6 +70,15 @@ type benchBadgesReq struct {
 	Calibration *benchmeta.CalibrationInput `json:"calibration"`
 }
 
+type waitMCPCallReq struct {
+	Tool      string          `json:"tool"`
+	Arguments json.RawMessage `json:"arguments"`
+}
+
+type customPackValidateReq struct {
+	JSON string `json:"json"`
+}
+
 func decodeStrictJSON(w http.ResponseWriter, r *http.Request, dst any) *apiErr {
 	r.Body = http.MaxBytesReader(w, r.Body, waitPackMaxBodyBytes)
 	dec := json.NewDecoder(r.Body)
@@ -93,15 +106,23 @@ func mapWaitErr(err error) *apiErr {
 
 func (g *Gateway) waitPackBenchRoute(w http.ResponseWriter, r *http.Request, ip string) (bool, *apiErr) {
 	p := r.URL.Path
-	isWaitItem := strings.HasPrefix(p, "/v1/agent/waits/") && p != "/v1/agent/waits/event" && p != "/v1/agent/waits/ready"
+	isWaitItem := strings.HasPrefix(p, "/v1/agent/waits/") &&
+		p != "/v1/agent/waits/event" &&
+		p != "/v1/agent/waits/ready" &&
+		p != "/v1/agent/waits/mcp-tools" &&
+		p != "/v1/agent/waits/mcp-call"
 	switch {
 	case p == "/v1/agent/waits",
 		p == "/v1/agent/waits/event",
 		p == "/v1/agent/waits/ready",
+		p == "/v1/agent/waits/mcp-tools",
+		p == "/v1/agent/waits/mcp-call",
 		isWaitItem,
 		p == "/v1/packs",
+		p == "/v1/packs/validate-custom",
 		p == "/v1/spec2proj/validate",
-		p == "/v1/bench/badges":
+		p == "/v1/bench/badges",
+		p == "/v1/bench/distill-gate":
 	default:
 		return false, nil
 	}
@@ -186,6 +207,60 @@ func (g *Gateway) waitPackBenchRoute(w http.ResponseWriter, r *http.Request, ip 
 			ids = append(ids, t.ID)
 		}
 		return true, ok(w, Map{"ok": true, "ready_ids": ids})
+
+	case p == "/v1/agent/waits/mcp-tools":
+		if r.Method != http.MethodGet {
+			return true, newErr(405, "method not allowed", "method_not_allowed")
+		}
+		tools := waitboard.MCPTools()
+		return true, ok(w, Map{"ok": true, "count": len(tools), "tools": tools})
+
+	case p == "/v1/agent/waits/mcp-call":
+		if r.Method != http.MethodPost {
+			return true, newErr(405, "method not allowed", "method_not_allowed")
+		}
+		var req waitMCPCallReq
+		if e := decodeStrictJSON(w, r, &req); e != nil {
+			return true, e
+		}
+		res, err := g.getWaitBoard().DispatchMCPTool(tenant, req.Tool, req.Arguments)
+		if err != nil {
+			return true, mapWaitErr(err)
+		}
+		return true, ok(w, Map(res))
+
+	case p == "/v1/packs/validate-custom":
+		if r.Method != http.MethodPost {
+			return true, newErr(405, "method not allowed", "method_not_allowed")
+		}
+		var req customPackValidateReq
+		if e := decodeStrictJSON(w, r, &req); e != nil {
+			return true, e
+		}
+		manifest, err := domainpacks.ValidateCustomPackJSON([]byte(req.JSON))
+		if err != nil {
+			return true, newErr(422, err.Error(), "invalid_custom_pack")
+		}
+		return true, ok(w, Map{
+			"ok":     true,
+			"schema": manifest.Schema,
+			"count":  len(manifest.Packs),
+			"packs":  manifest.Packs,
+		})
+
+	case p == "/v1/bench/distill-gate":
+		if r.Method != http.MethodPost {
+			return true, newErr(405, "method not allowed", "method_not_allowed")
+		}
+		var req benchmeta.DistillGateRequest
+		if e := decodeStrictJSON(w, r, &req); e != nil {
+			return true, e
+		}
+		dec, err := benchmeta.EvaluateDistillSample(req)
+		if err != nil {
+			return true, newErr(400, err.Error(), "bad_request")
+		}
+		return true, ok(w, Map{"ok": true, "rubric_id": req.RubricID, "decision": dec})
 
 	case p == "/v1/packs":
 		if r.Method != http.MethodGet {
