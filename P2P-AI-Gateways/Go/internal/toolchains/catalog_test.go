@@ -7,8 +7,8 @@ import (
 
 func TestCatalogPolicyAndDualCompilerReleaseGate(t *testing.T) {
 	items := Catalog()
-	if len(items) != 7 {
-		t.Fatalf("expected 7 toolchains, got %d", len(items))
+	if len(items) != 9 {
+		t.Fatalf("expected 9 toolchains, got %d", len(items))
 	}
 	for _, tc := range items {
 		if tc.DefaultEnabled || tc.SilentDownloadAllowed {
@@ -18,6 +18,12 @@ func TestCatalogPolicyAndDualCompilerReleaseGate(t *testing.T) {
 
 	if v, err := CheckReleaseCompiler("ftlc-dev-check"); !errors.Is(err, ErrReleaseCompilerBlocked) || v.RecommendedFallback != "clang-gcc-msvc" {
 		t.Fatalf("expected ftlc blocked with clang-gcc-msvc fallback, got v=%+v err=%v", v, err)
+	}
+	if v, err := CheckReleaseCompiler("nexus-polycc"); !errors.Is(err, ErrReleaseCompilerBlocked) || v.RecommendedFallback != "clang-gcc-msvc" {
+		t.Fatalf("expected nexus-polycc blocked with clang-gcc-msvc fallback, got v=%+v err=%v", v, err)
+	}
+	if v, err := CheckReleaseCompiler("bloodv2-bv2ir"); !errors.Is(err, ErrReleaseCompilerBlocked) || v.RecommendedFallback != "rust-cargo" {
+		t.Fatalf("expected bloodv2-bv2ir blocked, got v=%+v err=%v", v, err)
 	}
 	if v, err := CheckReleaseCompiler("blood-check-exp"); !errors.Is(err, ErrReleaseCompilerBlocked) || v.RecommendedFallback != "rust-cargo" {
 		t.Fatalf("expected blood blocked with rust-cargo fallback, got v=%+v err=%v", v, err)

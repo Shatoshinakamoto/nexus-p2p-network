@@ -307,6 +307,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/batch48_api_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/batch49_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/batch49_api_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/batch50_api.go
+644 P2P-AI-Gateways/Go/internal/gateway/batch50_api_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_windows_test.go
@@ -1061,6 +1063,10 @@
 644 P2P-AI-Gateways/Go/internal/gateway/workspaces_test.go
 644 P2P-AI-Gateways/Go/internal/guardrail/guardrail.go
 644 P2P-AI-Gateways/Go/internal/guardrail/guardrail_test.go
+644 P2P-AI-Gateways/Go/internal/heretic/adapter.go
+644 P2P-AI-Gateways/Go/internal/heretic/adapter_test.go
+644 P2P-AI-Gateways/Go/internal/hwtier/matrix.go
+644 P2P-AI-Gateways/Go/internal/hwtier/matrix_test.go
 644 P2P-AI-Gateways/Go/internal/kvacct/account.go
 644 P2P-AI-Gateways/Go/internal/kvacct/account_test.go
 644 P2P-AI-Gateways/Go/internal/kvreceipt/accounting.go
@@ -1218,6 +1224,8 @@
 644 P2P-AI-Gateways/Go/internal/tpcollect/plan_test.go
 644 P2P-AI-Gateways/Go/internal/trustfilter/filter.go
 644 P2P-AI-Gateways/Go/internal/trustfilter/filter_test.go
+644 P2P-AI-Gateways/Go/internal/umfs/manifest.go
+644 P2P-AI-Gateways/Go/internal/umfs/manifest_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/clamd.go
 644 P2P-AI-Gateways/Go/internal/uploads/documents.go
 644 P2P-AI-Gateways/Go/internal/uploads/documents_fuzz_test.go

@@ -598,6 +598,8 @@ also limit them to listed networks. Every change is written to the audit log.
 | `POST` | `/v1/umfs/validate` | user | Batch 50 (`NEXUS-UMFS-v1`): validates detached model-format sidecars (chunk Merkle root, non-zero tail, norm check, `tensors_only_no_pickle`, super-weight preservation) | `batch50_api.go`, `internal/umfs` |
 | `POST` | `/v1/hw/evaluate-placement` | user | Batch 50 (`20-PU × DDR/HBM × HDD/SSD/NVMe`): blocks HDD/SATA MoE streaming, isolates `Dory 2.0` `loop-k-*` pools, returns Möbius `Γ` impedance | `batch50_api.go`, `internal/hwtier` |
 | `GET` | `/v1/heretic/descriptor` | user | Batch 50 (`p-e-w/heretic`, `AGPL-3.0`): returns opt-in arm's-length CLI-only descriptor (`default_enabled: false`, `silent_download_allowed: false`) | `batch50_api.go`, `internal/heretic` |
+| `POST` | `/v1/openlife/recompute-grant` | user | Batch 51 (`Octopus-SI-OS` audit, MIT): pure recomputed effective-grant intersection (worker ceiling × narrowing EE chain × run bindings) with explicit refusal records | `batch51_api.go`, `internal/openlife` |
+| `POST` | `/v1/littlebit/estimate-budget` | user | Batch 51 (clean-room sub-1-bit math, zero non-commercial code): theoretical FP16 vs target BPW footprint estimator with research-only production refusal (`422`) | `batch51_api.go`, `internal/littlebit` |
 
 ## Other gateway languages (removed)
 
