@@ -572,9 +572,13 @@ also limit them to listed networks. Every change is written to the audit log.
 | `DELETE` | `/v1/agent/waits/{id}` | user (owner only) | U40 (`WAIT-04`): cancels a wait timer owned by this key; unknown or other keys' IDs return uniform 404 (`CWE-639`) | `wait_pack_bench_api.go` |
 | `POST` | `/v1/agent/waits/event` | user | U40 (`WAIT-04`): wakes every active wait timer of this key subscribed to `event_id` | `wait_pack_bench_api.go` |
 | `POST` | `/v1/agent/waits/ready` | user | U40 (`WAIT-04`): filters candidate tasks to those whose `blocked_by` wait IDs have resolved for this key | `wait_pack_bench_api.go` |
+| `GET` | `/v1/agent/waits/mcp-tools` | user | U40 (`WAIT-04`): lists the 5 native `WaitBoard` MCP tool schemas (`nexus_wait_*`) | `wait_pack_bench_api.go`, `internal/waitboard` |
+| `POST` | `/v1/agent/waits/mcp-call` | user | U40 (`WAIT-04`): dispatches one `nexus_wait_*` MCP call strictly bound to the authenticated tenant key (`CWE-639`) | `wait_pack_bench_api.go`, `internal/waitboard` |
 | `GET` | `/v1/packs` | user | U42 (`PACK-02`): returns the 10 declarative opt-in domain starter packs (`default_enabled: false`, `silent_download_allowed: false`) | `wait_pack_bench_api.go`, `internal/domainpacks` |
+| `POST` | `/v1/packs/validate-custom` | user | U42 (`PACK-02`): validates a user-supplied `nexus.custom-domain-packs.v1` JSON manifest (max 256 KiB / 64 packs, deny-by-default) | `wait_pack_bench_api.go`, `internal/domainpacks` |
 | `POST` | `/v1/spec2proj/validate` | user | U42 (`PACK-04`): validates a `SPEC2PROJ` task DAG for acyclicity, relative-path safety (`CWE-22`), and zero concurrent file-ownership overlap | `wait_pack_bench_api.go`, `internal/domainpacks` |
 | `POST` | `/v1/bench/badges` | user | U41 (`RUBRIC-05`): returns strictly separated labeled badges for task score, retrieval MRR, regression MAE, judge MAE (with calibrated `w_judge`), and Multi-Rater Agreement, plus `MEA`/`MRA` alias warnings | `wait_pack_bench_api.go`, `internal/benchmeta` |
+| `POST` | `/v1/bench/distill-gate` | user | U41 (`RUBRIC-04/05`): gates candidate distillation/SFT samples by calibrated `w_judge` and enforces the CAD draft-only banner cap (`3/10`) | `wait_pack_bench_api.go`, `internal/benchmeta` |
 
 ## Other gateway languages (removed)
 
