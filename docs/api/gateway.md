@@ -595,6 +595,9 @@ also limit them to listed networks. Every change is written to the audit log.
 | `POST` | `/v1/kv/stride-plan` | user | Batch 49 (`iPPLab/StrideKV`): uniform `s=2` batch-synchronized periodic KV refresh planner & adaptive stall estimator (realistic `+34.4%–66.0%` vs ShadowKV note) | `batch49_api.go`, `internal/stridekv` |
 | `POST` | `/v1/kv/validate-receipt` | user | Batch 49 (`ashhart/HKV` `issues/1`): validates honest 4-bucket memory receipts (weights, SSM/linear state, active hot decode KV, cold SSD bytes) | `batch49_api.go`, `internal/kvreceipt` |
 | `POST` | `/v1/swarm/validate-board` | user | Batch 49 (`huggingface/smol-swarm`): validates async shared message-board protocol (`PLAN`/`CLAIM`/`VERIFY`/`CHALLENGE`/`FINAL`, independent verify required) | `batch49_api.go`, `internal/smolswarm` |
+| `POST` | `/v1/umfs/validate` | user | Batch 50 (`NEXUS-UMFS-v1`): validates detached model-format sidecars (chunk Merkle root, non-zero tail, norm check, `tensors_only_no_pickle`, super-weight preservation) | `batch50_api.go`, `internal/umfs` |
+| `POST` | `/v1/hw/evaluate-placement` | user | Batch 50 (`20-PU × DDR/HBM × HDD/SSD/NVMe`): blocks HDD/SATA MoE streaming, isolates `Dory 2.0` `loop-k-*` pools, returns Möbius `Γ` impedance | `batch50_api.go`, `internal/hwtier` |
+| `GET` | `/v1/heretic/descriptor` | user | Batch 50 (`p-e-w/heretic`, `AGPL-3.0`): returns opt-in arm's-length CLI-only descriptor (`default_enabled: false`, `silent_download_allowed: false`) | `batch50_api.go`, `internal/heretic` |
 
 ## Other gateway languages (removed)
 

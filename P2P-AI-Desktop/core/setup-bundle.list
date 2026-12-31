@@ -305,6 +305,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/batch47_api_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/batch48_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/batch48_api_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/batch49_api.go
+644 P2P-AI-Gateways/Go/internal/gateway/batch49_api_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/bench_compact_windows_test.go
@@ -1061,6 +1063,8 @@
 644 P2P-AI-Gateways/Go/internal/guardrail/guardrail_test.go
 644 P2P-AI-Gateways/Go/internal/kvacct/account.go
 644 P2P-AI-Gateways/Go/internal/kvacct/account_test.go
+644 P2P-AI-Gateways/Go/internal/kvreceipt/accounting.go
+644 P2P-AI-Gateways/Go/internal/kvreceipt/accounting_test.go
 644 P2P-AI-Gateways/Go/internal/licence/adr056_test.go
 644 P2P-AI-Gateways/Go/internal/licence/classify.go
 644 P2P-AI-Gateways/Go/internal/licence/classify_test.go
@@ -1099,6 +1103,8 @@
 644 P2P-AI-Gateways/Go/internal/nexusworkflow/testdata/job.read-only.example.json
 644 P2P-AI-Gateways/Go/internal/opcap/caps.go
 644 P2P-AI-Gateways/Go/internal/opcap/caps_test.go
+644 P2P-AI-Gateways/Go/internal/openlife/policy.go
+644 P2P-AI-Gateways/Go/internal/openlife/policy_test.go
 644 P2P-AI-Gateways/Go/internal/paritycheck/parity.go
 644 P2P-AI-Gateways/Go/internal/paritycheck/parity_test.go
 644 P2P-AI-Gateways/Go/internal/peerhello/handshake.go
@@ -1174,6 +1180,8 @@
 644 P2P-AI-Gateways/Go/internal/sjfqueue/queue_test.go
 644 P2P-AI-Gateways/Go/internal/slsaprov/provenance.go
 644 P2P-AI-Gateways/Go/internal/slsaprov/provenance_test.go
+644 P2P-AI-Gateways/Go/internal/smolswarm/board.go
+644 P2P-AI-Gateways/Go/internal/smolswarm/board_test.go
 644 P2P-AI-Gateways/Go/internal/spdxagg/aggregate.go
 644 P2P-AI-Gateways/Go/internal/spdxagg/aggregate_test.go
 644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint.go
@@ -1186,6 +1194,8 @@
 644 P2P-AI-Gateways/Go/internal/stageshard/verify_test.go
 644 P2P-AI-Gateways/Go/internal/streamschema/events.go
 644 P2P-AI-Gateways/Go/internal/streamschema/events_test.go
+644 P2P-AI-Gateways/Go/internal/stridekv/scheduler.go
+644 P2P-AI-Gateways/Go/internal/stridekv/scheduler_test.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board_checked.go
 644 P2P-AI-Gateways/Go/internal/syncfabric/board_checked_test.go

@@ -87,6 +87,18 @@ trademarks of their owners, and none of them endorses P2P-AI.
 The full list of sources, with what each changed, is in
 [docs/brainstorm/research-sources.md](docs/brainstorm/research-sources.md).
 
+## 2026-12-31 Research Wave Additions (ideas only, no code copied)
+
+Full 32-video & repo attribution table: [`Nexus-Mono-Repo/CREDITS.md`](https://github.com/Shatoshinakamoto/Nexus-Mono-Repo/blob/main/CREDITS.md). Added concepts:
+- **OpenLife** (`arXiv:2606.31046`, CC BY 4.0) — adaptive wakes, anti-slop caps, CAPTCHA honesty, unsolicited-token quarantine, quote-only escrow (`internal/openlife`).
+- **StrideKV** (`iPPLab/StrideKV`, Apache-2.0, `arXiv:2612.35527`) — uniform `s=2` batch-sync refresh (`internal/stridekv`).
+- **HorizonKV** (`ashhart/HKV`, MIT, `issues/1`) — honest 4-bucket KV accounting (`internal/kvreceipt`).
+- **Rattle** (`anthropics/rattle`, Apache-2.0) — `requires`/`ensures` leaf contracts (`internal/rattlecheck`).
+- **SmolSwarm** (`huggingface/smol-swarm`, Apache-2.0) — async shared board protocol (`internal/smolswarm`).
+- **Blood** (`anomalyco/blood`, MIT) / **BloodV2** / **FTLC** (`rysana-os/ftlc`, MIT + runtime exception; FTLC trademark respected) — fast inner-loop toolchains (`internal/toolchains`).
+- **Heretic** (`p-e-w/heretic`, **AGPL-3.0-or-later**) — opt-in arm's-length CLI-only descriptor (`internal/heretic`, zero code copied/linked).
+- **Dory 2.0** (`arXiv:2610.12582`), **Magnitude** / `llama.cpp #33698`, **LittleBit** (non-commercial math ref only), **Octopus OS** (`miuuyy/octopus-os`, MIT), **Smith Chart** Möbius `Γ`, **EHT/VLBI** (Black-Hole Whitepaper), and **20-PU** taxonomy (`internal/hwtier`, `internal/umfs`).
+
 ## Adding a credit
 
 Add a row when an outside idea shapes a design. Name the licence as checked, and the date. If code, data, models
