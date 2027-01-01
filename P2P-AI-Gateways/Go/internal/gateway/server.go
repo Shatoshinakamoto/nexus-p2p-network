@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/waitboard"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/wave4gov"
 	"io"
 	"log"
 	"log/slog"
@@ -285,6 +286,9 @@ type Gateway struct {
 	// waitBoard: U40 bounded non-interrupting parallel wait timers, allocated lazily on first use (CCR-5).
 	waitBoard     *waitboard.Board
 	waitBoardOnce sync.Once
+	// wave4Canary: Wave N4 tenant-isolated canary governors, allocated lazily on first use (CCR-5).
+	wave4Canary     *wave4gov.CanaryRegistry
+	wave4CanaryOnce sync.Once
 }
 
 func New(cfg Config) *Gateway {
@@ -1844,6 +1848,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	}
 	// Batch 51: Octopus-SI-OS recomputed grant/proofs, BloodV2/nexus-polycc toolchains & clean-room LittleBit math.
 	if handled, e := g.batch51Route(w, r, ip); handled {
+		return e
+	}
+	// Wave N4: WaitDAG v2 routes, physics telemetry (M/G/1 429 shed), and enterprise governance endpoints.
+	if handled, e := g.wave4Route(w, r, ip); handled {
 		return e
 	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.

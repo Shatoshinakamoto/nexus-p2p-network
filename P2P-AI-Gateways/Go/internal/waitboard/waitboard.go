@@ -129,6 +129,7 @@ type Board struct {
 	totalBudget   time.Duration
 	entries       map[string]*entry
 	byTenant      map[string]map[string]*entry
+	dagsByTenant  map[string]map[string]*WaitDAG
 	spentBudget   map[string]time.Duration
 }
 
@@ -396,6 +397,7 @@ func (b *Board) Close() {
 	for _, e := range b.entries {
 		b.resolveLocked(e, ReasonCancelled, "", now)
 	}
+	clear(b.dagsByTenant)
 }
 
 func (b *Board) lookupTenantLocked(tenant, waitID string) *entry {
