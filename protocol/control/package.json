@@ -9,6 +9,6 @@
     "breaking": "buf breaking --against ../../.git#ref=origin/main,subdir=protocol/control"
   },
   "devDependencies": {
-    "@bufbuild/buf": "1.75.0"
+    "@bufbuild/buf": "1.76.0"
   }
 }
