@@ -249,13 +249,13 @@ higher tier, with one rate limit and one bill.
 
 | Id | Item | Status |
 |---|---|---|
-| NSR-20 | **Pool group** record: members, model, layer split, summed VRAM, measured tokens/s, health; created by the gateway from `nxm_slices` (reuse `nxm_plans.go` greedy cover) — opt-in `GATEWAY_POOLED_TIERS=on` | open |
-| NSR-21 | **Tier placement**: a group joins the tier its summed VRAM *and* measured speed qualify for (speed gate so a slow pool never claims apex); shows in `/v1/tiers` as `pooled` count | open |
-| NSR-22 | **Routing**: normal chat requests can land on a group like a node (route ladder, engine lane `nexus-slice`); the head member runs the request through the stages (generalise `head_driver.go` past 2 stages + streaming) | open |
-| NSR-23 | **Failure**: a member leaving fails the group fast; request replans to another node/group (`failover_wait.go`) | open |
-| NSR-24 | **Rate limits**: per-group concurrency = min of members; per-key limits unchanged | open |
-| NSR-25 | **Credits/payments split**: tokens credited to members in proportion to layers × time; paid jobs split the same way (NSR-33 receipts per member) | open |
-| NSR-26 | **Trust**: a group's trust = lowest member trust; private requests never go to mixed-trust groups | open |
+| NSR-20 | **Pool group** record: members, model, layer split, summed VRAM, measured tokens/s, health; created by the gateway from `nxm_slices` (reuse `nxm_plans.go` greedy cover) — opt-in `GATEWAY_POOLED_TIERS=on` | Done (library/contract + unit tests in `P2P-AI-Gateways/Go/internal/poolgroup` `Build`; gateway `nxm_slices` / `GATEWAY_POOLED_TIERS=on` wiring pending) |
+| NSR-21 | **Tier placement**: a group joins the tier its summed VRAM *and* measured speed qualify for (speed gate so a slow pool never claims apex); shows in `/v1/tiers` as `pooled` count | Done (library/contract + unit tests in `P2P-AI-Gateways/Go/internal/poolgroup` `PlaceTier`; `/v1/tiers` `pooled` HTTP wiring pending) |
+| NSR-22 | **Routing**: normal chat requests can land on a group like a node (route ladder, engine lane `nexus-slice`); the head member runs the request through the stages (generalise `head_driver.go` past 2 stages + streaming) | Partial (trust/health routing eligibility check in `P2P-AI-Gateways/Go/internal/poolgroup` `EligibleForTrust`; gateway route-ladder wiring and multi-stage `head_driver.go` + streaming pending) |
+| NSR-23 | **Failure**: a member leaving fails the group fast; request replans to another node/group (`failover_wait.go`) | Done (library/contract + unit tests in `P2P-AI-Gateways/Go/internal/poolgroup` `RecordMemberDeparture`; live `failover_wait.go` gateway replan wiring pending) |
+| NSR-24 | **Rate limits**: per-group concurrency = min of members; per-key limits unchanged | Done (library/contract + unit tests in `P2P-AI-Gateways/Go/internal/poolgroup` `MaxConcurrency`; gateway rate-limiter wiring pending) |
+| NSR-25 | **Credits/payments split**: tokens credited to members in proportion to layers × time; paid jobs split the same way (NSR-33 receipts per member) | Done (library/contract + unit tests in `P2P-AI-Gateways/Go/internal/poolgroup` `SplitCredits`, 128-bit largest-remainder; gateway credit/NSR-33 receipt wiring pending) |
+| NSR-26 | **Trust**: a group's trust = lowest member trust; private requests never go to mixed-trust groups | Done (library/contract + unit tests in `P2P-AI-Gateways/Go/internal/poolgroup` `CanRoutePrivate`/`EligibleForTrust`; gateway router wiring pending) |
 | NSR-27 | **Measure first** (owner rule: build only on measured gain): bench a 3×8 GB pool vs one 24 GB node on the same model before turning it on by default | open |
 
 ## 6. Order of work
