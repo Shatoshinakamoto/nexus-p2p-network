@@ -6,15 +6,36 @@
  * breakdown, and DualLedger free-by-default (0-wallet) status summary.
  *
  * Security:
- *   - Preview-only until live gateway /v1/nexus/telemetry/physics and
- *     /v1/p2p/ledger/dual Tauri IPC wiring lands: never fabricates live node
- *     metrics or wallet balances.
+ *   - Calls gateway routes POST /v1/agent/waits/dag/import and
+ *     GET /v1/agent/waits/dag/export?session_id= strictly through the existing
+ *     src/ipc.ts Tauri IPC wrapper and src/waitDagGateway.ts validators; degrades
+ *     cleanly to local preview when no setup folder or live IPC bridge is connected.
+ *   - Never fabricates live node metrics or wallet balances; surfaces a uniform
+ *     "Session not found" state on HTTP 404 (CWE-203, CWE-639).
  *   - Renders all IDs, labels, and events as React text only (CWE-79), with no
  *     inline styles (CSP style-src 'self'), no <img>, and no <i> elements.
  *   - Enforces CCR-1 (skipping interrupts_foreground subtasks), CCR-2 (no
- *     CLI-only switches), and CCR-3 (pickers before text boxes).
+ *     CLI-only switches), CCR-3 (pickers before text boxes, no free-form JSON
+ *     textbox), and CCR-5 (zero polling timers; explicit button press only).
  */
 import { useMemo, useState } from "react";
+import * as ipc from "../ipc.ts";
+import { useApp } from "../state.tsx";
+import {
+  buildSnapshotFromPreview,
+  buildWaitDagExportRequest,
+  buildWaitDagImportRequest,
+  invokeGatewayRoute,
+  parseWaitDagExportResponse,
+  parseWaitDagImportResponse,
+  snapshotToPreviewState,
+  UNIFORM_NOT_FOUND_MESSAGE,
+  validateWaitDagSnapshot,
+  WAIT_DAG_FIXTURE_PRESETS,
+  WAIT_DAG_SESSION_PRESETS,
+  WAIT_STATE_SCHEMA_V1,
+  type GatewayClientError,
+} from "../waitDagGateway.ts";
 import { Badge, Button, Checkbox, Field, Panel, Select } from "./ui/index.tsx";
 import {
   addParallelTimer,
@@ -62,13 +83,26 @@ const SAMPLE_KV_BUCKETS = {
   coldSsd: 1073741824n,
 } as const;
 
+type SyncBadgeState = "preview" | "synced" | "not_found" | "error";
+
 export function WaitDagPhysicsCard() {
+  const app = useApp();
+  const dir = app.dir.trim();
+
   const [timers, setTimers] = useState<WaitDagTimer[]>(() => initialPreviewTimers());
-  const [subtasks] = useState(() => initialPreviewSubtasks());
+  const [subtasks, setSubtasks] = useState(() => initialPreviewSubtasks());
   const [nextIndex, setNextIndex] = useState(1);
   const [presetSecs, setPresetSecs] = useState<TimerPresetSecs>(300);
   const [wakeEvent, setWakeEvent] = useState<string>(WAKE_EVENT_PRESETS[0]);
   const [timerError, setTimerError] = useState<string | null>(null);
+
+  const [selectedSessionId, setSelectedSessionId] = useState<string>(WAIT_DAG_SESSION_PRESETS[0].id);
+  const [selectedFixtureId, setSelectedFixtureId] = useState<string>(WAIT_DAG_FIXTURE_PRESETS[0].id);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncState, setSyncState] = useState<SyncBadgeState>("preview");
+  const [syncMessage, setSyncMessage] = useState<string>("");
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [lastSyncedSession, setLastSyncedSession] = useState<string | null>(null);
 
   const [rhoChoice, setRhoChoice] = useState("0.55");
   const [ramChoice, setRamChoice] = useState("4096");
@@ -127,23 +161,201 @@ export function WaitDagPhysicsCard() {
     );
   }
 
+  function applyGatewayError(err: GatewayClientError) {
+    if (err.kind === "not_found") {
+      setSyncState("not_found");
+      setSyncError(UNIFORM_NOT_FOUND_MESSAGE);
+      setSyncMessage("");
+      return;
+    }
+    if (err.kind === "unavailable") {
+      setSyncState("preview");
+      setSyncError(null);
+      setSyncMessage(err.message);
+      return;
+    }
+    setSyncState("error");
+    setSyncError(err.message);
+    setSyncMessage("");
+  }
+
+  async function runImportSnapshot(candidate: unknown, sourceLabel: string) {
+    const req = buildWaitDagImportRequest(candidate);
+    if (!req.ok) {
+      applyGatewayError(req.error);
+      return;
+    }
+    if (!dir) {
+      setSyncState("preview");
+      setSyncError(null);
+      setSyncMessage("Open a gateway setup folder on the Setup page to call /v1/agent/waits/dag/import; showing local preview only.");
+      return;
+    }
+    const parsed = validateWaitDagSnapshot(JSON.parse(req.body));
+    if (!parsed.ok) {
+      applyGatewayError(parsed.error);
+      return;
+    }
+    setSyncBusy(true);
+    const res = await invokeGatewayRoute(
+      () => ipc.waitDagImport(dir, parsed.snapshot),
+      parseWaitDagImportResponse,
+    );
+    setSyncBusy(false);
+    if (!res.ok) {
+      applyGatewayError(res.error);
+      return;
+    }
+    const next = snapshotToPreviewState(res.value.snapshot);
+    setTimers(next.timers);
+    setSubtasks(next.subtasks);
+    setLastSyncedSession(res.value.session_id);
+    setSyncState("synced");
+    setSyncError(null);
+    setSyncMessage(
+      `${sourceLabel} imported to ${res.value.session_id} (${res.value.schema}): ${res.value.schedule.active_timer_count} active timer(s), skipped interrupting ${res.value.schedule.skipped_interrupting}.`,
+    );
+  }
+
+  async function handleImportFixture() {
+    const fixture = WAIT_DAG_FIXTURE_PRESETS.find((f) => f.id === selectedFixtureId) ?? WAIT_DAG_FIXTURE_PRESETS[0];
+    await runImportSnapshot(
+      { ...fixture.snapshot, session_id: selectedSessionId },
+      `Fixture "${fixture.id}"`,
+    );
+  }
+
+  async function handleImportCurrentPreview() {
+    const built = buildSnapshotFromPreview(selectedSessionId, timers, subtasks);
+    if (!built.ok) {
+      applyGatewayError(built.error);
+      return;
+    }
+    await runImportSnapshot(built.snapshot, "Current preview");
+  }
+
+  async function handleExportSession() {
+    const req = buildWaitDagExportRequest(selectedSessionId);
+    if (!req.ok) {
+      applyGatewayError(req.error);
+      return;
+    }
+    if (!dir) {
+      setSyncState("preview");
+      setSyncError(null);
+      setSyncMessage("Open a gateway setup folder on the Setup page to call /v1/agent/waits/dag/export; showing local preview only.");
+      return;
+    }
+    setSyncBusy(true);
+    const res = await invokeGatewayRoute(
+      () => ipc.waitDagExport(dir, req.sessionId),
+      parseWaitDagExportResponse,
+    );
+    setSyncBusy(false);
+    if (!res.ok) {
+      applyGatewayError(res.error);
+      return;
+    }
+    const next = snapshotToPreviewState(res.value);
+    setTimers(next.timers);
+    setSubtasks(next.subtasks);
+    setLastSyncedSession(res.value.session_id);
+    setSyncState("synced");
+    setSyncError(null);
+    setSyncMessage(
+      `Exported ${res.value.session_id} (${res.value.schema}): ${res.value.timers.length} timer(s), ${res.value.subtasks.length} subtask(s).`,
+    );
+  }
+
   function handleResetPreview() {
     setTimers(initialPreviewTimers());
+    setSubtasks(initialPreviewSubtasks());
     setNextIndex(1);
     setTimerError(null);
+    setSyncState("preview");
+    setSyncError(null);
+    setSyncMessage("");
+    setLastSyncedSession(null);
   }
+
+  const syncTone =
+    syncState === "synced" ? "ok" : syncState === "not_found" || syncState === "error" ? "err" : "info";
+  const syncBadgeLabel =
+    syncState === "synced"
+      ? "Live synced"
+      : syncState === "not_found"
+        ? UNIFORM_NOT_FOUND_MESSAGE
+        : syncState === "error"
+          ? "Sync error"
+          : "Preview only";
 
   return (
     <Panel
-      title="WaitDAG timers, M/G/1 physics & free-by-default status (preview)"
-      note="Bounded non-interrupting parallel waits (1..=900 s, max 32 active) run alongside background DAG/P2P subtasks while skipping foreground-interrupting work (CCR-1). Preview model mirrors nexus.wait_state.v1 and nexus.physics_telemetry.v1 until live gateway IPC is wired."
+      title="WaitDAG timers, M/G/1 physics & free-by-default status"
+      note={`Bounded non-interrupting parallel waits (1..=900 s, max 32 active) run alongside background DAG/P2P subtasks while skipping foreground-interrupting work (CCR-1). Explicit import/export calls ${WAIT_STATE_SCHEMA_V1} via Tauri IPC with zero polling (CCR-5); physics & DualLedger meters remain local preview.`}
       actions={
         <div className="flex flex-wrap gap-2">
-          <Badge round tone="info">Preview only</Badge>
+          <Badge round tone={syncTone}>{syncBadgeLabel}</Badge>
           <Button onClick={handleResetPreview}>Reset preview</Button>
         </div>
       }
     >
+      <div className="grid gap-3 rounded-lg border border-line bg-well p-3 md:grid-cols-3">
+        <Field label="Gateway session picker">
+          <Select value={selectedSessionId} onChange={(e) => setSelectedSessionId(e.target.value)}>
+            {WAIT_DAG_SESSION_PRESETS.map((s) => (
+              <option key={s.id} value={s.id}>{s.label}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label={`Preset ${WAIT_STATE_SCHEMA_V1} fixture`}>
+          <Select value={selectedFixtureId} onChange={(e) => setSelectedFixtureId(e.target.value)}>
+            {WAIT_DAG_FIXTURE_PRESETS.map((f) => (
+              <option key={f.id} value={f.id}>{f.label}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Manual gateway sync (no polling)">
+          <div className="flex flex-wrap gap-1.5">
+            <Button
+              variant="primary"
+              className="min-h-8 px-2.5 text-xs"
+              disabled={syncBusy}
+              onClick={() => void handleImportFixture()}
+            >
+              Import fixture
+            </Button>
+            <Button
+              className="min-h-8 px-2.5 text-xs"
+              disabled={syncBusy}
+              onClick={() => void handleExportSession()}
+            >
+              Export session
+            </Button>
+            <Button
+              className="min-h-8 px-2.5 text-xs"
+              disabled={syncBusy}
+              onClick={() => void handleImportCurrentPreview()}
+            >
+              Import preview
+            </Button>
+          </div>
+        </Field>
+        {(syncError || syncMessage || lastSyncedSession) && (
+          <div className="md:col-span-3">
+            {syncError && (
+              <div role="alert" className="rounded-md border border-line bg-err-soft px-3 py-2 text-xs text-err">
+                {syncError}
+              </div>
+            )}
+            {!syncError && syncMessage && (
+              <div role="status" className="rounded-md border border-line bg-panel px-3 py-2 text-xs text-muted">
+                {syncMessage}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       <div className="grid gap-3 md:grid-cols-4">
         <div className="rounded-lg border border-line bg-well p-3">
           <div className="text-xs text-muted">Active timers</div>
