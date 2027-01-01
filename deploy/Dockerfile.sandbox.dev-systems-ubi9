@@ -32,7 +32,7 @@ COPY P2P-AI-Nodes/Go/ ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/p2psandbox ./cmd/p2psandbox
 
 # Node.js 22, from the same pinned image as deploy/Dockerfile.node.typescript.
-FROM docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS node
+FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS node
 # SECURITY: the npm bundled with node 22 carries fixable HIGH findings in its own packages (brace-expansion,
 # picomatch, pacote, sigstore, ip-address; found by the trivy scan of 2026-11-10). npm stays, but is replaced
 # with 11.21.2, whose bundled packages are fixed and which supports node 22.9+. The tarball is checked against
@@ -47,7 +47,7 @@ RUN set -eu; cd /tmp; npm pack npm@11.21.2 --silent >/dev/null; \
 # Runtime: Red Hat UBI 9 minimal (9.8), pinned by digest.
 # Go toolchain: the official image's /usr/local/go (the same version as the pinned build stage's major).
 # SECURITY: pinned by digest (CWE-494, SLSA); only the toolchain directory is copied into the runtime.
-FROM docker.io/library/golang:1.27.5-bookworm@sha256:c86144cee9ad7147914f483dad1b52a6442f6330eb5f092b9647d1719822990c AS gotool
+FROM docker.io/library/golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS gotool
 
 # Rust toolchain: rustup keeps it under /usr/local/rustup/toolchains/<name>/; flatten that one directory
 # so it can be copied to /usr/local (rustc finds its sysroot from its own path, so no RUSTUP_HOME or
@@ -56,7 +56,7 @@ FROM docker.io/library/rust:1.88-bookworm@sha256:af306cfa71d987911a781c37b59d7d6
 RUN set -eu; mkdir /out; n=$(ls /usr/local/rustup/toolchains | wc -l); [ "$n" = 1 ]; \
     cp -a /usr/local/rustup/toolchains/*/. /out/; /out/bin/rustc --version; /out/bin/cargo --version
 
-FROM docker.io/redhat/ubi9-minimal@sha256:baafce2d34783a28b4a472779f304e97e00f9d35c99553bc53b068b14344d9a9
+FROM docker.io/redhat/ubi9-minimal@sha256:66d1fdeeb28ccb47a769750494fddba2b23ddbca7dc3958f67ede3ff1d501b3d
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 # git, the C/C++ toolchain and Python 3.12 from the UBI repositories. No weak dependencies and no
 # documentation keep the set minimal (CIS Docker 4.3); the package cache is removed afterwards.

@@ -38,7 +38,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/p2psandbox ./cmd/p
 
 # Node.js 22 for Debian 12 (bookworm), from the same pinned image as deploy/Dockerfile.node.typescript.
 # Only the node binary and npm are copied; the image's other files never reach the runtime.
-FROM docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS node
+FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS node
 # SECURITY: the npm bundled with node 22 carries fixable HIGH findings in its own packages (brace-expansion,
 # picomatch, pacote, sigstore, ip-address; found by the trivy scan of 2026-11-10). npm stays, but is replaced
 # with 11.21.2, whose bundled packages are fixed and which supports node 22.9+. The tarball is checked against
@@ -52,7 +52,7 @@ RUN set -eu; cd /tmp; npm pack npm@11.21.2 --silent >/dev/null; \
 
 # Go toolchain: the official image's /usr/local/go (the same version as the pinned build stage's major).
 # SECURITY: pinned by digest (CWE-494, SLSA); only the toolchain directory is copied into the runtime.
-FROM docker.io/library/golang:1.27.5-bookworm@sha256:c86144cee9ad7147914f483dad1b52a6442f6330eb5f092b9647d1719822990c AS gotool
+FROM docker.io/library/golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS gotool
 
 # Rust toolchain: rustup keeps it under /usr/local/rustup/toolchains/<name>/; flatten that one directory
 # so it can be copied to /usr/local (rustc finds its sysroot from its own path, so no RUSTUP_HOME or

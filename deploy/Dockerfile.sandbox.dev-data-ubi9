@@ -31,7 +31,7 @@ COPY P2P-AI-Nodes/Go/ ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/p2psandbox ./cmd/p2psandbox
 
 # Node.js 22, from the same pinned image as deploy/Dockerfile.node.typescript.
-FROM docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS node
+FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS node
 # SECURITY: the npm bundled with node 22 carries fixable HIGH findings in its own packages (brace-expansion,
 # picomatch, pacote, sigstore, ip-address; found by the trivy scan of 2026-11-10). npm stays, but is replaced
 # with 11.21.2, whose bundled packages are fixed and which supports node 22.9+. The tarball is checked against
@@ -44,7 +44,7 @@ RUN set -eu; cd /tmp; npm pack npm@11.21.2 --silent >/dev/null; \
     node /usr/local/lib/node_modules/npm/bin/npm-cli.js --version
 
 # Runtime: Red Hat UBI 9 minimal (9.8), pinned by digest.
-FROM docker.io/redhat/ubi9-minimal@sha256:baafce2d34783a28b4a472779f304e97e00f9d35c99553bc53b068b14344d9a9
+FROM docker.io/redhat/ubi9-minimal@sha256:66d1fdeeb28ccb47a769750494fddba2b23ddbca7dc3958f67ede3ff1d501b3d
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 # git, the C/C++ toolchain and Python 3.12 from the UBI repositories. No weak dependencies and no
 # documentation keep the set minimal (CIS Docker 4.3); the package cache is removed afterwards.
