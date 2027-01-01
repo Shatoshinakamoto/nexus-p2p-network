@@ -33,6 +33,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -113,7 +114,11 @@ func (c *chunkWriter) emit(final bool) error {
 	}
 	copy(c.frameBuf[:nonceSize], c.nonceBuf)
 	c.frameBuf = c.g.Seal(c.frameBuf[:hdrLen], c.nonceBuf, c.buf, c.aadBuf)
-	binary.BigEndian.PutUint32(c.frameBuf[nonceSize:hdrLen], uint32(len(c.frameBuf)-hdrLen))
+	ctLen := len(c.frameBuf) - hdrLen
+	if ctLen < 0 || ctLen > math.MaxUint32 {
+		return errors.New("backupcrypt: chunk ciphertext exceeds uint32")
+	}
+	binary.BigEndian.PutUint32(c.frameBuf[nonceSize:hdrLen], uint32(ctLen))
 	if _, err := c.w.Write(c.frameBuf); err != nil {
 		return err
 	}
