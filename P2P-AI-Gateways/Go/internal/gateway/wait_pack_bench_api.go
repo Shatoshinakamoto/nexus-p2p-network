@@ -6,7 +6,7 @@
 //   - DELETE /v1/agent/waits/{id}      (cancel tenant-owned wait timer; 404 cross-tenant)
 //   - POST   /v1/agent/waits/event     (wake timers subscribed to event_id)
 //   - POST   /v1/agent/waits/ready     (filter tasks whose blocker waits resolved)
-//   - GET    /v1/agent/waits/mcp-tools (list 5 native WaitBoard MCP tool schemas)
+//   - GET    /v1/agent/waits/mcp-tools (list 8 native WaitBoard & WaitDAG v2 MCP tool schemas)
 //   - POST   /v1/agent/waits/mcp-call  (dispatch tenant-isolated nexus_wait_* MCP call)
 //   - GET    /v1/packs                 (10 declarative opt-in domain starter packs)
 //   - POST   /v1/packs/validate-custom (validate user-supplied dynamic pack JSON)
@@ -107,6 +107,7 @@ func mapWaitErr(err error) *apiErr {
 func (g *Gateway) waitPackBenchRoute(w http.ResponseWriter, r *http.Request, ip string) (bool, *apiErr) {
 	p := r.URL.Path
 	isWaitItem := strings.HasPrefix(p, "/v1/agent/waits/") &&
+		!strings.HasPrefix(p, "/v1/agent/waits/dag/") &&
 		p != "/v1/agent/waits/event" &&
 		p != "/v1/agent/waits/ready" &&
 		p != "/v1/agent/waits/mcp-tools" &&

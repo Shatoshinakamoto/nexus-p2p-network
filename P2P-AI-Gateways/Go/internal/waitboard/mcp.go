@@ -33,7 +33,7 @@ type MCPToolSchema struct {
 	InputSchema map[string]any `json:"input_schema"`
 }
 
-// MCPTools returns the 5 native MCP tool schemas for WaitBoard.
+// MCPTools returns the 8 native MCP tool schemas for WaitBoard and WaitDAG v2.
 func MCPTools() []MCPToolSchema {
 	return []MCPToolSchema{
 		{
@@ -95,6 +95,47 @@ func MCPTools() []MCPToolSchema {
 						"type":     "array",
 						"maxItems": maxMCPReadyTasks,
 					},
+				},
+			},
+		},
+		{
+			Name:        "nexus_wait_dag_plan",
+			Description: "Create or replace a tenant-scoped WaitDAG v2 session enforcing 1..=900 s timers, <= 32 parallel active timers, <= 128 subtasks, and non-interrupting branch selection.",
+			InputSchema: map[string]any{
+				"type":                 "object",
+				"additionalProperties": false,
+				"required":             []string{"session_id"},
+				"properties": map[string]any{
+					"session_id": map[string]any{"type": "string", "minLength": 1, "maxLength": MaxIDBytes},
+					"timers":     map[string]any{"type": "array", "maxItems": MaxDAGStoredTimers},
+					"subtasks":   map[string]any{"type": "array", "maxItems": MaxDAGSubtasks},
+				},
+			},
+		},
+		{
+			Name:        "nexus_wait_dag_step",
+			Description: "Advance active timers (0..=900 s) and/or complete a subtask in a tenant-owned WaitDAG v2 session, returning the next interrupts_foreground=false branch.",
+			InputSchema: map[string]any{
+				"type":                 "object",
+				"additionalProperties": false,
+				"required":             []string{"session_id"},
+				"properties": map[string]any{
+					"session_id":          map[string]any{"type": "string", "minLength": 1, "maxLength": MaxIDBytes},
+					"elapsed_secs":        map[string]any{"type": "integer", "minimum": 0, "maximum": int64(MaxDAGTimerSecs)},
+					"complete_subtask_id": map[string]any{"type": "string", "minLength": 1, "maxLength": MaxIDBytes},
+				},
+			},
+		},
+		{
+			Name:        "nexus_wait_dag_wake",
+			Description: "Signal an event_id in a tenant-owned WaitDAG v2 session to wake subscribed timers and select the next interrupts_foreground=false branch.",
+			InputSchema: map[string]any{
+				"type":                 "object",
+				"additionalProperties": false,
+				"required":             []string{"session_id", "event_id"},
+				"properties": map[string]any{
+					"session_id": map[string]any{"type": "string", "minLength": 1, "maxLength": MaxIDBytes},
+					"event_id":   map[string]any{"type": "string", "minLength": 1, "maxLength": MaxIDBytes},
 				},
 			},
 		},
@@ -193,6 +234,59 @@ func (b *Board) DispatchMCPTool(tenant, toolName string, rawArgs json.RawMessage
 			ids = append(ids, t.ID)
 		}
 		return map[string]any{"ok": true, "ready_ids": ids}, nil
+
+	case "nexus_wait_dag_plan":
+		var args WaitDAGPlanRequest
+		if err := decodeStrictArg(rawArgs, &args); err != nil {
+			return nil, err
+		}
+		res, err := b.PlanWaitDAG(tenant, args)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"ok":                    true,
+			"session_id":            res.SessionID,
+			"schema":                res.Schema,
+			"snapshot":              res.Snapshot,
+			"schedule":              res.Schedule,
+			"interrupts_foreground": res.InterruptsForeground,
+		}, nil
+
+	case "nexus_wait_dag_step":
+		var args WaitDAGStepRequest
+		if err := decodeStrictArg(rawArgs, &args); err != nil {
+			return nil, err
+		}
+		res, err := b.StepWaitDAG(tenant, args)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"ok":                    true,
+			"session_id":            res.SessionID,
+			"expired_timer_ids":     res.ExpiredTimerIDs,
+			"completed_subtask_id":  res.CompletedSubtaskID,
+			"schedule":              res.Schedule,
+			"interrupts_foreground": res.InterruptsForeground,
+		}, nil
+
+	case "nexus_wait_dag_wake":
+		var args WaitDAGWakeRequest
+		if err := decodeStrictArg(rawArgs, &args); err != nil {
+			return nil, err
+		}
+		res, err := b.WakeWaitDAG(tenant, args)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{
+			"ok":                    true,
+			"session_id":            res.SessionID,
+			"wake":                  res.Wake,
+			"schedule":              res.Schedule,
+			"interrupts_foreground": res.InterruptsForeground,
+		}, nil
 
 	default:
 		return nil, fmt.Errorf("%w: %s", ErrUnknownMCPTool, toolName)

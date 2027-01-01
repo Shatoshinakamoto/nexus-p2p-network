@@ -155,9 +155,9 @@ func TestWaitPackBenchRoutesAuthIsolationAndValidation(t *testing.T) {
 		t.Fatalf("expected 2 separated badges, got %v", badges["badges"])
 	}
 
-	// WaitBoard MCP tool listing and tenant-bound dispatch.
-	if st, tools := do(userA, http.MethodGet, "/v1/agent/waits/mcp-tools", nil); st != 200 || tools["count"].(float64) != 5 {
-		t.Fatalf("expected 5 wait MCP tools, got %d (%v)", st, tools)
+	// WaitBoard MCP tool listing (5 WaitBoard + 3 WaitDAG v2) and tenant-bound dispatch.
+	if st, tools := do(userA, http.MethodGet, "/v1/agent/waits/mcp-tools", nil); st != 200 || tools["count"].(float64) != 8 {
+		t.Fatalf("expected 8 wait MCP tools, got %d (%v)", st, tools)
 	}
 	if st, res := do(userA, http.MethodPost, "/v1/agent/waits/mcp-call", map[string]any{
 		"tool":      "nexus_wait_list",

@@ -7,8 +7,8 @@ import (
 )
 
 func TestDispatchMCPToolIsolationAndWake(t *testing.T) {
-	if len(MCPTools()) != 5 {
-		t.Fatalf("expected 5 wait MCP tools")
+	if len(MCPTools()) != 8 {
+		t.Fatalf("expected 8 wait MCP tools (5 WaitBoard + 3 WaitDAG v2), got %d", len(MCPTools()))
 	}
 	b := New(Options{})
 	defer b.Close()

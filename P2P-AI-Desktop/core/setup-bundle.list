@@ -1085,6 +1085,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/versions_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/wait_pack_bench_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/wait_pack_bench_api_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/wave4_api.go
+644 P2P-AI-Gateways/Go/internal/gateway/wave4_routes_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/windows_backends_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/windows_copies_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/windows_only_tools_test.go
@@ -1334,6 +1336,8 @@
 644 P2P-AI-Gateways/Go/internal/waitboard/dag.go
 644 P2P-AI-Gateways/Go/internal/waitboard/dag_test.go
 644 P2P-AI-Gateways/Go/internal/waitboard/mcp.go
+644 P2P-AI-Gateways/Go/internal/waitboard/mcp_dag.go
+644 P2P-AI-Gateways/Go/internal/waitboard/mcp_dag_test.go
 644 P2P-AI-Gateways/Go/internal/waitboard/mcp_test.go
 644 P2P-AI-Gateways/Go/internal/waitboard/waitboard.go
 644 P2P-AI-Gateways/Go/internal/waitboard/waitboard_test.go
@@ -1345,6 +1349,8 @@
 644 P2P-AI-Gateways/Go/internal/wanbench/report_test.go
 644 P2P-AI-Gateways/Go/internal/wanplace/planner.go
 644 P2P-AI-Gateways/Go/internal/wanplace/planner_test.go
+644 P2P-AI-Gateways/Go/internal/wave4gov/governance.go
+644 P2P-AI-Gateways/Go/internal/wave4gov/governance_test.go
 644 P2P-AI-Nodes/Go/.gitignore
 644 P2P-AI-Nodes/Go/README.md
 644 P2P-AI-Nodes/Go/builtin/builtin.go
