@@ -1,4 +1,4 @@
 # node-punch.in: the Python node's optional direct-path (QUIC punch) dependency, ADR-026 phase 2b part 2.
 # On top of node.in: the node runs without it and then stays on the relay path.
 -r node.in
-aioquic==1.9.2
+aioquic==1.10.0
