@@ -15,16 +15,6 @@
       "tool": "gosec",
       "rule": "G115",
       "file": "P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
-      "line_sha256": "422d93e0652ab112",
-      "line_at_review": 102,
-      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
-      "reviewed_by": "CI SAST audit 2026-12-18",
-      "date": "2026-12-18"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
       "line_sha256": "be2aebd79b64d1b9",
       "line_at_review": 72,
       "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",

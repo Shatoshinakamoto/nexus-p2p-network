@@ -67,8 +67,19 @@ func EvaluatePlacement(req PlacementRequest) (PlacementDecision, error) {
 		math.IsNaN(req.ComputeMS) || math.IsInf(req.ComputeMS, 0) || req.ComputeMS <= 0 {
 		return PlacementDecision{}, errors.New("fetch_ms must be >=0 and compute_ms must be >0")
 	}
-	z := req.FetchMS / req.ComputeMS
-	gamma := (z - 1.0) / (z + 1.0)
+	// Normalize by max(fetch, compute) so extreme finite magnitudes never overflow to NaN (CWE-190).
+	scale := req.FetchMS
+	if req.ComputeMS > scale {
+		scale = req.ComputeMS
+	}
+	nf := req.FetchMS / scale
+	nc := req.ComputeMS / scale
+	gamma := (nf - nc) / (nf + nc)
+	if gamma < -1.0 {
+		gamma = -1.0
+	} else if gamma > 1.0 {
+		gamma = 1.0
+	}
 	absG := math.Abs(gamma)
 	poolTag := "standard"
 	if req.LoopK > 0 {
