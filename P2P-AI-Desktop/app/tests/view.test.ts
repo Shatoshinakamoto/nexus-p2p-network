@@ -83,6 +83,14 @@ test("the Coding agents page is offered in every role (B4 agents matrix)", () =>
   }
 });
 
+test("the Agent waits & safety page is built and offered in every role (Wave N6)", () => {
+  for (const role of ["node", "both", "gateway"] as const) {
+    const w = pagesFor(role).find((p) => p.id === "waits");
+    assert.ok(w && w.built && !w.bottom && !w.gatewayOnly && w.label === "Agent waits & safety", role);
+  }
+  assert.equal(resolvePage("node", "waits"), "waits");
+});
+
 test("agent context window: digits only, 8192..2000000 (CWE-20)", () => {
   assert.equal(agentContext("131072"), 131072);
   assert.equal(agentContext(" 8192 "), 8192);
