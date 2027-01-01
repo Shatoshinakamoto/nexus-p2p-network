@@ -136,6 +136,8 @@
 644 P2P-AI-Gateways/Go/internal/contextpool/text.go
 644 P2P-AI-Gateways/Go/internal/contextpool/vectors.go
 644 P2P-AI-Gateways/Go/internal/contextpool/vectors_test.go
+644 P2P-AI-Gateways/Go/internal/cppctl/envelope.go
+644 P2P-AI-Gateways/Go/internal/cppctl/envelope_test.go
 644 P2P-AI-Gateways/Go/internal/ctxbucket/bucket.go
 644 P2P-AI-Gateways/Go/internal/ctxbucket/bucket_test.go
 644 P2P-AI-Gateways/Go/internal/dht/bencode.go

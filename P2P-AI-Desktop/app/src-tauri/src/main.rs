@@ -2789,6 +2789,9 @@ fn files_mcp_mode() -> bool {
     true
 }
 
+/// Managed handle tracking window focus so background work yields (HWOPT-02, CCR-1).
+struct YieldState(std::sync::Arc<p2p_desktop_core::foreground_yield::ForegroundYieldGate>);
+
 fn main() {
     if files_mcp_mode() {
         return;
@@ -2900,6 +2903,17 @@ fn main() {
             builtin_install_packs
         ])
         .manage(account_cmds::AccountState::default())
+        .manage(YieldState(std::sync::Arc::new(
+            p2p_desktop_core::foreground_yield::ForegroundYieldGate::default(),
+        )))
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::Focused(focused) = event {
+                use tauri::Manager;
+                if let Some(state) = window.try_state::<YieldState>() {
+                    state.0.set_window_focused(*focused);
+                }
+            }
+        })
         .build(tauri::generate_context!())
         .expect("the P2P-AI window could not start")
         // SECURITY: a log stream must not outlive the app as an orphan Docker process (CWE-404).
