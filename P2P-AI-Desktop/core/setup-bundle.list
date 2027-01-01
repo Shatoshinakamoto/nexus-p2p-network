@@ -116,6 +116,8 @@
 644 P2P-AI-Gateways/Go/internal/attach/workspace_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go
 644 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt_test.go
+644 P2P-AI-Gateways/Go/internal/barebone/barebone.go
+644 P2P-AI-Gateways/Go/internal/barebone/barebone_test.go
 644 P2P-AI-Gateways/Go/internal/benchmeta/distill_gate.go
 644 P2P-AI-Gateways/Go/internal/benchmeta/distill_gate_test.go
 644 P2P-AI-Gateways/Go/internal/benchmeta/meta.go
@@ -1182,6 +1184,8 @@
 644 P2P-AI-Gateways/Go/internal/protoneg/negotiate_test.go
 644 P2P-AI-Gateways/Go/internal/quantmatrix/matrix.go
 644 P2P-AI-Gateways/Go/internal/quantmatrix/matrix_test.go
+644 P2P-AI-Gateways/Go/internal/quorumsync/quorumsync.go
+644 P2P-AI-Gateways/Go/internal/quorumsync/quorumsync_test.go
 644 P2P-AI-Gateways/Go/internal/rattlecheck/contract.go
 644 P2P-AI-Gateways/Go/internal/rattlecheck/contract_test.go
 644 P2P-AI-Gateways/Go/internal/registry/approval_claims.go
@@ -1216,6 +1220,8 @@
 644 P2P-AI-Gateways/Go/internal/rsmath/rsmath_test.go
 644 P2P-AI-Gateways/Go/internal/rsmath/v7.go
 644 P2P-AI-Gateways/Go/internal/rsmath/v7_test.go
+644 P2P-AI-Gateways/Go/internal/runtrace/runtrace.go
+644 P2P-AI-Gateways/Go/internal/runtrace/runtrace_test.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel.go
 644 P2P-AI-Gateways/Go/internal/sched/costmodel/costmodel_test.go
 644 P2P-AI-Gateways/Go/internal/sched/evict/evict.go
@@ -1289,6 +1295,8 @@
 644 P2P-AI-Gateways/Go/internal/tpcollect/plan_test.go
 644 P2P-AI-Gateways/Go/internal/trustfilter/filter.go
 644 P2P-AI-Gateways/Go/internal/trustfilter/filter_test.go
+644 P2P-AI-Gateways/Go/internal/trustslice/trustslice.go
+644 P2P-AI-Gateways/Go/internal/trustslice/trustslice_test.go
 644 P2P-AI-Gateways/Go/internal/umfs/manifest.go
 644 P2P-AI-Gateways/Go/internal/umfs/manifest_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/clamd.go
