@@ -150,6 +150,8 @@
 644 P2P-AI-Gateways/Go/internal/contextpool/text.go
 644 P2P-AI-Gateways/Go/internal/contextpool/vectors.go
 644 P2P-AI-Gateways/Go/internal/contextpool/vectors_test.go
+644 P2P-AI-Gateways/Go/internal/contractfixtures/verify.go
+644 P2P-AI-Gateways/Go/internal/contractfixtures/verify_test.go
 644 P2P-AI-Gateways/Go/internal/cppctl/envelope.go
 644 P2P-AI-Gateways/Go/internal/cppctl/envelope_test.go
 644 P2P-AI-Gateways/Go/internal/cpuroute/cpuroute.go
@@ -1178,6 +1180,8 @@
 644 P2P-AI-Gateways/Go/internal/peerdrift/peerdrift_test.go
 644 P2P-AI-Gateways/Go/internal/peerhello/handshake.go
 644 P2P-AI-Gateways/Go/internal/peerhello/handshake_test.go
+644 P2P-AI-Gateways/Go/internal/physicstelem/telemetry.go
+644 P2P-AI-Gateways/Go/internal/physicstelem/telemetry_test.go
 644 P2P-AI-Gateways/Go/internal/pipeline3/pipeline3.go
 644 P2P-AI-Gateways/Go/internal/pipeline3/pipeline3_test.go
 644 P2P-AI-Gateways/Go/internal/pipelinestage/validate.go
@@ -1327,6 +1331,8 @@
 644 P2P-AI-Gateways/Go/internal/uploads/manager_shared_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/manager_test.go
 644 P2P-AI-Gateways/Go/internal/uploads/policy.go
+644 P2P-AI-Gateways/Go/internal/waitboard/dag.go
+644 P2P-AI-Gateways/Go/internal/waitboard/dag_test.go
 644 P2P-AI-Gateways/Go/internal/waitboard/mcp.go
 644 P2P-AI-Gateways/Go/internal/waitboard/mcp_test.go
 644 P2P-AI-Gateways/Go/internal/waitboard/waitboard.go
