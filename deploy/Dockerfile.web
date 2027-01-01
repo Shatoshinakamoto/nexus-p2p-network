@@ -53,7 +53,7 @@ ENTRYPOINT ["/p2pweb-probe"]
 # SECURITY: each tarball is checked against a SHA-256 written here (equal to the registry's file),
 # so a changed download fails the build (CWE-494, SLSA, NIST SP 800-161). Move the versions and the
 # hashes together, after an npm audit and a trivy scan (docs/files/image-vulnerability-review.md).
-FROM docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS pwmcp
+FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS pwmcp
 ARG PW_MCP=0.0.83
 ARG PW=1.64.0-alpha-1790635538000
 RUN set -eu; cd /tmp; \
@@ -70,7 +70,7 @@ RUN set -eu; cd /tmp; \
 
 # The browser image (target browser): the web runner with Playwright MCP and Debian's chromium.
 # Run with P2P_WEB_BROWSER=1; every other setting is the same as the default image.
-FROM docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS browser
+FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS browser
 # SECURITY: Debian packages come from the Debian archive snapshot of this date, so every build
 # installs the same versions; apt checks each .deb against the signed indexes (deploy/apt-install-pinned.sh,
 # docs/files/os-package-pinning.md; NIST CM-2, SLSA, CWE-494). Bump it at every release.

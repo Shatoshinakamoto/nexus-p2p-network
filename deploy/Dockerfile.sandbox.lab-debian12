@@ -51,7 +51,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/p2psandbox ./cmd/p
 # SECURITY: `go install module@version` checks the module against sum.golang.org (GOSUMDB stays on,
 # GOFLAGS has no -insecure; CWE-494, SLSA). gosec reads its version from a link-time variable, so we
 # set it; -trimpath keeps build paths out of the binary.
-FROM docker.io/library/golang:1.27.5-bookworm@sha256:c86144cee9ad7147914f483dad1b52a6442f6330eb5f092b9647d1719822990c AS gosectool
+FROM docker.io/library/golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS gosectool
 ENV CGO_ENABLED=0 GOFLAGS=-trimpath GOBIN=/out
 RUN set -eu; \
     go install -ldflags=-X=main.Version=v2.31.0 github.com/securego/gosec/v2/cmd/gosec@v2.31.0; \
@@ -59,7 +59,7 @@ RUN set -eu; \
 
 # Runtime: the same pinned Debian slim Python base as Dockerfile.sandbox. Python 3.13 and coreutils
 # are the built-in-scanner runtime and the start-up probe; no extra packages are added.
-FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
 ARG APT_SNAPSHOT
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
 # SECURITY: no packages are added; the script only upgrades the base image's own packages to the

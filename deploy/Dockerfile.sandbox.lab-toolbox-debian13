@@ -61,7 +61,7 @@ COPY deploy/requirements/sandbox-lab-toolbox.txt /requirements.lock
 # Go build stage: Go 1.27.5 on Debian 13. 1.27.5 fixes standard-library advisories that govulncheck reports as
 # reachable in gosec and gitleaks when built with 1.27.4 (GO-2026-7037/7038/7039/7051/7052; checked 2026-12-12).
 # SECURITY: digest-pinned (CWE-494, SLSA; scripts/check-dockerfile-pins.py D1/D9).
-FROM docker.io/library/golang:1.27.5-trixie@sha256:7431b4b97b9492df0caa432bb1ea7f2c82c7018d2f7a19ae682695d521b74ac2 AS build
+FROM docker.io/library/golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50 AS build
 # SECURITY: static binaries (no libc coupling), no build paths in them, go.mod/go.sum are read-only so the build
 # uses exactly the reviewed module hashes, GOSUMDB stays on for anything not yet cached, and the toolchain cannot
 # switch itself (CWE-494).
@@ -86,7 +86,7 @@ RUN cp -a /usr/local/go /out/go \
 
 # Python tools stage: semgrep and bandit into one virtual environment, on the same base as the runtime so the
 # venv's interpreter path is valid there.
-FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534 AS pytools
+FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS pytools
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 # SECURITY: --require-hashes installs only files whose SHA-256 is in the reviewed lock; --no-deps stops pip from
 # adding anything the lock does not list; --only-binary keeps setup.py code from running at build time
@@ -118,7 +118,7 @@ RUN npm ci --ignore-scripts --omit=dev --omit=optional \
     && rm -rf /root/.npm
 
 # Runtime: the same pinned Debian 13 slim Python base as the other sandbox images.
-FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
 ARG APT_SNAPSHOT
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
 # SECURITY: the four Debian tools from the dated snapshot, signature- and hash-checked by apt (CWE-494; NIST

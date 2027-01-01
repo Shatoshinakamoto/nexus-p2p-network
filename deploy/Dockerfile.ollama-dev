@@ -9,7 +9,7 @@
 # argument is checked against a tag allow-list before it reaches a command (CWE-78, CWE-88). The runtime
 # container is hardened by compose (no capabilities, read-only root; the model store is a volume).
 # The base is the Ollama image pinned by digest (D1); nothing is installed with apt/pip/npm here.
-FROM docker.io/ollama/ollama:0.40.19@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4
+FROM docker.io/ollama/ollama:0.40.26@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
 ARG OLLAMA_PRELOAD=""
 # A temporary server on loopback pulls the models into /root/.ollama, then stops. Comma-separated tags.
 RUN set -eu; \

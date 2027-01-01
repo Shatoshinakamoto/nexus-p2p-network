@@ -43,7 +43,7 @@ COPY P2P-AI-Nodes/Go/ ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/p2psandbox ./cmd/p2psandbox
 
 # Node.js 22 with npm 11.21.2 (hash-checked; dev-core) and playwright-core 1.64.1 (hash-checked; dev-web).
-FROM docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS node
+FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS node
 # SECURITY: npm replaced with a version whose bundled packages carry no fixable HIGH findings; the tarball must
 # match this SHA-256 (CWE-494). Same pin as Dockerfile.sandbox.dev-core-debian12.
 RUN set -eu; cd /tmp; npm pack npm@11.21.2 --silent >/dev/null; \
@@ -67,7 +67,7 @@ RUN set -eu; cd /opt/desktop-commander; \
     test -x node_modules/@vscode/ripgrep-linux-x64/bin/rg -o -x node_modules/@vscode/ripgrep-linux-arm64/bin/rg
 
 # The Go and Rust toolchains from their official images, pinned by digest (dev-systems).
-FROM docker.io/library/golang:1.27.5-bookworm@sha256:c86144cee9ad7147914f483dad1b52a6442f6330eb5f092b9647d1719822990c AS gotool
+FROM docker.io/library/golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS gotool
 
 FROM docker.io/library/rust:1.88-bookworm@sha256:af306cfa71d987911a781c37b59d7d67d934f49684058f96cf72079c3626bfe0 AS rusttool
 RUN set -eu; mkdir /out; n=$(ls /usr/local/rustup/toolchains | wc -l); [ "$n" = 1 ]; \

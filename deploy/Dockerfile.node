@@ -7,7 +7,7 @@
 # SECURITY: non-root UID, no secrets baked in.
 # SECURITY: base image pinned by digest (tag kept for readability), so a re-pushed tag cannot change
 # what is built (SLSA, CIS Docker 4.2, NIST CM-2). Dependabot proposes digest updates; trivy scans in CI.
-FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 P2P_NODE_GPU_PROBE=0
 # /pub: the test-only rogue gateway writes its public key there (deploy/compose.negative.yml); /data: the
 # restart smoke keeps its state there (deploy/compose.restart.yml); /site and /dirtls: fed-init writes the
