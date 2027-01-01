@@ -39,6 +39,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -689,9 +690,8 @@ func validateSHA256Hex(s string) error {
 }
 
 func writeLP(h interface{ Write([]byte) (int, error) }, s string) {
-	var lenBuf [4]byte
-	binary.BigEndian.PutUint32(lenBuf[:], uint32(len(s)))
-	_, _ = h.Write(lenBuf[:])
+	_, _ = h.Write([]byte(strconv.Itoa(len(s))))
+	_, _ = h.Write([]byte(":"))
 	_, _ = h.Write([]byte(s))
 }
 

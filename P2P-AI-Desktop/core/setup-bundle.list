@@ -118,10 +118,16 @@
 644 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt_test.go
 644 P2P-AI-Gateways/Go/internal/barebone/barebone.go
 644 P2P-AI-Gateways/Go/internal/barebone/barebone_test.go
+644 P2P-AI-Gateways/Go/internal/benchdelta/benchdelta.go
+644 P2P-AI-Gateways/Go/internal/benchdelta/benchdelta_test.go
 644 P2P-AI-Gateways/Go/internal/benchmeta/distill_gate.go
 644 P2P-AI-Gateways/Go/internal/benchmeta/distill_gate_test.go
 644 P2P-AI-Gateways/Go/internal/benchmeta/meta.go
 644 P2P-AI-Gateways/Go/internal/benchmeta/meta_test.go
+644 P2P-AI-Gateways/Go/internal/chaosplan/chaosplan.go
+644 P2P-AI-Gateways/Go/internal/chaosplan/chaosplan_test.go
+644 P2P-AI-Gateways/Go/internal/clusterfleet/clusterfleet.go
+644 P2P-AI-Gateways/Go/internal/clusterfleet/clusterfleet_test.go
 644 P2P-AI-Gateways/Go/internal/compneg/compneg.go
 644 P2P-AI-Gateways/Go/internal/compneg/compneg_test.go
 644 P2P-AI-Gateways/Go/internal/compressneg/negotiate.go
@@ -185,6 +191,8 @@
 644 P2P-AI-Gateways/Go/internal/etaquality/eval_test.go
 644 P2P-AI-Gateways/Go/internal/evalcache/cache.go
 644 P2P-AI-Gateways/Go/internal/evalcache/cache_test.go
+644 P2P-AI-Gateways/Go/internal/fairqueue/fairqueue.go
+644 P2P-AI-Gateways/Go/internal/fairqueue/fairqueue_test.go
 644 P2P-AI-Gateways/Go/internal/fairsched/fairqueue.go
 644 P2P-AI-Gateways/Go/internal/fairsched/fairqueue_test.go
 644 P2P-AI-Gateways/Go/internal/federation/accounts.go
@@ -1086,6 +1094,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/workspaces_test.go
 644 P2P-AI-Gateways/Go/internal/gatewayexec/gatewayexec.go
 644 P2P-AI-Gateways/Go/internal/gatewayexec/gatewayexec_test.go
+644 P2P-AI-Gateways/Go/internal/gitcommitguard/gitcommitguard.go
+644 P2P-AI-Gateways/Go/internal/gitcommitguard/gitcommitguard_test.go
 644 P2P-AI-Gateways/Go/internal/guardrail/guardrail.go
 644 P2P-AI-Gateways/Go/internal/guardrail/guardrail_test.go
 644 P2P-AI-Gateways/Go/internal/heretic/adapter.go
@@ -1164,6 +1174,8 @@
 644 P2P-AI-Gateways/Go/internal/peerdrift/peerdrift_test.go
 644 P2P-AI-Gateways/Go/internal/peerhello/handshake.go
 644 P2P-AI-Gateways/Go/internal/peerhello/handshake_test.go
+644 P2P-AI-Gateways/Go/internal/pipeline3/pipeline3.go
+644 P2P-AI-Gateways/Go/internal/pipeline3/pipeline3_test.go
 644 P2P-AI-Gateways/Go/internal/pipelinestage/validate.go
 644 P2P-AI-Gateways/Go/internal/pipelinestage/validate_test.go
 644 P2P-AI-Gateways/Go/internal/planverify/verifier.go
