@@ -2,8 +2,11 @@ package waitboard
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -194,5 +197,145 @@ func TestWaitDAGLimitsCyclesAndStrictJSON(t *testing.T) {
 	}
 	if _, err := UnmarshalWaitDAGSnapshot([]byte(strings.Repeat(" ", MaxDAGEnvelopeBytes+1))); !errors.Is(err, ErrDAGLimitExceeded) {
 		t.Fatalf("expected ErrDAGLimitExceeded for oversized payload, got %v", err)
+	}
+}
+
+func TestWaitDAGCrossLanguageFixtureAndBoardImportExport(t *testing.T) {
+	fixturePath := filepath.Join("testdata", "cross-language-contracts-v1.json")
+	data, err := os.ReadFile(fixturePath)
+	if err != nil {
+		t.Fatalf("read vendored fixture %s: %v", fixturePath, err)
+	}
+	var doc struct {
+		WaitStateV1 struct {
+			Schema            string `json:"schema"`
+			MaxTimerSecs      uint64 `json:"max_timer_secs"`
+			MaxParallelTimers int    `json:"max_parallel_timers"`
+			ValidParallelCase struct {
+				SessionID                   string          `json:"session_id"`
+				Timers                      []WaitTimerSpec `json:"timers"`
+				Subtasks                    []DAGSubtask    `json:"subtasks"`
+				ExpectedSelectedSubtaskID   string          `json:"expected_selected_subtask_id"`
+				ExpectedSkippedInterrupting int             `json:"expected_skipped_interrupting"`
+				EarlyWakeEvent              string          `json:"early_wake_event"`
+				ExpectedSelectedAfterWake   string          `json:"expected_selected_after_wake"`
+			} `json:"valid_parallel_case"`
+			NegativeCases []struct {
+				ID                          string         `json:"id"`
+				Timer                       *WaitTimerSpec `json:"timer"`
+				ActiveTimerCount            int            `json:"active_timer_count"`
+				Subtasks                    []DAGSubtask   `json:"subtasks"`
+				ExpectedError               string         `json:"expected_error"`
+				ExpectedSelectedSubtaskID   *string        `json:"expected_selected_subtask_id"`
+				ExpectedSkippedInterrupting int            `json:"expected_skipped_interrupting"`
+			} `json:"negative_cases"`
+		} `json:"wait_state_v1"`
+	}
+	if err := json.Unmarshal(data, &doc); err != nil {
+		t.Fatalf("decode vendored fixture: %v", err)
+	}
+	ws := doc.WaitStateV1
+	if ws.Schema != WaitStateSchemaV1 || ws.MaxTimerSecs != MaxDAGTimerSecs || ws.MaxParallelTimers != MaxDAGTimersPerSession {
+		t.Fatalf("fixture constants drift: %+v", ws)
+	}
+
+	vc := ws.ValidParallelCase
+	snap := WaitDAGSnapshot{
+		Schema:    ws.Schema,
+		SessionID: vc.SessionID,
+		Timers:    vc.Timers,
+		Subtasks:  vc.Subtasks,
+	}
+	raw, err := MarshalWaitDAGSnapshot(snap)
+	if err != nil {
+		t.Fatalf("marshal valid fixture snapshot: %v", err)
+	}
+
+	b := New(Options{})
+	defer b.Close()
+
+	imp, err := b.ImportWaitDAG("tenant-a", raw)
+	if err != nil {
+		t.Fatalf("ImportWaitDAG: %v", err)
+	}
+	if imp.Schedule.SelectedSubtaskID == nil || *imp.Schedule.SelectedSubtaskID != vc.ExpectedSelectedSubtaskID {
+		t.Fatalf("expected %s selected, got %v", vc.ExpectedSelectedSubtaskID, imp.Schedule.SelectedSubtaskID)
+	}
+	if imp.Schedule.SkippedInterrupting != vc.ExpectedSkippedInterrupting {
+		t.Fatalf("expected %d skipped interrupting, got %d", vc.ExpectedSkippedInterrupting, imp.Schedule.SkippedInterrupting)
+	}
+
+	// Cross-tenant export fails uniformly with ErrNotFound; invalid session ID fails with ErrInvalidInput.
+	if _, err := b.ExportWaitDAG("tenant-b", vc.SessionID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("expected ErrNotFound for cross-tenant export, got %v", err)
+	}
+	if _, err := b.ExportWaitDAG("tenant-a", "bad/session"); !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("expected ErrInvalidInput for invalid session_id, got %v", err)
+	}
+
+	exported, err := b.ExportWaitDAG("tenant-a", vc.SessionID)
+	if err != nil {
+		t.Fatalf("ExportWaitDAG: %v", err)
+	}
+	reencoded, err := MarshalWaitDAGSnapshot(exported)
+	if err != nil {
+		t.Fatalf("re-marshal exported snapshot: %v", err)
+	}
+	if !bytes.Equal(raw, reencoded) {
+		t.Fatalf("round-trip mismatch:\n got: %s\nwant: %s", reencoded, raw)
+	}
+
+	wakeRes, err := b.WakeWaitDAG("tenant-a", WaitDAGWakeRequest{SessionID: vc.SessionID, EventID: vc.EarlyWakeEvent})
+	if err != nil {
+		t.Fatalf("WakeWaitDAG: %v", err)
+	}
+	if wakeRes.Schedule.SelectedSubtaskID == nil || *wakeRes.Schedule.SelectedSubtaskID != vc.ExpectedSelectedAfterWake {
+		t.Fatalf("expected %s after wake, got %v", vc.ExpectedSelectedAfterWake, wakeRes.Schedule.SelectedSubtaskID)
+	}
+
+	// Negative fixture cases.
+	for _, nc := range ws.NegativeCases {
+		switch nc.ID {
+		case "timer_over_15m_cap":
+			if err := ValidateDAGTimerSpec(*nc.Timer); !errors.Is(err, ErrDurationExceedsMax900s) {
+				t.Fatalf("%s: expected ErrDurationExceedsMax900s, got %v", nc.ID, err)
+			}
+		case "timer_zero_duration":
+			if err := ValidateDAGTimerSpec(*nc.Timer); !errors.Is(err, ErrDurationMustBePositive) {
+				t.Fatalf("%s: expected ErrDurationMustBePositive, got %v", nc.ID, err)
+			}
+		case "too_many_parallel_timers":
+			many := make([]WaitTimerSpec, nc.ActiveTimerCount)
+			for i := range many {
+				many[i] = WaitTimerSpec{TimerID: fmt.Sprintf("t-%02d", i), DurationSecs: 60, RemainingSecs: 60, Active: true}
+			}
+			err := ValidateWaitDAGSnapshot(WaitDAGSnapshot{Schema: WaitStateSchemaV1, SessionID: "s-many", Timers: many, Subtasks: []DAGSubtask{}})
+			if !errors.Is(err, ErrParallelTimerLimitExceeded32) {
+				t.Fatalf("%s: expected ErrParallelTimerLimitExceeded32, got %v", nc.ID, err)
+			}
+		case "interrupting_only_skipped":
+			dag, err := NewWaitDAG("s-int-only")
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, st := range nc.Subtasks {
+				if err := dag.AddSubtask(st); err != nil {
+					t.Fatal(err)
+				}
+			}
+			dec, err := dag.ScheduleNext()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if dec.SelectedSubtaskID != nil || dec.SkippedInterrupting != nc.ExpectedSkippedInterrupting {
+				t.Fatalf("%s: unexpected decision %+v", nc.ID, dec)
+			}
+		}
+	}
+
+	// Cycle rejected by ImportWaitDAG.
+	cyclePayload := `{"schema":"nexus.wait_state.v1","session_id":"sess-cyc","timers":[],"subtasks":[{"subtask_id":"a","kind":"dag_route","depends_on":["b"],"blocked_by_timers":[],"priority":1,"interrupts_foreground":false,"completed":false},{"subtask_id":"b","kind":"dag_route","depends_on":["a"],"blocked_by_timers":[],"priority":1,"interrupts_foreground":false,"completed":false}]}`
+	if _, err := b.ImportWaitDAG("tenant-a", []byte(cyclePayload)); !errors.Is(err, ErrWaitDAGCycle) {
+		t.Fatalf("expected ErrWaitDAGCycle on cyclic import, got %v", err)
 	}
 }

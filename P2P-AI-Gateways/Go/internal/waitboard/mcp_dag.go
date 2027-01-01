@@ -14,7 +14,8 @@
 //   - provide: MaxDAGsPerTenant, WaitDAGPlanRequest, WaitDAGPlanResult,
 //              WaitDAGStepRequest, WaitDAGStepResult, WaitDAGWakeRequest,
 //              WaitDAGWakeResult, (*Board).PlanWaitDAG, (*Board).StepWaitDAG,
-//              (*Board).WakeWaitDAG
+//              (*Board).WakeWaitDAG, (*Board).ImportWaitDAG,
+//              (*Board).ExportWaitDAG
 //
 // Security:
 //   - CWE-639 / CWE-203: tenant key is bound strictly outside untrusted JSON;
@@ -230,4 +231,64 @@ func (b *Board) WakeWaitDAG(tenant string, req WaitDAGWakeRequest) (WaitDAGWakeR
 		Schedule:             sched,
 		InterruptsForeground: false,
 	}, nil
+}
+
+// ImportWaitDAG strictly decodes a nexus.wait_state.v1 JSON payload (<= 64 KiB,
+// no unknown fields, no trailing tokens, 1..=900 s timers, <= 32 active parallel
+// timers, <= 128 subtasks, acyclic graph), stores it under tenant/session_id,
+// and returns the validated snapshot and initial non-interrupting schedule.
+func (b *Board) ImportWaitDAG(tenant string, raw []byte) (WaitDAGPlanResult, error) {
+	if !validID(tenant) {
+		return WaitDAGPlanResult{}, fmt.Errorf("%w: invalid tenant id", ErrInvalidInput)
+	}
+	dag, err := ImportWaitDAGSnapshot(raw)
+	if err != nil {
+		return WaitDAGPlanResult{}, err
+	}
+	sched, err := dag.ScheduleNext()
+	if err != nil {
+		return WaitDAGPlanResult{}, err
+	}
+	exported, err := dag.ExportSnapshot()
+	if err != nil {
+		return WaitDAGPlanResult{}, err
+	}
+
+	b.mu.Lock()
+	if b.dagsByTenant == nil {
+		b.dagsByTenant = make(map[string]map[string]*WaitDAG)
+	}
+	tenantDAGs := b.dagsByTenant[tenant]
+	if tenantDAGs == nil {
+		tenantDAGs = make(map[string]*WaitDAG)
+		b.dagsByTenant[tenant] = tenantDAGs
+	}
+	if _, exists := tenantDAGs[exported.SessionID]; !exists && len(tenantDAGs) >= MaxDAGsPerTenant {
+		b.mu.Unlock()
+		return WaitDAGPlanResult{}, fmt.Errorf("%w: max %d wait dag sessions per tenant", ErrDAGLimitExceeded, MaxDAGsPerTenant)
+	}
+	tenantDAGs[exported.SessionID] = dag
+	b.mu.Unlock()
+
+	return WaitDAGPlanResult{
+		SessionID:            exported.SessionID,
+		Schema:               exported.Schema,
+		Snapshot:             exported,
+		Schedule:             sched,
+		InterruptsForeground: false,
+	}, nil
+}
+
+// ExportWaitDAG returns a deterministic, validated nexus.wait_state.v1 snapshot
+// for a tenant-owned session. Malformed session IDs return ErrInvalidInput;
+// missing and cross-tenant valid session IDs return uniform ErrNotFound (CWE-639).
+func (b *Board) ExportWaitDAG(tenant, sessionID string) (WaitDAGSnapshot, error) {
+	if !validID(tenant) || !validDAGID(sessionID) {
+		return WaitDAGSnapshot{}, fmt.Errorf("%w: invalid session_id", ErrInvalidInput)
+	}
+	dag, err := b.lookupDAG(tenant, sessionID)
+	if err != nil {
+		return WaitDAGSnapshot{}, err
+	}
+	return dag.ExportSnapshot()
 }
