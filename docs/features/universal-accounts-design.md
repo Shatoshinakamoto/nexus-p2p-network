@@ -175,9 +175,9 @@ P2P-AI account** in any app.
 
 | Candidate | Purpose | Status |
 |---|---|---|
-| Go standard library (`crypto/ed25519`, `crypto/ecdsa`, `crypto/aes`, `crypto/cipher`) | Tokens, encryption | Preferred: no new dependency |
-| System `git` binary, run with an argument list (no shell) | Home repositories | Versus `go-git` (pure Go); to be CVE-checked when picked in phase A4 |
-| A JWT / OIDC library | Token format | Avoided: tokens are a small fixed format we parse ourselves with strict checks; only if U3 later needs full OIDC |
+| Go standard library (`crypto/ed25519`, `crypto/ecdsa`, `crypto/aes`, `crypto/cipher`) | Tokens, encryption | Built (used in `internal/accounts`; no new dependency) |
+| System `git` binary, run with an argument list (no shell) | Home repositories | Planned (versus `go-git`, pure Go; to be CVE-checked when picked in phase A4) |
+| A JWT / OIDC library | Token format | Deferred (avoided: tokens are a small fixed format we parse ourselves with strict checks; only if U3 later needs full OIDC) |
 
 No live CVE check was run for this design because nothing is added. Each phase checks what it adds.
 
@@ -205,8 +205,8 @@ Not applicable until built.
 | A1 | **Built 2026-11-17** ([account-service.md](account-service.md)): account service (Go): accounts with the `accounts.ts` rules, devices, sign-in page, token issue, audit log |
 | A2 | A2a **built 2026-11-17** ([gateway-universal-accounts.md](gateway-universal-accounts.md)): Go gateway accepts tokens (`GATEWAY_ACCOUNTS_ACCEPT`). A2b **built 2026-11-17** (same page, section 9): the hub announces the home key in a signed command, passes revocations on through heartbeats (4 s measured), and the home limits audiences to hub members (`ACCOUNTS_AUDIENCES=hub`) |
 | A3 | Apps sign in: IDE first, then TandemForge, the web app, the desktop app; desktop app shows the new settings. **Web app built 2026-11-22** ([web-account-sign-in.md](web-account-sign-in.md)); the desktop app's Gateway settings page already shows `GATEWAY_ACCOUNTS_*`, and `setup.sh --accounts-homes` turns them on for a volunteer gateway. **Desktop app built 2026-11-23** ([desktop-account-sign-in.md](desktop-account-sign-in.md)). IDE and TandemForge sign-in still open |
-| A4 | Home project repositories, history view, quotas |
-| A5 | Temporary copies on visited gateways: copy key, continuous push, conflict branches, purge timer |
+| A4 | Home project repositories, history view, quotas *(Progress 2027-01-01: pure-code quota contract + unit tests in `P2P-AI-Gateways/Go/internal/acctcopy` (`acctcopy_test.go`) enforcing 1 GiB / 50-project defaults; bare git repos and history UI remain open)* |
+| A5 | Temporary copies on visited gateways: copy key, continuous push, conflict branches, purge timer *(Progress 2027-01-01: pure-code admission/double-opt-in, crypto-shredding key-drop marker, TTL/LRU purge planner, and `visit/<gateway>/<time>` branch sanitizer + unit tests in `P2P-AI-Gateways/Go/internal/acctcopy` (`acctcopy_test.go`); encrypted git copy runtime wiring remains open)* |
 | A6 | Link existing `DGW_ACCOUNTS` and P2P-Web accounts; move home |
 | A7 | Other gateway languages; protocol vectors for tokens and copies |
 

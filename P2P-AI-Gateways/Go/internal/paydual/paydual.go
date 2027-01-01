@@ -7,8 +7,8 @@
 //
 // Capability contract:
 //   - needs: Go standard library only (bytes, crypto/ed25519, crypto/sha256,
-//            encoding/binary, encoding/hex, errors, fmt, math/big, math/bits,
-//            sort, strings, sync, time)
+//            encoding/hex, errors, fmt, math/big, math/bits, sort, strconv,
+//            strings, sync, time)
 //   - fails: ErrInvalidConfig, ErrInvalidID, ErrInvalidDigest, ErrInvalidChain,
 //            ErrChainRegistryFull, ErrChainNotRegistered, ErrChainDisabled,
 //            ErrReceiptMismatch, ErrSameParty, ErrInvalidSignature,
@@ -17,9 +17,9 @@
 //            ErrDuplicateReceipt, ErrIndexFull
 //   - provide: WalletPolicy, DefaultWalletPolicy, PaymentDecision,
 //              CheckPayment, ReservePayment, ChainSpec, ChainRegistry,
-//              NewChainRegistry, DefaultChainRegistry, UsageReceipt,
-//              ValidatedReceipt, CanonicalReceiptBytes, SignReceipt,
-//              ValidateDualReceipt, ReceiptIndex, NewReceiptIndex,
+//              NewChainRegistry, DefaultChainRegistry, DefaultExchangeIDs,
+//              UsageReceipt, ValidatedReceipt, CanonicalReceiptBytes,
+//              SignReceipt, ValidateDualReceipt, ReceiptIndex, NewReceiptIndex,
 //              ContributorWeight, SettlementSplit, SettleBatch
 //
 // Security:
@@ -40,13 +40,13 @@ import (
 	"bytes"
 	"crypto/ed25519"
 	"crypto/sha256"
-	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"math/big"
 	"math/bits"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -280,29 +280,39 @@ func NewChainRegistry() *ChainRegistry {
 	}
 }
 
-// DefaultChainRegistry returns a pre-populated registry containing 13 supported
-// settlement chains (pure metadata, no network endpoints).
+// DefaultChainRegistry returns a pre-populated registry containing the exact
+// 13 supported settlement chains matching gateway/dual_ledger.go and Desktop
+// core/src/crypto_ledger.rs (pure metadata, no network endpoints).
 func DefaultChainRegistry() *ChainRegistry {
 	reg := NewChainRegistry()
 	specs := []ChainSpec{
 		{ID: "ethereum", Name: "Ethereum Mainnet", NativeSymbol: "ETH", MinConfirmations: 12, Enabled: true},
-		{ID: "base", Name: "Base", NativeSymbol: "ETH", MinConfirmations: 10, Enabled: true},
+		{ID: "polygon", Name: "Polygon PoS", NativeSymbol: "POL", MinConfirmations: 32, Enabled: true},
 		{ID: "arbitrum", Name: "Arbitrum One", NativeSymbol: "ETH", MinConfirmations: 10, Enabled: true},
 		{ID: "optimism", Name: "OP Mainnet", NativeSymbol: "ETH", MinConfirmations: 10, Enabled: true},
-		{ID: "polygon", Name: "Polygon PoS", NativeSymbol: "POL", MinConfirmations: 32, Enabled: true},
-		{ID: "solana", Name: "Solana", NativeSymbol: "SOL", MinConfirmations: 32, Enabled: true},
-		{ID: "bitcoin", Name: "Bitcoin", NativeSymbol: "BTC", MinConfirmations: 3, Enabled: true},
+		{ID: "base", Name: "Base", NativeSymbol: "ETH", MinConfirmations: 10, Enabled: true},
 		{ID: "avalanche", Name: "Avalanche C-Chain", NativeSymbol: "AVAX", MinConfirmations: 10, Enabled: true},
-		{ID: "bnb", Name: "BNB Smart Chain", NativeSymbol: "BNB", MinConfirmations: 15, Enabled: true},
-		{ID: "gnosis", Name: "Gnosis Chain", NativeSymbol: "xDAI", MinConfirmations: 12, Enabled: true},
+		{ID: "kite_l1", Name: "Kite L1", NativeSymbol: "KITE", MinConfirmations: 10, Enabled: true},
+		{ID: "bnb_smart_chain", Name: "BNB Smart Chain", NativeSymbol: "BNB", MinConfirmations: 15, Enabled: true},
+		{ID: "sui", Name: "Sui", NativeSymbol: "SUI", MinConfirmations: 1, Enabled: true},
+		{ID: "solana", Name: "Solana", NativeSymbol: "SOL", MinConfirmations: 32, Enabled: true},
+		{ID: "zksync_era", Name: "zkSync Era", NativeSymbol: "ETH", MinConfirmations: 10, Enabled: true},
 		{ID: "linea", Name: "Linea", NativeSymbol: "ETH", MinConfirmations: 10, Enabled: true},
 		{ID: "scroll", Name: "Scroll", NativeSymbol: "ETH", MinConfirmations: 10, Enabled: true},
-		{ID: "zksync", Name: "ZKsync Era", NativeSymbol: "ETH", MinConfirmations: 10, Enabled: true},
 	}
 	for _, spec := range specs {
 		_ = reg.Register(spec)
 	}
 	return reg
+}
+
+// DefaultExchangeIDs returns a defensive copy of the 12 public exchange IDs
+// matching gateway/dual_ledger.go and Desktop core/src/crypto_ledger.rs.
+func DefaultExchangeIDs() []string {
+	return []string{
+		"coinbase", "binance", "kraken", "okx", "bybit", "kucoin",
+		"gate_io", "bitfinex", "htx", "bitget", "mexc", "crypto_com",
+	}
 }
 
 // Register adds a chain spec if it is valid, unique, and within the 13-chain cap.
@@ -393,9 +403,9 @@ type ValidatedReceipt struct {
 }
 
 // CanonicalReceiptBytes encodes the shared signed fields of a usage receipt
-// using length-prefixed binary framing and a domain separation tag.
+// using netstring length-prefixed framing and a domain separation tag.
 // CopyRole, SignerPubKey, and Signature are excluded so both copies sign the
-// exact same byte sequence.
+// exact same byte sequence. Zero integer-width narrowing casts (gosec G115).
 func CanonicalReceiptBytes(r UsageReceipt) ([]byte, error) {
 	if err := validateReceiptFields(r); err != nil {
 		return nil, err
@@ -408,11 +418,10 @@ func CanonicalReceiptBytes(r UsageReceipt) ([]byte, error) {
 	writeLenPrefixed(&buf, r.PayerID)
 	writeLenPrefixed(&buf, r.ProviderID)
 	writeLenPrefixed(&buf, r.ModelDigest)
-	var num [8]byte
-	for _, v := range []uint64{r.InputTokens, r.OutputTokens, r.TotalUnits, uint64(r.IssuedAtUnix)} {
-		binary.BigEndian.PutUint64(num[:], v)
-		buf.Write(num[:])
-	}
+	writeLenPrefixed(&buf, strconv.FormatUint(r.InputTokens, 10))
+	writeLenPrefixed(&buf, strconv.FormatUint(r.OutputTokens, 10))
+	writeLenPrefixed(&buf, strconv.FormatUint(r.TotalUnits, 10))
+	writeLenPrefixed(&buf, strconv.FormatInt(r.IssuedAtUnix, 10))
 	return buf.Bytes(), nil
 }
 
@@ -718,11 +727,12 @@ func verifyCopySig(r UsageReceipt, expectedPub ed25519.PublicKey, canonical []by
 	return ed25519.Verify(expectedPub, canonical, r.Signature)
 }
 
+// writeLenPrefixed uses unambiguous netstring framing (no int->uint32 cast, gosec G115).
 func writeLenPrefixed(buf *bytes.Buffer, s string) {
-	var lenBuf [4]byte
-	binary.BigEndian.PutUint32(lenBuf[:], uint32(len(s)))
-	buf.Write(lenBuf[:])
+	buf.WriteString(strconv.Itoa(len(s)))
+	buf.WriteByte(':')
 	buf.WriteString(s)
+	buf.WriteByte(',')
 }
 
 func validID(s string, maxLen int) bool {

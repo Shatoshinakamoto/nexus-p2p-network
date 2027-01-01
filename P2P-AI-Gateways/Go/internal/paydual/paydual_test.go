@@ -110,6 +110,38 @@ func TestChainRegistryBounded13(t *testing.T) {
 		t.Fatalf("expected deterministically sorted 13-chain list")
 	}
 
+	// Exact parity with gateway/dual_ledger.go and Desktop core/src/crypto_ledger.rs.
+	wantChains := []string{
+		"arbitrum", "avalanche", "base", "bnb_smart_chain", "ethereum",
+		"kite_l1", "linea", "optimism", "polygon", "scroll", "solana",
+		"sui", "zksync_era",
+	}
+	for i, want := range wantChains {
+		if list[i].ID != want {
+			t.Fatalf("chain[%d] = %q, want %q", i, list[i].ID, want)
+		}
+	}
+	ex1 := DefaultExchangeIDs()
+	if len(ex1) != 12 {
+		t.Fatalf("expected 12 default exchanges, got %d", len(ex1))
+	}
+	ex1[0] = "mutated"
+	if DefaultExchangeIDs()[0] != "coinbase" {
+		t.Fatalf("DefaultExchangeIDs must return a defensive copy")
+	}
+
+	// Netstring framing prevents boundary-shift collisions across adjacent fields.
+	now := time.Now().UTC().Truncate(time.Second)
+	a := baseReceipt(RolePayer, now)
+	a.ReceiptID, a.RequestID = "ab", "c"
+	b := baseReceipt(RolePayer, now)
+	b.ReceiptID, b.RequestID = "a", "bc"
+	ca, errA := CanonicalReceiptBytes(a)
+	cb, errB := CanonicalReceiptBytes(b)
+	if errA != nil || errB != nil || string(ca) == string(cb) {
+		t.Fatalf("netstring framing failed to separate adjacent receipt fields: errA=%v errB=%v", errA, errB)
+	}
+
 	empty := NewChainRegistry()
 	if err := empty.Register(ChainSpec{ID: "BAD ID", Name: "Bad", NativeSymbol: "BAD"}); !errors.Is(err, ErrInvalidChain) {
 		t.Fatalf("expected ErrInvalidChain, got %v", err)

@@ -43,6 +43,8 @@
 644 P2P-AI-Gateways/Go/internal/accounts/tokens.go
 644 P2P-AI-Gateways/Go/internal/accounts/totp.go
 644 P2P-AI-Gateways/Go/internal/accounts/webauthn.go
+644 P2P-AI-Gateways/Go/internal/acctcopy/acctcopy.go
+644 P2P-AI-Gateways/Go/internal/acctcopy/acctcopy_test.go
 644 P2P-AI-Gateways/Go/internal/advertslice/advertslice.go
 644 P2P-AI-Gateways/Go/internal/advertslice/advertslice_test.go
 644 P2P-AI-Gateways/Go/internal/affectedtest/planner.go
@@ -183,6 +185,8 @@
 644 P2P-AI-Gateways/Go/internal/egresspolicy/terms_test.go
 644 P2P-AI-Gateways/Go/internal/embedrank/embedrank.go
 644 P2P-AI-Gateways/Go/internal/embedrank/embedrank_test.go
+644 P2P-AI-Gateways/Go/internal/embedrank/hybrid.go
+644 P2P-AI-Gateways/Go/internal/embedrank/hybrid_test.go
 644 P2P-AI-Gateways/Go/internal/embodiedpack/embodiedpack.go
 644 P2P-AI-Gateways/Go/internal/embodiedpack/embodiedpack_test.go
 644 P2P-AI-Gateways/Go/internal/etacheck/etacheck.go
@@ -1182,6 +1186,8 @@
 644 P2P-AI-Gateways/Go/internal/planverify/verifier_test.go
 644 P2P-AI-Gateways/Go/internal/poolgroup/poolgroup.go
 644 P2P-AI-Gateways/Go/internal/poolgroup/poolgroup_test.go
+644 P2P-AI-Gateways/Go/internal/poolgroup/route.go
+644 P2P-AI-Gateways/Go/internal/poolgroup/route_test.go
 644 P2P-AI-Gateways/Go/internal/pooltier/config.go
 644 P2P-AI-Gateways/Go/internal/pooltier/config_test.go
 644 P2P-AI-Gateways/Go/internal/pooltier/pooltier.go
@@ -1200,6 +1206,8 @@
 644 P2P-AI-Gateways/Go/internal/quorumsync/quorumsync_test.go
 644 P2P-AI-Gateways/Go/internal/rattlecheck/contract.go
 644 P2P-AI-Gateways/Go/internal/rattlecheck/contract_test.go
+644 P2P-AI-Gateways/Go/internal/redisqueue/redisqueue.go
+644 P2P-AI-Gateways/Go/internal/redisqueue/redisqueue_test.go
 644 P2P-AI-Gateways/Go/internal/registry/approval_claims.go
 644 P2P-AI-Gateways/Go/internal/registry/approval_claims_test.go
 644 P2P-AI-Gateways/Go/internal/registry/batch5_test.go

@@ -18,6 +18,7 @@ import * as ipc from "../ipc.ts";
 import { compact } from "../view.ts";
 import { byMonth, heatmap, percent, utcDate, type Heat } from "../usage.ts";
 import { Panel } from "../components/ui/index.tsx";
+import { DualLedgerCard } from "../components/DualLedgerCard.tsx";
 import { Controls, NO_DIR, Stat, useRead } from "./Gateway.tsx";
 
 /** Fill class per level: level 0 is the empty well, 1..4 one hue from light to full (a sequential scale). */
@@ -155,6 +156,7 @@ export function UsagePage() {
           </Panel>
         </>
       )}
+      <DualLedgerCard />
     </>
   );
 }
