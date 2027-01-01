@@ -118,6 +118,8 @@
 644 P2P-AI-Gateways/Go/internal/benchmeta/distill_gate_test.go
 644 P2P-AI-Gateways/Go/internal/benchmeta/meta.go
 644 P2P-AI-Gateways/Go/internal/benchmeta/meta_test.go
+644 P2P-AI-Gateways/Go/internal/compneg/compneg.go
+644 P2P-AI-Gateways/Go/internal/compneg/compneg_test.go
 644 P2P-AI-Gateways/Go/internal/compressneg/negotiate.go
 644 P2P-AI-Gateways/Go/internal/compressneg/negotiate_test.go
 644 P2P-AI-Gateways/Go/internal/contextpool/build.go
@@ -151,6 +153,8 @@
 644 P2P-AI-Gateways/Go/internal/dht/server_test.go
 644 P2P-AI-Gateways/Go/internal/dht/token.go
 644 P2P-AI-Gateways/Go/internal/dht/token_peerstore_test.go
+644 P2P-AI-Gateways/Go/internal/dircaps/dircaps.go
+644 P2P-AI-Gateways/Go/internal/dircaps/dircaps_test.go
 644 P2P-AI-Gateways/Go/internal/directroute/handoff.go
 644 P2P-AI-Gateways/Go/internal/directroute/handoff_test.go
 644 P2P-AI-Gateways/Go/internal/domainpacks/contracts.go
@@ -1091,6 +1095,8 @@
 644 P2P-AI-Gateways/Go/internal/licroute/gate_test.go
 644 P2P-AI-Gateways/Go/internal/littlebit/budget.go
 644 P2P-AI-Gateways/Go/internal/littlebit/budget_test.go
+644 P2P-AI-Gateways/Go/internal/loopguard/guard.go
+644 P2P-AI-Gateways/Go/internal/loopguard/guard_test.go
 644 P2P-AI-Gateways/Go/internal/master/grants_helpers.go
 644 P2P-AI-Gateways/Go/internal/master/grants_helpers_test.go
 644 P2P-AI-Gateways/Go/internal/master/grants_state.go
@@ -1109,6 +1115,8 @@
 644 P2P-AI-Gateways/Go/internal/mpagate/approval_test.go
 644 P2P-AI-Gateways/Go/internal/mtlspin/policy.go
 644 P2P-AI-Gateways/Go/internal/mtlspin/policy_test.go
+644 P2P-AI-Gateways/Go/internal/mtlsplan/mtlsplan.go
+644 P2P-AI-Gateways/Go/internal/mtlsplan/mtlsplan_test.go
 644 P2P-AI-Gateways/Go/internal/netbalance/balance.go
 644 P2P-AI-Gateways/Go/internal/netbalance/balance_test.go
 644 P2P-AI-Gateways/Go/internal/netbalance/v7.go
@@ -1136,6 +1144,8 @@
 644 P2P-AI-Gateways/Go/internal/pipelinestage/validate_test.go
 644 P2P-AI-Gateways/Go/internal/planverify/verifier.go
 644 P2P-AI-Gateways/Go/internal/planverify/verifier_test.go
+644 P2P-AI-Gateways/Go/internal/poolgroup/poolgroup.go
+644 P2P-AI-Gateways/Go/internal/poolgroup/poolgroup_test.go
 644 P2P-AI-Gateways/Go/internal/pooltier/config.go
 644 P2P-AI-Gateways/Go/internal/pooltier/config_test.go
 644 P2P-AI-Gateways/Go/internal/pooltier/pooltier.go
@@ -1198,6 +1208,8 @@
 644 P2P-AI-Gateways/Go/internal/sched/replay/replay.go
 644 P2P-AI-Gateways/Go/internal/sched/replay/replay_test.go
 644 P2P-AI-Gateways/Go/internal/sched/replay/search.go
+644 P2P-AI-Gateways/Go/internal/secscan/secscan.go
+644 P2P-AI-Gateways/Go/internal/secscan/secscan_test.go
 644 P2P-AI-Gateways/Go/internal/secscanpack/format_gate.go
 644 P2P-AI-Gateways/Go/internal/secscanpack/format_gate_test.go
 644 P2P-AI-Gateways/Go/internal/secscanpack/manifest.go
@@ -1205,14 +1217,20 @@
 644 P2P-AI-Gateways/Go/internal/sharddrift/drift.go
 644 P2P-AI-Gateways/Go/internal/sharddrift/drift_test.go
 644 P2P-AI-Gateways/Go/internal/sharedindex/sharedindex.go
+644 P2P-AI-Gateways/Go/internal/shellsession/manager.go
+644 P2P-AI-Gateways/Go/internal/shellsession/manager_test.go
 644 P2P-AI-Gateways/Go/internal/sjfqueue/queue.go
 644 P2P-AI-Gateways/Go/internal/sjfqueue/queue_test.go
+644 P2P-AI-Gateways/Go/internal/slsaprov/multiarch.go
+644 P2P-AI-Gateways/Go/internal/slsaprov/multiarch_test.go
 644 P2P-AI-Gateways/Go/internal/slsaprov/provenance.go
 644 P2P-AI-Gateways/Go/internal/slsaprov/provenance_test.go
 644 P2P-AI-Gateways/Go/internal/smolswarm/board.go
 644 P2P-AI-Gateways/Go/internal/smolswarm/board_test.go
 644 P2P-AI-Gateways/Go/internal/spdxagg/aggregate.go
 644 P2P-AI-Gateways/Go/internal/spdxagg/aggregate_test.go
+644 P2P-AI-Gateways/Go/internal/squaregate/gate.go
+644 P2P-AI-Gateways/Go/internal/squaregate/gate_test.go
 644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint.go
 644 P2P-AI-Gateways/Go/internal/stageckpt/checkpoint_test.go
 644 P2P-AI-Gateways/Go/internal/stagegate/gate.go
@@ -1261,6 +1279,10 @@
 644 P2P-AI-Gateways/Go/internal/waitboard/mcp_test.go
 644 P2P-AI-Gateways/Go/internal/waitboard/waitboard.go
 644 P2P-AI-Gateways/Go/internal/waitboard/waitboard_test.go
+644 P2P-AI-Gateways/Go/internal/waitboard/waitdag.go
+644 P2P-AI-Gateways/Go/internal/waitboard/waitdag_test.go
+644 P2P-AI-Gateways/Go/internal/wanaware/wanaware.go
+644 P2P-AI-Gateways/Go/internal/wanaware/wanaware_test.go
 644 P2P-AI-Gateways/Go/internal/wanbench/report.go
 644 P2P-AI-Gateways/Go/internal/wanbench/report_test.go
 644 P2P-AI-Gateways/Go/internal/wanplace/planner.go
