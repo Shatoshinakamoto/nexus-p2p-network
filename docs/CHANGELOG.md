@@ -18,6 +18,12 @@ Work of 2026-12-23 that had stayed on one computer, merged with what `main` had 
 - The README of the nodes and of the decentralized gateway, two roadmap pages and the shard routing page no longer link to
   files that are gone, and say what is built.
 
+## 2027-01-02 - A changed lend-limits file is never missed
+
+### Fixed
+- `P2P-AI-Nodes/Go/internal/lendlimits`: a change is found by the file's content, not its time and size. On Windows two
+  writes close together could share both, so a new limit such as a pause or a switched-off service was not applied.
+
 ## 2027-01-02 - LTX model licences in the registry
 
 ### Fixed

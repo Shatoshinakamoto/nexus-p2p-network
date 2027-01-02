@@ -17,6 +17,7 @@ package lendlimits
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -117,31 +118,33 @@ func Parse(b []byte) (*Limits, error) {
 	return &l, nil
 }
 
-// read loads the file at path. A missing file gives os.ErrNotExist.
-func read(path string) (*Limits, os.FileInfo, error) {
+// read loads the file at path. A missing file gives os.ErrNotExist. The sum is of the bytes read, so that a
+// caller can tell whether the content changed.
+func read(path string) (*Limits, [sha256.Size]byte, error) {
+	var sum [sha256.Size]byte
 	st, err := os.Stat(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return nil, nil, os.ErrNotExist
+		return nil, sum, os.ErrNotExist
 	}
 	if err != nil || !st.Mode().IsRegular() {
-		return nil, nil, errors.New("the limits file cannot be read")
+		return nil, sum, errors.New("the limits file cannot be read")
 	}
 	// SECURITY: who can write the file decides what this computer gives away, so only its owner may (CWE-732). Windows
 	// has no such bits; there the folder's own rights decide.
 	if runtime.GOOS != "windows" && st.Mode().Perm()&0o022 != 0 {
-		return nil, st, errors.New("the limits file can be changed by other users: run chmod go-w on it")
+		return nil, sum, errors.New("the limits file can be changed by other users: run chmod go-w on it")
 	}
 	f, err := os.Open(path)
 	if err != nil {
-		return nil, st, errors.New("the limits file cannot be read")
+		return nil, sum, errors.New("the limits file cannot be read")
 	}
 	defer f.Close()
 	b, err := io.ReadAll(io.LimitReader(f, maxFile+1))
 	if err != nil {
-		return nil, st, errors.New("the limits file cannot be read")
+		return nil, sum, errors.New("the limits file cannot be read")
 	}
 	l, err := Parse(b)
-	return l, st, err
+	return l, sha256.Sum256(b), err
 }
 
 // recheck is how long an answer may be old: a pause or a new limit holds after this time at the latest.
@@ -156,8 +159,8 @@ type Guard struct {
 
 	mu     sync.Mutex
 	next   time.Time
-	st     os.FileInfo
-	l      *Limits // nil: no file, so no limits
+	sum    [sha256.Size]byte // of the file that l was read from
+	l      *Limits           // nil: no file, so no limits
 	broken bool
 
 	upMu  sync.Mutex // the upload budget; its own lock, because it waits for other programs
@@ -192,14 +195,14 @@ func OpenFile(path string, required bool, logf func(string, ...any), now func() 
 	if logf == nil {
 		logf = func(string, ...any) {}
 	}
-	l, st, err := read(path)
+	l, sum, err := read(path)
 	if err != nil && (required || !errors.Is(err, os.ErrNotExist)) {
 		if errors.Is(err, os.ErrNotExist) {
 			err = errors.New("the limits file named by " + Env + " is missing")
 		}
 		return nil, err
 	}
-	return &Guard{path: path, required: required, now: now, logf: logf, l: l, st: st, next: now().Add(recheck)}, nil
+	return &Guard{path: path, required: required, now: now, logf: logf, l: l, sum: sum, next: now().Add(recheck)}, nil
 }
 
 // limits returns the newest valid limits. ok is false while the file cannot be used.
@@ -212,16 +215,17 @@ func (g *Guard) limits() (l *Limits, ok bool) {
 		return g.l, !g.broken
 	}
 	g.next = t.Add(recheck)
-	st, err := os.Stat(g.path)
-	if err == nil && !g.broken && g.st != nil && st.ModTime().Equal(g.st.ModTime()) && st.Size() == g.st.Size() && os.SameFile(st, g.st) {
+	// The content is compared, not the file's time and size: on Windows two writes close together can share both,
+	// and a change such as a pause would then never be seen. The file is small and read at most once per recheck.
+	l, sum, err := read(g.path)
+	if err == nil && !g.broken && g.l != nil && sum == g.sum {
 		return g.l, true
 	}
-	l, st, err = read(g.path)
 	if errors.Is(err, os.ErrNotExist) && !g.required {
 		if g.l != nil {
 			g.logf("lend limits: the file was removed; only this program's own settings apply")
 		}
-		g.l, g.st, g.broken = nil, nil, false
+		g.l, g.broken = nil, false
 		return nil, true
 	}
 	if err != nil {
@@ -232,7 +236,7 @@ func (g *Guard) limits() (l *Limits, ok bool) {
 		return g.l, false
 	}
 	g.logf("lend limits: read again")
-	g.l, g.st, g.broken = l, st, false
+	g.l, g.sum, g.broken = l, sum, false
 	return l, true
 }
 

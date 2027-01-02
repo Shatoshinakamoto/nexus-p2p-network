@@ -16,6 +16,18 @@
 - **Dependencies:** none added.
 - **Verification:** `go vet` and the gateway tests of the receipts, payment and mesh routes; 147 library tests of the desktop core.
 
+## 2027-01-02 — A lend-limits change could be missed on Windows
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-367, CWE-636; NIST CM-3
+- **Severity:** not scored; found by the Windows test job. KEV: no
+- **Affected:** `P2P-AI-Nodes/Go/internal/lendlimits`
+- **What changed:** the file is read at each check (at most every 2 seconds, size capped) and compared by SHA-256. The
+  earlier shortcut compared time, size and file identity, which Go loads late on Windows, so a same-size change in the
+  same clock tick kept the old limits.
+- **Why it is secure now:** what the file says is what holds, and an unreadable or unsafe file still stops the lending.
+- **Dependencies:** none added (`crypto/sha256` of the Go standard library).
+- **Verification:** the new test fails on the old code and passes on the new one; 20 repeats of the package tests.
+
 ## 2027-01-02 — LTX model licences added to the licence registry
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-636; NIST CM-7
