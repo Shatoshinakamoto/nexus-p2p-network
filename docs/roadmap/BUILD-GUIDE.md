@@ -39,30 +39,13 @@ python3 scripts/history_test.py verify
 
 ### A. Give the unused Go packages a caller
 
-On `main` on 2027-01-02, these 70 packages under `P2P-AI-Gateways/Go/internal` are imported by no file outside tests and
-themselves (`grep` for the import path):
+**Steps for each one, in five groups: [build-guide/PACKAGES.md](build-guide/PACKAGES.md).** Safety first, then queueing,
+then peers and sharded stages.
 
-`acctcopy`, `barebone`, `benchdelta`, `chaosplan`, `clusterfleet`, `compneg`, `compressneg`, `contractfixtures`, 
-`cppctl`, `cpuroute`, `ctxbucket`, `dht`, `dircaps`, `directroute`, `egressguard`, `egresspolicy`, `embedrank`, 
-`embodiedpack`, `etacheck`, `etaquality`, `evalcache`, `fairqueue`, `fairsched`, `gatewayexec`, `gitcommitguard`, 
-`kvacct`, `licroute`, `loopcouncil`, `loopguard`, `mapred`, `monorepo`, `mtlspin`, `mtlsplan`, `netbalance`, `opcap`, 
-`paritycheck`, `peeradvcap`, `peerdrift`, `peerhello`, `pipeline3`, `pipelinestage`, `planverify`, `poolgroup`, 
-`pooltier`, `protohello`, `protoneg`, `quantmatrix`, `quorumsync`, `redisqueue`, `replayfilter`, `runtrace`, 
-`secscan`, `sharddrift`, `shellsession`, `sjfqueue`, `slsaprov`, `spdxagg`, `squaregate`, `stageckpt`, `stagegate`, 
-`stagelease`, `stageshard`, `streamschema`, `toolrank`, `tpcollect`, `trustfilter`, `trustslice`, `wanaware`, 
-`wanbench`, `wanplace`
-
-Several have rows ticked elsewhere. Do not add more of these. For each one you keep:
-
-1. Read its doc comment and the row it came from.
-2. Pick the caller (gateway handler, scheduler, node loop, command). Wire it behind a setting that is off by default.
-3. Add a test that goes through the HTTP route or the command, not through the package.
-4. Check that it now has a caller: `grep -r 'internal/<name>"' --include=*.go . | grep -v _test`.
-5. If no caller needs it, say so in the row and propose removal. Removing is better than keeping dead code.
-
-Suggested order: safety (`egressguard`, `replayfilter`, `secscan`, `shellsession`, `trustfilter`, `mtlspin`), then
-scheduling (`fairsched`, `sjfqueue`, `cpuroute`, `wanplace`), then sharded stages (`stagelease`, `stagegate`, `stageckpt`).
-`paritycheck`, `contractfixtures` and other test helpers may stay test-only; say so in their doc comment.
+**Do not build these rows: pull request 823 (a Claude thread) has them:** `PRC-C-03`, `PRC-F-16a`, `PRC-F-21`,
+`PRC-F-37`, `PRC-H-12`, `R-006`, `R-018`, `R-023`, `R-042`, and every line without an id that 823 ticks in `NEXT_TODO.md`,
+`P2P-AI-Distributed/CPP/docs/TODO.md` and `docs/MASTER-TODO.md`. `PRC-E-03` is partly built there. Wait for 823 to merge
+before you touch `compressneg` (`R-042`) or `sharddrift` (`PRC-F-37`).
 
 The C++ side is the same: the contracts in `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/protocol_contracts.hpp` are
 checked alone. Open: live gateway control channel, Ed25519 signatures with mutual TLS on live links, two-machine run.
