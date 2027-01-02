@@ -114,3 +114,12 @@ func TestFoldersThatHoldControlFiles(t *testing.T) {
 		t.Error("a damaged list was passed over")
 	}
 }
+
+// A byte-order mark does not hide a file that decides what this machine does.
+func TestDecidesLooksPastByteOrderMark(t *testing.T) {
+	for _, text := range []string{`{"schema":"nexus-ci-checks/1"}`, `{"identity_key_file":"k"}`, `{"v":1,"devices":[]}`} {
+		if !decides([]byte(text)) || !decides([]byte("\xef\xbb\xbf"+text)) {
+			t.Errorf("not seen: %s", text)
+		}
+	}
+}

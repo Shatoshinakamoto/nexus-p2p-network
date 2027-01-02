@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c9f81b842a18797eeeeef1de91cfa32146b75bafa95e50b93c1ebd90f8a2593e",
+   "size": 1407
+  },
+  "artifacts/replay.sh": {
+   "sha256": "993f72fe18d712276303388db1bca182910b02ae7d463b290bbc6a047e3577b9",
+   "size": 6580
+  },
+  "command.txt": {
+   "sha256": "d6a36780b17c1a101b7a2c814a6d9c0080b93beee32711584b820a7db65bfcb4",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "3987ed95c9f644f536f923e8d8fb012822c60f1f85fd67356e099d0f59b43d5d",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "60f96e3464ffc3cea2d38a86b619f82f3c936af488dec1287a921f0496394fa5",
+   "size": 9007
+  },
+  "results/summary.txt": {
+   "sha256": "00434854fe3fdbe003176446c69ebbd6ba389e93bc2e7d39d114673cdc246b5a",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e53295b2098799f436cdd790d8830363991d29c048d1e1f4e9926650ed7566d0",
+  "run_id": "2026-12-26_233922Z_gateway_d3b6157"
+ },
+ "run": {
+  "area": "ci",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "cdbab590a5f2bfcf602f59b2c2be4c858672a1bb",
+  "count_unit": "packages",
+  "date_utc": "2026-12-27T00:05:37Z",
+  "dirty": true,
+  "duration_s": 1579.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_000537Z_ci_cdbab59",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 76,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Workflow replay: teleport batch with the hang repair",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

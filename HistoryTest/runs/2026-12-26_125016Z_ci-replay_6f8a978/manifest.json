@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "065683402a7bdd4e3d6836ce67845a3ba499769d50f98452176b9c8d84cc7f3b",
+   "size": 2563
+  },
+  "artifacts/replay.sh": {
+   "sha256": "653ff61327599c4860306d57a1502985cad9ce0dc12a28e0b92d741842d0e8f7",
+   "size": 4130
+  },
+  "artifacts/replay_ci.py": {
+   "sha256": "7495d726a987473ddda4ca5f60d1034f7faad185068f3b5a32bad865294a8c40",
+   "size": 3477
+  },
+  "command.txt": {
+   "sha256": "f43c5d7518bfe7d0618feb9c5cac18a977359444f31e568f11e5f932c0e3ab3f",
+   "size": 94
+  },
+  "environment.md": {
+   "sha256": "2f49c647aac033320cb636ebc0050ce6c55b859573501fdffae0243e68fe083f",
+   "size": 352
+  },
+  "logs/output.log": {
+   "sha256": "5118fb86c94e9bbc656107d080ebac25850c5c0ce72191d072c992cebde1bd00",
+   "size": 4883
+  },
+  "results/summary.txt": {
+   "sha256": "c1ebff2fc17355042988102afaa03d18d30cdd3d1abaebfa249d6234d30efe69",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "06358e6e5d09161dc985e643f247d0731c38482187c74b72d5ffa47baaaa987a",
+  "run_id": "2026-12-22_191030Z_release-workflow_8436541"
+ },
+ "run": {
+  "area": "ci-replay",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "6f8a97863a2092172eec140e930e5ceb406eff55",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T12:50:16Z",
+  "dirty": false,
+  "duration_s": 930.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_125016Z_ci-replay_6f8a978",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 12,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The parts of the CI workflow that this change can affect, run before the pull request, and the offline lab with its new ",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

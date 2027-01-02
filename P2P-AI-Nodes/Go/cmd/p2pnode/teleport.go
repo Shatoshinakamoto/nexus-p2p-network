@@ -32,6 +32,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"syscall"
@@ -522,6 +523,10 @@ func (c *teleportCall) unpack(ctx context.Context) error {
 		return err
 	}
 	c.say("the workspace is in %s", a.Folder)
+	if runtime.GOOS == "windows" {
+		c.say("files have the line ends of the last commit, not those that Git for Windows adds at checkout; " +
+			"a .bat or .cmd file may need Windows line ends (see teleport-workspace.md)")
+	}
 	res := arrived(a, in)
 	if c.receipt != "" {
 		if err := writeReceipt(c.receipt, &a.Receipt); err != nil {

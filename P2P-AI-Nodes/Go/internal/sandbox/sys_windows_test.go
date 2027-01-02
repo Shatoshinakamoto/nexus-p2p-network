@@ -35,11 +35,13 @@ package sandbox
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net"
 	"os"
 	"os/exec"
+	"os/user"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -480,6 +482,40 @@ func TestCleanStartRemovesLeftoverWorkspaces(t *testing.T) {
 	}
 	if _, err := os.Lstat(filepath.Join(r.WorkRoot, "keep", "sub", "f.txt")); err != nil {
 		t.Error("CleanStart removed a folder that is not a workspace")
+	}
+}
+
+// TestLabelRefusedSaysWhatToDo: found on the PC (2026-12-26), where drive A: gives normal accounts "Modify" only. The
+// label is refused, and the error has to say which right is missing, without a path (CWE-209).
+func TestLabelRefusedSaysWhatToDo(t *testing.T) {
+	other := labelError(syscall.ERROR_PATH_NOT_FOUND)
+	if errors.Is(other, errLabelNoRights) || !errors.Is(other, syscall.ERROR_PATH_NOT_FOUND) {
+		t.Errorf("another failure: %v", other)
+	}
+	denied := labelError(syscall.ERROR_ACCESS_DENIED)
+	if !errors.Is(denied, errLabelNoRights) || !errors.Is(denied, syscall.ERROR_ACCESS_DENIED) {
+		t.Errorf("a refused label: %v", denied)
+	}
+
+	// The real thing: a folder on which this account has "Modify" and nothing else.
+	u, err := user.Current()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(t.TempDir(), "modify-only")
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	icacls := filepath.Join(systemRoot(), "System32", "icacls.exe") // SECURITY: absolute path, no PATH search (CWE-426)
+	if out, err := exec.Command(icacls, dir, "/inheritance:r", "/grant:r", "*"+u.Uid+":(OI)(CI)M").CombinedOutput(); err != nil {
+		t.Skipf("icacls cannot set the folder's rights here: %v %s", err, out)
+	}
+	err = labelWorkspace(dir)
+	if err == nil {
+		t.Skip("this account may label a folder without full control")
+	}
+	if !errors.Is(err, errLabelNoRights) || strings.Contains(err.Error(), "modify-only") {
+		t.Errorf("a folder with Modify only: %v", err)
 	}
 }
 

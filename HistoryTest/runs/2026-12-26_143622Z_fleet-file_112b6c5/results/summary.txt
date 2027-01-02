@@ -1,0 +1,11 @@
+id: 2026-12-26_143622Z_fleet-file_112b6c5
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 72
+failed: 0
+skipped: 1
+count_unit: tests
+exit_code: 0
+duration_s: 54.4
+commit: 112b6c53c3b427f0ac54cd499854b1c809f5de6e
+machine: cloud

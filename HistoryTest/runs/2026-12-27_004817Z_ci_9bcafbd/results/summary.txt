@@ -1,0 +1,11 @@
+id: 2026-12-27_004817Z_ci_9bcafbd
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 77
+failed: 0
+skipped: 14
+count_unit: packages
+exit_code: 0
+duration_s: 1435.5
+commit: 9bcafbd1feab070d08bdc6385d34ed9b9b72bfc5
+machine: cloud

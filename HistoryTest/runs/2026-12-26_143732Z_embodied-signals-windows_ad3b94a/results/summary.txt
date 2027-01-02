@@ -1,0 +1,11 @@
+id: 2026-12-26_143732Z_embodied-signals-windows_ad3b94a
+verdict: fail
+verdict_reason: Step 7 did not give what the steps ask for.
+passed: 6
+failed: 1
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: ad3b94ace
+machine: pc
