@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c0852b2438f3e3d05798893b63f89edeb4614be3b52155cefb1ffaf711e10e6c",
+   "size": 1535
+  },
+  "command.txt": {
+   "sha256": "49d0be65b9def6fadc6552c73e07e503564b099201d9cf846fa56d16fb624239",
+   "size": 202
+  },
+  "environment.md": {
+   "sha256": "78b33151b9f10c7f36f2ae3337e8ba22cb2ab11df45b1beec507dd82290599e5",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "a3c0a70dbdea1ffd6973f0091ae0e06807e4d847a585120a23acd190c09be9db",
+   "size": 14121
+  },
+  "results/summary.txt": {
+   "sha256": "fbfb2b56fb5b3dec495c19e4a3d101abc7a7b23c9a4087e31654287b90913fd2",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "23872d51255be9cf04674a11edae30724921327800a48770377cd8d6c8832a2f",
+  "run_id": "2026-12-27_004817Z_ci_9bcafbd"
+ },
+ "run": {
+  "area": "merge-815",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "cabfd6c68c99020c05b8628d75629426be403a6a",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T12:19:28Z",
+  "dirty": false,
+  "duration_s": 67.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_121928Z_merge-815_cabfd6c",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 173,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 16,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway and node Go tests after merging main into PR 815",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
