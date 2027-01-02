@@ -2459,3 +2459,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
 2027-01-02_122117Z_site_d47589b,2027-01-02T12:21:17Z,site,d47589b,,cloud container,pass,69,0,0,"Whole P2P site, built at publish time, on main of 2027-01-02"
+2027-01-02_152542Z_desktop_62db12d,2027-01-02T15:25:42Z,desktop,62db12d,,cloud container,fail,52,0,0,Desktop and script checks on merged main
+2027-01-02_154123Z_test-all_62db12d,2027-01-02T15:41:23Z,test-all,62db12d,,cloud container,pass,22,0,0,P2P component suite on merged main

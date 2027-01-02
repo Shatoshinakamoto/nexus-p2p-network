@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7501a3637744c0d75665d21cefc974e48c3e2ac5e6c03c9be69710bea4c3b225",
+   "size": 1420
+  },
+  "command.txt": {
+   "sha256": "a87b566c9571e44ad957b0d5bf29d363e3140a50b0905355b77a817099114559",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "e53196cf48f2045afbd025c2a8fdb17b00c16367c5a7008337f73a9851609e8a",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "367ef4ce7645ca51f86fbeeeac64cfedc01c9222cc3bb3b7ace74f91021440fe",
+   "size": 91690
+  },
+  "results/summary.txt": {
+   "sha256": "afe1ac53f3768c4c11b1db23563dac6a4ad1b79fd7629ce1e4e0477d1e16ef71",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "92ecceeecf1fdd72f328a1898838ff273e0ea7d4e836f1555129c2f7f9ab0b68",
+  "run_id": "2027-01-02_122117Z_site_d47589b"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "62db12df19457a18f432cc13c96c8714615ec592",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T15:25:42Z",
+  "dirty": false,
+  "duration_s": 346.6,
+  "exit_code": 1,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_152542Z_desktop_62db12d",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 52,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "easy-use-ui",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop and script checks on merged main",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}
