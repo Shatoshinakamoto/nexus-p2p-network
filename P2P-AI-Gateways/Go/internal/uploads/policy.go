@@ -77,7 +77,10 @@ var knownTypes = map[string]typeRule{
 	".jpeg":  {"image/jpeg", "image/jpeg"},
 	".gif":   {"image/gif", "image/gif"},
 	".webp":  {"image/webp", "image/webp"},
-	".zip":   {"application/zip", "application/zip"},
+	// Recordings, as input of media tool jobs. An MP3 needs its ID3 tag to be recognised.
+	".wav": {"audio/wave", "audio/wav"},
+	".mp3": {"audio/mpeg", "audio/mpeg"},
+	".zip": {"application/zip", "application/zip"},
 	// Office Open XML and OpenDocument: ZIP archives, checked whole by CheckFile (docRules).
 	".docx": {"application/zip", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
 	".xlsx": {"application/zip", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},

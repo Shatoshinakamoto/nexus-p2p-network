@@ -51,7 +51,7 @@ flowchart LR
 | Somebody sees another key's job | A job is found by key and id together; otherwise "not found" | CWE-639, OWASP API1 |
 | The network is used to overload a site | One pace per site, a cap of pages per key and day, robots.txt; a site cannot send a job to another site | CWE-406, CWE-441, CWE-770 |
 | A robots.txt that is made to be slow | At most 2,000 rules are used, 400 of them with `*`, and 8 `*` in one. Beyond that a "disallow" forbids more than it says and an "allow" does not count | CWE-407 |
-| Jobs fill the memory or disk | Caps on jobs, pages, bytes, time and age, for each job and for all together; 5 GiB of the disk stay free | CWE-400, CWE-770 |
+| Jobs fill the memory or disk | Caps on jobs, pages, bytes, time and age, for each job and for all together; 5 GiB of the disk stay free; one key has at most a sixteenth (320 MiB) of the space of all jobs | CWE-400, CWE-770 |
 | Files are read by others | Owner-only folder; names are random ids of a fixed form | CWE-732, CWE-22 |
 | Questions or addresses end up in a log | The log names job ids and counts only | CWE-532 |
 | It is on by accident | Two switches, both off by default; the key's permission is checked again for every page | NIST CM-7, AC-3 |
@@ -152,7 +152,7 @@ None new: Go standard library and `internal/webread` of the gateway. Vulnerabili
 | 422 `page_unreadable` | Not text, not there, or an error page |
 | 429 `site_busy` | Other work reads this site now; try again shortly |
 | 429 `web_day_limit`, `web_job_limit` | Your pages for today, or your jobs, are used up |
-| 503 `storage`, or the limit `storage` | The operator's space for web jobs is used up. Delete old jobs |
+| 503 `storage`, or the limit `storage` | Your key's 320 MiB or the operator's space for web jobs is used up. Delete old jobs |
 | 502 `model_answer_invalid` | The model did not keep the form; try a larger one |
 | job error `robots_refused` | The site asks programs not to read this address |
 

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "aadc20f87b152f6d1c5f32f7dd8b43c60ec08609e6cc364bf95ff0c7521fa5d6",
+   "size": 1392
+  },
+  "command.txt": {
+   "sha256": "386c5a98393b1f7f077ae06d23c97d13746055e90a52c58994836ebbb40a9d48",
+   "size": 99
+  },
+  "environment.md": {
+   "sha256": "7333228d62d4e4021a01577578aca829631af853cbbf9630b58ae813e619404e",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "cd5d6631cc679ae61dd158c6c6414af844d783192a507c29631d28e3afeb99ff",
+   "size": 107
+  },
+  "results/summary.txt": {
+   "sha256": "60f0f46e9fcd3c43f31034c85a8bd9304ca5d07e0006a54ad6cc222b1e27a8b8",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4bcd764182712ba0d0d25a061c2410546a5b6c7aee33e7af51cfb45067d68a9e",
+  "run_id": "2026-12-27_000533Z_peerhost_fea6339"
+ },
+ "run": {
+  "area": "fuzz-job",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "0233b933e424215411af81008c95691128ba30ea",
+  "count_unit": "tests",
+  "date_utc": "2026-12-27T00:37:00Z",
+  "dirty": false,
+  "duration_s": 1.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_003700Z_fuzz-job_0233b93",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 9,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Fuzz job time limit check",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

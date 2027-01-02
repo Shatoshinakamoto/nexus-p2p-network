@@ -293,14 +293,14 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-41 | Sign-in for an app's own users | 40 | network | Open |
 | DSV-42 | Live changes and presence | 40 | network | Open |
 | DSV-43 | Encrypted database backups on other providers, with a restore test | 05, 40 | network, database | Open |
-| DSV-50 | Transcription with word times | | engine, network | Open |
-| DSV-51 | Edit media by editing its text; captions; clips | 50 | engine | Open |
-| DSV-52 | Video generation job | | engine, network | Open |
-| DSV-53 | Consent record for a person's face or voice: recorded, checked, revocable | | engine, network | Open |
-| DSV-54 | Dubbing into another language | 50, 53 | engine | Open |
-| DSV-55 | Upscale, remove background, erase, clean sound | | engine | Open |
-| DSV-56 | Flows of media steps, checked before running | 52, 55 | engine | Open |
-| DSV-57 | Mark and signed record on generated media | | engine | Open |
+| DSV-50 | Transcription with word times | | engine, network | Done |
+| DSV-51 | Edit media by editing its text; captions; clips | 50 | engine | Done |
+| DSV-52 | Video generation job | | engine, network | Partial: built and proven on one computer; the engine's `--p2p-media` change is not yet on its main branch |
+| DSV-53 | Consent record for a person's face or voice: recorded, checked, revocable | | engine, network | Partial |
+| DSV-54 | Dubbing into another language | 50, 53 | engine | Done |
+| DSV-55 | Upscale, remove background, erase, clean sound | | engine | Done |
+| DSV-56 | Flows of media steps, checked before running | 52, 55 | engine | Done |
+| DSV-57 | Mark and signed record on generated media | | engine | Done |
 | DSV-58 | Optional worker for an unmodified ComfyUI | 56, sandbox | network | Open |
 | DSV-59 | Meetings between members | reach | private, engine | Open |
 | DSV-60 | Scheduled copy from a source to a table or file | | network, engine | Open |
@@ -314,7 +314,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-90 | Public front end: my sites, files, pages, jobs, and what they cost | 04, 12, 80 | private | Open |
 | DSV-91 | Directory of providers per service, with measured reach and age, no invented scores | 12 | private, network | Partial: done in the network, open in private |
 | DSV-92 | Reports and takedown for public sites; every provider can refuse a site by its id | 12 | private, network | Partial: done in the network, open in private |
-| DSV-93 | A share for each key of the space that all web jobs have together, so that a few keys cannot use it up (like the shares of a hosting provider) | 24 | network | Open |
+| DSV-93 | A share for each key of the space that all web jobs have together, so that a few keys cannot use it up (like the shares of a hosting provider) | 24 | network | Done |
 
 ## 7. Build order
 

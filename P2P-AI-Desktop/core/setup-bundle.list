@@ -665,10 +665,14 @@
 644 P2P-AI-Gateways/Go/internal/gateway/mcp_exec_approvals.go
 644 P2P-AI-Gateways/Go/internal/gateway/mcp_exec_approvals_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/media_caps.go
+644 P2P-AI-Gateways/Go/internal/gateway/media_edit_mark.go
+644 P2P-AI-Gateways/Go/internal/gateway/media_flow.go
+644 P2P-AI-Gateways/Go/internal/gateway/media_flow_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/media_gate.go
 644 P2P-AI-Gateways/Go/internal/gateway/media_jobs.go
 644 P2P-AI-Gateways/Go/internal/gateway/media_jobs_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/media_mark.go
+644 P2P-AI-Gateways/Go/internal/gateway/media_video_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/metrics.go
 644 P2P-AI-Gateways/Go/internal/gateway/metrics_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/missions.go
@@ -1364,6 +1368,7 @@
 644 P2P-AI-Gateways/Go/internal/wave4gov/governance.go
 644 P2P-AI-Gateways/Go/internal/wave4gov/governance_test.go
 644 P2P-AI-Gateways/Go/internal/webread/schema.go
+644 P2P-AI-Gateways/Go/internal/webread/trim_test.go
 644 P2P-AI-Gateways/Go/internal/webread/webread.go
 644 P2P-AI-Gateways/Go/internal/webread/webread_test.go
 644 P2P-AI-Nodes/Go/.gitignore
@@ -1769,6 +1774,9 @@
 644 P2P-AI-Nodes/Go/internal/node/master_list.go
 644 P2P-AI-Nodes/Go/internal/node/master_list_test.go
 644 P2P-AI-Nodes/Go/internal/node/master_origin_test.go
+644 P2P-AI-Nodes/Go/internal/node/media_edit_mark.go
+644 P2P-AI-Nodes/Go/internal/node/media_flow_job.go
+644 P2P-AI-Nodes/Go/internal/node/media_flow_job_test.go
 644 P2P-AI-Nodes/Go/internal/node/media_gate.go
 644 P2P-AI-Nodes/Go/internal/node/media_job.go
 644 P2P-AI-Nodes/Go/internal/node/media_job_test.go

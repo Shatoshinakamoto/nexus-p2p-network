@@ -382,6 +382,41 @@ func TestWebJobsLeaveRoom(t *testing.T) {
 	}
 }
 
+// TestWebJobsShareOfAKey: one key cannot take the space of the others (CWE-770).
+func TestWebJobsShareOfAKey(t *testing.T) {
+	ae, _, web, key := webJobsEnv(t, nil)
+	web.set(site+"/", htmlPage("Home", strings.Repeat("home ", 400), site+"/a"))
+	web.set(site+"/a", htmlPage("A", strings.Repeat("other ", 400)))
+	s := ae.gw.web
+	s.mu.Lock()
+	s.maxKey = 3000 // room for one page of one key
+	s.mu.Unlock()
+	crawl := Map{"kind": "crawl", "url": site}
+	a := startWeb(t, ae, key, crawl)
+	if j, pages := endWeb(t, ae, key, a); j["limit"] != "storage" || len(pages) != 1 {
+		t.Errorf("%v, %d pages", j, len(pages))
+	}
+	s.mu.Lock()
+	s.maxKey = s.stored // the first key has used all of its share
+	s.mu.Unlock()
+	if r := ae.call("POST", "/v1/web/jobs", key, crawl); r.status != 503 || !strings.Contains(r.text, `"storage"`) {
+		t.Errorf("a key over its share: %d %s", r.status, r.text)
+	}
+	other := ae.userKey(-1)
+	s.mu.Lock()
+	s.maxKey = 3000
+	s.mu.Unlock()
+	if _, pages := endWeb(t, ae, other, startWeb(t, ae, other, crawl)); len(pages) != 1 {
+		t.Errorf("another key got %d pages", len(pages))
+	}
+	ae.call("DELETE", "/v1/web/jobs/"+a, key, nil)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.storedBy) != 1 {
+		t.Errorf("counts per key after a delete: %v", s.storedBy)
+	}
+}
+
 // TestWebWatchKeepsLittle: a page that is new at every look does not fill the disk (CWE-770).
 func TestWebWatchKeepsLittle(t *testing.T) {
 	ae, _, web, key := webJobsEnv(t, nil)

@@ -2381,6 +2381,13 @@ async fn gateway_usage(dir: String) -> Result<p2p_desktop_core::usage::Usage, St
     admin_read(dir, p2p_desktop_core::usage::usage).await
 }
 
+/// The Payment receipts page (P2P-NEXT-PAY-04): the signed receipts this setup's gateway holds, each checked again in
+/// Rust. Read-only, admin key in Rust; nothing is paid.
+#[tauri::command]
+async fn gateway_payments(dir: String) -> Result<p2p_desktop_core::payments::Payments, String> {
+    admin_read(dir, p2p_desktop_core::payments::payments).await
+}
+
 /// The Coding agents page (B4, core agents.rs): the agents found on PATH, what the app wrote for each, whether a key
 /// is saved (never the key), and this setup's own gateway address when the open folder is a gateway setup.
 #[derive(Serialize)]
@@ -3029,6 +3036,7 @@ fn main() {
             stop_logs,
             gateway_overview,
             gateway_usage,
+            gateway_payments,
             agents_view,
             agents_apply,
             agents_remove,

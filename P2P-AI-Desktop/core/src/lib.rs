@@ -86,6 +86,7 @@ pub mod operator;
 pub mod options;
 pub mod orch;
 pub mod pages;
+pub mod payments;
 pub mod polyglot_mesh;
 pub mod reach_ops;
 pub mod rustyfiles;

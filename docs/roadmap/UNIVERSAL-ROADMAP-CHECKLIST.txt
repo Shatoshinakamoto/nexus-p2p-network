@@ -891,14 +891,14 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:293 (table) DSV-41 | Sign-in for an app's own users | 40
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:294 (table) DSV-42 | Live changes and presence | 40
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:295 (table) DSV-43 | Encrypted database backups on other providers, with a restore test | 05, 40
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:296 (table) DSV-50 | Transcription with word times |
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:297 (table) DSV-51 | Edit media by editing its text; captions; clips | 50
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:298 (table) DSV-52 | Video generation job |
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:299 (table) DSV-53 | Consent record for a person's face or voice: recorded, checked, revocable |
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:300 (table) DSV-54 | Dubbing into another language | 50, 53
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:301 (table) DSV-55 | Upscale, remove background, erase, clean sound |
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:302 (table) DSV-56 | Flows of media steps, checked before running | 52, 55
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:303 (table) DSV-57 | Mark and signed record on generated media |
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:296 (table) DSV-50 | Transcription with word times |
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:297 (table) DSV-51 | Edit media by editing its text; captions; clips | 50
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:298 (table) DSV-52 | Video generation job |
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:299 (table) DSV-53 | Consent record for a person's face or voice: recorded, checked, revocable |
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:300 (table) DSV-54 | Dubbing into another language | 50, 53
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:301 (table) DSV-55 | Upscale, remove background, erase, clean sound |
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:302 (table) DSV-56 | Flows of media steps, checked before running | 52, 55
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:303 (table) DSV-57 | Mark and signed record on generated media |
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:304 (table) DSV-58 | Optional worker for an unmodified ComfyUI | 56, sandbox
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:305 (table) DSV-59 | Meetings between members | reach
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:306 (table) DSV-60 | Scheduled copy from a source to a table or file |
@@ -912,7 +912,7 @@ Format: [state] source:line (kind) text
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:314 (table) DSV-90 | Public front end: my sites, files, pages, jobs, and what they cost | 04, 12, 80
 [~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:315 (table) DSV-91 | Directory of providers per service, with measured reach and age, no invented scores | 12
 [~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:316 (table) DSV-92 | Reports and takedown for public sites; every provider can refuse a site by its id | 12
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:317 (table) DSV-93 | A share for each key of the space that all web jobs have together, so that a few keys cannot use it up (like the shares of a hosting provider) | 24
+[x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:317 (table) DSV-93 | A share for each key of the space that all web jobs have together, so that a few keys cannot use it up (like the shares of a hosting provider) | 24
 [x] docs/roadmap/EMBODIED-NETWORK-PLAN.md:38 (table) EMB-40 | **Skill and atlas commons**: gateways hold signed `nexus-embodb-pack-v1` packs per app (and app version label); anyone with a key can publish a pack s…
 [x] docs/roadmap/EMBODIED-NETWORK-PLAN.md:39 (table) EMB-41 | **Reputation by replay**: nodes report how many times a pack's skills replayed and failed; one vote per reporter key per pack (latest replaces), publi…
 [x] docs/roadmap/EMBODIED-NETWORK-PLAN.md:40 (table) EMB-42 | **App-update early warning**: replay reports name the app version; when at least k distinct reporters (default 5) see a pack fail on a version where i…

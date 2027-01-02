@@ -76,11 +76,12 @@ const (
 	webBodyBytes   = 64 << 10
 	webFetchTime   = 45 * time.Second
 	webEvents      = 50
-	webEventBytes  = 64 << 10  // one event of a watch as JSON
-	webWatchBytes  = 128 << 10 // all events of a watch: the oldest go first
-	webStoreBytes  = 5 << 30   // what the pages files of all jobs take together
-	webKeepFree    = 5 << 30   // free space that the jobs leave on the disk
-	webMinWatch    = 15        // minutes
+	webEventBytes  = 64 << 10           // one event of a watch as JSON
+	webWatchBytes  = 128 << 10          // all events of a watch: the oldest go first
+	webStoreBytes  = 5 << 30            // what the pages files of all jobs take together
+	webKeepFree    = 5 << 30            // free space that the jobs leave on the disk
+	webKeyBytes    = webStoreBytes / 16 // what the jobs of one key take together
+	webMinWatch    = 15                 // minutes
 	webMaxWatch    = 7 * 24 * 60
 )
 
@@ -160,7 +161,9 @@ type webJobs struct {
 	used   map[string]int // pages of each key today (UTC)
 	stored int64          // bytes of all pages files
 
-	maxStore, keepFree int64 // webStoreBytes and webKeepFree; tests change them
+	storedBy           map[string]int64 // of stored, for each key
+	maxStore, keepFree int64            // webStoreBytes and webKeepFree; tests change them
+	maxKey             int64            // webKeyBytes; tests change it
 	free               func(dir string) int64
 }
 
@@ -202,7 +205,7 @@ func (g *Gateway) initWebJobs() error {
 		return err
 	}
 	s := &webJobs{g: g, dir: dir, jobs: map[string]*webJob{}, sites: map[string]*webSite{}, used: map[string]int{}, looks: make(chan struct{}, 4), tick: 15 * time.Second,
-		maxStore: webStoreBytes, keepFree: webKeepFree, free: bucketstore.DiskFree}
+		maxStore: webStoreBytes, keepFree: webKeepFree, maxKey: webKeyBytes, storedBy: map[string]int64{}, free: bucketstore.DiskFree}
 	s.ctx, s.cancel = context.WithCancel(context.Background())
 	names, err := os.ReadDir(dir)
 	if err != nil {
@@ -222,7 +225,7 @@ func (g *Gateway) initWebJobs() error {
 		if st, err := os.Stat(s.file(id, "pages")); err == nil {
 			j.Bytes = st.Size() // the file may have more than the last saved count
 		}
-		s.stored += j.Bytes
+		s.count(j.Key, j.Bytes)
 		s.jobs[id] = &j
 		if j.State == "running" {
 			j.State, j.Error, j.Updated = "failed", "gateway_restart", time.Now().Unix()
@@ -333,7 +336,7 @@ func (s *webJobs) remove(id string) {
 	j := s.jobs[id]
 	delete(s.jobs, id)
 	if j != nil {
-		s.stored -= j.Bytes
+		s.count(j.Key, -j.Bytes)
 		if j.cancel != nil {
 			j.cancel()
 		}
@@ -732,12 +735,20 @@ func (s *webJobs) pagesRoute(w http.ResponseWriter, r *http.Request, j *webJob) 
 	return ok(w, Map{"object": "list", "data": data, "next": next, "more": next < total || state == "running", "untrusted": true, "notice": netNotice})
 }
 
-// full says whether the disk has no room for n more bytes of the jobs. Caller holds mu.
+// count adds n (also below zero) to what the jobs of key take. Caller holds mu.
+func (s *webJobs) count(key string, n int64) {
+	s.stored += n
+	if s.storedBy[key] += n; s.storedBy[key] == 0 {
+		delete(s.storedBy, key)
+	}
+}
+
+// full says whether there is no room for n more bytes of the jobs of key. Caller holds mu.
 //
 // SECURITY: many jobs of many keys together must not fill the operator's disk (CWE-770, NIST SC-5). When the free space
-// cannot be read, there is none.
-func (s *webJobs) full(n int64) bool {
-	return s.stored+n > s.maxStore || s.free(s.dir) < s.keepFree+n
+// cannot be read, there is none. One key has a sixteenth of the space, so that a few keys cannot keep it from the others.
+func (s *webJobs) full(key string, n int64) bool {
+	return s.storedBy[key]+n > s.maxKey || s.stored+n > s.maxStore || s.free(s.dir) < s.keepFree+n
 }
 
 // add appends an entry to the job's pages. false: the job or the disk is full.
@@ -751,10 +762,10 @@ func (s *webJobs) add(j *webJob, entry any) bool {
 	switch {
 	case j.Bytes+size > webJobBytes || s.jobs[j.ID] != j:
 		why = "size"
-	case s.full(size):
+	case s.full(j.Key, size):
 		why = "storage"
 	default:
-		s.stored += size // before the write, so that jobs that write together count each other (CWE-362)
+		s.count(j.Key, size) // before the write, so that jobs that write together count each other (CWE-362)
 	}
 	s.mu.Unlock()
 	if why != "" {
@@ -768,7 +779,7 @@ func (s *webJobs) add(j *webJob, entry any) bool {
 	}
 	if err != nil {
 		s.mu.Lock()
-		s.stored -= size
+		s.count(j.Key, -size)
 		s.mu.Unlock()
 		log.Printf("web jobs: job %s cannot write: %v", j.ID, err)
 		s.limit(j, "storage")
@@ -777,7 +788,7 @@ func (s *webJobs) add(j *webJob, entry any) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.jobs[j.ID] != j { // deleted in the meantime, with what it had until then
-		s.stored -= size
+		s.count(j.Key, -size)
 		return false
 	}
 	j.Pages, j.Bytes, j.Updated = j.Pages+1, j.Bytes+size, time.Now().Unix()
@@ -978,8 +989,8 @@ func (s *webJobs) place(j *webJob, cancel context.CancelFunc) *apiErr {
 		return newErr(429, "this key has "+strconv.Itoa(mine)+" jobs of this sort already", "web_job_limit")
 	case all >= allMax || len(s.jobs) >= webAllJobs:
 		return newErr(503, "this gateway has too many web jobs now; retry later", "busy")
-	case s.full(0):
-		return newErr(503, "this gateway has no room for web jobs now; delete old ones or retry later", "storage")
+	case s.full(j.Key, 1):
+		return newErr(503, "no room for web jobs of this key or this gateway now; delete old ones or retry later", "storage")
 	}
 	s.jobs[j.ID] = j
 	if !watch {

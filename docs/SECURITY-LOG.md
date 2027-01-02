@@ -17,6 +17,40 @@
   [SAST gate](../HistoryTest/runs/2026-12-26_183839Z_security-scan_b6c7939/RUN.md), [govulncheck](../HistoryTest/runs/2026-12-26_184239Z_security-scan_b6c7939/RUN.md) (2026-12-26): no new finding. No new dependency. Each repair
   has a permanent test. Not tested: a real Windows PC and two homes behind real routers.
 
+## 2026-12-26 — Video job outputs are checked like pictures and sound
+- **Type:** hardening (new job kind)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-347, CWE-125, CWE-400
+- **Severity:** no CVE; KEV no.
+- **Affected:** gateway and Go node media jobs
+- **What changed:** a `video` job returns a GIF. Node and gateway take only a file with NEXUS's mark, signed by the
+  runtime's key over exactly the other bytes, at the size asked for; frames, steps and size are bounded.
+- **Why it is secure now:** an unmarked, changed or oversized file is refused and counted against the node. Opt-in: no
+  gateway offers video unless the operator lists it.
+- **Dependencies:** none added.
+- **Verification:** `go test` (GIF mark cases and one job through a fake node); a real clip end to end:
+  [2026-12-26_224514Z_media-video_13cee75](../HistoryTest/runs/2026-12-26_224514Z_media-video_13cee75/RUN.md).
+
+## 2026-12-26 — Desktop payment receipts page checks what it shows
+- **Type:** hardening (new read-only page)
+- **CVE / CWE / advisory:** none; CWE-347, CWE-522, CWE-79, CWE-400
+- **Severity:** no CVE; KEV no.
+- **Affected:** P2P-AI-Desktop core and app
+- **What changed:** receipts are read with the admin key in Rust and both signatures are checked again before display.
+- **Why it is secure now:** a changed amount is not shown as a receipt; the page cannot change or pay anything.
+- **Dependencies:** none added.
+- **Verification:** [2026-12-26_223141Z_desktop_f7b2a61](../HistoryTest/runs/2026-12-26_223141Z_desktop_f7b2a61/RUN.md)
+
+## 2026-12-26 — Media tool jobs: files travel to a node and results are checked
+- **Type:** hardening (new feature with its controls)
+- **CVE / CWE / advisory:** none; CWE-94, CWE-639, CWE-345, CWE-400, CWE-770; NIST SP 800-53 AC-3, SC-5, SI-7, SI-10
+- **Severity:** no CVE, so no score or EPSS; KEV no.
+- **Affected:** gateway and Go node media jobs
+- **What changed:** job kind `flow` with a fixed tool list checked on both sides, only the key's own files, size and time
+  limits, signed AI or edit mark on every picture and sound, a broken AI mark never counts as an edit.
+- **Why it is secure now:** a flow is data and cannot name a program, path or address. **Accepted risk:** the node that
+  runs a job reads its files; `trust: "own"` keeps them on the owner's computers.
+- **Verification:** [2026-12-26_221515Z_media-flow_69e264e](../HistoryTest/runs/2026-12-26_221515Z_media-flow_69e264e/RUN.md), [2026-12-26_214504Z_media-flow_029e9b3](../HistoryTest/runs/2026-12-26_214504Z_media-flow_029e9b3/RUN.md)
+
 ## 2026-12-26 — Shared tables, sealed forms, inboxes at a provider, shared canvas
 - **Type:** hardening of new features (DSV-16, 31, 32, 35, 38)
 - **CVE / CWE / advisory:** none

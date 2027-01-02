@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Desktop/core && cargo test --locked 2>&1 && cd ../app && npm run build && npm test && npm run ui-smoke

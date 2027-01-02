@@ -170,8 +170,8 @@ func (g *Gateway) registerArtifact(info ArtifactInfo, r io.Reader) (*Attachment,
 		return nil, fmt.Errorf("%w: invalid filename", uploads.ErrInvalid)
 	}
 	media := info.MediaType != ""
-	// SECURITY: the media path takes only its two fixed types, each with its own extension (CWE-434).
-	if media && !((info.MediaType == "image/png" && strings.HasSuffix(name, ".png")) || (info.MediaType == "audio/wav" && strings.HasSuffix(name, ".wav"))) {
+	// SECURITY: the media path takes only its three fixed types, each with its own extension (CWE-434).
+	if media && !((info.MediaType == "image/png" && strings.HasSuffix(name, ".png")) || (info.MediaType == "audio/wav" && strings.HasSuffix(name, ".wav")) || (info.MediaType == "image/gif" && strings.HasSuffix(name, ".gif"))) {
 		return nil, fmt.Errorf("%w: media type not allowed", uploads.ErrType)
 	}
 	if !media && !g.uploads.policy.AllowsName(name) {
@@ -202,7 +202,7 @@ func (g *Gateway) registerArtifact(info ArtifactInfo, r io.Reader) (*Attachment,
 	mediaType := info.MediaType
 	if media {
 		// The header is checked again on the stored bytes, so a caller mistake cannot store another type.
-		if want := map[string]string{"image/png": "png", "audio/wav": "wav"}[mediaType]; mediaFormatOf(head) != want {
+		if want := map[string]string{"image/png": "png", "audio/wav": "wav", "image/gif": "gif"}[mediaType]; mediaFormatOf(head) != want {
 			return nil, fmt.Errorf("%w: media header mismatch", uploads.ErrType)
 		}
 	} else if mediaType, err = g.uploads.policy.CheckPath(name, head, tmpName); err != nil {

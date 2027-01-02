@@ -17,6 +17,38 @@
 - The space of an upload that was removed while it was being sent is free at once.
 - [features/shared-pages.md](features/shared-pages.md) says exactly what readers and removed members can still do.
 
+## 2026-12-26 - Web research: trimming a large change is fast
+
+### Fixed
+- Cutting a long list of changed lines to size encoded the whole change again after every line left out. Each line is
+  now counted once; the result is the same.
+
+## 2026-12-26 - Video jobs (DSV-52)
+
+### Added
+- Media job kind `video`: a short clip with no sound from a description, as a GIF with NEXUS's signed mark, checked by
+  the node and again by the gateway ([features/media-jobs.md](features/media-jobs.md)). Needs a NEXUS Engine that serves
+  the video route under `--p2p-media`.
+
+## 2026-12-26 - Desktop: payment receipts page (P2P-NEXT-PAY-04)
+
+### Added
+- P2P-AI Desktop shows the signed usage receipts of its gateway, checks both signatures of each and finds one by id,
+  key, chain or transaction ([features/payment-receipts.md](features/payment-receipts.md)). Nothing is paid from it.
+
+## 2026-12-26 - Media tool jobs on provider computers (DSV-50, 51, 53 to 57)
+
+### Added
+- Media job kind `flow`: edit your uploaded recordings and pictures with NEXUS media tools on a node
+  ([features/media-jobs.md](features/media-jobs.md)). WAV and MP3 (with an ID3 header) can be uploaded.
+- `scripts/media_flow_e2e.py`: a whole run with real programs ([commands/media-flow-e2e.md](commands/media-flow-e2e.md)).
+- Web research: one key has at most a sixteenth of the space of all web jobs (DSV-93,
+  [features/web-research.md](features/web-research.md)).
+
+### Fixed
+- Picture, speech and music jobs could not work with a real NEXUS runtime, which hid their routes from nodes. Start the
+  runtime with `--p2p-media` (NEXUS Engine change of the same day).
+
 ## 2026-12-26 - Shared tables, forms and a canvas (DSV batch 5)
 
 ### Added

@@ -298,6 +298,18 @@ export interface Usage {
 /** Reads the Usage page (GET /v1/admin/usage/summary and the week's history). Read-only; the admin key stays in Rust. */
 export const gatewayUsage = (dir: string) => call<Usage>("gateway_usage", { dir });
 
+// ---- payment receipts (core payments.rs, P2P-NEXT-PAY-04) ----
+export interface ReceiptRow {
+  receipt_id: string; mode: string; provider: string; consumer: string; prompt_tokens: number; completion_tokens: number;
+  credits_delta: number; crypto_micro_usd: number; chain: string; tx_hash: string;
+}
+export interface Payments {
+  receipts: ReceiptRow[]; refused: number; held: number; prompt_tokens: number; completion_tokens: number;
+  credits: number; crypto_micro_usd: number; chains: number;
+}
+/** Reads the signed receipts of this setup's gateway (GET /v1/p2p/ledger/dual), checked again in Rust. */
+export const gatewayPayments = (dir: string) => call<Payments>("gateway_payments", { dir });
+
 // ---- B4 agents matrix (core agents.rs): point coding-agent CLIs on this computer at a gateway. The key is written by
 // Rust to an owner-only file and never comes back to the webview; the agents read it through a command at start.
 

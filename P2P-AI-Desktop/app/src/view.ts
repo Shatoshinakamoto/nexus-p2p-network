@@ -15,7 +15,7 @@ export const ROLES: readonly Role[] = ["node", "both", "gateway"];
 
 /** Every page in the sidebar. `built` is false for pages the plan adds in later phases (R3 onwards). */
 export type PageId =
-  | "home" | "overview" | "usage" | "jobs" | "tools" | "catalog" | "explain" | "agents" | "waits" | "missions" | "federation" | "experimental" | "gwsettings" | "activity" | "files" | "models" | "coding" | "nodes" | "keys" | "audit"
+  | "home" | "overview" | "usage" | "payments" | "jobs" | "tools" | "catalog" | "explain" | "agents" | "waits" | "missions" | "federation" | "experimental" | "gwsettings" | "activity" | "files" | "models" | "coding" | "nodes" | "keys" | "audit"
   | "network" | "pages" | "hosting" | "connectivity" | "security" | "containers" | "account" | "setup" | "settings";
 
 export interface PageDef {
@@ -35,6 +35,7 @@ export const PAGES: readonly PageDef[] = [
   { id: "home", label: "Home", gatewayOnly: false, bottom: false, built: true, sub: "This computer, Docker and Ollama, and what is running now." },
   { id: "overview", label: "Gateway overview", gatewayOnly: true, bottom: false, built: true, sub: "Version, nodes online, and the tokens and requests of the last 24 hours." },
   { id: "usage", label: "Usage", gatewayOnly: true, bottom: false, built: true, sub: "Tokens this month over every key, a year of daily use, the top models, and the tokens the network saved." },
+  { id: "payments", label: "Payment receipts", gatewayOnly: true, bottom: false, built: true, sub: "The signed usage receipts this gateway holds: who served whom, how much, and what was recorded. Nothing is paid from here." },
   { id: "jobs", label: "Live jobs", gatewayOnly: true, bottom: false, built: true, sub: "The newest jobs: state, stage, model, progress and which key sent them." },
   { id: "tools", label: "Toolkit calls", gatewayOnly: true, bottom: false, built: true, sub: "Every tool the models called through this gateway: calls, errors, refusals, approvals and time, and the newest calls." },
   { id: "catalog", label: "Model catalog", gatewayOnly: true, bottom: false, built: true, sub: "The models this gateway allows, with pinned digests, and the pulls onto nodes in progress." },

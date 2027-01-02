@@ -1,0 +1,11 @@
+id: 2026-12-26_221515Z_media-flow_69e264e
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 79
+failed: 0
+skipped: 16
+count_unit: packages
+exit_code: 0
+duration_s: 36.4
+commit: 69e264e5a4fa6637b16ddc72fae6e63c0439ce43
+machine: cloud

@@ -1,0 +1,11 @@
+id: 2026-12-27_000533Z_peerhost_fea6339
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 7.5
+commit: fea6339401cb6eabe104ee385ac336029356bb8e
+machine: cloud

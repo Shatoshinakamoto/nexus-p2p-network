@@ -1,0 +1,63 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "cd696f9cb1d97b83aadf6f190701e5a0f00d7a238730cf126123e5f6a290e576",
+   "size": 1534
+  },
+  "command.txt": {
+   "sha256": "3051fcad075ed22f46a1ddec118fc21df6e79082b829ff933718ef7be482748c",
+   "size": 192
+  },
+  "environment.md": {
+   "sha256": "b7e001c2230136896a48aacb6e03b6ff4f5703a093326c5299bf7db8aec609b3",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "799063bfbc528028faeb531d209c7d0030905fd603efe30ff3d3ed2b832d1c4b",
+   "size": 4479118
+  },
+  "results/summary.txt": {
+   "sha256": "949d5e0c7ebbc795ce45d4c75abfe5532ffb1cee73cf405ec4aac12df21bf53a",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "cc11856a2ddde3b3ea1f47ed9e61d1bc0c1e3fae50c5b9eac942f2c00e413fe3",
+  "run_id": "2026-12-26_212025Z_gateway_e6fca78"
+ },
+ "run": {
+  "area": "media-flow",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "029e9b3bfea715e6530c7997a5ad762a995fc475",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T21:41:10Z",
+  "dirty": false,
+  "duration_s": 234.0,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_214110Z_media-flow_029e9b3",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "keylike": 1,
+    "secret": 48
+   }
+  },
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway and node tests with media tool jobs",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}
