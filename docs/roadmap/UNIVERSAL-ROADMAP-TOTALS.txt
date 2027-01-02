@@ -2,15 +2,15 @@ P2P-AI UNIVERSAL ROADMAP - NUMERICAL CENSUS
 Index: docs/roadmap/UNIVERSAL-ROADMAP.md; generator: scripts/universal_roadmap_inventory.py
 Source documents: 41; problems: 0
 
-ENTRIES_TOTAL = 1252
+ENTRIES_TOTAL = 1253
 DONE = 953
-PARTIAL = 20
+PARTIAL = 21
 OPEN = 238
 DEFERRED = 12
 UNMARKED = 29
-NOT_DONE = 299
+NOT_DONE = 300
 DONE_PERCENT_OF_ENTRIES = 76.1
-CHECKBOX_ENTRIES = 821
+CHECKBOX_ENTRIES = 822
 TABLE_STATUS_ROWS = 431
 
 These numbers count source entries, NOT distinct engineering work.
@@ -24,19 +24,20 @@ Contributor template: total=15; done=15; partial=0; open=0; deferred=0; unmarked
 Design status: total=25; done=22; partial=1; open=1; deferred=1; unmarked=0
 Distributed (sharded) runtime: total=43; done=41; partial=0; open=2; deferred=0; unmarked=0
 Embodied network: total=49; done=40; partial=0; open=0; deferred=5; unmarked=4
-Feature designs: total=112; done=102; partial=4; open=2; deferred=1; unmarked=3
+Feature designs: total=98; done=90; partial=2; open=2; deferred=1; unmarked=3
 Master to-do: total=228; done=190; partial=1; open=36; deferred=1; unmarked=0
+Next-gen roadmap (`P2P-NEXT-*`): total=14; done=12; partial=2; open=0; deferred=0; unmarked=0
 Owner goals 2026-12-05: total=30; done=22; partial=3; open=4; deferred=1; unmarked=0
 Partial-row closure: total=256; done=129; partial=0; open=126; deferred=1; unmarked=0
 Release: total=25; done=20; partial=4; open=0; deferred=0; unmarked=1
 Requirements: total=54; done=50; partial=3; open=0; deferred=0; unmarked=1
 Restructure: total=35; done=31; partial=0; open=0; deferred=1; unmarked=3
 Security: total=62; done=52; partial=0; open=6; deferred=0; unmarked=4
-Test ladder and release gates: total=261; done=225; partial=3; open=32; deferred=1; unmarked=0
+Test ladder and release gates: total=262; done=225; partial=4; open=32; deferred=1; unmarked=0
 Test plans: total=3; done=1; partial=0; open=0; deferred=0; unmarked=2
 
 BY SOURCE DOCUMENT
-NEXT_TODO.md: total=261; done=225; partial=3; open=32; deferred=1; unmarked=0
+NEXT_TODO.md: total=262; done=225; partial=4; open=32; deferred=1; unmarked=0
 P2P-AI-Distributed/CPP/docs/THREAT-MODEL.md: total=16; done=16; partial=0; open=0; deferred=0; unmarked=0
 P2P-AI-Distributed/CPP/docs/TODO.md: total=43; done=41; partial=0; open=2; deferred=0; unmarked=0
 docs/MASTER-TODO.md: total=228; done=190; partial=1; open=36; deferred=1; unmarked=0

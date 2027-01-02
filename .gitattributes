@@ -59,5 +59,9 @@ P2P-AI-Nodes/Go/sharestore/testdata/** -text
 # NBS-19 vault envelope vector from the master's TypeScript tests: compared byte for byte, never converted.
 P2P-AI-Nodes/Go/internal/benchprov/testdata/** -text
 
+# Project memory snapshots are SHA-256 hashed in docs/project-memory/manifest.json (sync_project_memory.py, NIST SI-7).
+# Keep LF line endings across Windows checkouts so manifest hashes stay byte-identical.
+docs/project-memory/** text eol=lf
+
 # The release test compares this fixture byte for byte with what release.py writes; keep its bytes as committed.
 P2P-AI-Gateways/Go/internal/gateway/testdata/toolchain-manifest.release.json -text

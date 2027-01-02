@@ -5,7 +5,7 @@ This page is the second pass over the rows that set B left `[~]` or 🟡: `docs/
 
 **What "closed" means.** A row is closed (`[x]` or ✅) only where the work the row itself describes is built and evidenced (cited files checked to exist on 2026-12-12). Each closed row ends with `Closed 2026-12-12; remaining work: <ids>`. Every missing piece is its own unchecked item below with an id (`PRC-F-nn`), or points to an existing id of sets A to D, so a closed row never hides work. The public-launch rows of `production-readiness.md` were closed strictly: only where nothing cloud-buildable is left and the rest is PC, HW or OWNER.
 
-Kinds: **PC** = needs the owner's Windows PC or a real live run (goes into the single PC pass, see [single-pc-pass-2026-12.md](../qa/single-pc-pass-2026-12.md)); **BUILD** = code not written yet; **HW** = hardware not owned; **OWNER** = owner decision, deployment or credential.
+Kinds: **PC** = needs the owner's Windows PC or a real live run (goes into the single PC pass, see nexus-engine `docs/qa/single-pc-pass-2026-12.md`); **BUILD** = code not written yet; **HW** = hardware not owned; **OWNER** = owner decision, deployment or credential.
 
 Code built in this pass: one (A7, `setup.sh` / entrypoint `P2P_NODE_CONCURRENCY_FROM_OLLAMA`, item PRC-F-00). Tests run: `python3 -I scripts/test_node_entrypoint.py` (35 OK), `python3 -I scripts/test_volunteer_hardware.py` (13 OK), `go test -run TestPickAssistByScore ./internal/gateway` (ok). Not archived in HistoryTest yet.
 

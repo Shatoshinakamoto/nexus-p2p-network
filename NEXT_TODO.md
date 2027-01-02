@@ -562,6 +562,12 @@ Mirrors MASTER-TODO section 16.4. Page: [docs/brainstorm/20-license-aware-routin
 - [ ] ADR-056 P3 remaining: IDE client detection extension beyond I8b and detection agreement experiment (queue row 25).
 - [x] D63 (A10): forward the dropped generation options to attached nodes. Done 2026-12-07 (P2P-AI PR 681: sampling options, think and response_format reach attached nodes).
 
+### 9.1.5 `P2P-NEXT-*` offline parts (written 2026-12-23, carried over 2026-12-26)
+
+Plan and state of each row: [docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md](docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md).
+
+- [~] `P2P-NEXT-FS-03`, `P2P-NEXT-LOOP-02`, `P2P-NEXT-LOOP-03`, `P2P-NEXT-PAY-03`, `P2P-NEXT-NET-03`: the parts that need no machine are built and tested. Open: a sandboxed process that runs a checked command, dispatch to a node, the desktop screens, chain broadcast, and a real health probe per transport.
+
 ## 10. Completion tracking and evidence format
 
 For every completed item, append/update `STATUS.md` and the relevant traceability row with:
