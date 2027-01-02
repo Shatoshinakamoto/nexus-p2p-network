@@ -1368,6 +1368,8 @@
 644 P2P-AI-Gateways/Go/internal/wanplace/planner_test.go
 644 P2P-AI-Gateways/Go/internal/wave4gov/governance.go
 644 P2P-AI-Gateways/Go/internal/wave4gov/governance_test.go
+644 P2P-AI-Gateways/Go/internal/waven10verify/verify.go
+644 P2P-AI-Gateways/Go/internal/waven10verify/verify_test.go
 644 P2P-AI-Nodes/Go/.gitignore
 644 P2P-AI-Nodes/Go/README.md
 644 P2P-AI-Nodes/Go/builtin/builtin.go
