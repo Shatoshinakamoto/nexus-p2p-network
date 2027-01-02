@@ -421,6 +421,13 @@ Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [2
 - A link piped into `p2pnode --share-op view` with a byte-order mark before it works; a teleport pack or unpack that is
   stopped at any step says that it was stopped; the page on teleport now says that batch files always arrive byte for byte.
 
+## 2027-01-02 - The decentralized directory answers list requests faster
+
+### Changed
+- `GET /v1/adverts` rebuilds the list and its ETag only after a record is stored or expires. Measured on a cloud
+  machine: a 304 answer at 5,000 records went from 8.1 ms to 0.5 ms (1,000 records: 2.1 ms to 0.3 ms). The answer and
+  the ETag are the same as before.
+
 ## 2026-12-26 - Exact money, numbers with units, scores with their uncertainty, a calculated status report (OMS-N1 to N4)
 
 ### Added

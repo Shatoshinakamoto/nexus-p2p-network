@@ -154,6 +154,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2027-01-02 14:29:15 | go | `5a3fcd7` | pass | [PR 821 after merging main with PR 884: gateway vet and tests, desktop app tests and type check](runs/2027-01-02_142915Z_go_5a3fcd7/RUN.md) |
 | 2027-01-02 14:15:49 | ci | `0fc6459` | fail | [Windows test-all on PR 841: one priority test failed](runs/2027-01-02_141549Z_ci_0fc6459/RUN.md) |
+| 2027-01-02 14:05:51 | directory-listing | `bc86421` | pass | [Directory: cached list and ETag](runs/2027-01-02_140551Z_directory-listing_bc86421/RUN.md) |
 | 2027-01-02 13:52:55 | dsv-815-ci | `d01b160` | pass | [815: two failed checks repaired](runs/2027-01-02_135255Z_dsv-815-ci_d01b160/RUN.md) |
 | 2027-01-02 13:44:51 | ci | `fb16371` | pass | [The allow-list relay test after its repair, 60 times with the race detector](runs/2027-01-02_134451Z_ci_fb16371/RUN.md) |
 | 2027-01-02 13:44:32 | ci | `993b0f1` | fail | [The one failed gateway test again, 30 times with the race detector](runs/2027-01-02_134432Z_ci_993b0f1/RUN.md) |

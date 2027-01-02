@@ -1,0 +1,11 @@
+id: 2027-01-02_140551Z_directory-listing_bc86421
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 36
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 5.1
+commit: bc86421478109ea154e82c90102e13964f53d9a7
+machine: cloud

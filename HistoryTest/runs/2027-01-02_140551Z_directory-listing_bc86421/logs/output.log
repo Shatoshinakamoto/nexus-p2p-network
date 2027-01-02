@@ -1,0 +1,230 @@
+
+> p2p-decentralized-directory@0.1.0 test
+> tsc -p . && node --test dist/directory/tests/directory.test.js dist/directory/tests/client_ip.test.js dist/directory/tests/rendezvous.test.js dist/directory/tests/operator.test.js
+
+TAP version 13
+# Subtest: client_ip: no trusted proxies means the peer is always used, whatever the headers say
+ok 1 - client_ip: no trusted proxies means the peer is always used, whatever the headers say
+  ---
+  duration_ms: 0.890164
+  type: 'test'
+  ...
+# Subtest: client_ip: an untrusted peer cannot choose its address (the old leftmost rule's hole)
+ok 2 - client_ip: an untrusted peer cannot choose its address (the old leftmost rule's hole)
+  ---
+  duration_ms: 0.177796
+  type: 'test'
+  ...
+# Subtest: client_ip: from the tunnel, X-Forwarded-For is read right to left; typed entries in front are ignored
+ok 3 - client_ip: from the tunnel, X-Forwarded-For is read right to left; typed entries in front are ignored
+  ---
+  duration_ms: 0.306192
+  type: 'test'
+  ...
+# Subtest: client_ip: malformed, oversized or ambiguous headers fall back to the proxy's own address
+ok 4 - client_ip: malformed, oversized or ambiguous headers fall back to the proxy's own address
+  ---
+  duration_ms: 0.226634
+  type: 'test'
+  ...
+# Subtest: client_ip settings: CIDR, /0 refused, bad entries refused, entry cap, header allow-list
+ok 5 - client_ip settings: CIDR, /0 refused, bad entries refused, entry cap, header allow-list
+  ---
+  duration_ms: 0.826034
+  type: 'test'
+  ...
+# Subtest: limiter: when the key map is full the oldest key is dropped, other clients keep their limits
+ok 6 - limiter: when the key map is full the oldest key is dropped, other clients keep their limits
+  ---
+  duration_ms: 0.207066
+  type: 'test'
+  ...
+# Subtest: http: spoofed X-Forwarded-For cannot skip the rate limit from an untrusted peer
+ok 7 - http: spoofed X-Forwarded-For cannot skip the rate limit from an untrusted peer
+  ---
+  duration_ms: 21.448019
+  type: 'test'
+  ...
+# Subtest: http: from a trusted peer each forwarded client gets its own budget
+ok 8 - http: from a trusted peer each forwarded client gets its own budget
+  ---
+  duration_ms: 3.463571
+  type: 'test'
+  ...
+# Subtest: rateKey: an IPv6 /64 is one source; IPv4 and mapped IPv4 are unchanged (P7-S3, CWE-770)
+ok 9 - rateKey: an IPv6 /64 is one source; IPv4 and mapped IPv4 are unchanged (P7-S3, CWE-770)
+  ---
+  duration_ms: 0.631515
+  type: 'test'
+  ...
+# Subtest: Limiter behind rateKey: 2^64 addresses of one /64 share one budget (P7-S3)
+ok 10 - Limiter behind rateKey: 2^64 addresses of one /64 share one budget (P7-S3)
+  ---
+  duration_ms: 0.384105
+  type: 'test'
+  ...
+# Subtest: store: valid record kept, higher seq replaces, lower or equal refused, expired dropped
+ok 11 - store: valid record kept, higher seq replaces, lower or equal refused, expired dropped
+  ---
+  duration_ms: 6.093031
+  type: 'test'
+  ...
+# Subtest: store: forged, tampered and garbage records are refused; cap blocks new ids but not refresh
+ok 12 - store: forged, tampered and garbage records are refused; cap blocks new ids but not refresh
+  ---
+  duration_ms: 2.815093
+  type: 'test'
+  ...
+# Subtest: store: the cached listing changes after a publish and after an expiry, and only then
+ok 13 - store: the cached listing changes after a publish and after an expiry, and only then
+  ---
+  duration_ms: 7.139015
+  type: 'test'
+  ...
+# Subtest: limiter: burst then refuse, refill over time, bounded keys
+ok 14 - limiter: burst then refuse, refill over time, bounded keys
+  ---
+  duration_ms: 0.290486
+  type: 'test'
+  ...
+# Subtest: http: publish, list with ETag, size cap, content type, unknown route
+ok 15 - http: publish, list with ETag, size cap, content type, unknown route
+  ---
+  duration_ms: 48.628258
+  type: 'test'
+  ...
+# Subtest: http: rate limit returns 429
+ok 16 - http: rate limit returns 429
+  ---
+  duration_ms: 6.650002
+  type: 'test'
+  ...
+# Subtest: store: one source cannot hold more than its share of ids; others, refreshes and expiry are unaffected
+ok 17 - store: one source cannot hold more than its share of ids; others, refreshes and expiry are unaffected
+  ---
+  duration_ms: 15.435214
+  type: 'test'
+  ...
+# Subtest: store accepts the advert the original Go gateway signs (shared vector)
+ok 18 - store accepts the advert the original Go gateway signs (shared vector)
+  ---
+  duration_ms: 1.733852
+  type: 'test'
+  ...
+# Subtest: serves HTTPS directly when given a certificate (DIRECTORY_TLS_*), TLS 1.2 or newer only
+ok 19 - serves HTTPS directly when given a certificate (DIRECTORY_TLS_*), TLS 1.2 or newer only
+  ---
+  duration_ms: 40.009591
+  type: 'test'
+  ...
+# Subtest: limiter (AUD-PRV-01): a flood of new sources cannot reset a throttled source
+ok 20 - limiter (AUD-PRV-01): a flood of new sources cannot reset a throttled source
+  ---
+  duration_ms: 1.021298
+  type: 'test'
+  ...
+# Subtest: limiter: evicts least recently used, keeps the bound, and a clock step back mints no tokens
+ok 21 - limiter: evicts least recently used, keeps the bound, and a clock step back mints no tokens
+  ---
+  duration_ms: 0.123796
+  type: 'test'
+  ...
+# Subtest: operator token: the Go service's vector verifies; every altered or misused token is refused
+ok 22 - operator token: the Go service's vector verifies; every altered or misused token is refused
+  ---
+  duration_ms: 4.736202
+  type: 'test'
+  ...
+# Subtest: operator settings: key list and audience shapes
+ok 23 - operator settings: key list and audience shapes
+  ---
+  duration_ms: 0.480217
+  type: 'test'
+  ...
+# Subtest: operator gate: one use per token after a successful publish; bounded memory
+ok 24 - operator gate: one use per token after a successful publish; bounded memory
+  ---
+  duration_ms: 0.664243
+  type: 'test'
+  ...
+# Subtest: store: per-person caps on gateways and Dev-Orchestrators, refresh never refused, moves and expiry release
+ok 25 - store: per-person caps on gateways and Dev-Orchestrators, refresh never refused, moves and expiry release
+  ---
+  duration_ms: 20.804429
+  type: 'test'
+  ...
+# Subtest: store: a Dev-Orchestrator needs a signed-in operator; the verified list names those ids only (ADR-039 M5)
+ok 26 - store: a Dev-Orchestrator needs a signed-in operator; the verified list names those ids only (ADR-039 M5)
+  ---
+  duration_ms: 6.585455
+  type: 'test'
+  ...
+# Subtest: store: DIRECTORY_RATE_LIMITS=off lifts the per-source and per-person caps, never the record cap
+ok 27 - store: DIRECTORY_RATE_LIMITS=off lifts the per-source and per-person caps, never the record cap
+  ---
+  duration_ms: 5.810919
+  type: 'test'
+  ...
+# Subtest: server: DIRECTORY_OPERATOR=on needs a valid, unused operator token; per-person cap holds
+ok 28 - server: DIRECTORY_OPERATOR=on needs a valid, unused operator token; per-person cap holds
+  ---
+  duration_ms: 58.12148
+  type: 'test'
+  ...
+# Subtest: server: DIRECTORY_RATE_LIMITS=off skips the per-source token bucket
+ok 29 - server: DIRECTORY_RATE_LIMITS=off skips the per-source token bucket
+  ---
+  duration_ms: 21.240481
+  type: 'test'
+  ...
+# Subtest: shared vectors: payload, key and signature match, and the server accepts them
+ok 30 - shared vectors: payload, key and signature match, and the server accepts them
+  ---
+  duration_ms: 46.580637
+  type: 'test'
+  ...
+# Subtest: exchange: register, long poll, connect, answer
+ok 31 - exchange: register, long poll, connect, answer
+  ---
+  duration_ms: 3118.692014
+  type: 'test'
+  ...
+# Subtest: refusals fail closed
+ok 32 - refusals fail closed
+  ---
+  duration_ms: 27.632938
+  type: 'test'
+  ...
+# Subtest: connect carries the optional phase 7 turn_cands and turn_lend, and refuses bad ones
+ok 33 - connect carries the optional phase 7 turn_cands and turn_lend, and refuses bad ones
+  ---
+  duration_ms: 221.937315
+  type: 'test'
+  ...
+# Subtest: candidate text must be canonical
+ok 34 - candidate text must be canonical
+  ---
+  duration_ms: 14.546985
+  type: 'test'
+  ...
+# Subtest: rendezvous host setting
+ok 35 - rendezvous host setting
+  ---
+  duration_ms: 0.611846
+  type: 'test'
+  ...
+# Subtest: connect budget: a full source map is never cleared, and an IPv6 /64 is one source (P7-S3, CWE-770)
+ok 36 - connect budget: a full source map is never cleared, and an IPv6 /64 is one source (P7-S3, CWE-770)
+  ---
+  duration_ms: 10.442562
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3641.63778
