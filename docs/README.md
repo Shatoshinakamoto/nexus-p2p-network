@@ -2,6 +2,13 @@
 
 Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Project B), **P2P-AI-Web** (`P2P-AI-Web/TypeScript/`, was `p2p-ai-model-network/web/`).
 
+## Building the open goals
+
+| Document | Description |
+|---|---|
+| [roadmap/BUILD-GUIDE.md](roadmap/BUILD-GUIDE.md) | Step-by-step guide to the open goals and how each is checked |
+| [roadmap/BUILD-GUIDE-ROWS.md](roadmap/BUILD-GUIDE-ROWS.md) | Every open table row with its source line (generated 2027-01-02) |
+
 ## Start here
 
 | Document | Description |

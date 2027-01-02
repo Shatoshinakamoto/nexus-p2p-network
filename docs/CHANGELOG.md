@@ -437,6 +437,11 @@ Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [2
   machine: a 304 answer at 5,000 records went from 8.1 ms to 0.5 ms (1,000 records: 2.1 ms to 0.3 ms). The answer and
   the ETag are the same as before.
 
+## 2027-01-02 - Build guides for the open roadmap goals
+
+### Added
+- `docs/roadmap/BUILD-GUIDE.md` and `BUILD-GUIDE-ROWS.md`. Documentation only; no roadmap states or totals changed.
+
 ## 2026-12-26 - Exact money, numbers with units, scores with their uncertainty, a calculated status report (OMS-N1 to N4)
 
 ### Added
