@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "678d12bce6c3557890cb8a5b7bc3e6d28df37e1a8f2a3bfd98b37cd3affddde0",
+   "size": 1460
+  },
+  "command.txt": {
+   "sha256": "5e498c62da6ff8cf198c6841c705ccd48358fbba1ece5d5cbddddd3b65e2ff95",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "7769d52804d7a0b6820e701cafc4519a26b85a6b30f89def48794ddd69e7e1b3",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "fa78d0f6bc66acaf25f76ab7449dd095dbf4c7b130b2ee883cb48aa867e636aa",
+   "size": 24264
+  },
+  "results/summary.txt": {
+   "sha256": "0ce178451471a17f631afc364be5cde5e6ec4beb8ecec8a24c4e371bcaef276f",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1ad539c7246f3ff9aedd85754eb1eda6cf987ced4dc9e6774e6e28a128a4a286",
+  "run_id": "2027-01-02_164741Z_ci_fc786c0"
+ },
+ "run": {
+  "area": "licence",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "dceabc94d6b68eb8df9960cebc52ccb25c60998f",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T18:36:29Z",
+  "dirty": false,
+  "duration_s": 289.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_183629Z_licence_dceabc9",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 116,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "LTX licence ids: mirror check and licence tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

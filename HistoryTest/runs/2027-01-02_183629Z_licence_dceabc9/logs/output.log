@@ -1,0 +1,756 @@
+OK  test_fingerprint_drift_detected
+OK  test_real_repo_passes
+OK  test_corrupted_spdx_detected
+OK  test_missing_flag_detected
+OK  test_missing_id_detected
+OK  test_extra_id_detected
+6/6 passed
+licence_mirror_sync_check: OK -- 28 ids match across 3 mirror(s)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	0.007s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	226.154s
+ok  	github.com/shatoshinakamoto/p2p-ai-clients/go/cmd/p2pai	0.411s
+TAP version 13
+# Subtest: formatLocalModelOption includes size and quantization when present
+ok 1 - formatLocalModelOption includes size and quantization when present
+  ---
+  duration_ms: 1.604185
+  type: 'test'
+  ...
+# Subtest: appendModelName deduplicates and preserves order
+ok 2 - appendModelName deduplicates and preserves order
+  ---
+  duration_ms: 0.270762
+  type: 'test'
+  ...
+# Subtest: removeModelName removes exact match cleanly
+ok 3 - removeModelName removes exact match cleanly
+  ---
+  duration_ms: 0.141978
+  type: 'test'
+  ...
+# Subtest: matches exact 13 chains and 12 public exchanges from gateway/core
+ok 4 - matches exact 13 chains and 12 public exchanges from gateway/core
+  ---
+  duration_ms: 0.821791
+  type: 'test'
+  ...
+# Subtest: free and internal_credits pair without a wallet; auto-pay stays opt-in
+ok 5 - free and internal_credits pair without a wallet; auto-pay stays opt-in
+  ---
+  duration_ms: 0.282416
+  type: 'test'
+  ...
+# Subtest: rate card calculation, consumer filter, and exact BigInt payout splits
+ok 6 - rate card calculation, consumer filter, and exact BigInt payout splits
+  ---
+  duration_ms: 0.37722
+  type: 'test'
+  ...
+# Subtest: receipt shape validator, plain substring filter, and dual-ledger summary
+ok 7 - receipt shape validator, plain substring filter, and dual-ledger summary
+  ---
+  duration_ms: 0.668441
+  type: 'test'
+  ...
+# Subtest: commands go to the one host, with streamed lines, and errors come back as outcomes
+ok 8 - commands go to the one host, with streamed lines, and errors come back as outcomes
+  ---
+  duration_ms: 2.823941
+  type: 'test'
+  ...
+# Subtest: only host-tauri.ts and main.tsx know Tauri
+ok 9 - only host-tauri.ts and main.tsx know Tauri
+  ---
+  duration_ms: 11.939724
+  type: 'test'
+  ...
+# Subtest: saved limits survive the form unchanged
+ok 10 - saved limits survive the form unchanged
+  ---
+  duration_ms: 2.052716
+  type: 'test'
+  ...
+# Subtest: wrong input is named and never saved
+ok 11 - wrong input is named and never saved
+  ---
+  duration_ms: 0.541739
+  type: 'test'
+  ...
+# Subtest: sizes and site names
+ok 12 - sizes and site names
+  ---
+  duration_ms: 0.294328
+  type: 'test'
+  ...
+# Subtest: answers of p2phost in words
+ok 13 - answers of p2phost in words
+  ---
+  duration_ms: 0.383252
+  type: 'test'
+  ...
+# Subtest: every role has the page
+ok 14 - every role has the page
+  ---
+  duration_ms: 0.186981
+  type: 'test'
+  ...
+# Subtest: limits for everything survive the form, the pause too
+ok 15 - limits for everything survive the form, the pause too
+  ---
+  duration_ms: 0.598644
+  type: 'test'
+  ...
+# Subtest: what is lent now, in one line
+ok 16 - what is lent now, in one line
+  ---
+  duration_ms: 0.24188
+  type: 'test'
+  ...
+# Subtest: P2P-AI-Desktop isolation & settings parity (U16, CCR-1..5)
+    # Subtest: defaults to foreground-yield on, keep-warm off, dynamic scale off, and peer-sandbox + bubblewrap
+    ok 1 - defaults to foreground-yield on, keep-warm off, dynamic scale off, and peer-sandbox + bubblewrap
+      ---
+      duration_ms: 1.078349
+      type: 'test'
+      ...
+    # Subtest: throttles background concurrency during window focus and UI input bursts
+    ok 2 - throttles background concurrency during window focus and UI input bursts
+      ---
+      duration_ms: 0.185352
+      type: 'test'
+      ...
+    # Subtest: refuses uncontained direct execution unless explicitly opted in
+    ok 3 - refuses uncontained direct execution unless explicitly opted in
+      ---
+      duration_ms: 0.15934
+      type: 'test'
+      ...
+    1..3
+ok 17 - P2P-AI-Desktop isolation & settings parity (U16, CCR-1..5)
+  ---
+  duration_ms: 2.715885
+  type: 'suite'
+  ...
+# Subtest: licence texts are identified by stable phrases, fail closed otherwise
+ok 18 - licence texts are identified by stable phrases, fail closed otherwise
+  ---
+  duration_ms: 1.563812
+  type: 'test'
+  ...
+# Subtest: every registry id has a fingerprint
+ok 19 - every registry id has a fingerprint
+  ---
+  duration_ms: 0.326205
+  type: 'test'
+  ...
+# Subtest: manifests resolve through the registry; expressions stay unknown
+ok 20 - manifests resolve through the registry; expressions stay unknown
+  ---
+  duration_ms: 1.748217
+  type: 'test'
+  ...
+# Subtest: disagreeing files are a conflict and suggest nothing
+ok 21 - disagreeing files are a conflict and suggest nothing
+  ---
+  duration_ms: 0.323472
+  type: 'test'
+  ...
+# Subtest: paths are reduced to base names and unrelated files are ignored
+ok 22 - paths are reduced to base names and unrelated files are ignored
+  ---
+  duration_ms: 0.263423
+  type: 'test'
+  ...
+# Subtest: suggestions never pre-tick use-restricted or NC terms for a permissive project
+ok 23 - suggestions never pre-tick use-restricted or NC terms for a permissive project
+  ---
+  duration_ms: 0.241796
+  type: 'test'
+  ...
+# Subtest: oversized text is truncated, not parsed whole
+ok 24 - oversized text is truncated, not parsed whole
+  ---
+  duration_ms: 0.917213
+  type: 'test'
+  ...
+# Subtest: desktop ChooseALicense presets and usable share (ADR-056 P3)
+    # Subtest: calculates usable share across doors and keeps MNPL excluded
+    ok 1 - calculates usable share across doors and keeps MNPL excluded
+      ---
+      duration_ms: 1.405656
+      type: 'test'
+      ...
+    1..1
+ok 25 - desktop ChooseALicense presets and usable share (ADR-056 P3)
+  ---
+  duration_ms: 2.134447
+  type: 'suite'
+  ...
+# Subtest: safe keys
+ok 26 - safe keys
+  ---
+  duration_ms: 0.893161
+  type: 'test'
+  ...
+# Subtest: a profile round-trips with its detected project licence
+ok 27 - a profile round-trips with its detected project licence
+  ---
+  duration_ms: 1.008932
+  type: 'test'
+  ...
+# Subtest: corrupt and planted records fail closed
+ok 28 - corrupt and planted records fail closed
+  ---
+  duration_ms: 0.305522
+  type: 'test'
+  ...
+# Subtest: evidence is bounded and cleaned
+ok 29 - evidence is bounded and cleaned
+  ---
+  duration_ms: 0.363813
+  type: 'test'
+  ...
+# Subtest: profile list holds only safe names, sorted and bounded
+ok 30 - profile list holds only safe names, sorted and bounded
+  ---
+  duration_ms: 0.518322
+  type: 'test'
+  ...
+# Subtest: storage errors never throw
+ok 31 - storage errors never throw
+  ---
+  duration_ms: 0.184695
+  type: 'test'
+  ...
+# Subtest: add, rename, complete, move, delete a card
+ok 32 - add, rename, complete, move, delete a card
+  ---
+  duration_ms: 2.381526
+  type: 'test'
+  ...
+# Subtest: reorder columns, ends stay put
+ok 33 - reorder columns, ends stay put
+  ---
+  duration_ms: 0.423647
+  type: 'test'
+  ...
+# Subtest: empty text and unknown ids change nothing; text is cleaned
+ok 34 - empty text and unknown ids change nothing; text is cleaned
+  ---
+  duration_ms: 1.213103
+  type: 'test'
+  ...
+# Subtest: card cap per board
+ok 35 - card cap per board
+  ---
+  duration_ms: 2.945425
+  type: 'test'
+  ...
+# Subtest: save and load round trip; storage-less and oversized saves refuse
+ok 36 - save and load round trip; storage-less and oversized saves refuse
+  ---
+  duration_ms: 4.78355
+  type: 'test'
+  ...
+# Subtest: hostile stored text fails closed or is cleaned
+ok 37 - hostile stored text fails closed or is cleaned
+  ---
+  duration_ms: 0.814228
+  type: 'test'
+  ...
+# Subtest: catalog lists all 20 verified A-10 service primitives
+ok 38 - catalog lists all 20 verified A-10 service primitives
+  ---
+  duration_ms: 1.125816
+  type: 'test'
+  ...
+# Subtest: filter matches by category and keyword
+ok 39 - filter matches by category and keyword
+  ---
+  duration_ms: 0.282687
+  type: 'test'
+  ...
+# Subtest: enforces copyleft isolation and consent gates
+ok 40 - enforces copyleft isolation and consent gates
+  ---
+  duration_ms: 0.242661
+  type: 'test'
+  ...
+# Subtest: another schema is refused
+ok 41 - another schema is refused
+  ---
+  duration_ms: 2.448219
+  type: 'test'
+  ...
+# Subtest: layout shows only the role's options, without the role switch
+ok 42 - layout shows only the role's options, without the role switch
+  ---
+  duration_ms: 1.479873
+  type: 'test'
+  ...
+# Subtest: a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+ok 43 - a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+  ---
+  duration_ms: 0.575436
+  type: 'test'
+  ...
+# Subtest: requires switches options off and toRequest drops them
+ok 44 - requires switches options off and toRequest drops them
+  ---
+  duration_ms: 1.591659
+  type: 'test'
+  ...
+# Subtest: hidden, default and unknown values never reach the request
+ok 45 - hidden, default and unknown values never reach the request
+  ---
+  duration_ms: 0.20584
+  type: 'test'
+  ...
+# Subtest: opens options must be confirmed
+ok 46 - opens options must be confirmed
+  ---
+  duration_ms: 0.347769
+  type: 'test'
+  ...
+# Subtest: form input becomes the option's type
+ok 47 - form input becomes the option's type
+  ---
+  duration_ms: 0.248596
+  type: 'test'
+  ...
+# Subtest: API key cap box: empty is the default, only whole numbers pass
+ok 48 - API key cap box: empty is the default, only whole numbers pass
+  ---
+  duration_ms: 0.40471
+  type: 'test'
+  ...
+# Subtest: live setup log keeps only the newest lines
+ok 49 - live setup log keeps only the newest lines
+  ---
+  duration_ms: 0.338131
+  type: 'test'
+  ...
+# Subtest: host line says what is missing
+ok 50 - host line says what is missing
+  ---
+  duration_ms: 0.57981
+  type: 'test'
+  ...
+# Subtest: Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+ok 51 - Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+  ---
+  duration_ms: 0.472822
+  type: 'test'
+  ...
+# Subtest: ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+ok 52 - ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+  ---
+  duration_ms: 0.486467
+  type: 'test'
+  ...
+# Subtest: ADR-037: the master switch is off by default (opt in) and warns while off
+ok 53 - ADR-037: the master switch is off by default (opt in) and warns while off
+  ---
+  duration_ms: 0.177833
+  type: 'test'
+  ...
+# Subtest: a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+ok 54 - a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+  ---
+  duration_ms: 0.224067
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: the container engine sits right after the role, in every role
+ok 55 - ADR-037 P2: the container engine sits right after the role, in every role
+  ---
+  duration_ms: 0.213821
+  type: 'test'
+  ...
+# Subtest: ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+ok 56 - ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+  ---
+  duration_ms: 0.178827
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+ok 57 - ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+  ---
+  duration_ms: 0.210802
+  type: 'test'
+  ...
+# Subtest: ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+ok 58 - ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+  ---
+  duration_ms: 1.226974
+  type: 'test'
+  ...
+# Subtest: a big PC meets the baseline and the Windows VM
+ok 59 - a big PC meets the baseline and the Windows VM
+  ---
+  duration_ms: 0.316501
+  type: 'test'
+  ...
+# Subtest: unknown facts block nothing
+ok 60 - unknown facts block nothing
+  ---
+  duration_ms: 0.286587
+  type: 'test'
+  ...
+# Subtest: Docker cannot run on Windows without virtualization, and the reason is named
+ok 61 - Docker cannot run on Windows without virtualization, and the reason is named
+  ---
+  duration_ms: 0.123248
+  type: 'test'
+  ...
+# Subtest: the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+ok 62 - the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+  ---
+  duration_ms: 0.150242
+  type: 'test'
+  ...
+# Subtest: choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+ok 63 - choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+  ---
+  duration_ms: 0.349309
+  type: 'test'
+  ...
+# Subtest: unified memory counts three quarters of the main memory as GPU memory
+ok 64 - unified memory counts three quarters of the main memory as GPU memory
+  ---
+  duration_ms: 0.072434
+  type: 'test'
+  ...
+# Subtest: fitToHardware puts unrunnable values back and toRequest drops them
+ok 65 - fitToHardware puts unrunnable values back and toRequest drops them
+  ---
+  duration_ms: 0.264365
+  type: 'test'
+  ...
+# Subtest: Show anyway: with no gating facts nothing is dropped or put back
+ok 66 - Show anyway: with no gating facts nothing is dropped or put back
+  ---
+  duration_ms: 0.095652
+  type: 'test'
+  ...
+# Subtest: admits GPU-resident download with honest 4-bucket BigInt sum and measured ETA
+ok 67 - admits GPU-resident download with honest 4-bucket BigInt sum and measured ETA
+  ---
+  duration_ms: 2.126824
+  type: 'test'
+  ...
+# Subtest: blocks downloads breaching 16 GiB NVMe floor or FLM-05 1 GiB RAM floor
+ok 68 - blocks downloads breaching 16 GiB NVMe floor or FLM-05 1 GiB RAM floor
+  ---
+  duration_ms: 0.323235
+  type: 'test'
+  ...
+# Subtest: fails closed on invalid negative or non-finite inputs
+ok 69 - fails closed on invalid negative or non-finite inputs
+  ---
+  duration_ms: 0.503092
+  type: 'test'
+  ...
+# Subtest: presets keep low_priority_background true and build quote-only offers
+ok 70 - presets keep low_priority_background true and build quote-only offers
+  ---
+  duration_ms: 1.657749
+  type: 'test'
+  ...
+# Subtest: blocks private, loopback, metadata, query and http URLs
+ok 71 - blocks private, loopback, metadata, query and http URLs
+  ---
+  duration_ms: 0.524837
+  type: 'test'
+  ...
+# Subtest: reachability fallback prefers direct, then rendezvous, then relay, then unavailable
+ok 72 - reachability fallback prefers direct, then rendezvous, then relay, then unavailable
+  ---
+  duration_ms: 1.091102
+  type: 'test'
+  ...
+# Subtest: refuses workspace larger than shared storage and missing endpoint
+ok 73 - refuses workspace larger than shared storage and missing endpoint
+  ---
+  duration_ms: 0.246605
+  type: 'test'
+  ...
+# Subtest: sandbox timeline enforces created/running/paused/destroyed state machine
+ok 74 - sandbox timeline enforces created/running/paused/destroyed state machine
+  ---
+  duration_ms: 2.612446
+  type: 'test'
+  ...
+# Subtest: shared cross-repo provider-capacity vector matches TS validator and fallback
+ok 75 - shared cross-repo provider-capacity vector matches TS validator and fallback
+  ---
+  duration_ms: 1.411413
+  type: 'test'
+  ...
+# Subtest: colours, sizes and lines of text are those of the exported picture
+ok 76 - colours, sizes and lines of text are those of the exported picture
+  ---
+  duration_ms: 5.210642
+  type: 'test'
+  ...
+# Subtest: a hostile text is cut into lines quickly
+ok 77 - a hostile text is cut into lines quickly
+  ---
+  duration_ms: 275.777782
+  type: 'test'
+  ...
+# Subtest: numbers have the form that the program takes
+ok 78 - numbers have the form that the program takes
+  ---
+  duration_ms: 0.456627
+  type: 'test'
+  ...
+# Subtest: new shapes: pulled in any direction, or one click
+ok 79 - new shapes: pulled in any direction, or one click
+  ---
+  duration_ms: 4.669828
+  type: 'test'
+  ...
+# Subtest: boxes, moving and pulling at the corner
+ok 80 - boxes, moving and pulling at the corner
+  ---
+  duration_ms: 1.002897
+  type: 'test'
+  ...
+# Subtest: a frame takes along what lies in it
+ok 81 - a frame takes along what lies in it
+  ---
+  duration_ms: 0.40325
+  type: 'test'
+  ...
+# Subtest: undo brings back order, fields and removed shapes, step after step
+ok 82 - undo brings back order, fields and removed shapes, step after step
+  ---
+  duration_ms: 1.15913
+  type: 'test'
+  ...
+# Subtest: zoom keeps the point under the pointer; show all fits
+ok 83 - zoom keeps the point under the pointer; show all fits
+  ---
+  duration_ms: 0.274643
+  type: 'test'
+  ...
+# Subtest: hostile fields do no harm
+ok 84 - hostile fields do no harm
+  ---
+  duration_ms: 0.471647
+  type: 'test'
+  ...
+# Subtest: Enter splits a text, goes on in a list and ends an empty list
+ok 85 - Enter splits a text, goes on in a list and ends an empty list
+  ---
+  duration_ms: 2.376592
+  type: 'test'
+  ...
+# Subtest: typed marks change the kind of a plain text only
+ok 86 - typed marks change the kind of a plain text only
+  ---
+  duration_ms: 0.652143
+  type: 'test'
+  ...
+# Subtest: moving, numbering and content
+ok 87 - moving, numbering and content
+  ---
+  duration_ms: 0.497485
+  type: 'test'
+  ...
+# Subtest: the state of a page in words
+ok 88 - the state of a page in words
+  ---
+  duration_ms: 0.74447
+  type: 'test'
+  ...
+# Subtest: a view shows its rows in the program's order and hides its columns
+ok 89 - a view shows its rows in the program's order and hides its columns
+  ---
+  duration_ms: 2.201519
+  type: 'test'
+  ...
+# Subtest: a board has the choices, then other values, then rows without one; no row is lost
+ok 90 - a board has the choices, then other values, then rows without one; no row is lost
+  ---
+  duration_ms: 0.555607
+  type: 'test'
+  ...
+# Subtest: the days of a month
+ok 91 - the days of a month
+  ---
+  duration_ms: 1.066216
+  type: 'test'
+  ...
+# Subtest: filters are read and written the same
+ok 92 - filters are read and written the same
+  ---
+  duration_ms: 0.483287
+  type: 'test'
+  ...
+# Subtest: lists of columns and the order of columns
+ok 93 - lists of columns and the order of columns
+  ---
+  duration_ms: 0.477356
+  type: 'test'
+  ...
+# Subtest: values and the answers to a form
+ok 94 - values and the answers to a form
+  ---
+  duration_ms: 0.876543
+  type: 'test'
+  ...
+# Subtest: safe numbers: negatives, NaN and infinity become 0
+ok 95 - safe numbers: negatives, NaN and infinity become 0
+  ---
+  duration_ms: 0.937187
+  type: 'test'
+  ...
+# Subtest: levels split active days by quartiles; days with no tokens are level 0
+ok 96 - levels split active days by quartiles; days with no tokens are level 0
+  ---
+  duration_ms: 0.752789
+  type: 'test'
+  ...
+# Subtest: the calendar puts each UTC day in its week column and weekday row
+ok 97 - the calendar puts each UTC day in its week column and weekday row
+  ---
+  duration_ms: 0.614413
+  type: 'test'
+  ...
+# Subtest: a full year fits in at most 54 columns and month labels never sit in adjacent columns
+ok 98 - a full year fits in at most 54 columns and month labels never sit in adjacent columns
+  ---
+  duration_ms: 10.132115
+  type: 'test'
+  ...
+# Subtest: rows out of order, repeated, or not on a day boundary are dropped
+ok 99 - rows out of order, repeated, or not on a day boundary are dropped
+  ---
+  duration_ms: 0.544213
+  type: 'test'
+  ...
+# Subtest: the drawing stops at 54 columns even for a longer answer
+ok 100 - the drawing stops at 54 columns even for a longer answer
+  ---
+  duration_ms: 2.193084
+  type: 'test'
+  ...
+# Subtest: shares and dates
+ok 101 - shares and dates
+  ---
+  duration_ms: 0.718602
+  type: 'test'
+  ...
+# Subtest: the per-month table sums tokens, requests and active days by UTC month
+ok 102 - the per-month table sums tokens, requests and active days by UTC month
+  ---
+  duration_ms: 0.666898
+  type: 'test'
+  ...
+# Subtest: the Usage page is a built gateway page, hidden from a node-only computer
+ok 103 - the Usage page is a built gateway page, hidden from a node-only computer
+  ---
+  duration_ms: 0.503163
+  type: 'test'
+  ...
+# Subtest: a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+ok 104 - a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+  ---
+  duration_ms: 1.074905
+  type: 'test'
+  ...
+# Subtest: the Connectivity page is built and offered in every role (ADR-026 phase 5)
+ok 105 - the Connectivity page is built and offered in every role (ADR-026 phase 5)
+  ---
+  duration_ms: 0.294305
+  type: 'test'
+  ...
+# Subtest: theme preference is allow-listed
+ok 106 - theme preference is allow-listed
+  ---
+  duration_ms: 0.143522
+  type: 'test'
+  ...
+# Subtest: container tone follows state and health
+ok 107 - container tone follows state and health
+  ---
+  duration_ms: 0.120245
+  type: 'test'
+  ...
+# Subtest: durations and compact numbers read well
+ok 108 - durations and compact numbers read well
+  ---
+  duration_ms: 0.281394
+  type: 'test'
+  ...
+# Subtest: the log filter is a plain, case-insensitive substring test with a line cap
+ok 109 - the log filter is a plain, case-insensitive substring test with a line cap
+  ---
+  duration_ms: 0.76835
+  type: 'test'
+  ...
+# Subtest: the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+ok 110 - the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+  ---
+  duration_ms: 0.219906
+  type: 'test'
+  ...
+# Subtest: the Coding agents page is offered in every role (B4 agents matrix)
+ok 111 - the Coding agents page is offered in every role (B4 agents matrix)
+  ---
+  duration_ms: 0.180989
+  type: 'test'
+  ...
+# Subtest: the Agent waits & safety page is built and offered in every role (Wave N6)
+ok 112 - the Agent waits & safety page is built and offered in every role (Wave N6)
+  ---
+  duration_ms: 0.280458
+  type: 'test'
+  ...
+# Subtest: agent context window: digits only, 8192..2000000 (CWE-20)
+ok 113 - agent context window: digits only, 8192..2000000 (CWE-20)
+  ---
+  duration_ms: 0.448913
+  type: 'test'
+  ...
+1..113
+# tests 115
+# suites 2
+# pass 115
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1027.557272
+
+ RUN  v5.0.5 /home/user/nexus-p2p-network/P2P-AI-Web/TypeScript
+
+(node:13273) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13272) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13279) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13294) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13301) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13308) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13315) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13322) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13329) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13336) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13373) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  23 passed (23)
+      Tests  209 passed (209)
+   Start at  18:40:52
+   Duration  23.46s (tests 98%, import 2%, transform 1%)
+
