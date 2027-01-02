@@ -610,6 +610,10 @@ also limit them to listed networks. Every change is written to the audit log.
 | `POST` | `/v1/governance/canary-probe` | user | Wave N4 (`NXH-PROD-06`): records a tenant-isolated canary probe and demotes back to `last_known_good` within `<= 2` NaN/drift/5xx failures with a SHA-256 receipt | `wave4_api.go`, `internal/wave4gov` |
 | `POST` | `/v1/governance/openlife-eval` | user | Wave N4 (`NXH-CON-06`): enforces `default_enabled: false`, `>= 60 s` wake floor, daily spend cap, `PAUSED_NEEDS_HUMAN` CAPTCHA pause, and unsolicited-token quarantine (`auto_claimed: false`) | `wave4_api.go`, `internal/wave4gov` |
 | `POST` | `/v1/governance/residency-hhi` | user | Wave N4 (`NXH-ENT-07`): enforces `private`/`trusted`/`public` residency pinning (`private` never routes to `public`) and emits a Black-Hole v7.1 alert when provider `HHI > 0.25` | `wave4_api.go`, `internal/wave4gov` |
+| `GET` | `/v1/admin/diagnostics/packages` | admin | Wave N11 (`BUILD-GUIDE §2.A`), off unless `NEXUS_ENABLE_DIAGNOSTICS_CALLERS=1` (`404` `diagnostics_callers_off`): lists the 15 wired safety/scheduling/stage internal packages and checks non-spawning `shellsession` and fail-closed `mtlspin` policy refusals | `wave_n11_pkg_callers.go` |
+| `POST` | `/v1/admin/diagnostics/safety` | admin | Wave N11 (`BUILD-GUIDE §2.A`), off unless `NEXUS_ENABLE_DIAGNOSTICS_CALLERS=1`: runs bounded policy checks across `egressguard`, `replayfilter`, `secscan` (`net.none` argv/SARIF), non-spawning `shellsession`, `trustfilter`, and `mtlspin` | `wave_n11_pkg_callers.go` |
+| `POST` | `/v1/admin/diagnostics/schedule` | admin | Wave N11 (`BUILD-GUIDE §2.A`), off unless `NEXUS_ENABLE_DIAGNOSTICS_CALLERS=1`: runs bounded scheduling checks across `fairsched`, `sjfqueue`, `cpuroute`, and `wanplace` | `wave_n11_pkg_callers.go` |
+| `POST` | `/v1/admin/diagnostics/stage` | admin | Wave N11 (`BUILD-GUIDE §2.A`), off unless `NEXUS_ENABLE_DIAGNOSTICS_CALLERS=1`: runs bounded stage/gate checks across `stagelease`, `stagegate`, `stageckpt`, `squaregate`, and `peeradvcap` | `wave_n11_pkg_callers.go` |
 
 ## Other gateway languages (removed)
 

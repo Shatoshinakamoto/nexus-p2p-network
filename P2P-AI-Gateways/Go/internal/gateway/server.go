@@ -1854,6 +1854,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	if handled, e := g.wave4Route(w, r, ip); handled {
 		return e
 	}
+	// Wave N11: opt-in admin-gated diagnostics callers (NEXUS_ENABLE_DIAGNOSTICS_CALLERS, default off).
+	if handled, e := g.waveN11DiagnosticsRoute(w, r, ip); handled {
+		return e
+	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.
 	if handled, e := g.payoutsRoute(w, r, ip); handled { // NSR-33b payout totals (pay_served.go)
 		return e
