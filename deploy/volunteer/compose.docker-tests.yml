@@ -91,6 +91,8 @@ services:
       P2P_COMPOSE_SPACES_RELAY_IMAGE: ${P2P_COMPOSE_SPACES_RELAY_IMAGE:-}
       # Image for virtual machines (setup.sh --spaces-vm builds it from deploy/vm); empty = none offered.
       P2P_COMPOSE_SPACES_VM_IMAGE: ${P2P_COMPOSE_SPACES_VM_IMAGE:-}
+      # SECURITY: empty = workspaces have no way out. compose.spaces-packages.yml names the allow-listed package proxy.
+      P2P_COMPOSE_SPACES_PACKAGES: ${P2P_COMPOSE_SPACES_PACKAGES:-}
       # Read-only data sets a workspace may ask for: NAME=VOLUME pairs, volumes only, never a folder of this machine.
       P2P_COMPOSE_SPACES_DATA: ${P2P_COMPOSE_SPACES_DATA:-}
     volumes:

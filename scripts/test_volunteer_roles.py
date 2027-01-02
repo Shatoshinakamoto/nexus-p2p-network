@@ -33,6 +33,9 @@ echo "docker $*" >> "$STUBLOG"
 case "$*" in
   "compose version --short") echo "2.29.1"; exit 0 ;;
   "info --format {{.OperatingSystem}}") echo "Docker Desktop"; exit 0 ;;
+  "version --format {{.Server.Os}} {{.Server.Version}}") echo "linux 29.0.0"; exit 0 ;;
+  "version --format {{.Server.Os}}") echo "linux"; exit 0 ;;
+  *--socket-gid) echo "0"; exit 0 ;;
 esac
 case "$*" in
   *gencert*)
@@ -147,11 +150,19 @@ class Roles(unittest.TestCase):
         self.assertIn("compose.spaces.yml", s["COMPOSE_FILE"].split(":"))
         self.assertNotIn("compose.docker-tests.yml", s["COMPOSE_FILE"], "no engine socket on a gateway")
 
+    # SECURITY: the way out for packages exists only when the provider asks for it (NIST CM-7).
+    def test_spaces_packages_is_a_switch_of_its_own(self) -> None:
+        self.ok(self.run_setup("--ollama", "bundled", "--spaces", "1"))
+        self.assertNotIn("compose.spaces-packages.yml", self.settings()["COMPOSE_FILE"])
+        self.ok(self.run_setup("--ollama", "bundled", "--spaces", "1", "--spaces-packages", "--force"))
+        self.assertIn("compose.spaces-packages.yml", self.settings()["COMPOSE_FILE"].split(":"))
+
     def test_spaces_refusals(self) -> None:
         self.assert_refused(2, "--spaces", "33")
         self.assert_refused(2, "--spaces", "-1")
         self.assert_refused(2, "--spaces", "2;id")
         self.assert_refused(1, "--spaces-vm")
+        self.assert_refused(1, "--spaces-packages")
         self.assert_refused(1, "--node-role", "models", "--spaces", "1")
 
     # ---- the website (setup.sh --website; Pheonix's choice 2026-11-17: opt-in, this computer only) ---

@@ -97,7 +97,7 @@ type spaceCaps struct {
 	Kinds, Isolations, Data                                      []string
 	Max, Free, MemoryMB, DiskMB, MaxTTLS, MaxIdleS, MaxSnapshots int
 	CPUs                                                         float64
-	Preview                                                      bool
+	Preview, Packages                                            bool
 }
 
 // parseSpaceCaps reads the "spaces" object of a compose capability record; nil when there is none or it is malformed.
@@ -130,6 +130,7 @@ func parseSpaceCaps(v any) *spaceCaps {
 		Data: words("data"), Max: num("max", 64), Free: num("free", 64), MemoryMB: num("memory_mb", 1<<20), DiskMB: num("disk_mb", 10<<20),
 		MaxTTLS: num("max_ttl_s", 30*86400), MaxIdleS: num("max_idle_s", 86400), MaxSnapshots: num("snapshots", 64), CPUs: clampNum(m["cpus"], 256)}
 	c.Preview, _ = m["preview"].(bool)
+	c.Packages, _ = m["packages"].(bool)
 	if len(c.Kinds) == 0 || len(c.Isolations) == 0 || c.Max < 1 || c.MaxTTLS < 60 || m["network"] != "none" {
 		return nil
 	}
@@ -334,7 +335,7 @@ func (s *spaceStore) offers(k *APIKey) []Map {
 		out = append(out, Map{"provider": registryName(p.nodeName, p.peerID), "trust": p.node.Trust().String(), "kinds": c.Kinds,
 			"isolations": c.Isolations, "max": c.Max, "free": max(c.Free, 0), "memory_mb": c.MemoryMB, "disk_mb": c.DiskMB,
 			"cpus": c.CPUs, "max_ttl_s": c.MaxTTLS, "max_idle_s": c.MaxIdleS, "snapshots": c.MaxSnapshots,
-			"preview": c.Preview && s.g.Cfg.SpacesPreviewListen != "", "data": append([]string{}, c.Data...), "network": "none"})
+			"preview": c.Preview && s.g.Cfg.SpacesPreviewListen != "", "data": append([]string{}, c.Data...), "network": "none", "packages": c.Packages})
 	}
 	return out
 }
@@ -404,7 +405,7 @@ func badSpaceArg(msg string) *apiErr { return newErr(400, msg, "invalid_request"
 
 // spaceOpenFields are the fields of POST /v1/spaces.
 var spaceOpenFields = map[string]bool{"kind": true, "image": true, "snapshot": true, "compose": true, "main": true, "isolation": true,
-	"name": true, "join": true, "private": true, "memory_mb": true, "disk_mb": true, "cpus": true, "ttl_s": true, "idle_s": true,
+	"name": true, "join": true, "private": true, "packages": true, "memory_mb": true, "disk_mb": true, "cpus": true, "ttl_s": true, "idle_s": true,
 	"env": true, "data": true, "title": true, "provider": true}
 
 // open checks the request, picks a provider, remembers the space and asks for it in the background.
@@ -437,6 +438,10 @@ func (s *spaceStore) start(k *APIKey, b Map, need Trust, scope string) (Map, *ap
 	}
 	if _, isBool := b["private"].(bool); b["private"] != nil && !isBool {
 		return nil, badSpaceArg("private must be true or false")
+	}
+	packages, isBool := b["packages"].(bool)
+	if b["packages"] != nil && !isBool {
+		return nil, badSpaceArg("packages must be true or false")
 	}
 	str := func(f string) string { v, _ := b[f].(string); return v }
 	rec := &spaceRec{ID: "sp_" + randHex(16), Owner: k.ID, Kind: str("kind"), Title: str("title"), State: "starting",
@@ -503,6 +508,13 @@ func (s *spaceStore) start(k *APIKey, b Map, need Trust, scope string) (Map, *ap
 	if v, set := b["private"].(bool); set {
 		cmd["private"] = v
 	}
+	if packages {
+		// SECURITY: a way out is asked for per workspace, never shared with a joined one (NIST AC-4, CWE-668).
+		if rec.Kind != "container" || str("join") != "" {
+			return nil, badSpaceArg("packages goes with a container space that joins no other")
+		}
+		cmd["packages"] = true
+	}
 	if j := str("join"); j != "" {
 		parent, e := s.find(k, j)
 		if e != nil {
@@ -563,7 +575,7 @@ func (s *spaceStore) start(k *APIKey, b Map, need Trust, scope string) (Map, *ap
 				return false
 			}
 		}
-		return listHasStr(c.Kinds, rec.Kind) && (iso == "" || listHasStr(c.Isolations, iso)) && want["memory_mb"] <= c.MemoryMB &&
+		return (!packages || c.Packages) && listHasStr(c.Kinds, rec.Kind) && (iso == "" || listHasStr(c.Isolations, iso)) && want["memory_mb"] <= c.MemoryMB &&
 			want["disk_mb"] <= c.DiskMB && want["ttl_s"] <= c.MaxTTLS && want["idle_s"] <= c.MaxIdleS && cpus <= c.CPUs+1e-9
 	}
 	a := s.g.attach
@@ -698,7 +710,7 @@ func (r *spaceRec) take(res Map) {
 			st[k] = clampNum(res[k], hi)
 		}
 	}
-	for k, allowed := range map[string][]string{"isolation": {"container", "gvisor", "vm"}, "network": {"none", "private"}} {
+	for k, allowed := range map[string][]string{"isolation": {"container", "gvisor", "vm"}, "network": {"none", "private", "packages"}} {
 		if v, _ := res[k].(string); listHasStr(allowed, v) {
 			st[k] = v
 		}
@@ -746,6 +758,7 @@ var spaceReasons = map[string]string{
 	"too_large": "the answer is larger than a preview carries (8 MiB)",
 	"preview":   "this provider offers no web preview",
 	"vm":        "this provider offers no virtual machines",
+	"packages":  "this provider offers no package installs",
 	"vm_param":  "a kernel parameter is not on the list of parameters a run may set (docs/features/peer-spaces.md)",
 	"isolation": "this provider does not have, or requires more than, the isolation you asked for",
 	"kind":      "this kind of space does not support that",

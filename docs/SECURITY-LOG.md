@@ -1,3 +1,16 @@
+## 2027-01-02 — An allow-listed way out for package installs (PSB-10)
+- **Type:** accepted risk (new way out, off by default)
+- **CVE / CWE / advisory:** none; CWE-441, CWE-918, CWE-668, CWE-770
+- **Severity:** not scored. No new dependency.
+- **Affected:** compose broker (`space_packages.go`, `space.go`), gateway `spaces.go`, website start form,
+  `compose.spaces-packages.yml`, `setup.sh`.
+- **What changed:** a provider may let workspaces fetch packages through the egress proxy.
+- **Why it is secure:** two switches (provider and owner); the workspace network stays internal; the proxy allows listed
+  hosts only, no private address; only a labelled container is connected; such a network cannot be joined (NIST SC-7, AC-4).
+- **Accepted risk:** downloads leave from the provider's address, and a tunnel to a listed registry can carry uploads.
+- **Verification:** `TestSpacePackages` on a real engine: listed mirror reached, unlisted host refused, no route past the
+  proxy, no way out without the switch.
+
 ## 2027-01-02 — Workspaces as tools for models (PSB-16)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-639, CWE-400, OWASP LLM01 and LLM06

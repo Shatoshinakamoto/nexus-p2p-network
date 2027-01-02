@@ -82,6 +82,8 @@ type SpaceConfig struct {
 	// RelayBinary is the program that is copied into spaces with a runtime of their own (space_names.go). Empty = the
 	// running broker's.
 	RelayBinary string
+	// Packages names the provider's package proxy container (space_packages.go). Empty = workspaces have no way out.
+	Packages string
 	// Data are read-only volumes the provider approved, by the name a request uses (offline advisory databases).
 	Data map[string]string
 }
@@ -122,6 +124,7 @@ type spaceMeta struct {
 	IdleS     int     `json:"idle_s"`
 	Net       string  `json:"net,omitempty"` // engine name of the network other spaces may join
 	Parent    string  `json:"parent,omitempty"`
+	Packages  bool    `json:"packages,omitempty"` // the package proxy is on its network
 }
 
 // Space is one open space.
@@ -156,6 +159,7 @@ type Spaces struct {
 	runtimes map[string]string // isolation -> runtime name
 	vmImage  *ImageInfo
 	relayImg string
+	pkgOK    bool            // the package proxy was found at the last look
 	hidden   map[string]bool // isolations whose runtime keeps written files where a saved copy does not see them
 	ready    bool
 	closed   bool
@@ -387,7 +391,7 @@ func (m *Spaces) removeObjects(ctx context.Context, id string) bool {
 	ok = err == nil && ok
 	for _, n := range nets {
 		if strings.HasPrefix(n.Name, spacePrefix) {
-			ok = m.R.Eng.RemoveNetwork(ctx, n.ID) == nil && ok
+			ok = m.removeNetwork(ctx, n.ID) == nil && ok
 		}
 	}
 	vols, err := m.R.Eng.ListVolumes(ctx, label)
@@ -449,7 +453,7 @@ func (m *Spaces) Info() map[string]any {
 	return map[string]any{"kinds": kinds, "isolations": isos, "max": m.Cfg.Max, "free": max(m.Cfg.Max-n, 0),
 		"memory_mb": (m.Cfg.Memory - mem) >> 20, "disk_mb": (m.Cfg.Disk - disk) >> 20, "cpus": m.Cfg.CPUs - cpus,
 		"max_ttl_s": int(m.Cfg.MaxTTL / time.Second), "max_idle_s": int(m.Cfg.MaxIdle / time.Second),
-		"snapshots": snapshots, "preview": m.relayImg != "", "data": data, "network": "none"}
+		"snapshots": snapshots, "preview": m.relayImg != "", "data": data, "network": "none", "packages": m.pkgOK}
 }
 
 // OpenRequest is a checked space_open command.
@@ -462,6 +466,7 @@ type OpenRequest struct {
 	Env                                                    []string
 	Data                                                   []string
 	Private                                                bool // make a private network that another space may join
+	Packages                                               bool // let it fetch packages through the provider's proxy
 }
 
 func badSpace(msg string) *Error { return &Error{Code: "invalid_argument", Message: msg} }
@@ -480,7 +485,7 @@ func wholeIn(body map[string]any, k string, def, lo, hi int64) (int64, *Error) {
 }
 
 var openFields = map[string]bool{"space_id": true, "kind": true, "image": true, "snapshot": true, "compose": true,
-	"main": true, "isolation": true, "name": true, "join": true, "private": true, "memory_mb": true, "disk_mb": true,
+	"main": true, "isolation": true, "name": true, "join": true, "private": true, "packages": true, "memory_mb": true, "disk_mb": true,
 	"cpus": true, "ttl_s": true, "idle_s": true, "env": true, "data": true, "origin": true}
 
 // ParseOpen checks the body of a space_open command against cfg.
@@ -540,6 +545,14 @@ func ParseOpen(body map[string]any, cfg SpaceConfig) (OpenRequest, *Error) {
 			return r, badSpace("join must name a space (sp_<32 hex>); a compose space cannot join another one")
 		}
 		r.Join = jm[1]
+	}
+	if v, set := body["packages"]; set && v != nil {
+		on, isBool := v.(bool)
+		// SECURITY: only for one container of its own: a joined network would share the way out (CWE-668).
+		if !isBool || on && (r.Kind != "container" || r.Join != "") {
+			return r, badSpace("packages must be true or false, and goes with a container space that joins no other")
+		}
+		r.Packages = on
 	}
 	var e *Error
 	var n int64
@@ -649,7 +662,10 @@ func (m *Spaces) plan(r *OpenRequest) (*Plan, *Error) {
 	default:
 		s.Ref = ImageRef{Registry: "local", Path: "image", Tag: "latest"} // replaced by an image ID before the start
 	}
-	if r.Private || r.Join != "" {
+	if r.Packages {
+		s.Env = append(append([]string{"HOME=" + spaceRoot}, packagesEnv()...), r.Env...)
+	}
+	if r.Private || r.Join != "" || r.Packages {
 		s.NetworkMode, s.Networks = "", []string{"private"}
 		p.Networks = []string{"private"}
 	}
@@ -703,7 +719,7 @@ func (m *Spaces) Open(ctx context.Context, r OpenRequest) (map[string]any, *Erro
 	sp := &Space{ID: r.ID, State: "starting", Services: map[string]string{}, LastUse: now, Expires: now.Add(r.TTL),
 		cancel: cancel, ops: make(chan struct{}, spaceOps), hc: map[string]*http.Client{},
 		Meta: spaceMeta{Kind: r.Kind, Isolation: r.Isolation, Main: r.Main, Image: r.Image, Memory: r.Memory, CPUs: r.CPUs,
-			Disk: r.Disk, Created: now.Unix(), Expires: now.Add(r.TTL).Unix(), IdleS: int(r.Idle / time.Second), Parent: r.Join}}
+			Disk: r.Disk, Packages: r.Packages, Created: now.Unix(), Expires: now.Add(r.TTL).Unix(), IdleS: int(r.Idle / time.Second), Parent: r.Join}}
 	// SECURITY: the place is taken under one lock with the check, so two requests cannot both get the last one
 	// (CWE-367).
 	m.mu.Lock()
@@ -718,7 +734,9 @@ func (m *Spaces) Open(ctx context.Context, r OpenRequest) (map[string]any, *Erro
 		e = badSpace("the space exists already")
 	case !haveIso:
 		e = &Error{Code: "unavailable", Message: "this provider does not have that isolation", Reason: "isolation"}
-	case r.Join != "" && (parent == nil || parent.Meta.Net == "" || parent.State == "starting"):
+	case r.Packages && m.Cfg.Packages == "":
+		e = &Error{Code: "unavailable", Message: "this provider offers no package installs", Reason: "packages"}
+	case r.Join != "" && (parent == nil || parent.Meta.Net == "" || parent.Meta.Packages || parent.State == "starting"):
 		e = &Error{Code: "not_found", Message: "the space to join is not open or has no private network"}
 	case n >= m.Cfg.Max || mem+r.Memory > m.Cfg.Memory || disk+r.Disk > m.Cfg.Disk || cpus+r.CPUs > m.Cfg.CPUs+1e-9:
 		e = &Error{Code: "resource_exhausted", Message: "this provider has no room for the space right now"}
@@ -790,6 +808,16 @@ func (m *Spaces) start(ctx context.Context, sp *Space, r *OpenRequest, plan *Pla
 			}
 		}
 	}
+	if r.Packages {
+		// SECURITY: makeNetworks has just checked that this network has no way out of its own (NIST SC-7).
+		proxy, ok := m.packagesProxy(ctx)
+		if !ok {
+			return &Error{Code: "unavailable", Message: "this provider's package proxy is not running", Reason: "packages"}
+		}
+		if err := m.R.Eng.ConnectNetwork(ctx, t.nets["private"], proxy, []string{packagesAlias}); err != nil {
+			return &Error{Code: "start_failed", Message: "the engine could not connect the package proxy", Reason: "network"}
+		}
+	}
 	if e := t.makeVolumes(ctx); e != nil {
 		return e
 	}
@@ -820,7 +848,9 @@ func (m *Spaces) start(ctx context.Context, sp *Space, r *OpenRequest, plan *Pla
 			host["ExtraHosts"] = known
 			return err
 		}
-		t.started = func(id string, nets []string) error { return m.introduce(ctx, sp, id, nets, runtime) }
+		if !r.Packages { // SECURITY: nothing is ever written into the proxy's container
+			t.started = func(id string, nets []string) error { return m.introduce(ctx, sp, id, nets, runtime) }
+		}
 	}
 	if runtime != "" {
 		t.created = func(s *ServicePlan, id string) {
@@ -936,6 +966,9 @@ func (m *Spaces) Status(sp *Space) map[string]any {
 	if sp.Meta.Net != "" || sp.Meta.Parent != "" {
 		out["network"] = "private"
 	}
+	if sp.Meta.Packages {
+		out["network"] = "packages"
+	}
 	return out
 }
 
@@ -1010,6 +1043,10 @@ func (m *Spaces) freezeAll() {
 // its budget plus what it writes between two rounds (CWE-400, a documented risk).
 func (m *Spaces) watch(ctx context.Context) {
 	now := m.Now()
+	_, pkg := m.packagesProxy(ctx)
+	m.mu.Lock()
+	m.pkgOK = pkg
+	m.mu.Unlock()
 	m.mu.Lock()
 	all := make([]*Space, 0, len(m.open))
 	for _, s := range m.open {
@@ -1163,7 +1200,7 @@ func (m *Spaces) RemoveAll(ctx context.Context) error {
 	}
 	for _, n := range nets {
 		if strings.HasPrefix(n.Name, spacePrefix) {
-			ok = m.R.Eng.RemoveNetwork(ctx, n.ID) == nil && ok
+			ok = m.removeNetwork(ctx, n.ID) == nil && ok
 		}
 	}
 	imgs, err := m.snapshots(ctx)

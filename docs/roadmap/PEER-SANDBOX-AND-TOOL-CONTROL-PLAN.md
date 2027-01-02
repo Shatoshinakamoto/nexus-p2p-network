@@ -40,7 +40,7 @@ comes later can use it too.
 | PSB-7 | Several workspaces of one person joined on a closed network | Done 2026-12-26 | same |
 | PSB-8 | Kind `vm`: run a command under a kernel of your own | Done 2026-12-26 | booted a built-in kernel, x86-64 |
 | PSB-9 | Website pages, `setup.sh --spaces`, `--spaces-vm`, `--serve-spaces`, desktop options list | Done 2026-12-26 | the whole stack from `setup.sh`, and the page in a real browser |
-| PSB-10 | Allow-listed way out for packages: through the egress proxy, per workspace, chosen by the owner and allowed by the provider | Open | needs the broker to join the proxy's network and the provider's own switch |
+| PSB-10 | Allow-listed way out for packages: through the egress proxy, per workspace, chosen by the owner and allowed by the provider | Built | `setup.sh --spaces-packages`, `"packages": true`; real-engine test `TestSpacePackages` (2027-01-02). The full setup and the website checkbox were not run against a live provider |
 | PSB-11 | WebSockets and streamed answers in previews (live reload, notebooks) | Open | the `http` operation carries one whole answer today |
 | PSB-12 | A terminal in the browser for a workspace | Open | after PSB-11; `exec` works today |
 | PSB-13 | KVM for the kind `vm`, as a separate switch of the provider | Open | `/dev/kvm` is a device of the host: needs its own threat model |

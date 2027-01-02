@@ -96,6 +96,27 @@ cd deploy/volunteer
 Settings: [configuration/volunteer-compose.md](../configuration/volunteer-compose.md) ("Workspaces overlay") and
 [configuration/gateway-compose.md](../configuration/gateway-compose.md) (`GATEWAY_SPACES*`).
 
+### Package installs (off by default)
+
+```bash
+cd deploy/volunteer
+./setup.sh --spaces 2 --spaces-packages
+```
+
+A workspace has no internet. With this switch, an owner who ticks "Let it install packages" (API: `"packages": true`) gets
+a workspace whose private network also holds one proxy. `pip`, `npm`, `go`, `cargo`, `apt` and `apk` find it through the
+usual `HTTP_PROXY` and `HTTPS_PROXY` variables. It reaches the registries on the list in
+[files/spaces-packages-allowlist.md](../files/spaces-packages-allowlist.md) and nothing else.
+
+- Only a single container of its own: not a virtual machine, not a Compose project, and not joined with another workspace.
+- The downloads leave from the provider's internet address. That is why the provider has its own switch.
+- A `https` connection is a tunnel: the proxy sees the registry's name, not what is sent. A stranger could upload to a
+  listed registry with a token of their own.
+- All workspaces of one provider share the proxy's limits (requests, megabytes per day, connections).
+- If the proxy's container is recreated, open workspaces lose it: close them and start again.
+- BusyBox `wget` cannot use a proxy for `https`; use the package tool or `curl`.
+- Agent runs cannot ask for it (`space_open` has no such argument).
+
 ### Workspaces for models in agent runs
 
 Set `GATEWAY_SPACES_AGENTS=true` (with `GATEWAY_SPACES` at `admin` or `all`). An agent run may then ask for the toolkit

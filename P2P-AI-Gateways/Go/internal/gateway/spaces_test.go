@@ -522,3 +522,28 @@ func TestSpacePreviewListenerTransport(t *testing.T) {
 		}
 	}
 }
+
+// PSB-10: packages are asked for per workspace, only of a provider that offers them, and never with a joined one.
+func TestSpacePackagesThroughGateway(t *testing.T) {
+	ae, n := spaceSetup(t, nil)
+	key := ae.userKey(0)
+	mustStatus(t, ae.call("POST", "/v1/spaces", key, Map{"image": "alpine", "packages": true}), 409, "no provider offers packages")
+	mustStatus(t, ae.call("POST", "/v1/spaces", key, Map{"image": "alpine", "packages": "yes"}), 400, "typed")
+	if len(n.sent("open")) != 0 {
+		t.Fatal("a refused request reached the provider")
+	}
+	ae.gw.attach.mu.Lock()
+	for _, p := range ae.gw.attach.spacePeers(ae.gw.Keys.TrustOf(ae.gw.Keys.Authenticate(key)), "public") {
+		p.compose.Spaces.Packages = true
+	}
+	ae.gw.attach.mu.Unlock()
+	offers := mustStatus(t, ae.call("GET", "/v1/spaces/offers", key, nil), 200, "offers").json["data"].([]any)
+	if offers[0].(Map)["packages"] != true {
+		t.Fatalf("offers: %v", offers)
+	}
+	id := openSpace(t, ae, key, Map{"image": "alpine", "packages": true})
+	if o := n.sent("open")[0]; o["packages"] != true {
+		t.Fatalf("space_open: %v", o)
+	}
+	mustStatus(t, ae.call("POST", "/v1/spaces", key, Map{"image": "alpine", "packages": true, "join": id}), 400, "packages and join")
+}

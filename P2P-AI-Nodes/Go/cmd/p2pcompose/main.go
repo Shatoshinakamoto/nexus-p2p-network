@@ -45,6 +45,7 @@
 //	P2P_COMPOSE_SPACES_ISOLATION     weakest isolation accepted: container (default) | gvisor | vm; the last two need
 //	                                 the runtime runsc or Kata Containers in the engine
 //	P2P_COMPOSE_SPACES_VM_IMAGE      local image for virtual machines (deploy/vm/Dockerfile); empty: not offered
+//	P2P_COMPOSE_SPACES_PACKAGES      container name of the package proxy workspaces may use (default: none, no way out)
 //	P2P_COMPOSE_SPACES_DATA          NAME=VOLUME pairs, comma-separated, at most 8: volumes a space may mount read-only
 //	P2P_COMPOSE_SPACES_RELAY_IMAGE   image that carries web previews (default: the image this broker runs from)
 //	P2P_COMPOSE_ALLOW_NETWORK        0 (default) | 1 -- 1 is INSECURE, DEV ONLY: start although the container has

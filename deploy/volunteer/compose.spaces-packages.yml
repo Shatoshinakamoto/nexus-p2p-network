@@ -1,0 +1,53 @@
+# deploy/volunteer/compose.spaces-packages.yml -- overlay: workspaces on this machine may install packages.
+#
+# Purpose: a workspace has no internet. This adds one egress proxy (docs/features/egress-proxy.md) that the compose
+# broker joins to a workspace's private network when its owner asks for packages (docs/features/peer-spaces.md).
+# Opt-in: setup.sh lists this file in COMPOSE_FILE with --spaces N --spaces-packages.
+#
+# Security:
+#   - Off without this file (NIST CM-7). Only the registries below are reached: fixed list, port 443 tunnels and
+#     plain GET/HEAD, never a private or metadata address (internal/egress; CWE-918, NIST SC-7).
+#   - Downloads leave from this machine's address. A tunnel is encrypted, so the proxy cannot see what is sent to a
+#     listed registry, uploads with a stranger's own token included (docs: "Limits").
+#   - No published port. Requests, bytes per day and connections are limited for all workspaces together (CWE-770).
+services:
+  spaces-egress:
+    image: ${P2P_EGRESS_IMAGE:-p2p-ai/egress:dev}
+    build:
+      context: ../..
+      dockerfile: deploy/Dockerfile.egress
+    # The broker finds the proxy by this name and this label, and connects nothing else.
+    container_name: ${P2P_SPACES_EGRESS_NAME:-p2p-ai-spaces-egress}
+    labels:
+      io.p2p-ai.spaces-egress: "1"
+    networks: [spaces_out]
+    environment:
+      P2P_EGRESS_MODE: docs
+      P2P_EGRESS_ALLOW_DEFAULTS: "0"
+      P2P_EGRESS_ALLOW_HOSTS: ${P2P_SPACES_EGRESS_HOSTS:-pypi.org files.pythonhosted.org registry.npmjs.org proxy.golang.org sum.golang.org index.crates.io static.crates.io crates.io deb.debian.org security.debian.org archive.ubuntu.com security.ubuntu.com dl-cdn.alpinelinux.org}
+      P2P_EGRESS_RATE_PER_MIN: ${P2P_SPACES_EGRESS_RATE_PER_MIN:-600}
+      P2P_EGRESS_MAX_MB_PER_DAY: ${P2P_SPACES_EGRESS_MAX_MB_PER_DAY:-2048}
+      P2P_EGRESS_MAX_CONNS: ${P2P_SPACES_EGRESS_MAX_CONNS:-32}
+      P2P_EGRESS_MAX_CONN_S: "600"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    user: "10003:10003"
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 1
+    pids_limit: 64
+    ulimits: { core: 0 }
+    healthcheck:
+      test: ["CMD", "/p2pegress", "--healthcheck"]
+      interval: 3s
+      timeout: 4s
+      retries: 10
+    restart: unless-stopped
+
+  compose-broker:
+    environment:
+      P2P_COMPOSE_SPACES_PACKAGES: ${P2P_SPACES_EGRESS_NAME:-p2p-ai-spaces-egress}
+
+networks:
+  spaces_out: {}
