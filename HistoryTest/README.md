@@ -153,6 +153,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2027-01-02 12:54:39 | release | `c48336a` | pass | [Pre-release test build at 3c489751c](runs/2027-01-02_125439Z_release_c48336a/RUN.md) |
+| 2027-01-02 12:21:17 | site | `d47589b` | pass | [Whole P2P site, built at publish time, on main of 2027-01-02](runs/2027-01-02_122117Z_site_d47589b/RUN.md) |
 | 2027-01-02 12:08:10 | gateway | `eb61a87` | pass | [Pull request 842 on today's main: shared cases and the two node packages](runs/2027-01-02_120810Z_gateway_eb61a87/RUN.md) |
 | 2026-12-27 01:34:53 | release | `ac22e79` | pass | [Test build for pre-release v0.1.0-alpha.6 from main ac22e790a (nothing published)](runs/2026-12-27_013453Z_release_ac22e79/RUN.md) |
 | 2026-12-27 01:27:54 | node-go | `3b0972b` | pass | [CI job store and browser fetch after the Windows test fixes](runs/2026-12-27_012754Z_node-go_3b0972b/RUN.md) |
@@ -167,6 +168,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 23:35:56 | release | `940910b` | invalid | [INVALID (The script built inside the checkout that the recorder was writing its own run folder into, so the build record said the source was changed. Not a fault of the commit; run again from a clean](runs/2026-12-26_233556Z_release_940910b/RUN.md) |
 | 2026-12-26 23:11:53 | ci | `c169228` | fail | [Workflow replay: teleport and byte-order mark repairs](runs/2026-12-26_231153Z_ci_c169228/RUN.md) |
 | 2026-12-26 23:05:39 | ci-replay | `d5436a7` | pass | [The workflow on the merged tree before the merge of pull request 819](runs/2026-12-26_230539Z_ci-replay_d5436a7/RUN.md) |
+| 2026-12-26 22:33:25 | site | `383ffc3` | pass | [Whole P2P site after the full rebuild of 26 December, 22:40 UTC](runs/2026-12-26_223325Z_site_383ffc3/RUN.md) |
 | 2026-12-26 22:30:22 | site | `243805f` | pass | [Page checks after the media jobs correction, main merged](runs/2026-12-26_223022Z_site_243805f/RUN.md) |
 | 2026-12-26 22:24:08 | ci | `9003c61` | pass | [Workflow replay: node folder repair merged with main](runs/2026-12-26_222408Z_ci_9003c61/RUN.md) |
 | 2026-12-26 22:19:23 | train-board | `593fe71` | pass | [Training board up to the training, after merging main 9eac6e7c](runs/2026-12-26_221923Z_train-board_593fe71/RUN.md) |
