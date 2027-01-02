@@ -2449,3 +2449,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
 2027-01-02_122731Z_ci-checks_d807108,2027-01-02T12:27:31Z,ci-checks,d807108,,cloud container,fail,32,1,0,"Script checks, API docs, licence mirrors and secret scan with p2pwitness on new main"
+2027-01-02_122913Z_ci-checks_b75693d,2027-01-02T12:29:13Z,ci-checks,b75693d,,cloud container,fail,33,0,0,"Script checks, API docs, licence mirrors and secret scan with p2pwitness on new main"
+2027-01-02_122915Z_go_b75693d,2027-01-02T12:29:15Z,go,b75693d,,cloud container,pass,172,0,14,Go modules with p2pwitness on new main
+2027-01-02_125748Z_ci-checks_b75693d,2027-01-02T12:57:48Z,ci-checks,b75693d,,cloud container,pass,69,0,1,"Light CI checks beside engine main, with p2pwitness"
+2027-01-02_125754Z_sast_b75693d,2027-01-02T12:57:54Z,sast,b75693d,,cloud container,fail,,,,Static security scans with p2pwitness on new main
+2027-01-02_130617Z_sast_b75693d,2027-01-02T13:06:17Z,sast,b75693d,,cloud container,pass,,,,SAST gate after the review of five findings in p2pwitness

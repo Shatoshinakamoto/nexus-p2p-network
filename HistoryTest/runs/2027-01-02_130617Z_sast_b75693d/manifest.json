@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5ff161347019a52322c7801503fce03d1b4a3132db61ce1b662f934b7bd4dc0c",
+   "size": 1600
+  },
+  "command.txt": {
+   "sha256": "0773e09bd944094028698ba2e4c9e9296bda277f2e030be6f8213049a9af34e6",
+   "size": 665
+  },
+  "environment.md": {
+   "sha256": "2f8e67de8bdb1ffb2ba22c0fe75bff67aa579cc670a1eb3924e0d03fddf3373f",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "01b8a65a5b07b3c2e1f11f74dc0020137fd553536624ccbdd5812713f97d5354",
+   "size": 534
+  },
+  "results/summary.txt": {
+   "sha256": "973054a2adfe920efca3d35af426bd394731bd7e28c65f0b7eeb05e9c7449307",
+   "size": 284
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4e1103c58382d0a81efa58c4237964fb38d20c6f23f1de3f334904e3952c9313",
+  "run_id": "2027-01-02_125754Z_sast_b75693d"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b75693d24b8fa0d01a90ef00b2e7b2e76c111269",
+  "count_unit": "",
+  "date_utc": "2027-01-02T13:06:17Z",
+  "dirty": true,
+  "duration_s": 0.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_130617Z_sast_b75693d",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate after the review of five findings in p2pwitness",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

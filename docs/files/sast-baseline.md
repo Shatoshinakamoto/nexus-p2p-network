@@ -62,6 +62,7 @@ Later additions are listed by date (the file itself has every entry with its rea
 | 2026-12-22 | same | Semgrep missing-unlock-before-return x1, `pay_settle.go` (`payLedger.begin`) | `begin` takes the ledger's lock for its caller, and all four callers give it back with `defer end()` on the next line. |
 | 2026-12-26 | Brainstorm Sheprd ideas thread (approved by the project owner) | Semgrep dangerous-exec-cmd x1, `P2P-AI-Nodes/Go/internal/fleetci/exec.go` (`start` of the supervisor) | The CI runner starts its own program again: path from `os.Executable`, one fixed word, no shell and no PATH search. |
 | 2026-12-26 | same (approved by the project owner) | gosec G702 x1 and Semgrep dangerous-exec-command x1, both for one line of `P2P-AI-Nodes/Go/internal/hostapi/pty_linux.go` | The terminal of host access starts the shell that the machine's owner wrote in their own access file, never text from the other machine; the terminal is off by default. |
+| 2027-01-02 | Plan autonomous decentralized distillation training | gosec G704 x2 and G703 x3, `P2P-AI-Nodes/Go/cmd/p2pwitness/main.go` | The address and the folder are the operator's own `--log` and `--witness` flags on the operator's host, not network input. Only https without redirects; proof files are named by verified hex and a number. Entered by the author of the program: a second reader should look at them in the pull request |
 
 ## Changing it
 * **Add** an entry only after reading the code: run `scripts/sast_gate.py baseline ... --reason ... --by ... --date ...`
