@@ -108,13 +108,13 @@ name. An unknown variable fails the case (it never becomes an empty string).
 
 1. Find the rule in `P2P-AI-Gateways/SPEC.md` (or add it there first: the suite tests the written contract).
 2. Add the case to the right profile with a `spec` reference. Prefer checking codes and types over message text.
-3. Run `python3 P2P-AI-Gateways/conformance/run.py` against all four gateways and `python3 -m unittest
+3. Run `python3 P2P-AI-Gateways/conformance/run.py --gateway go,dts` (both gateways) and `python3 -m unittest
    P2P-AI-Gateways/conformance/test_run.py`.
 4. If a gateway fails, fix that gateway in the same pull request. Only when the fix is too large, limit the case with
    `gateways` and `skip_reason`, and record the gap in `P2P-AI-Gateways/README.md`'s parity table.
 5. Note the change in `docs/CHANGELOG.md`.
 
-Removing or weakening a case removes a check on all four gateways. A change that does that (for example deleting a
+Removing or weakening a case removes a check on both gateways. A change that does that (for example deleting a
 `trust.*`, `auth.*` or `lockout.*` case, or turning an exact `json` check into `present`) needs a reviewer who owns
 the gateways' security, and the reason in the pull request.
 

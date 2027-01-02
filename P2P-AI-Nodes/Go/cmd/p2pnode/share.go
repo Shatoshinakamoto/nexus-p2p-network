@@ -189,9 +189,16 @@ func (c *shareCall) emit(v map[string]any) {
 	fmt.Fprintln(c.out, string(b))
 }
 
+// line reads one line of standard input. Windows PowerShell puts a byte-order mark before text that it pipes, under
+// some code pages: it is not part of what the person typed or pasted.
+func (c *shareCall) line() string {
+	line, _ := c.in.ReadString('\n')
+	return strings.TrimPrefix(line, "\ufeff")
+}
+
 // answer reads one line from the person.
 func (c *shareCall) answer() string {
-	line, _ := c.in.ReadString('\n')
+	line := c.line()
 	return strings.ToLower(strings.TrimSpace(line))
 }
 
@@ -462,14 +469,14 @@ func (c *shareCall) view(ctx context.Context) error {
 		private = string(b)
 	}
 	fmt.Fprint(c.err, "Paste the link and press Enter: ")
-	text, _ := c.in.ReadString('\n')
+	text := c.line()
 	l, needKey, err := convshare.ParseLink(text, "")
 	if err != nil {
 		return err
 	}
 	if needKey {
 		fmt.Fprint(c.err, "This link has no key in it. Paste the key (nxc1...) and press Enter: ")
-		key, _ := c.in.ReadString('\n')
+		key := c.line()
 		if l, needKey, err = convshare.ParseLink(text, key); err != nil || needKey {
 			return errors.New("that is not the key of the link")
 		}

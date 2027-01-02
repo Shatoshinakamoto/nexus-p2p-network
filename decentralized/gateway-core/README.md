@@ -5,7 +5,7 @@
 
 This was the standalone TypeScript gateway (`P2P-AI-Gateways/TypeScript`). Since ADR-031 (2026-11-17) the Go gateway is
 the only standalone gateway, and this code is kept only as the base library the decentralized gateway imports
-(package name `p2p-gateway`, exports `.`, `./core`, `./options`, `./config`). Change it only for the decentralized
+(package name `p2p-gateway`, exports `.`, `./core`, `./node_counts`, `./options`, `./config`). Change it only for the decentralized
 gateway; do not ship it on its own. It follows the gateway contract [`P2P-AI-Gateways/SPEC.md`](../../P2P-AI-Gateways/SPEC.md).
 Zero runtime dependencies: `node:http(s)`, `fetch`, `node:crypto`, `node:zlib`.
 
@@ -51,7 +51,9 @@ curl -s localhost:8080/api/show -H "Authorization: Bearer $KEY" -d '{"model":"gr
 # admin: pull into the gateway's own Ollama (GATEWAY_OLLAMA_URL), digest checked
 curl -s -X POST localhost:8080/api/pull -H "Authorization: Bearer $ADMIN" -d '{"model":"nomic-embed-text","digest":"sha256:<64 hex>","local":true}'
 ```
-Generation options are range-checked and the output is capped by `GATEWAY_MAX_OUTPUT_TOKENS` (default 4096).
+Generation options are range-checked and the output is capped by `GATEWAY_MAX_OUTPUT_TOKENS` (default 4096). A chat that cannot fit into its
+key's monthly cap is refused before a node works on it, and a node's token counts are limited before the key is charged
+([docs/features/request-and-project-caps.md](../../docs/features/request-and-project-caps.md)).
 
 ## Security notes
 CWE-306/307/770/918/208/639/494; per-key model allow-lists (one check, refused = 404); output length capped; keys hashed (SHA-256); HMAC-signed node requests over the uncompressed body; streaming body cap;

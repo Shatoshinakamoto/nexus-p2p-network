@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# The Go job of .github/workflows/ci-cd.yml for the two changed modules, plus fuzz and status report tests.
+set -uo pipefail
+export GOTOOLCHAIN=go1.27.5
+cd /home/user/nexus-p2p-network
+fmt="$(go env GOROOT)/bin/gofmt"; rc=0
+test -x "$fmt" || { echo "no gofmt"; exit 1; }
+for m in P2P-AI-Gateways/Go P2P-AI-Nodes/Go; do
+  out="$("$fmt" -l "$m")" || rc=1
+  if [ -z "$out" ]; then echo "gofmt $m ok"; else echo "gofmt $m: $out"; rc=1; fi
+  (cd "$m" && go vet ./... && GOOS=windows go vet ./... && go build ./...) && echo "vet and build $m ok" || rc=1
+done
+(cd P2P-AI-Gateways/Go && go test -race -v ./...) >/tmp/net-gw.log 2>&1 || rc=1
+(cd P2P-AI-Nodes/Go && go test -race -v ./...) >/tmp/net-node.log 2>&1 || rc=1
+for f in /tmp/net-gw.log /tmp/net-node.log; do
+  grep -E '^(FAIL|panic|--- FAIL)' "$f"
+  echo "$f: $(grep -c '^--- PASS' "$f") passed, $(grep -c '^--- FAIL' "$f") failed, $(grep -c '^--- SKIP' "$f") skipped"
+done
+(cd P2P-AI-Nodes/Go && go test -run '^$' -fuzz FuzzParse -fuzztime 10s ./quantity) | tail -2 || rc=1
+python3 -I scripts/test_network_status.py || rc=1
+exit $rc

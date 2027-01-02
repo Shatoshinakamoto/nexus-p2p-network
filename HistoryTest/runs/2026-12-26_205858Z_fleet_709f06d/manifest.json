@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "67377f3563358d0840c7b92b235744afc1131f98f9da219aac35d78655f388b5",
+   "size": 1776
+  },
+  "artifacts/quick.sh": {
+   "sha256": "2a578c29c68ced18581ba952e58159875930ec4bf628f1184f00b61d990199ff",
+   "size": 2048
+  },
+  "command.txt": {
+   "sha256": "d845f87bfa60e8b427ac8b0aa81c5877ede9c13f10623cbe462dd824aebb7b88",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "c31066ddd95bbb44aec725cf60eedb8daf637ea031e53df00a24295b3c32541c",
+   "size": 431
+  },
+  "logs/output.log": {
+   "sha256": "8fe8156db1f3c4cde8e4449f8bd8eaf773a4a90949853fcc7b3282cc7e8259dd",
+   "size": 872
+  },
+  "results/summary.txt": {
+   "sha256": "61fdfdc5749a397ac4ffede1099bd06c5260dee3f9eb4340577464bfa08794d0",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5ac8a48cc1acb3099752366fefcff0c4aec40ddb7208e099369958f889e0ff23",
+  "run_id": "2026-12-26_203015Z_sast_8388b18"
+ },
+ "run": {
+  "area": "fleet",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "709f06d9f191d65a6944484a8a4b141932972564",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T20:58:58Z",
+  "dirty": false,
+  "duration_s": 763.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_205858Z_fleet_709f06d",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 3,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Sheprd concepts thread (cloud)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Shared folders keep away from what the machine runs: changed packages, three systems, bundle, DCO, secrets, SAST gate",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
