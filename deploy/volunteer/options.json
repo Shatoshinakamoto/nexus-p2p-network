@@ -1696,6 +1696,32 @@
       ]
     },
     {
+      "id": "spaces-packages",
+      "flag": "--spaces-packages",
+      "type": "bool",
+      "group": "environments",
+      "default": false,
+      "label": "Let lent workspaces install packages",
+      "hint": "A workspace whose owner asks for it may install packages (PyPI, npm, Go, crates.io, Debian, Ubuntu, Alpine) through a proxy with a fixed list of hosts.",
+      "roles": [
+        "both",
+        "node"
+      ],
+      "experimental": true,
+      "opens": "Programs of other people in your workspaces can reach the listed package registries, and downloads leave from this computer's address.",
+      "profiles": [],
+      "overlays": [
+        "compose.spaces-packages.yml"
+      ],
+      "needs": [],
+      "requires": [
+        {
+          "option": "spaces",
+          "not": 0
+        }
+      ]
+    },
+    {
       "id": "serve-spaces",
       "flag": "--serve-spaces",
       "type": "bool",
