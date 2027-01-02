@@ -2649,3 +2649,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_141549Z_ci_0fc6459,2027-01-02T14:15:49Z,ci,0fc6459,841,CI runner,fail,129,1,,Windows test-all on PR 841: one priority test failed
 2027-01-02_142915Z_go_5a3fcd7,2027-01-02T14:29:15Z,go,5a3fcd7,821,cloud container,pass,206,0,,"PR 821 after merging main with PR 884: gateway vet and tests, desktop app tests and type check"
 2027-01-02_164741Z_ci_fc786c0,2027-01-02T16:47:41Z,ci,fc786c0,PR 891,cloud container,pass,22,0,0,Joint merge: scripts/test-all on Linux
+2027-01-02_175932Z_node-go_5a5d31b,2027-01-02T17:59:32Z,node-go,5a5d31b,,cloud container,pass,1,0,0,Node package tests with the event-counting A1 stream test

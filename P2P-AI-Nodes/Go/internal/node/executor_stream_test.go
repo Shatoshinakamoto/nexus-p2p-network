@@ -27,6 +27,9 @@ type recorder struct {
 	mu     sync.Mutex
 	events []map[string]any
 	busy   atomic.Int32
+	// hold, when set, keeps the first token event "in flight" until it is closed (or 30 s, so a fault cannot hang).
+	hold <-chan struct{}
+	held bool
 }
 
 func (r *recorder) emit(_ string, ev map[string]any) {
@@ -35,6 +38,14 @@ func (r *recorder) emit(_ string, ev map[string]any) {
 	}
 	if ev["type"] == "token" {
 		time.Sleep(r.rtt)
+		if r.hold != nil && !r.held { // held is safe: overlapping calls already fail the test above
+			r.held = true
+			select {
+			case <-r.hold:
+			case <-time.After(30 * time.Second):
+				r.t.Error("the backend stream did not end while the first token event was in flight")
+			}
+		}
 	}
 	r.mu.Lock()
 	r.events = append(r.events, ev)
@@ -95,26 +106,40 @@ func checkComplete(t *testing.T, evs []map[string]any) (text string, tokenEvents
 	return sb.String(), tokenEvents
 }
 
-// TestStreamRateNotCappedByRoundTrip is the A1 measurement: 200 tokens at 5 ms each (200 tok/s) with a 100 ms
-// round trip per event. Before A1 a job could send at most 8 tokens per round trip (80 tok/s here, about 2.5 s);
-// with one batching sender per job the job finishes in about the decode time plus one round trip (about 1.1 s).
+// TestStreamRateNotCappedByRoundTrip is the A1 guard. Before A1 a job could send at most 8 tokens per round trip;
+// with one batching sender per job, whatever arrives while an event is in flight goes out together in the next one.
+// It counts events instead of timing them, so it does not depend on the machine's speed: the first token event is
+// kept in flight until the backend has written all 200 tokens. Capped at 8 tokens per round trip, the job would need
+// at least 25 events; batching needs a handful.
 func TestStreamRateNotCappedByRoundTrip(t *testing.T) {
-	if testing.Short() {
-		t.Skip("timing test")
+	const words = 200
+	m := NewMockOllama(map[string]string{"m:1": "sha256:" + strings.Repeat("a", 64)})
+	t.Cleanup(m.Close)
+	m.ChunkDelay = time.Millisecond // any delay selects the mock's chunk-by-chunk stream
+	release := make(chan struct{})
+	m.StreamDone = func() {
+		// The pause lets the node read what is still in the loopback buffer; it is not a speed limit.
+		time.AfterFunc(500*time.Millisecond, func() { close(release) })
 	}
-	const words, chunk, rtt = 200, 5 * time.Millisecond, 100 * time.Millisecond
-	rec, took := streamJob(t, words, chunk, rtt)
+	o, err := NewOllamaWithPolicy(m.URL, TLSConfig{}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := Defaults()
+	cfg.MaxOutputTokens = words + 16
+	rec := &recorder{t: t, hold: release}
+	e := NewExecutor(cfg, o, rec.emit, MainUpstream)
+	if c := e.Admit("j"); c != "" {
+		t.Fatalf("admit: %s", c)
+	}
+	e.Run("j", "m:1", map[string]any{"prompt": strings.TrimSpace(strings.Repeat("w ", words))})
 	text, n := checkComplete(t, rec.snapshot())
 	if !strings.HasPrefix(text, "echo:w ") || strings.Count(text, " ") != words {
 		t.Fatalf("streamed text has %d tokens: %.40q", strings.Count(text, " "), text)
 	}
-	decode := time.Duration(words) * chunk
-	capped := time.Duration(words/8) * rtt // the old 8-tokens-per-round-trip ceiling
-	t.Logf("A1: %d tokens, decode %v, old ceiling %v, took %v, %d token events (%.1f tokens/event), %.0f tok/s",
-		words, decode, capped, took.Round(time.Millisecond), n, float64(words)/float64(n), float64(words)/took.Seconds())
-	// Generous bound for slow CI machines: well under the old ceiling, which needs 2.5 s.
-	if took > decode+capped/2 {
-		t.Fatalf("job took %v; the stream is still capped by the round trip (old ceiling %v)", took, capped)
+	t.Logf("A1: %d tokens in %d token events", words, n)
+	if n > words/8/2 {
+		t.Fatalf("%d token events for %d tokens; the stream is still capped by the round trip", n, words)
 	}
 }
 

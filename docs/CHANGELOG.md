@@ -1,3 +1,10 @@
+## 2027-01-02 - Steadier check that streaming is not capped by the round trip
+
+### Fixed
+- `TestStreamRateNotCappedByRoundTrip` failed now and then on Windows runners because it compared a wall time with a
+  fixed limit. It now keeps the first token event in flight until the backend has written everything and counts the
+  token events. A cap of 8 tokens per event still makes it fail. Test code only; the node is unchanged.
+
 ## 2026-12-26 - Receipt lookup, checked commands and loop limits for the desktop core (`P2P-NEXT-*`)
 
 Work of 2026-12-23 that had stayed on one computer, merged with what `main` had gained since.
