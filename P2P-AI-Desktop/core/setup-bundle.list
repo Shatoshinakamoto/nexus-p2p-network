@@ -329,6 +329,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/audit_attestation_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/audit_playbooks.go
 644 P2P-AI-Gateways/Go/internal/gateway/audit_playbooks_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/audits.go
+644 P2P-AI-Gateways/Go/internal/gateway/audits_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/autocluster.go
 644 P2P-AI-Gateways/Go/internal/gateway/autocluster_sim_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/b_faults_test.go
@@ -1375,6 +1377,10 @@
 644 P2P-AI-Gateways/Go/internal/webread/webread_test.go
 644 P2P-AI-Nodes/Go/.gitignore
 644 P2P-AI-Nodes/Go/README.md
+644 P2P-AI-Nodes/Go/auditplan/catalog.go
+644 P2P-AI-Nodes/Go/auditplan/catalog/audit-playbooks-v1.json
+644 P2P-AI-Nodes/Go/auditplan/plan.go
+644 P2P-AI-Nodes/Go/auditplan/plan_test.go
 644 P2P-AI-Nodes/Go/bucketstore/bucketstore.go
 644 P2P-AI-Nodes/Go/builtin/builtin.go
 644 P2P-AI-Nodes/Go/builtin/builtin_test.go
@@ -1620,6 +1626,7 @@
 644 P2P-AI-Nodes/Go/internal/hostapi/sessions.go
 644 P2P-AI-Nodes/Go/internal/hostapi/terminal_test.go
 644 P2P-AI-Nodes/Go/internal/hostapi/wire.go
+644 P2P-AI-Nodes/Go/internal/lab/anyproject_test.go
 644 P2P-AI-Nodes/Go/internal/lab/b5_test.go
 644 P2P-AI-Nodes/Go/internal/lab/catalog.go
 644 P2P-AI-Nodes/Go/internal/lab/catalog/pentest-tools.catalog.json

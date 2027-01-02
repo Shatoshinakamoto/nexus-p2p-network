@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6a20bed42b412d8731a342332d5f28448245c63361b94c16ec82948d49522ce4",
+   "size": 1637
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "4b3e177497534d0c3726ba20118f768e8bde6c97bf0f930af46778c04642f31b",
+   "size": 121
+  },
+  "logs/net.out": {
+   "sha256": "d593ee668903a662782199c59aa4a4898a54030d17a2cad475eb280bcf491f4f",
+   "size": 12424
+  },
+  "results/summary.txt": {
+   "sha256": "6a9176f649a3498a3d3e611309e2aa4e5c2cc84ba6f13d84e9ccd6d5548e09de",
+   "size": 312
+  }
+ },
+ "previous": {
+  "manifest_sha256": "23872d51255be9cf04674a11edae30724921327800a48770377cd8d6c8832a2f",
+  "run_id": "2026-12-27_004817Z_ci_9bcafbd"
+ },
+ "run": {
+  "area": "go",
+  "branch_or_pr": "821",
+  "collected_utc": "2027-01-02T12:18:21Z",
+  "commit": "d701c299709d057856c26a0b160f211e237e5b12",
+  "count_unit": "",
+  "date_utc": "2027-01-02T12:18:21Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_121821Z_go_d701c29",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 171,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PR 821 after a merge of main on 2027-01-02: Go vet and tests of nodes, gateway, clients; desktop format",
+  "verdict": "pass",
+  "verdict_reason": "All packages listed ok, every module exit 0, format check exit 0."
+ },
+ "schema": 1
+}
