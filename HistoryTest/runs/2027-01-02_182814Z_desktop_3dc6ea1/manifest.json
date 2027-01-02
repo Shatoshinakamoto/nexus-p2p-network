@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ac2d3e864a122f41dbe5960b7016cf8a67faa963c399bb5a8327590af4e39731",
+   "size": 1488
+  },
+  "command.txt": {
+   "sha256": "40ff83561e39f6b583a84c85b5884fd1f523a1f21c8cc2c009b253e7640935a8",
+   "size": 86
+  },
+  "environment.md": {
+   "sha256": "f8cd93ab890e75d8e4446565f619eaa14c85487f4110a4e8009adae0070616e5",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "f148076f25e42300c42d003a900e081c4128c47edb3ed64382a0c3ff12bd6677",
+   "size": 63587
+  },
+  "results/summary.txt": {
+   "sha256": "02814b0ffe005196d193dca84099e117b4ceb89d6bb7aff087d4dad987c49c6b",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a6b8780ba915a01487757b58900aacfdfcba4ff4b21be7cfc21b36b8c77a6c92",
+  "run_id": "2027-01-02_175135Z_ci_fa43eb1"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "818",
+  "collected_utc": "",
+  "commit": "3dc6ea1ead79e9983ec4f32444a563ca618c7ebf",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T18:28:14Z",
+  "dirty": false,
+  "duration_s": 584.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_182814Z_desktop_3dc6ea1",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 248,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Easy-use interfaces thread",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PR 818 after the label fix: desktop checks, browser smoke light and dark, keyboard walk, gateway race tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -2661,3 +2661,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_154123Z_test-all_62db12d,2027-01-02T15:41:23Z,test-all,62db12d,,cloud container,pass,22,0,0,P2P component suite on merged main
 2027-01-02_164741Z_ci_fc786c0,2027-01-02T16:47:41Z,ci,fc786c0,PR 891,cloud container,pass,22,0,0,Joint merge: scripts/test-all on Linux
 2027-01-02_175135Z_ci_fa43eb1,2027-01-02T17:51:35Z,ci,fa43eb1,818,cloud container,fail,23,0,0,"PR 818 after merging main (PR 891): test-all, desktop job, browser checks, gateway race tests"
+2027-01-02_182814Z_desktop_3dc6ea1,2027-01-02T18:28:14Z,desktop,3dc6ea1,818,cloud container,pass,248,0,5,"PR 818 after the label fix: desktop checks, browser smoke light and dark, keyboard walk, gateway race tests"
