@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "cb305ce0a7f3f5d546bcb87eaeb83c1ca9e15216af99b8c6c040899316524d07",
+   "size": 1554
+  },
+  "command.txt": {
+   "sha256": "ef5f62c97247acfc750710f97f5153c8ff4d4796cb46ae25a4dac800e3977165",
+   "size": 549
+  },
+  "environment.md": {
+   "sha256": "ced4283773c8eb0f70556e1dbce668a57aaf0277ce125910197a68d4a9e9ad39",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "b81e391575cffd03b4a17de7791cf8042f271674b605e8498e18519a5bf7db88",
+   "size": 19652
+  },
+  "results/summary.txt": {
+   "sha256": "4c0b93da908be11f3cc89d491a61caa20f65bf39812508c104357c7b3325db4f",
+   "size": 247
+  }
+ },
+ "previous": {
+  "manifest_sha256": "83b9decb30a903076334b11c3b7c4107009acaa5795401797592eebc5a8962e6",
+  "run_id": "2026-12-26_223022Z_site_243805f"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "383ffc35b614b4c1f3cbb89ef6eeb731befd770f",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T22:33:25Z",
+  "dirty": false,
+  "duration_s": 214.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_223325Z_site_383ffc3",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 40,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Whole P2P site after the full rebuild of 26 December, 22:40 UTC",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
