@@ -28,6 +28,8 @@ func TestClassifyModelLicenseLayers_AllKnownIDs(t *testing.T) {
 		LicenceDeepSeek:            "DEEPSEEK LICENSE AGREEMENT\nVersion 1.0",
 		LicenceMistralResearch:     "MISTRAL AI RESEARCH LICENSE\nPersonal, scientific or academic research only",
 		LicenceMNPL:                "MISTRAL AI NON-PRODUCTION LICENSE (MNPL-0.1)\nSection 3.2 No hosted service",
+		LicenceLTX2:                "LTX-2 Community License Agreement\nLightricks Ltd.",
+		LicenceLTX2x:               "LTX-2.x Community License Agreement\nThe code is under the Apache License Version 2.0",
 		LicenceGemma:               "Gemma Terms of Use\nLast Modified: February 21, 2024",
 		LicenceFLUXDevNC:           "FLUX.1 [dev] Non-Commercial License\nBlack Forest Labs",
 		LicenceAGPL3:               "GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3, 19 November 2007\nGNU General Public License",
@@ -36,8 +38,8 @@ func TestClassifyModelLicenseLayers_AllKnownIDs(t *testing.T) {
 	}
 
 	known := KnownClassifiedIDs()
-	if len(known) != 25 {
-		t.Fatalf("expected 25 non-sentinel registry ids classified, got %d (%v)", len(known), known)
+	if len(known) != 27 {
+		t.Fatalf("expected 27 non-sentinel registry ids classified, got %d (%v)", len(known), known)
 	}
 	for _, id := range LicenceIds() {
 		if id == LicenceUnknown {

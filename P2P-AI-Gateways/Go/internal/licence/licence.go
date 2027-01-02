@@ -31,7 +31,7 @@ import (
 	"strings"
 )
 
-// Licence IDs: the 25 ids of the registry (17 + 8 added by LIC-11). A request or a descriptor must name one of these,
+// Licence IDs: the 28 ids of the registry (17, 8 added by LIC-11, mnpl-0.1, and the two LTX licences). A request or a descriptor must name one of these,
 // or `unknown`.
 const (
 	LicenceApache2             = "apache-2.0"
@@ -59,6 +59,8 @@ const (
 	LicenceDeepSeek            = "deepseek"                 // LIC-11 (2026-12-05)
 	LicenceMistralResearch     = "mrl"                      // LIC-11 (2026-12-05)
 	LicenceMNPL                = "mnpl-0.1"                 // ADR-056 (2026-12-08): Mistral Non-Production License
+	LicenceLTX2                = "ltx-2-community"          // LTX-E26: Lightricks LTX-2 weights
+	LicenceLTX2x               = "ltx-2x-community"         // LTX-E26: Lightricks LTX-2.x weights
 	LicenceUnknown             = "unknown"
 )
 
@@ -90,6 +92,8 @@ var spdxOf = map[string]string{
 	LicenceDeepSeek:            "LicenseRef-DeepSeek-License",
 	LicenceMistralResearch:     "LicenseRef-Mistral-Research-License",
 	LicenceMNPL:                "LicenseRef-MNPL-0.1",
+	LicenceLTX2:                "LicenseRef-LTX-2-Community",
+	LicenceLTX2x:               "LicenseRef-LTX-2.x-Community",
 	LicenceUnknown:             "NOASSERTION",
 }
 
@@ -163,6 +167,10 @@ var registry = map[string]entry{
 	// ADR-056: the MNPL forbids supplying the model as a hosted or managed service even free of charge (3.2), so a
 	// shared network may never serve it (rule L0, Requirement.SharedNetwork / ServingReason).
 	LicenceMNPL: {spdxOf[LicenceMNPL], []string{FlagNonCommercial, FlagNoHost}, "model licence, weights only (Codestral)"},
+	// LTX-E26 (nexus-engine, 2026-12-26): the Lightricks community licences of the LTX video model weights, with the
+	// engine registry's flags. A revenue threshold, so not commercial-allowed (same rule as llama3.2).
+	LicenceLTX2:  {spdxOf[LicenceLTX2], []string{FlagUseRestrictions, FlagRail, FlagAttribution, FlagShareAlike, FlagHostIsDist, FlagDistillDeriv}, "model licence, weights only (LTX-2)"},
+	LicenceLTX2x: {spdxOf[LicenceLTX2x], []string{FlagUseRestrictions, FlagRail, FlagAttribution, FlagShareAlike, FlagHostIsDist, FlagDistillDeriv}, "model licence, weights only (LTX-2.x)"},
 	// `unknown` is a first-class entry: the resolution of a missing, unrecognised or unusable
 	// licence. It carries only `unknown`, so it can never satisfy a named requirement.
 	LicenceUnknown: {spdxOf[LicenceUnknown], []string{FlagUnknown}, "not identified; ask, never guess"},

@@ -50,6 +50,8 @@ export const LICENCE_FINGERPRINTS: readonly { id: string; phrases: readonly stri
   { id: "deepseek", phrases: ["deepseek license agreement"] },
   { id: "mrl", phrases: ["mistral ai research license"] },
   { id: "mnpl-0.1", phrases: ["mistral ai non-production license"] },
+  { id: "ltx-2-community", phrases: ["ltx-2 community license agreement"] },
+  { id: "ltx-2x-community", phrases: ["ltx-2.x community license agreement"] },
   { id: "gemma", phrases: ["gemma terms of use"] },
   { id: "flux-1-dev-non-commercial-license", phrases: ["flux.1 [dev] non-commercial license"] },
 ];
@@ -60,6 +62,8 @@ const SUBSUMES: Record<string, readonly string[]> = {
   "cc-by-nc-sa-4.0": ["cc-by-4.0", "cc-by-sa-4.0", "cc-by-nc-4.0"],
   "cc-by-nc-4.0": ["cc-by-4.0"],
   "cc-by-sa-4.0": ["cc-by-4.0"],
+  // The LTX-2.x agreement names the Apache licence of the CODE; the weights are not under it.
+  "ltx-2x-community": ["apache-2.0"],
 };
 
 /** What any project can accept without new obligations beyond attribution. */

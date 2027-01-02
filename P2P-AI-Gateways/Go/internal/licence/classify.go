@@ -46,7 +46,7 @@ type classifyFingerprint struct {
 	phrases []string
 }
 
-// classifyFingerprints lists all 25 non-sentinel registry licences, most specific first.
+// classifyFingerprints lists all 27 non-sentinel registry licences, most specific first.
 // Phrases match normalised lower-case text with whitespace collapsed to single spaces.
 var classifyFingerprints = []classifyFingerprint{
 	{LicenceAGPL3, []string{"gnu affero general public license", "version 3"}},
@@ -72,6 +72,8 @@ var classifyFingerprints = []classifyFingerprint{
 	{LicenceDeepSeek, []string{"deepseek license agreement"}},
 	{LicenceMNPL, []string{"mistral ai non-production license"}},
 	{LicenceMistralResearch, []string{"mistral ai research license"}},
+	{LicenceLTX2, []string{"ltx-2 community license agreement"}},
+	{LicenceLTX2x, []string{"ltx-2.x community license agreement"}},
 	{LicenceGemma, []string{"gemma terms of use"}},
 	{LicenceFLUXDevNC, []string{"flux.1 [dev] non-commercial license"}},
 }
@@ -84,6 +86,8 @@ var classifySubsumes = map[string][]string{
 	LicenceCCBYSA4:      {LicenceCCBY4},
 	LicenceQwenResearch: {LicenceQwen},
 	LicenceMNPL:         {LicenceMistralResearch},
+	// The LTX-2.x agreement names the Apache licence of the CODE; the weights are not under it.
+	LicenceLTX2x: {LicenceApache2},
 }
 
 // ClassifyModelLicenseLayers resolves Ollama `/api/show` `license` (single string) and

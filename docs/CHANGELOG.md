@@ -18,6 +18,13 @@ Work of 2026-12-23 that had stayed on one computer, merged with what `main` had 
 - The README of the nodes and of the decentralized gateway, two roadmap pages and the shard routing page no longer link to
   files that are gone, and say what is built.
 
+## 2027-01-02 - LTX model licences in the registry
+
+### Fixed
+- The licence registry and its mirrors (gateway, CLI, desktop, web) now have `ltx-2-community` and `ltx-2x-community`,
+  with the flags of the nexus-engine registry, so `licence_mirror_sync_check` passes again against engine `main`.
+  See [licence routing](features/licence-routing.md).
+
 ## 2026-12-26 - Repairs after the security review of the DSV batches 1 to 5
 
 ### Changed

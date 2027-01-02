@@ -30,8 +30,9 @@ import re
 import sys
 from pathlib import Path
 
-# Number of ids in the registry (17 original + 8 added by LIC-11 on 2026-12-05 + mnpl-0.1 by ADR-056 on 2026-12-08).
-EXPECTED_IDS = 26
+# Number of ids in the registry (17 original + 8 added by LIC-11 on 2026-12-05 + mnpl-0.1 by ADR-056 on 2026-12-08
+# + ltx-2-community and ltx-2x-community from nexus-engine LTX-E26, mirrored 2027-01-02).
+EXPECTED_IDS = 28
 
 # SECURITY: read the nexus-engine registry JSON (authoritative upstream) -- fail if absent.
 def read_nexus_registry(path: Path) -> dict[str, dict[str, str | list[str]]]:
@@ -248,7 +249,7 @@ def main() -> int:
         return 1
     authoritative = read_go_registry(go_reg_path.read_text(encoding="utf-8"))
     # SECURITY: parser sanity guard -- a regex that silently matched fewer rows would make every
-    # mirror look "in sync". Raise EXPECTED_IDS together with the registry (17 -> 25 by LIC-11 -> 26 by ADR-056).
+    # mirror look "in sync". Raise EXPECTED_IDS together with the registry (17 -> 25 by LIC-11 -> 26 by ADR-056 -> 28 by LTX-E26).
     if len(authoritative) != EXPECTED_IDS:
         print(f"FATAL: Go registry parsed {len(authoritative)} ids, expected {EXPECTED_IDS}", file=sys.stderr)
         return 1

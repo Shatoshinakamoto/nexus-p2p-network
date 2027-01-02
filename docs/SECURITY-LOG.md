@@ -16,6 +16,17 @@
 - **Dependencies:** none added.
 - **Verification:** `go vet` and the gateway tests of the receipts, payment and mesh routes; 147 library tests of the desktop core.
 
+## 2027-01-02 — LTX model licences added to the licence registry
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-636; NIST CM-7
+- **Severity:** not scored. KEV: no
+- **Affected:** `P2P-AI-Gateways/Go/internal/licence`, licence lists of the CLI, desktop and web
+- **What changed:** two restricted model licences are now known ids instead of `unknown`. Neither is permissive or
+  commercial-allowed, so a request must accept them by name or by their flags, as for other community licences.
+- **Dependencies:** none added.
+- **Verification:** mirror check against nexus-engine main, Go tests of the licence and gateway packages and the CLI,
+  desktop and web unit tests.
+
 ## 2026-12-26 — Repairs after a security review of peer hosting, buckets, web research and the canvas
 - **Type:** patch and hardening, before the first release of these parts (DSV batches 1 to 5)
 - **CVE / CWE / advisory:** none; CWE-400, CWE-407, CWE-441, CWE-613, CWE-639, CWE-770, CWE-772
