@@ -1,0 +1,16 @@
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.007s
+
+OK
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+Summary
+  go     129 passed, 0 failed, 0 skipped
+  dts    129 passed, 0 failed, 0 skipped
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetci	58.985s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	3.107s
