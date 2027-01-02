@@ -16,6 +16,9 @@ import (
 )
 
 func TestRunnerJobAndPriority(t *testing.T) {
+	// Without --low-priority the runner keeps the priority class of the process that starts it, which is not always
+	// normal: GitHub's hosted Windows runners run job steps below normal, so there both cases expect "low".
+	inherited := lowPriority()
 	for _, low := range []bool{false, true} {
 		gw := &fakeGW{lease: lease(1, 1)}
 		srv := httptest.NewServer(gw)
@@ -35,8 +38,8 @@ func TestRunnerJobAndPriority(t *testing.T) {
 		if json.Unmarshal(raw, &got) != nil || got.Left < 2 {
 			t.Fatalf("low=%v: result %q", low, raw)
 		}
-		if got.Low != low {
-			t.Fatalf("low=%v: the runner's child says low=%v", low, got.Low)
+		if got.Low != (low || inherited) {
+			t.Fatalf("low=%v (this test runs below normal: %v): the runner's child says low=%v", low, inherited, got.Low)
 		}
 		if !gone(got.Left) {
 			t.Fatalf("low=%v: process %d still runs after the job", low, got.Left)
