@@ -6,6 +6,16 @@
 - **Why it is secure now:** Removes both vulnerabilities reported by live `cargo audit` (NIST SI-2, RA-5, SSDF RV.1.1).
 - **Verification:** `cargo audit` returned 0 vulnerabilities (only pre-existing unmaintained/yanked/ignored warnings remain).
 
+## 2027-01-02 — Less work per list request in the decentralized directory
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-400 (resource use per request)
+- **Affected:** `src/store.ts`, `src/server.ts` of the decentralized directory
+- **What changed:** every `GET /v1/adverts`, 304 answers included, sorted and hashed all records; the result is now kept
+  until a record is stored or expires. The rate limit is unchanged.
+- **Why it is secure now:** a request costs a check for expired records instead (NIST SC-5). Expired records are still
+  dropped before every answer.
+- **Verification:** unit tests, including one for publish and expiry: [`2027-01-02_140551Z_directory-listing_bc86421`](../HistoryTest/runs/2027-01-02_140551Z_directory-listing_bc86421/RUN.md).
+
 ## 2026-12-29 — Lockfile patch bumps for `tiny_http` and `zbus` (RustSec advisories)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0729` (HTTP header injection, CR/LF), `RUSTSEC-2026-0730` (HTTP request smuggling, `Transfer-Encoding`), `RUSTSEC-2026-0724` (D-Bus unknown header field disconnect)

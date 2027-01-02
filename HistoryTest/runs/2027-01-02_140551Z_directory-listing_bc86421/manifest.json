@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5f842326ac281f7ff4fe9a625a3ceb73b885cd3a95a5353fcdfd11fd2d40f84f",
+   "size": 1800
+  },
+  "command.txt": {
+   "sha256": "c6f0243300f29b2a7408f158687114f6478cfb170017772634a20517f10147e9",
+   "size": 94
+  },
+  "environment.md": {
+   "sha256": "aac06dfc73e0767c17eb1cde47c4ef7b8c81b816ad2b496e5bfbb2ac61ec261e",
+   "size": 207
+  },
+  "logs/output.log": {
+   "sha256": "6f12b7bfbf83dc9b3ff3af3a57a9fa8ff1d4613c1c1a087acdfa24d4510fa993",
+   "size": 8421
+  },
+  "projects/input/after.txt": {
+   "sha256": "cafa5f7301572d8cf1f76b11d8604ee9cfc5b2804317ea2db5963a761409901e",
+   "size": 371
+  },
+  "projects/input/before.txt": {
+   "sha256": "73815653534115d57f502068a915bba270508104645b11911309295e298cab0d",
+   "size": 371
+  },
+  "projects/input/dirperf.mjs": {
+   "sha256": "8f445c79e99dab87c0d3e6328c291c3c69a7c30b4c9f6f5718b0e06f54015642",
+   "size": 1630
+  },
+  "results/summary.txt": {
+   "sha256": "5590c3c5e11496ece6c224a4676a13f242741680457c81cac7c8f102082e423c",
+   "size": 265
+  }
+ },
+ "previous": {
+  "manifest_sha256": "23872d51255be9cf04674a11edae30724921327800a48770377cd8d6c8832a2f",
+  "run_id": "2026-12-27_004817Z_ci_9bcafbd"
+ },
+ "run": {
+  "area": "directory-listing",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "bc86421478109ea154e82c90102e13964f53d9a7",
+  "count_unit": "",
+  "date_utc": "2027-01-02T14:05:51Z",
+  "dirty": true,
+  "duration_s": 5.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_140551Z_directory-listing_bc86421",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 36,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Directory: cached list and ETag",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

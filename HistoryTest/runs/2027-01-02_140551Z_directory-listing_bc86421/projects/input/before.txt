@@ -1,0 +1,24 @@
+{
+  n: 100,
+  ok: 100,
+  publish_ms_each: '0.255',
+  get_full_p50_ms: '1.18',
+  get_304_p50_ms: '0.62',
+  bytes: 78726
+}
+{
+  n: 1000,
+  ok: 1000,
+  publish_ms_each: '0.246',
+  get_full_p50_ms: '4.53',
+  get_304_p50_ms: '2.14',
+  bytes: 787926
+}
+{
+  n: 5000,
+  ok: 5000,
+  publish_ms_each: '0.300',
+  get_full_p50_ms: '21.07',
+  get_304_p50_ms: '8.13',
+  bytes: 3943926
+}

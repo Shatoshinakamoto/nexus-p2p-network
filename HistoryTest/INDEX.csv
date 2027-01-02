@@ -2448,3 +2448,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_000537Z_ci_cdbab59,2026-12-27T00:05:37Z,ci,cdbab59,,cloud container,pass,76,0,14,Workflow replay: teleport batch with the hang repair
 2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
+2027-01-02_140551Z_directory-listing_bc86421,2027-01-02T14:05:51Z,directory-listing,bc86421,,cloud container,pass,36,0,0,Directory: cached list and ETag
