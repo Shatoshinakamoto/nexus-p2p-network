@@ -2467,3 +2467,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_011726Z_bench_9775d40,2026-12-27T01:17:26Z,bench,9775d40,,cloud container,pass,15,0,0,Benchmark kit tests
 2026-12-27_013904Z_node-go_ac1a023,2026-12-27T01:39:04Z,node-go,ac1a023,,cloud container,pass,303,0,1,"Provider tests, all files on the stand-in program"
 2026-12-27_013928Z_bench_ac1a023,2026-12-27T01:39:28Z,bench,ac1a023,,cloud container,pass,15,0,0,Benchmark kit tests with the pack tests portable
+2027-01-02_132807Z_ci-replay_b66356f,2027-01-02T13:28:07Z,ci-replay,b66356f,841,cloud container,pass,,,,Local replay of the CI workflow after merging main
