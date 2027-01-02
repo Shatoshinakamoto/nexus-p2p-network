@@ -3284,7 +3284,11 @@ mod tests {
         let sum: u128 = reply
             .split_preview
             .iter()
-            .map(|item| item.amount_micro_usd.parse::<u128>().expect("decimal string"))
+            .map(|item| {
+                item.amount_micro_usd
+                    .parse::<u128>()
+                    .expect("decimal string")
+            })
             .sum();
         assert_eq!(sum, DUAL_LEDGER_PREVIEW_TOTAL_MICRO_USD as u128);
         assert_eq!(reply.split_preview.len(), 3);
