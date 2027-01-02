@@ -1,0 +1,150 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/peerhost	121.745s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/peerhost	15.266s
+   Compiling p2p-desktop-core v0.1.0 (/home/user/nexus-p2p-network/P2P-AI-Desktop/core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.21s
+     Running unittests src/lib.rs (target/debug/build/p2p-desktop-core/223ef56c22e43298/out/p2p_desktop_core-223ef56c22e43298)
+
+running 2 tests
+test payments::tests::an_answer_without_the_list_fails_closed_and_an_empty_one_is_empty ... ok
+test payments::tests::only_receipts_whose_signatures_hold_are_shown_and_summed ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 169 filtered out; finished in 0.00s
+
+     Running tests/account_live.rs (target/debug/build/p2p-desktop-core/2ffdb095b5868954/out/account_live-2ffdb095b5868954)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/bundle_live.rs (target/debug/build/p2p-desktop-core/f7784b749f836e12/out/bundle_live-f7784b749f836e12)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/current_setup.rs (target/debug/build/p2p-desktop-core/0e516bfd038e886a/out/current_setup-0e516bfd038e886a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/experimental_live.rs (target/debug/build/p2p-desktop-core/83aa110f183128f5/out/experimental_live-83aa110f183128f5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/fabric_boards.rs (target/debug/build/p2p-desktop-core/57da9cafd61da724/out/fabric_boards-57da9cafd61da724)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/federation_live.rs (target/debug/build/p2p-desktop-core/6bf79ea02d62781a/out/federation_live-6bf79ea02d62781a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/file_history_live.rs (target/debug/build/p2p-desktop-core/92ae72d670715d38/out/file_history_live-92ae72d670715d38)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/gateway_admin.rs (target/debug/build/p2p-desktop-core/c0568c6f9ed30c65/out/gateway_admin-c0568c6f9ed30c65)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/gateway_keys.rs (target/debug/build/p2p-desktop-core/b6bcb6410aa482ed/out/gateway_keys-b6bcb6410aa482ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/host_check.rs (target/debug/build/p2p-desktop-core/c481d8fa75deeb11/out/host_check-c481d8fa75deeb11)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/join_file.rs (target/debug/build/p2p-desktop-core/6835f04fa6d1cb11/out/join_file-6835f04fa6d1cb11)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/join_issue.rs (target/debug/build/p2p-desktop-core/bd50bdecaf26d843/out/join_issue-bd50bdecaf26d843)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/master_list_vectors.rs (target/debug/build/p2p-desktop-core/8edda49388dc67aa/out/master_list_vectors-8edda49388dc67aa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/master_stuns_live.rs (target/debug/build/p2p-desktop-core/756709ded63e8ac6/out/master_stuns_live-756709ded63e8ac6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/natcheck_live.rs (target/debug/build/p2p-desktop-core/6a671cb05bc27721/out/natcheck_live-6a671cb05bc27721)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/network_live.rs (target/debug/build/p2p-desktop-core/4178b0f4e862aa42/out/network_live-4178b0f4e862aa42)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/ollama.rs (target/debug/build/p2p-desktop-core/3205c046a7eedaab/out/ollama-3205c046a7eedaab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/options_list.rs (target/debug/build/p2p-desktop-core/22a4dbc021c408b6/out/options_list-22a4dbc021c408b6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+     Running tests/pull_live.rs (target/debug/build/p2p-desktop-core/c802d528cb8cd7da/out/pull_live-c802d528cb8cd7da)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/security_live.rs (target/debug/build/p2p-desktop-core/a86b5a697edd1ec7/out/security_live-a86b5a697edd1ec7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/slot_board.rs (target/debug/build/p2p-desktop-core/6c9c4ed2ecb0eb76/out/slot_board-6c9c4ed2ecb0eb76)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/split_info.rs (target/debug/build/p2p-desktop-core/23e4ece161bba113/out/split_info-23e4ece161bba113)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/winjobs.rs (target/debug/build/p2p-desktop-core/0671191818db48ec/out/winjobs-0671191818db48ec)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
