@@ -1641,6 +1641,81 @@
       ]
     },
     {
+      "id": "spaces",
+      "flag": "--spaces",
+      "type": "number",
+      "group": "environments",
+      "default": 0,
+      "label": "Lend workspaces (how many at a time)",
+      "hint": "People on the gateway get closed containers or Compose projects on this computer, with files, commands and a web preview. No internet, no access to your files or network. 0 lends none. Also turns on the compose broker.",
+      "range": {
+        "min": 0,
+        "max": 32
+      },
+      "roles": [
+        "both",
+        "node"
+      ],
+      "experimental": true,
+      "opens": "Other people's programs run on this computer, in containers with fixed memory, disk and time limits.",
+      "profiles": [
+        "docker-tests"
+      ],
+      "overlays": [
+        "compose.docker-tests.yml"
+      ],
+      "needs": [
+        "linux-engine",
+        "docker-26"
+      ]
+    },
+    {
+      "id": "spaces-vm",
+      "flag": "--spaces-vm",
+      "type": "bool",
+      "group": "environments",
+      "default": false,
+      "label": "Also lend virtual machines",
+      "hint": "Workspaces for kernel patches and modules: a small virtual machine inside the container. Builds an image of about 1.5 GB.",
+      "roles": [
+        "both",
+        "node"
+      ],
+      "experimental": true,
+      "opens": null,
+      "profiles": [],
+      "needs": [
+        "linux-engine",
+        "docker-26"
+      ],
+      "requires": [
+        {
+          "option": "spaces",
+          "not": 0
+        }
+      ]
+    },
+    {
+      "id": "serve-spaces",
+      "flag": "--serve-spaces",
+      "type": "bool",
+      "group": "gateway",
+      "default": false,
+      "label": "Let people open workspaces",
+      "hint": "People with a key on your gateway can open workspaces on nodes that lend them. Web previews open on this computer only. Turned on by itself when this computer lends workspaces.",
+      "roles": [
+        "both",
+        "gateway"
+      ],
+      "experimental": true,
+      "opens": "Port 8095 on this computer (loopback only) shows web previews of workspaces.",
+      "profiles": [],
+      "overlays": [
+        "compose.spaces.yml"
+      ],
+      "needs": []
+    },
+    {
       "id": "universal",
       "flag": "--universal",
       "type": "bool",

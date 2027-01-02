@@ -2500,6 +2500,16 @@
       "reason": "The folder is the operator's own --witness flag on the operator's host, not network input. Proof files are named by verified 64-digit hex and a number, temporary files by os.CreateTemp, and no name comes from the log's answer (CWE-22).",
       "reviewed_by": "Plan autonomous decentralized distillation training",
       "date": "2027-01-02"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pcompose/relay.go",
+      "line_sha256": "75ea4ab576f6bc84",
+      "line_at_review": 50,
+      "reason": "A connection by design: this helper carries a web preview to a program in the same workspace. The broker starts it in a container that has only the workspace's own closed network (no host address, no way out), the port is checked to be a number from 1 to 65535, and the host is 127.0.0.1 or a service name; every other address written as numbers is refused right before this line (CWE-918, NIST SC-7).",
+      "reviewed_by": "Build peer sandboxes and tool controls thread",
+      "date": "2026-12-26"
     }
   ]
 }

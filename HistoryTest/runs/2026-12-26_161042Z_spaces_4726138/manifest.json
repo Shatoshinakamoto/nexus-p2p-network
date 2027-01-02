@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fc2776ccb4ede39936a97b4ff5569c733a7210ec24cf545b0a78006b0bc88f6a",
+   "size": 1432
+  },
+  "command.txt": {
+   "sha256": "3b63b44944553f3374b7747c98a4296d3be08774f26e3e2893d620394b340d8a",
+   "size": 84
+  },
+  "environment.md": {
+   "sha256": "74d074895ecc60d4d8ec78f08995e1823c5a91cc9c912f54780ceb5746b612a9",
+   "size": 196
+  },
+  "logs/output.log": {
+   "sha256": "0665c7f6c65b5b68baa5f78c1b0140cccdfa64121e0c32de962e591c21d7f5b6",
+   "size": 365
+  },
+  "results/summary.txt": {
+   "sha256": "b661dddc3003889ef994abb6c2f950b968fa7ddd006e3ef73f09eff7af0dbd64",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6066d0a79a1c978b0ea1caa9730a5abd8b432f733a832c12b1565f9f342fe020",
+  "run_id": "2026-12-26_160645Z_gateway_4726138"
+ },
+ "run": {
+  "area": "spaces",
+  "branch_or_pr": "822",
+  "collected_utc": "",
+  "commit": "4726138ceb4b7866c93bdc245e9a03af921ffb0f",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:10:42Z",
+  "dirty": false,
+  "duration_s": 2.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_161042Z_spaces_4726138",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build peer sandboxes and tool controls",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Static analysis and Dockerfile pins",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

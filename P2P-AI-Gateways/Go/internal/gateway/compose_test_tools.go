@@ -124,9 +124,10 @@ var composeCodeText = map[string]string{
 // (P2P-AI-Nodes/Go/internal/composebroker).
 type composeCaps struct {
 	Version     string
-	Engine      string // the engine's version, for the result
-	MaxTimeoutS int    // the volunteer's longest test (60-600 s)
-	MaxServices int    // the volunteer's most services in one test (1-16)
+	Engine      string     // the engine's version, for the result
+	MaxTimeoutS int        // the volunteer's longest test (60-600 s)
+	MaxServices int        // the volunteer's most services in one test (1-16)
+	Spaces      *spaceCaps // what it offers as workspaces; nil = none (spaces.go)
 }
 
 // parseComposeCaps validates a node's "compose" capabilities record.
@@ -176,7 +177,7 @@ func parseComposeCaps(v any) (*composeCaps, error) {
 	if !ok1 || !ok2 {
 		return nil, errors.New("compose.limits is invalid")
 	}
-	return &composeCaps{Version: ver, Engine: engVer, MaxTimeoutS: maxT, MaxServices: maxS}, nil
+	return &composeCaps{Version: ver, Engine: engVer, MaxTimeoutS: maxT, MaxServices: maxS, Spaces: parseSpaceCaps(m["spaces"])}, nil
 }
 
 // composeUpTestTool is the table entry of compose_up_test.

@@ -438,6 +438,30 @@
 - **Verification:** Go tests with hostile input and a headless Chrome run; HistoryTest run folders are listed in the
   SHP-N9 plan row. No real phone, HTTPS certificate or proxy was tested.
 
+## 2027-01-02 — An allow-listed way out for package installs (PSB-10)
+- **Type:** accepted risk (new way out, off by default)
+- **CVE / CWE / advisory:** none; CWE-441, CWE-918, CWE-668, CWE-770
+- **Severity:** not scored. No new dependency.
+- **Affected:** compose broker (`space_packages.go`, `space.go`), gateway `spaces.go`, website start form,
+  `compose.spaces-packages.yml`, `setup.sh`.
+- **What changed:** a provider may let workspaces fetch packages through the egress proxy.
+- **Why it is secure:** two switches (provider and owner); the workspace network stays internal; the proxy allows listed
+  hosts only, no private address; only a labelled container is connected; such a network cannot be joined (NIST SC-7, AC-4).
+- **Accepted risk:** downloads leave from the provider's address, and a tunnel to a listed registry can carry uploads.
+- **Verification:** `TestSpacePackages` on a real engine: listed mirror reached, unlisted host refused, no route past the
+  proxy, no way out without the switch.
+
+## 2027-01-02 — Workspaces as tools for models (PSB-16)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-639, CWE-400, OWASP LLM01 and LLM06
+- **Severity:** not scored (new feature, off by default). No new dependency.
+- **Affected:** gateway `space_tools.go`, `spaces.go`, `tool_registry.go`, `tool_route.go`; `deploy/toolkits/space.json`.
+- **What changed:** models in agent runs can use a workspace through six tools.
+- **Why it is secure:** a switch of its own (`GATEWAY_SPACES_AGENTS`, default `false`); changing calls wait for the run
+  owner's approval; a run reaches only its own workspaces; the provider's trust level is checked at every call; results are
+  bounded; the workspace has no internet and no secrets (NIST AC-3, AC-4, AC-6).
+- **Verification:** `go test ./internal/gateway ./internal/nodes`, SAST gate, gitleaks. Not tried with a real model.
+
 ## 2026-12-30 — Lockfile patch bumps for `zbus` and `zvariant` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)
@@ -858,6 +882,25 @@
 - **Verification:** [`2026-12-26_181341Z_go_8d1ee0c`](../HistoryTest/runs/2026-12-26_181341Z_go_8d1ee0c/RUN.md) (all Go tests with the
   race detector), [`2026-12-26_182305Z_train-board_8d1ee0c`](../HistoryTest/runs/2026-12-26_182305Z_train-board_8d1ee0c/RUN.md) (real
   programs and a real model): passed.
+
+## 2026-12-26 — Strangers' programs on providers' machines (workspaces), and the place of every tool
+- **Type:** accepted risk (opt-in feature) and hardening (tool places)
+- **CVE / CWE / advisory:** none; CWE-250, CWE-269, CWE-345, CWE-346, CWE-352, CWE-598, CWE-639, CWE-668, CWE-770, CWE-636; NIST AC-3, AC-6, SC-7, SC-39, CM-7
+- **Severity:** not scored; new feature, off by default on the gateway and on the provider.
+- **Affected:** compose broker, Go node, Go gateway, website, volunteer setup (`compose.spaces.yml`).
+- **What changed:** a provider who sets `P2P_COMPOSE_SPACES` runs containers for people the gateway serves. Agent runs got a
+  list of places where their tools may run.
+- **Why it is secure now:** the broker is still the only holder of the engine socket and has no network; it checks the
+  gateway's signature on every command. A workspace has no network, capabilities, host path, device or published port, and
+  has limits and an end time. Previews live on an origin of their own behind a one-time ticket. A workspace belongs to one
+  key, and others get 404. The gateway refuses a tool call outside the chosen places at the call and again after an approval.
+- **Accepted risk:** a container shares the provider's kernel, so a kernel bug can let a program out. Providers who lend to
+  strangers can demand gVisor or a VM runtime (`P2P_COMPOSE_SPACES_ISOLATION`). gVisor was tried with every check on
+  2026-12-26; Kata was not. Under gVisor the broker's program for previews runs inside the workspace, where its owner could
+  change what it sends; that was always treated as a stranger's data. A
+  provider can read everything in a workspace on their machine; the website and the pages say so.
+- **Verification:** unit tests of the broker, node, gateway and website; `scripts/peer_spaces_e2e.py --web` on a real engine
+  and in a real browser; `setup.sh --spaces` as a whole stack. Runs: [features/peer-spaces.md](features/peer-spaces.md), section 8.
 
 ## 2026-12-26 — Public test keys in the secret scan's exception list
 - **Type:** accepted risk (false positives)

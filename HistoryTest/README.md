@@ -158,6 +158,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2027-01-02 13:52:55 | dsv-815-ci | `d01b160` | pass | [815: two failed checks repaired](runs/2027-01-02_135255Z_dsv-815-ci_d01b160/RUN.md) |
 | 2027-01-02 13:44:51 | ci | `fb16371` | pass | [The allow-list relay test after its repair, 60 times with the race detector](runs/2027-01-02_134451Z_ci_fb16371/RUN.md) |
 | 2027-01-02 13:44:32 | ci | `993b0f1` | fail | [The one failed gateway test again, 30 times with the race detector](runs/2027-01-02_134432Z_ci_993b0f1/RUN.md) |
+| 2027-01-02 13:36:38 | peer-spaces | `28f2f58` | partial | [Workspace tools for models and package installs (PSB-16, PSB-10)](runs/2027-01-02_133638Z_peer-spaces_28f2f58/RUN.md) |
 | 2027-01-02 13:28:07 | ci-replay | `b66356f` | pass | [Local replay of the CI workflow after merging main](runs/2027-01-02_132807Z_ci-replay_b66356f/RUN.md) |
 | 2027-01-02 13:17:09 | ci | `993b0f1` | fail | [SHP-N8 and SHP-N9: workflow replay before the push](runs/2027-01-02_131709Z_ci_993b0f1/RUN.md) |
 | 2027-01-02 13:11:36 | desktop | `7dd5356` | pass | [Setup file list and desktop core tests with the new p2preach test file](runs/2027-01-02_131136Z_desktop_7dd5356/RUN.md) |
@@ -177,6 +178,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2027-01-02 12:27:01 | gateway-go | `cbafb75` | pass | [Gateway: vet, build, all tests with race detection after the merge with #884 and the p2preach fix](runs/2027-01-02_122701Z_gateway-go_cbafb75/RUN.md) |
 | 2027-01-02 12:25:51 | media-music | `e935d93` | pass | [Media jobs end to end with music (MusicGen small, testing only)](runs/2027-01-02_122551Z_media-music_e935d93/RUN.md) |
 | 2027-01-02 12:25:45 | remote-e2e | `cc89d46` | pass | [SHP-N9 headless Chrome pairing and approval](runs/2027-01-02_122545Z_remote-e2e_cc89d46/RUN.md) |
+| 2027-01-02 12:24:58 | ci-replay | `c49939b` | partial | [Local checks after merging main (through #883) into the workspaces branch](runs/2027-01-02_122458Z_ci-replay_c49939b/RUN.md) |
 | 2027-01-02 12:24:26 | gateway | `cc89d46` | pass | [SHP-N9 remote control tests with the race detector](runs/2027-01-02_122426Z_gateway_cc89d46/RUN.md) |
 | 2027-01-02 12:24:24 | client-go | `cc89d46` | pass | [SHP-N9 Go client tests (p2pai remote)](runs/2027-01-02_122424Z_client-go_cc89d46/RUN.md) |
 | 2027-01-02 12:21:17 | site | `d47589b` | pass | [Whole P2P site, built at publish time, on main of 2027-01-02](runs/2027-01-02_122117Z_site_d47589b/RUN.md) |
@@ -317,7 +319,9 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 17:59:52 | desktop | `352eaea` | pass | [Desktop commands with the real p2phost: table, form, canvas](runs/2026-12-26_175952Z_desktop_352eaea/RUN.md) |
 | 2026-12-26 17:59:32 | node-go | `b6360ca` | pass | [Go nodes: all tests with the race detector](runs/2026-12-26_175932Z_node-go_b6360ca/RUN.md) |
 | 2026-12-26 17:59:32 | docs | `b6360ca` | pass | [Script checks of the workflow, and the Go nodes build](runs/2026-12-26_175932Z_docs_b6360ca/RUN.md) |
+| 2026-12-26 17:57:57 | web | `ffb12c7` | pass | [Website: tools in the chat, browser tests again after the heading was corrected](runs/2026-12-26_175757Z_web_ffb12c7/RUN.md) |
 | 2026-12-26 17:57:02 | node-go | `352eaea` | pass | [Shared tables, sealed forms and canvas (DSV-31, 32, 35)](runs/2026-12-26_175702Z_node-go_352eaea/RUN.md) |
+| 2026-12-26 17:56:33 | web | `97719ad` | fail | [Website: tools in the chat, with the choice of where they run](runs/2026-12-26_175633Z_web_97719ad/RUN.md) |
 | 2026-12-26 17:52:37 | gateway | `b6360ca` | pass | [Go gateway: vet, build and all tests with the race detector](runs/2026-12-26_175237Z_gateway_b6360ca/RUN.md) |
 | 2026-12-26 17:52:23 | docs | `b6360ca` | fail | [Script checks of the workflow, and the Go nodes build](runs/2026-12-26_175223Z_docs_b6360ca/RUN.md) |
 | 2026-12-26 17:31:51 | gateway | `c309f57` | pass | [Hub accepts collections; packs take no votes](runs/2026-12-26_173151Z_gateway_c309f57/RUN.md) |
@@ -328,6 +332,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 16:46:24 | gateway | `65abad2` | pass | [Gateway: full Go suite after merging main 817 and 827](runs/2026-12-26_164624Z_gateway_65abad2/RUN.md) |
 | 2026-12-26 16:46:22 | client-go | `65abad2` | pass | [Go client: full suite after merging main 817 and 827](runs/2026-12-26_164622Z_client-go_65abad2/RUN.md) |
 | 2026-12-26 16:45:02 | release-workflow | `9b3d917` | pass | [Rules of the release workflow, with the installer list](runs/2026-12-26_164502Z_release-workflow_9b3d917/RUN.md) |
+| 2026-12-26 16:44:23 | gateway | `76a855a` | pass | [An error answer leaves a fully read request alone; main (817) merged](runs/2026-12-26_164423Z_gateway_76a855a/RUN.md) |
 | 2026-12-26 16:44:11 | node-go | `65abad2` | fail | [Go node: full suite after merging main 817 and 827](runs/2026-12-26_164411Z_node-go_65abad2/RUN.md) |
 | 2026-12-26 16:42:05 | gateway | `afd3dca` | pass | [All local checks of the second fault branch on main d1981e10a](runs/2026-12-26_164205Z_gateway_afd3dca/RUN.md) |
 | 2026-12-26 16:42:05 | cpp-distributed | `65abad2` | pass | [C++ runtime, CI configuration on Linux: full ctest after the checkpoint and TicketLock test change](runs/2026-12-26_164205Z_cpp-distributed_65abad2/RUN.md) |
@@ -342,14 +347,20 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 16:21:55 | gateway | `dd9ccf1` | pass | [All gateway tests with the sign-in route](runs/2026-12-26_162155Z_gateway_dd9ccf1/RUN.md) |
 | 2026-12-26 16:14:29 | fleet-views | `3c4e4c2` | pass | [Layout, sessions and use between my machines (SHP-N12, SHP-N11): checks of the changed Go packages](runs/2026-12-26_161429Z_fleet-views_3c4e4c2/RUN.md) |
 | 2026-12-26 16:14:28 | node-go | `ff2c40f` | partial | [Windows builds under Wine: shared pages, limits file, p2pshard, p2pegress](runs/2026-12-26_161428Z_node-go_ff2c40f/RUN.md) |
-| 2026-12-26 16:14:02 | security-scan | `ff2c40f` | pass | [Known vulnerabilities in the node module](runs/2026-12-26_161402Z_security-scan_ff2c40f-2/RUN.md) |
 | 2026-12-26 16:14:02 | security-scan | `ff2c40f` | pass | [SAST gate after shared pages](runs/2026-12-26_161402Z_security-scan_ff2c40f/RUN.md) |
+| 2026-12-26 16:14:02 | security-scan | `ff2c40f` | pass | [Known vulnerabilities in the node module](runs/2026-12-26_161402Z_security-scan_ff2c40f-2/RUN.md) |
 | 2026-12-26 16:11:34 | desktop | `ff2c40f` | pass | [Desktop interface in a browser: shared pages and limits](runs/2026-12-26_161134Z_desktop_ff2c40f/RUN.md) |
 | 2026-12-26 16:11:33 | desktop | `ff2c40f` | pass | [Desktop unit tests of the interface](runs/2026-12-26_161133Z_desktop_ff2c40f/RUN.md) |
 | 2026-12-26 16:11:26 | desktop | `ff2c40f` | pass | [Desktop core tests](runs/2026-12-26_161126Z_desktop_ff2c40f/RUN.md) |
 | 2026-12-26 16:11:19 | desktop | `ff2c40f` | pass | [Desktop commands with the real p2phost: shared pages and the limits file](runs/2026-12-26_161119Z_desktop_ff2c40f/RUN.md) |
 | 2026-12-26 16:11:15 | node-go | `ff2c40f` | pass | [Offline lab package again, without the scanners on the PATH](runs/2026-12-26_161115Z_node-go_ff2c40f/RUN.md) |
+| 2026-12-26 16:10:42 | spaces | `4726138` | pass | [Static analysis and Dockerfile pins](runs/2026-12-26_161042Z_spaces_4726138/RUN.md) |
 | 2026-12-26 16:08:10 | node-go | `ff2c40f` | fail | [Shared pages, guests and the limits file in every lending program (DSV-30, 70, 72)](runs/2026-12-26_160810Z_node-go_ff2c40f/RUN.md) |
+| 2026-12-26 16:06:45 | gateway | `4726138` | pass | [Go gateway: the full test suite](runs/2026-12-26_160645Z_gateway_4726138/RUN.md) |
+| 2026-12-26 16:05:16 | ci-replay | `4726138` | pass | [Script and Compose validation steps of CI](runs/2026-12-26_160516Z_ci-replay_4726138/RUN.md) |
+| 2026-12-26 16:02:38 | spaces | `4726138` | pass | [Compose broker and node: unit tests and workspaces on a real engine](runs/2026-12-26_160238Z_spaces_4726138/RUN.md) |
+| 2026-12-26 16:01:02 | spaces | `4726138` | pass | [Workspaces on a real engine under gVisor](runs/2026-12-26_160102Z_spaces_4726138/RUN.md) |
+| 2026-12-26 16:00:27 | spaces | `4726138` | pass | [Workspaces under gVisor, end to end](runs/2026-12-26_160027Z_spaces_4726138/RUN.md) |
 | 2026-12-26 15:57:18 | sast | `1ae939f` | pass | [SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0](runs/2026-12-26_155718Z_sast_1ae939f/RUN.md) |
 | 2026-12-26 15:54:03 | web | `53d5fe2` | pass | [Web app and desktop view: lint, types, tests, production build](runs/2026-12-26_155403Z_web_53d5fe2/RUN.md) |
 | 2026-12-26 15:53:49 | go | `53d5fe2` | pass | [Go modules with the race detector: gateway, node, client, with the training board](runs/2026-12-26_155349Z_go_53d5fe2/RUN.md) |
@@ -393,6 +404,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 14:10:50 | security-scan | `03850ed` | pass | [Audit plans: SAST gate, secrets, known vulnerabilities](runs/2026-12-26_141050Z_security-scan_03850ed/RUN.md) |
 | 2026-12-26 14:10:49 | node-go | `03850ed` | pass | [Audit planner and offline lab: whole node suite](runs/2026-12-26_141049Z_node-go_03850ed/RUN.md) |
 | 2026-12-26 14:10:41 | gateway | `03850ed` | pass | [Audit plans: whole gateway suite](runs/2026-12-26_141041Z_gateway_03850ed/RUN.md) |
+| 2026-12-26 14:09:18 | spaces | `34ba26e` | pass | [Static analysis and Dockerfile pins](runs/2026-12-26_140918Z_spaces_34ba26e/RUN.md) |
 | 2026-12-26 14:04:22 | stage-bench | `c57ba5e` | pass | [Ring all-reduce and the tensor-parallel estimate](runs/2026-12-26_140422Z_stage-bench_c57ba5e/RUN.md) |
 | 2026-12-26 14:03:37 | desktop | `3ca9080` | pass | [Every page of the desktop app in a browser](runs/2026-12-26_140337Z_desktop_3ca9080/RUN.md) |
 | 2026-12-26 14:03:32 | desktop | `3ca9080` | pass | [Desktop hosting commands with the real p2phost](runs/2026-12-26_140332Z_desktop_3ca9080/RUN.md) |
@@ -404,7 +416,12 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 13:58:44 | gateway | `2b10267` | pass | [Gateway: the packages that failed in the full run, after the fixes](runs/2026-12-26_135844Z_gateway_2b10267/RUN.md) |
 | 2026-12-26 13:58:07 | cpp-distributed-sanitizers | `2b10267` | fail | [C++ runtime under AddressSanitizer and UndefinedBehaviorSanitizer, after the lz4 empty-input fix](runs/2026-12-26_135807Z_cpp-distributed-sanitizers_2b10267/RUN.md) |
 | 2026-12-26 13:57:00 | cpp-distributed-sanitizers | `23ab998` | fail | [C++ runtime under AddressSanitizer and UndefinedBehaviorSanitizer](runs/2026-12-26_135700Z_cpp-distributed-sanitizers_23ab998/RUN.md) |
+| 2026-12-26 13:56:07 | gateway | `34ba26e` | pass | [Go gateway: the full test suite with workspaces and tool places](runs/2026-12-26_135607Z_gateway_34ba26e/RUN.md) |
 | 2026-12-26 13:55:43 | ci-secret-scan | `bced16d` | pass | [The secret scan judges the change under test and warns about other branches](runs/2026-12-26_135543Z_ci-secret-scan_bced16d/RUN.md) |
+| 2026-12-26 13:55:10 | spaces | `34ba26e` | pass | [Compose broker and node: unit tests and workspaces on a real engine](runs/2026-12-26_135510Z_spaces_34ba26e/RUN.md) |
+| 2026-12-26 13:54:57 | spaces | `34ba26e` | pass | [Website: choose where tools run, before and during a run](runs/2026-12-26_135457Z_spaces_34ba26e/RUN.md) |
+| 2026-12-26 13:54:31 | spaces | `34ba26e` | pass | [Website unit tests](runs/2026-12-26_135431Z_spaces_34ba26e/RUN.md) |
+| 2026-12-26 13:54:00 | spaces | `34ba26e` | pass | [Workspaces end to end, with a kernel in a virtual machine and the website in a browser](runs/2026-12-26_135400Z_spaces_34ba26e/RUN.md) |
 | 2026-12-26 13:53:44 | stage-bench | `bec0678` | pass | [Split pipeline and collectives benchmarks on one machine](runs/2026-12-26_135344Z_stage-bench_bec0678/RUN.md) |
 | 2026-12-26 13:53:44 | split-sessions | `bec0678` | pass | [Split session end to end, two stages: 11 of 11](runs/2026-12-26_135344Z_split-sessions_bec0678/RUN.md) |
 | 2026-12-26 13:53:44 | desktop-ui-smoke | `bec0678` | pass | [Desktop UI smoke after the host split: 84 of 84](runs/2026-12-26_135344Z_desktop-ui-smoke_bec0678/RUN.md) |

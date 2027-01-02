@@ -1,0 +1,39 @@
+{
+  "registry_version": 1,
+  "name": "space",
+  "version": "1.0.0",
+  "kind": "gateway",
+  "status": "available",
+  "description": "A model's own workspace on a provider's machine (needs GATEWAY_SPACES and GATEWAY_SPACES_AGENTS): a closed container with no internet. Opening, writing, running and closing need the editor role and per-call approval in agent runs; a run reaches only the workspaces it opened.",
+  "tools": [
+    {
+      "name": "space_open",
+      "access": "write"
+    },
+    {
+      "name": "space_exec",
+      "access": "write"
+    },
+    {
+      "name": "space_write",
+      "access": "write"
+    },
+    {
+      "name": "space_read",
+      "access": "read"
+    },
+    {
+      "name": "space_page",
+      "access": "read"
+    },
+    {
+      "name": "space_close",
+      "access": "write"
+    }
+  ],
+  "images": [],
+  "docs": "docs/features/peer-spaces.md",
+  "owner": "thread: Build peer sandboxes and tool controls",
+  "added": "2027-01-02",
+  "requested_by": "docs/roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md (PSB-16)"
+}

@@ -186,6 +186,8 @@ type Gateway struct {
 	certErr  error
 	// attach is the node attachment listener (GATEWAY_NODE_LISTEN); nil when it is off.
 	attach *nodeAttach
+	// spaces are the workspaces on providers' machines (spaces.go); nil unless GATEWAY_SPACES.
+	spaces *spaceStore
 	// licenceAttest holds LIC-7b licence attestations from GATEWAY_LICENCE_ATTESTERS nodes (licence_attest.go).
 	licenceAttest licenceAttestStore
 	// localLicences caches ADR-056 P4 classified Ollama /api/show licences below catalog & facts.
@@ -460,6 +462,9 @@ func New(cfg Config) *Gateway {
 		g.windows = newWindowStore()
 	}
 	// Shared ratings (ADR-059 SF2). SECURITY: a damaged ratings file stops start-up (CWE-636).
+	if err := g.initSpaces(); err != nil && g.initErr == nil {
+		g.initErr = err
+	}
 	if err := g.initFeedback(); err != nil && g.initErr == nil {
 		g.initErr = fmt.Errorf("feedback: %w", err)
 	}
@@ -1051,6 +1056,20 @@ func (g *Gateway) ListenAndServe() error {
 			}
 		}()
 	}
+	if g.spaces != nil && g.Cfg.SpacesPreviewListen != "" {
+		pln, err := net.Listen("tcp", g.Cfg.SpacesPreviewListen)
+		if err != nil {
+			_ = ln.Close()
+			g.Close()
+			return err
+		}
+		go func() {
+			if err := g.ServeSpacePreviews(pln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				log.Printf("space preview listener stopped: %v", err)
+				g.Close() // fail closed, as for the node listener
+			}
+		}()
+	}
 	return g.Serve(ln)
 }
 
@@ -1172,6 +1191,7 @@ func (g *Gateway) shutdown() {
 	g.paying.refuse()      // nobody is charged any more; a charge that has begun is waited for below
 	defer g.heads.Close()  // stops the head driver child (nil-safe)
 	defer g.tracer.close() // last: spans of requests ended by the shutdown below are still sent
+	g.closePreviews()      // no more previewed pages (spaces_preview.go); nil-safe
 	g.stopBuiltinSandbox() // the built-in tools node drains its jobs before the listeners close
 	if g.mcp != nil {
 		g.mcp.closeAll() // ends every MCP session and cancels its calls in flight
@@ -1354,6 +1374,7 @@ func (g *Gateway) maintainLoop() {
 				g.paySessionSweep(time.Now())
 				g.paying.leave()
 			}
+			g.maintainSpaces() // workspaces whose time or key is gone (spaces.go); no-op when off
 		}
 	}
 }
@@ -1881,6 +1902,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	}
 	// DSV-04 and DSV-06 file buckets, signed links and resumable uploads (buckets_http.go).
 	if handled, e := g.bucketRoute(w, r, ip); handled {
+		return e
+	}
+	// A-2 workspaces on providers' machines (spaces.go); 404 spaces_off unless GATEWAY_SPACES.
+	if handled, e := g.spaceRoute(w, r, ip); handled {
 		return e
 	}
 	// U40/U41/U42: parallel wait timers, 10-domain starter packs, SPEC2PROJ DAG check & benchmeta badges.
