@@ -114,6 +114,8 @@ services:
       # SECURITY: opt-in (NIST CM-7). Web previews also need a listener and a domain of their own, a published port
       # and TLS before it: docs/configuration/gateway-compose.md.
       GATEWAY_SPACES: ${GATEWAY_SPACES:-off}
+      # SECURITY: also lets models in agent runs open and use workspaces (toolkit "space"); off by default (NIST AC-6).
+      GATEWAY_SPACES_AGENTS: ${GATEWAY_SPACES_AGENTS:-false}
       GATEWAY_SPACES_PER_KEY: ${GATEWAY_SPACES_PER_KEY:-2}
       GATEWAY_SPACES_FILE: ${GATEWAY_SPACES_FILE:-}
       GATEWAY_SPACES_PREVIEW_LISTEN: ${GATEWAY_SPACES_PREVIEW_LISTEN:-}

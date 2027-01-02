@@ -706,8 +706,10 @@ type Config struct {
 	// (GATEWAY_SPACES_FILE, optional) keeps who owns which space across a restart. SpacesPreviewListen and
 	// SpacesPreviewOrigin (GATEWAY_SPACES_PREVIEW_LISTEN, _ORIGIN) open the listener for web previews and name the
 	// address browsers use. SECURITY: off by default (NIST CM-7); a provider decides for itself what it offers.
-	Spaces                                               string
-	SpacesPerKey                                         int
+	Spaces       string
+	SpacesPerKey int
+	// SpacesAgents (GATEWAY_SPACES_AGENTS, default off) lets models in agent runs use workspaces (space_tools.go).
+	SpacesAgents                                         bool
 	SpacesFile, SpacesPreviewListen, SpacesPreviewOrigin string
 	// RunProbe (GATEWAY_RUN_PROBE: "on" default, "off") runs a toolchain probe job on each new
 	// sandbox record (probe.go). While on, runs with requirements go only to runners whose probe
@@ -1555,6 +1557,11 @@ func parseEnv(get func(string) string) (Config, error) {
 	// SECURITY: only an explicit yes turns workspaces on (fail closed).
 	c.Spaces = strings.ToLower(strings.TrimSpace(g("SPACES", "off")))
 	c.SpacesPerKey = int(num("SPACES_PER_KEY", 2))
+	// SECURITY: only an explicit yes lends workspaces to models too (space_tools.go; fail closed).
+	switch strings.ToLower(strings.TrimSpace(g("SPACES_AGENTS", "false"))) {
+	case "1", "true", "yes", "on":
+		c.SpacesAgents = true
+	}
 	c.SpacesFile = strings.TrimSpace(g("SPACES_FILE", ""))
 	c.SpacesPreviewListen = strings.TrimSpace(g("SPACES_PREVIEW_LISTEN", ""))
 	c.SpacesPreviewOrigin = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(g("SPACES_PREVIEW_ORIGIN", ""))), "/")

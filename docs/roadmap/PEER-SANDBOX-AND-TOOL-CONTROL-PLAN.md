@@ -46,7 +46,7 @@ comes later can use it too.
 | PSB-13 | KVM for the kind `vm`, as a separate switch of the provider | Open | `/dev/kvm` is a device of the host: needs its own threat model |
 | PSB-14 | arm64 virtual machines | Open | `vmrun` starts `qemu-system-x86_64` only |
 | PSB-15 | Checks on a PC: Docker Desktop, Kata, previews in Safari, Firefox and Edge on Windows | Open | gVisor (all checks) and Firefox (previews) passed in the cloud on 2026-12-26; the rest needs machines the cloud does not have |
-| PSB-16 | Workspaces as tools for models in agent runs (open, run, look at the page) | Open | the toolkit `space`, behind approvals |
+| PSB-16 | Workspaces as tools for models in agent runs (open, run, look at the page) | Built | toolkit `space`, `GATEWAY_SPACES_AGENTS=true`; tests `space_tools_test.go`. Not yet tried with a real model |
 | PSB-17 | OpenSandbox-compatible routes, so its SDKs and MCP server work against a gateway | Open | mapping in section 4 |
 | PSB-18 | Templates that people share through the community hub | Open | recipe = image, files and start command, signed; SBX-CLOUD-05 |
 | PSB-19 | Rootless Podman for lending | Open | the broker speaks the Docker API and was never tried with Podman's |

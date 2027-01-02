@@ -1,3 +1,14 @@
+## 2027-01-02 — Workspaces as tools for models (PSB-16)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-639, CWE-400, OWASP LLM01 and LLM06
+- **Severity:** not scored (new feature, off by default). No new dependency.
+- **Affected:** gateway `space_tools.go`, `spaces.go`, `tool_registry.go`, `tool_route.go`; `deploy/toolkits/space.json`.
+- **What changed:** models in agent runs can use a workspace through six tools.
+- **Why it is secure:** a switch of its own (`GATEWAY_SPACES_AGENTS`, default `false`); changing calls wait for the run
+  owner's approval; a run reaches only its own workspaces; the provider's trust level is checked at every call; results are
+  bounded; the workspace has no internet and no secrets (NIST AC-3, AC-4, AC-6).
+- **Verification:** `go test ./internal/gateway ./internal/nodes`, SAST gate, gitleaks. Not tried with a real model.
+
 ## 2026-12-30 — Lockfile patch bumps for `zbus` and `zvariant` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)

@@ -158,6 +158,8 @@ type spaceRec struct {
 	Status   Map    `json:"status,omitempty"` // the broker's last checked answer
 	// Ports maps a previewed port to the service that serves it ("" = the main one).
 	Ports map[string]string `json:"ports,omitempty"`
+	// Scope is the agent run that opened the space, "" when a person did. A run reaches only its own (space_tools.go).
+	Scope string `json:"scope,omitempty"`
 
 	sem    chan struct{}
 	origin string
@@ -411,28 +413,40 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	if e != nil {
 		return e
 	}
+	out, e := s.start(k, b, s.g.Keys.TrustOf(k), "")
+	if e != nil {
+		return e
+	}
+	send(w, 202, out, nil)
+	return nil
+}
+
+// start checks a request for a space, picks a provider and asks it to open; the answer is the space as "starting".
+// need is the trust level the provider must meet. scope is the agent run that asked, "" for a person (space_tools.go).
+// SECURITY: the one way a space is opened, so a model's request passes the same checks as a person's (NIST AC-3).
+func (s *spaceStore) start(k *APIKey, b Map, need Trust, scope string) (Map, *apiErr) {
 	for f := range b {
 		if !spaceOpenFields[f] {
-			return badSpaceArg("unknown field " + safeField(f))
+			return nil, badSpaceArg("unknown field " + safeField(f))
 		}
 	}
 	for _, f := range []string{"kind", "image", "snapshot", "main", "isolation", "name", "join", "title", "provider"} {
 		if _, isStr := b[f].(string); b[f] != nil && !isStr {
-			return badSpaceArg(f + " must be a string")
+			return nil, badSpaceArg(f + " must be a string")
 		}
 	}
 	if _, isBool := b["private"].(bool); b["private"] != nil && !isBool {
-		return badSpaceArg("private must be true or false")
+		return nil, badSpaceArg("private must be true or false")
 	}
 	str := func(f string) string { v, _ := b[f].(string); return v }
 	rec := &spaceRec{ID: "sp_" + randHex(16), Owner: k.ID, Kind: str("kind"), Title: str("title"), State: "starting",
-		Created: time.Now().Unix(), sem: make(chan struct{}, spaceParallel), origin: runOrigin(k), need: s.g.Keys.TrustOf(k),
+		Created: time.Now().Unix(), sem: make(chan struct{}, spaceParallel), origin: runOrigin(k), need: need, Scope: scope,
 		Account: s.g.Keys.lookup(k.ID) == nil, Ports: map[string]string{}}
 	if rec.Kind == "" {
 		rec.Kind = "container"
 	}
 	if rec.Title != "" && !spaceTitleRe.MatchString(rec.Title) {
-		return badSpaceArg("title must be 1 to 80 characters on one line")
+		return nil, badSpaceArg("title must be 1 to 80 characters on one line")
 	}
 	cmd := Map{"space_id": rec.ID, "kind": rec.Kind}
 	var findings any
@@ -440,21 +454,21 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	switch rec.Kind {
 	case "container", "vm":
 		if b["compose"] != nil || b["main"] != nil || (rec.Kind == "vm" && b["image"] != nil) {
-			return badSpaceArg("this kind takes no compose document, and a vm no image")
+			return nil, badSpaceArg("this kind takes no compose document, and a vm no image")
 		}
 		img, snap := str("image"), str("snapshot")
 		if rec.Kind == "container" && (img == "") == (snap == "") {
-			return badSpaceArg("a container space needs either image or snapshot")
+			return nil, badSpaceArg("a container space needs either image or snapshot")
 		}
 		if img != "" && !spaceImageRe.MatchString(img) {
-			return badSpaceArg("image must be a registry image, for example node:22-alpine")
+			return nil, badSpaceArg("image must be a registry image, for example node:22-alpine")
 		}
 		if snap != "" {
 			s.mu.Lock()
 			sr := s.Snaps[snap]
 			s.mu.Unlock()
 			if sr == nil || sr.Owner != k.ID || sr.Kind != rec.Kind {
-				return newErr(404, "there is no such snapshot", "not_found")
+				return nil, newErr(404, "there is no such snapshot", "not_found")
 			}
 			peer, cmd["snapshot"], rec.Source = sr.Peer, snap, snap // a snapshot stays where it was made
 		} else if img != "" {
@@ -462,19 +476,19 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 		}
 	case "compose":
 		if b["image"] != nil || b["snapshot"] != nil || b["join"] != nil {
-			return badSpaceArg("a compose space takes compose and main only")
+			return nil, badSpaceArg("a compose space takes compose and main only")
 		}
 		doc, main, f, e := spaceCompose(b["compose"], str("main"))
 		if e != nil {
-			return e
+			return nil, e
 		}
 		cmd["compose"], cmd["main"], findings, rec.Source = doc, main, f, "compose"
 	default:
-		return badSpaceArg("kind must be container, compose or vm")
+		return nil, badSpaceArg("kind must be container, compose or vm")
 	}
 	if v := str("name"); v != "" {
 		if !spaceNameRe.MatchString(v) {
-			return badSpaceArg("name must be 1 to 31 lower-case letters, digits or '-'")
+			return nil, badSpaceArg("name must be 1 to 31 lower-case letters, digits or '-'")
 		}
 		cmd["name"] = v
 	}
@@ -484,7 +498,7 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	case "container", "gvisor", "vm":
 		cmd["isolation"] = iso
 	default:
-		return badSpaceArg("isolation must be container, gvisor or vm")
+		return nil, badSpaceArg("isolation must be container, gvisor or vm")
 	}
 	if v, set := b["private"].(bool); set {
 		cmd["private"] = v
@@ -492,10 +506,10 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	if j := str("join"); j != "" {
 		parent, e := s.find(k, j)
 		if e != nil {
-			return e
+			return nil, e
 		}
 		if peer != "" && peer != parent.Peer {
-			return badSpaceArg("the snapshot and the space to join are on different providers")
+			return nil, badSpaceArg("the snapshot and the space to join are on different providers")
 		}
 		peer, cmd["join"], rec.Parent = parent.Peer, j, j
 	}
@@ -504,7 +518,7 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 		if v, has := b[f]; has && v != nil {
 			n, isNum := v.(float64)
 			if !isNum || n != float64(int(n)) || int(n) < lim[0] || int(n) > lim[1] {
-				return badSpaceArg(f + " must be a whole number from " + strconv.Itoa(lim[0]) + " to " + strconv.Itoa(lim[1]))
+				return nil, badSpaceArg(f + " must be a whole number from " + strconv.Itoa(lim[0]) + " to " + strconv.Itoa(lim[1]))
 			}
 			cmd[f], want[f] = n, int(n)
 		}
@@ -513,12 +527,12 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	if v, has := b["cpus"]; has && v != nil {
 		n, isNum := v.(float64)
 		if !isNum || !(n >= 0.1 && n <= 256) {
-			return badSpaceArg("cpus must be a number from 0.1 to 256")
+			return nil, badSpaceArg("cpus must be a number from 0.1 to 256")
 		}
 		cmd["cpus"], cpus = n, n
 	}
 	if e := checkSpaceEnv(b["env"]); e != nil {
-		return e
+		return nil, e
 	}
 	if b["env"] != nil {
 		cmd["env"] = b["env"]
@@ -535,7 +549,7 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 			data = append(data, n)
 		}
 		if !isList {
-			return badSpaceArg("data must be a list of at most 8 names from the provider's offer")
+			return nil, badSpaceArg("data must be a list of at most 8 names from the provider's offer")
 		}
 		cmd["data"] = l
 	}
@@ -570,9 +584,9 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	a.mu.Unlock()
 	if best == nil {
 		if any {
-			return newErr(409, "no provider that serves you can hold this space; compare it with GET /v1/spaces/offers", "space_unavailable")
+			return nil, newErr(409, "no provider that serves you can hold this space; compare it with GET /v1/spaces/offers", "space_unavailable")
 		}
-		return newErr(409, "no provider offers spaces to this key right now", "space_unavailable")
+		return nil, newErr(409, "no provider offers spaces to this key right now", "space_unavailable")
 	}
 	// SECURITY: counted and taken under one lock (CWE-367, CWE-770).
 	s.mu.Lock()
@@ -584,7 +598,7 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	}
 	if n >= s.g.Cfg.SpacesPerKey {
 		s.mu.Unlock()
-		return newErr(429, "this key has as many spaces as the gateway allows; close one first", "space_limit")
+		return nil, newErr(429, "this key has as many spaces as the gateway allows; close one first", "space_limit")
 	}
 	s.Recs[rec.ID] = rec
 	s.saveLocked()
@@ -595,8 +609,7 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	if findings != nil {
 		out["findings"] = findings
 	}
-	send(w, 202, out, nil)
-	return nil
+	return out, nil
 }
 
 // spaceCompose reads a compose document (YAML text or an object) and makes it safe with the same allow-list as

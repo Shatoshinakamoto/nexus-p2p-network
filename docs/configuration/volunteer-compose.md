@@ -230,6 +230,7 @@ People ask a gateway for a container, a Compose project or a small virtual machi
 
 | Key | Type | Default | Allowed | Required | Description | Security |
 |---|---|---|---|---|---|---|
+| `GATEWAY_SPACES_AGENTS` | boolean | `false` | `true`, `false` | no | whether models in agent runs may use workspaces | `false` unless you want it |
 | `GATEWAY_SPACES` | word | `all` with the overlay, `off` without | `off`, `admin`, `all` | no | which keys may open workspaces | `admin` when only you should use it |
 | `GATEWAY_SPACES_PER_KEY` | integer | `2` | 1-64 | no | open workspaces per key | CWE-770 |
 | `GATEWAY_SPACES_PREVIEW_PORT` | port | `8095` | 1-65535 | no | port on this computer for previews | bound to 127.0.0.1 |

@@ -96,6 +96,24 @@ cd deploy/volunteer
 Settings: [configuration/volunteer-compose.md](../configuration/volunteer-compose.md) ("Workspaces overlay") and
 [configuration/gateway-compose.md](../configuration/gateway-compose.md) (`GATEWAY_SPACES*`).
 
+### Workspaces for models in agent runs
+
+Set `GATEWAY_SPACES_AGENTS=true` (with `GATEWAY_SPACES` at `admin` or `all`). An agent run may then ask for the toolkit
+`space`:
+
+| Tool | Does | Approval per call |
+|---|---|---|
+| `space_open` | a new container from a registry image, removed after an hour unless asked otherwise (4 hours at most) | yes |
+| `space_write` | writes a text file (256 KB at most) | yes |
+| `space_exec` | runs a command line; `background` keeps a server running | yes |
+| `space_read` | the first 32 KB of a file | no |
+| `space_page` | GET on a port of the workspace | no |
+| `space_close` | removes it | yes |
+
+The workspace belongs to the run's owner, who sees it on the Workspaces page. A run reaches only the workspaces it opened,
+has no internet there, and cannot start Compose projects or virtual machines. The tools count as the place "provider"
+([tool-places.md](tool-places.md)). Not yet tried with a real model.
+
 ### Lend them to strangers: gVisor
 
 [gVisor](https://gvisor.dev/docs/user_guide/install/) (Apache-2.0) puts a second kernel, written in Go, between a workspace and
