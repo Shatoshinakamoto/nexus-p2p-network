@@ -2482,3 +2482,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_122702Z_node-go_cbafb75,2027-01-02T12:27:02Z,node-go,cbafb75,claude/project-thread-1v2ag8,cloud container,pass,47,0,9,"Node: vet, build, all tests with race detection after the merge with #884 and the p2preach fix"
 2027-01-02_122703Z_ci-checks_cbafb75,2027-01-02T12:27:03Z,ci-checks,cbafb75,claude/project-thread-1v2ag8,cloud container,pass,73,0,0,"Docs, DCO, contract and script checks after the merge with #884 and the p2preach fix"
 2027-01-02_123224Z_desktop_cbafb75,2027-01-02T12:32:24Z,desktop,cbafb75,claude/project-thread-1v2ag8,cloud container,pass,82,0,0,Desktop job after merging main bc864214
+2027-01-02_131136Z_desktop_7dd5356,2027-01-02T13:11:36Z,desktop,7dd5356,claude/project-thread-1v2ag8,cloud container,pass,,,,Setup file list and desktop core tests with the new p2preach test file
