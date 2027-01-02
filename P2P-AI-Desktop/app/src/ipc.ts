@@ -797,6 +797,8 @@ export type PageAction =
   | { do: "save"; page: string; folder: string; title: string; format: "md" | "html" | "csv" | "svg"; part: string }
   | { do: "form"; page: string; form: string } | { do: "fill"; code: string; cells?: Record<string, string> } | { do: "leave"; page: string; force: boolean };
 export const pagesAction = (dir: string, action: PageAction) => call<HostingDone>("pages_action", { dir, action });
+/** Saves the picture of a canvas that canvasPng.ts drew, as a new file in a folder that the person picked. */
+export const canvasPng = (folder: string, title: string, data: string) => call<string>("canvas_png", { folder, title, data });
 export const hostingPreviewStop = () => call<null>("hosting_preview_stop", {});
 // ---- Wave N4/N7 WaitDAG & governance gateway routes (NXH-W7-02, P2P-AI-Gateways/Go/internal/gateway/wave4_api.go)
 // All calls go through Rust Tauri IPC so the webview CSP (connect-src ipc:) holds and no API/admin key ever reaches

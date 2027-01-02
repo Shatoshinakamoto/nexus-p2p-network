@@ -522,6 +522,12 @@ pub async fn pages_action(dir: String, action: pages::Action) -> Result<Done, St
     .await
 }
 
+/// Saves the PNG picture of a canvas that the webview drew; returns the path of the new file (`pages::write_png`).
+#[tauri::command]
+pub async fn canvas_png(folder: String, title: String, data: String) -> Result<String, String> {
+    blocking(move || pages::write_png(&folder, &title, &data)).await
+}
+
 /// Shows the newest release of a site in the person's browser, from this computer; returns the address.
 #[tauri::command]
 pub async fn hosting_preview(dir: String, site: String) -> Result<String, String> {

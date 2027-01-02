@@ -3114,6 +3114,7 @@ fn main() {
             hosting_cmds::lending_status,
             hosting_cmds::lending_save,
             hosting_cmds::pages_action,
+            hosting_cmds::canvas_png,
             wait_dag_import,
             wait_dag_export,
             wait_dag_export_checkpoint_file,

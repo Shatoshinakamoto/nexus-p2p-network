@@ -57407,8 +57407,9 @@ No new one: Go standard library; the desktop app draws with React's own SVG elem
 ### 6. Limitations and known risks
 
 - One text is drawn with at most 200 lines; `…` stands for the rest. The text itself stays whole.
-- No PNG or PDF file: the app's security policy allows no pictures made in the page. Open the SVG in a browser or a drawing program and
-  save it from there.
+- No PDF file. **Save as PNG picture** is in the desktop app only (`p2phost` writes SVG). The webview draws the
+  shapes itself (`canvasPng.ts`), at twice their size and at most 8192 pixels on a side or 16 million in all; nothing is
+  loaded from a URL, so the security policy is unchanged (CWE-79, CWE-400). The app writes a new file only (CWE-73).
 - No pictures on the canvas yet, no arrows that hold on to a shape, no turning, no cursors of the others.
 - Comments are part of the canvas for all members. They are not in the picture or the site.
 - Every change saves the whole document. How fast a drawing with thousands of parts is was not measured.
@@ -120443,7 +120444,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-32 | Shared canvas with comments | 30 | network | Partial: shapes, notes, pen, frames, comments ([shared-canvas.md](docs/features/shared-canvas.md)); open are pictures on it |
 | DSV-33 | Components and design values | 32 | engine | Open |
 | DSV-34 | Developer view: sizes, colours, code | 33 | engine, IDE | Open |
-| DSV-35 | Export to SVG, PNG and a site | 32, 10 | network | Partial: SVG, web page and site; open is PNG |
+| DSV-35 | Export to SVG, PNG and a site | 32, 10 | network | Done: SVG, web page, site, and PNG in the desktop app |
 | DSV-36 | Templates as community packages; resize to many formats | 32 | engine, network | Open |
 | DSV-37 | Brand kit: colours, fonts, logos, tone | 33 | engine | Open |
 | DSV-38 | Import Markdown, CSV and HTML exports | 30 | network | Partial: Markdown into a page, CSV into a table; open is HTML |

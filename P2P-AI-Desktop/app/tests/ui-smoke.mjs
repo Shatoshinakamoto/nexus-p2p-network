@@ -121,6 +121,7 @@ function mock(optionsText) {
           if (a.do === "push") return { ok: false, data: [{ provider: "cd".repeat(32), ok: false, error: "no answer" }], message: "not every provider is in order, see above" };
           return yes([]); }
         // Shared pages (pages.rs): one page that another member changes at the same time as this person.
+        case "canvas_png": { (state.pg ??= { n: 0, page: null, sync: 0 }).png = args; return "/home/me/My Site/plan.png"; }
         case "pages_action": { const h = state.pg ??= { n: 0, page: null, sync: 0 }; const a = args.action; const yes = (data) => ({ ok: true, data, message: "" });
           const rev = () => `v${++h.n}`; const p = h.page; const copy = () => {
             const c = structuredClone(h.page);
@@ -1049,6 +1050,9 @@ for (const scheme of ["light", "dark"]) {
     await page.getByRole("button", { name: "Show 1 solved" }).waitFor();
     await page.getByRole("button", { name: "Save as SVG picture" }).click();
     await page.waitForFunction(() => window.__mock.pg.saved?.format === "svg");
+    // The PNG is drawn by the real webview code; the mock only takes the bytes that would be written.
+    await page.getByRole("button", { name: "Save as PNG picture" }).click();
+    await page.waitForFunction(() => window.__mock.pg.png?.data.startsWith("iVBORw0KGgo"));
     await deletePage();
   });
   await check(`${scheme}: Node: Network shows the gateway link, joined state and certificate check; no gateway map (R6)`, async () => {

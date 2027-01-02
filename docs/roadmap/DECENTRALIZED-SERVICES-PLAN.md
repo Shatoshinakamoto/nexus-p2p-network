@@ -285,7 +285,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-32 | Shared canvas with comments | 30 | network | Partial: shapes, notes, pen, frames, comments ([shared-canvas.md](../features/shared-canvas.md)); open are pictures on it |
 | DSV-33 | Components and design values | 32 | engine | Open |
 | DSV-34 | Developer view: sizes, colours, code | 33 | engine, IDE | Open |
-| DSV-35 | Export to SVG, PNG and a site | 32, 10 | network | Partial: SVG, web page and site; open is PNG |
+| DSV-35 | Export to SVG, PNG and a site | 32, 10 | network | Done: SVG, web page, site, and PNG in the desktop app |
 | DSV-36 | Templates as community packages; resize to many formats | 32 | engine, network | Open |
 | DSV-37 | Brand kit: colours, fonts, logos, tone | 33 | engine | Open |
 | DSV-38 | Import Markdown, CSV and HTML exports | 30 | network | Partial: Markdown into a page, CSV into a table; open is HTML |

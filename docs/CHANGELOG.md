@@ -1,3 +1,8 @@
+## 2027-01-02 - A canvas can be saved as a PNG picture (DSV-35)
+
+### Added
+- Desktop app, Shared pages: **Save as PNG picture** for a canvas or one of its frames ([features/shared-canvas.md](features/shared-canvas.md)).
+
 ## 2026-12-26 - Repairs after the security review of the DSV batches 1 to 5
 
 ### Changed
