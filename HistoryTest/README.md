@@ -153,6 +153,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2027-01-02 12:24:58 | ci-replay | `c49939b` | partial | [Local checks after merging main (through #883) into the workspaces branch](runs/2027-01-02_122458Z_ci-replay_c49939b/RUN.md) |
+| 2027-01-02 12:21:17 | site | `d47589b` | pass | [Whole P2P site, built at publish time, on main of 2027-01-02](runs/2027-01-02_122117Z_site_d47589b/RUN.md) |
 | 2026-12-27 00:48:17 | ci | `9bcafbd` | pass | [Workflow replay: teleport batch on main after 826](runs/2026-12-27_004817Z_ci_9bcafbd/RUN.md) |
 | 2026-12-27 00:39:06 | network | `1f3fb41` | pass | [PR 826 on main with 819: full test script, Go race tests, scans, desktop](runs/2026-12-27_003906Z_network_1f3fb41/RUN.md) |
 | 2026-12-27 00:05:37 | ci | `cdbab59` | pass | [Workflow replay: teleport batch with the hang repair](runs/2026-12-27_000537Z_ci_cdbab59/RUN.md) |
@@ -160,6 +161,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 23:37:16 | reach | `c169228` | pass | [The reach tests again after one timing failure in the workflow replay](runs/2026-12-26_233716Z_reach_c169228/RUN.md) |
 | 2026-12-26 23:11:53 | ci | `c169228` | fail | [Workflow replay: teleport and byte-order mark repairs](runs/2026-12-26_231153Z_ci_c169228/RUN.md) |
 | 2026-12-26 23:05:39 | ci-replay | `d5436a7` | pass | [The workflow on the merged tree before the merge of pull request 819](runs/2026-12-26_230539Z_ci-replay_d5436a7/RUN.md) |
+| 2026-12-26 22:33:25 | site | `383ffc3` | pass | [Whole P2P site after the full rebuild of 26 December, 22:40 UTC](runs/2026-12-26_223325Z_site_383ffc3/RUN.md) |
 | 2026-12-26 22:30:22 | site | `243805f` | pass | [Page checks after the media jobs correction, main merged](runs/2026-12-26_223022Z_site_243805f/RUN.md) |
 | 2026-12-26 22:24:08 | ci | `9003c61` | pass | [Workflow replay: node folder repair merged with main](runs/2026-12-26_222408Z_ci_9003c61/RUN.md) |
 | 2026-12-26 22:19:23 | train-board | `593fe71` | pass | [Training board up to the training, after merging main 9eac6e7c](runs/2026-12-26_221923Z_train-board_593fe71/RUN.md) |
