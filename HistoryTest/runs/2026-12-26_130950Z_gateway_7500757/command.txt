@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Gateways/Go`, as an argument list (no shell)
+go test -race -v -count=1 ./internal/gateway -run A10|Capacity|DeployPreview|UsageReceipt|Reservation|Marketplace

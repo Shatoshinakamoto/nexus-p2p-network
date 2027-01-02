@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fe96c2f4419ad196cbf722a9f71aba6c8cb2fa9d15b1f1df3be86f0dc85c9459",
+   "size": 1401
+  },
+  "artifacts/replay.sh": {
+   "sha256": "993f72fe18d712276303388db1bca182910b02ae7d463b290bbc6a047e3577b9",
+   "size": 6580
+  },
+  "command.txt": {
+   "sha256": "d6a36780b17c1a101b7a2c814a6d9c0080b93beee32711584b820a7db65bfcb4",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "38d518707eb53dee0eaf4ed1e58e0fd416d1305d8871aa644e423c985c66235f",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "254224f03edc063cff4277d6530e30b11c6072d95f09bdbae09d05f7a88a2a33",
+   "size": 22136
+  },
+  "results/summary.txt": {
+   "sha256": "92410a13e288a669e0d7e98355fc61fb0f7f0ea98bfc7a7bc170f23a833812c8",
+   "size": 245
+  }
+ },
+ "previous": {
+  "manifest_sha256": "58d3ec274ca4c3e1f1e37cb0857c7247a4b642a53cf52f8451293952def4c789",
+  "run_id": "2027-01-02_122545Z_remote-e2e_cc89d46"
+ },
+ "run": {
+  "area": "ci",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "993b0f1a930d2c2e7aecd92c2ebdc5a5e4367f4a",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T13:17:09Z",
+  "dirty": false,
+  "duration_s": 1341.8,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_131709Z_ci_993b0f1",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N8 and SHP-N9: workflow replay before the push",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

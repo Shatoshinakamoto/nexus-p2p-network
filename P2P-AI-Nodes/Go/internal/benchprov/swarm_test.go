@@ -1,6 +1,6 @@
 // Tests of swarm.go (NBS-36 first part) against a stand-in for the runtime's record route.
 //
-// SECURITY: they assert the loopback rule (CWE-918), the token file rules (CWE-522), that only verified records
+// SECURITY: they assert that nothing goes to another host (CWE-918), the token file rules (CWE-522), that only verified records
 // leave (CWE-347) and that symlinks are not followed (CWE-59).
 package benchprov
 
@@ -15,21 +15,9 @@ import (
 	"strings"
 	"sync"
 	"testing"
-)
 
-func TestSwarmRuntimeOK(t *testing.T) {
-	for _, u := range []string{"http://127.0.0.1:11520", "https://127.0.0.1:1/", "http://[::1]:9"} {
-		if !SwarmRuntimeOK(u) {
-			t.Errorf("%s refused", u)
-		}
-	}
-	for _, u := range []string{"", "http://localhost:11520", "http://192.0.2.1:1", "http://example.org", "ftp://127.0.0.1",
-		"http://a:b@127.0.0.1:1", "http://127.0.0.1:1/x", "http://127.0.0.1:1?a=b", "http://127.0.0.1.example.org"} {
-		if SwarmRuntimeOK(u) {
-			t.Errorf("%s accepted", u)
-		}
-	}
-}
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/benchnet"
+)
 
 func TestSwarmPublish(t *testing.T) {
 	const token = "runtime-token-0123456789"
@@ -39,7 +27,7 @@ func TestSwarmPublish(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		defer mu.Unlock()
-		if r.URL.Path != swarmPath || r.Method != http.MethodPost || r.Header.Get("Authorization") != "Bearer "+token {
+		if r.URL.Path != benchnet.RecordsPath || r.Method != http.MethodPost || r.Header.Get("Authorization") != "Bearer "+token {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}

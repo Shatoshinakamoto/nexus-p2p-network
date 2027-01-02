@@ -15,6 +15,7 @@ package fleetci
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"crypto/ed25519"
 	"crypto/tls"
@@ -35,6 +36,7 @@ type Client struct {
 	Dial func(ctx context.Context) (net.Conn, error)
 	// OnState, when set, hears of every change while a job is followed.
 	OnState func(state string, ahead int)
+	alpn    string // "" is ALPN; a lender of boxes has its own (box.go)
 }
 
 // session makes the session. The returned function closes it.
@@ -43,7 +45,7 @@ func (c *Client) session(ctx context.Context) (*link, func(), error) {
 	if err != nil {
 		return nil, nil, refuse(teleport.RefusedMalformed, "the device key is not 64 hex characters")
 	}
-	cfg, err := reach.DeviceClientTLS(c.Key, ALPN, pub)
+	cfg, err := reach.DeviceClientTLS(c.Key, cmp.Or(c.alpn, ALPN), pub)
 	if err != nil {
 		return nil, nil, refuse(teleport.RefusedMalformed, "the device key is not an Ed25519 key")
 	}

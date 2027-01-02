@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+/tmp/winenv.sh ctest --test-dir /tmp/build-win --output-on-failure -j2 --timeout 200

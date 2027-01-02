@@ -47,6 +47,14 @@ class SuiteFile(unittest.TestCase):
         suite = run.load_suite(Path(run.HERE / "cases.json"))
         self.assertGreater(len(suite["cases"]), 50)
 
+    def test_only_brings_what_a_case_needs(self):
+        cases = [{"id": "setup.key"}, {"id": "a.first"}, {"id": "a.second", "needs": ["a.first"]},
+                 {"id": "a.third", "needs": ["a.second"]}, {"id": "b.saves", "save": {"x": "id"}}, {"id": "b.other"}]
+        ids = lambda only: [c["id"] for c in run.select_cases(cases, only)]
+        self.assertEqual(ids("a.third"), ["setup.key", "a.first", "a.second", "a.third", "b.saves"])
+        self.assertEqual(ids("b.other"), ["setup.key", "b.saves", "b.other"])
+        self.assertEqual(len(ids(None)), len(cases))
+
     def test_refuses_bad_files(self):
         bad = []
         s = self.base(); s["cases"][0]["expct"] = {}; bad.append(("unknown case key", s))
@@ -67,6 +75,10 @@ class SuiteFile(unittest.TestCase):
         s = self.base(); s["cases"][0]["expect"]["format"] = "json-lines"; bad.append(("unknown format", s))
         s = self.base(); s["profiles"]["p"]["mocks"] = {"node": {"fail-all": True}}; bad.append(("unknown mock key", s))
         s = self.base(); s["cases"][0]["save"] = {"x": 1}; bad.append(("save value not a path", s))
+        s = self.base(); s["cases"][0]["needs"] = ["a"]; bad.append(("needs itself", s))
+        s = self.base(); s["cases"].insert(0, {"id": "b", "profile": "p", "needs": ["a"], "request": {"path": "/health"},
+                                               "expect": {"status": 200}}); bad.append(("needs a later case", s))
+        s = self.base(); s["cases"][0]["needs"] = "b"; bad.append(("needs not a list", s))
         for why, obj in bad:
             with self.subTest(why), self.assertRaises(run.SuiteError):
                 run.load_suite(self.write(obj))

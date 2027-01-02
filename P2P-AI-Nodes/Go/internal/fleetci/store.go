@@ -135,7 +135,17 @@ func (s *Store) put(id, name string, v any) error {
 		err = writeFile(s.at(id, name), append(b, '\n'))
 	}
 	if err != nil {
-		return refuse(teleport.RefusedFailed, "cannot write to %s: is the disk full?", s.dir)
+		// The system's own words say why (no space, access denied, file in use). SECURITY: only those words, not the
+		// paths inside the error, because this text can reach the machine that asked for the job (CWE-209).
+		var le *os.LinkError
+		var pe *os.PathError
+		switch {
+		case errors.As(err, &le):
+			err = le.Err
+		case errors.As(err, &pe):
+			err = pe.Err
+		}
+		return refuse(teleport.RefusedFailed, "cannot write to %s: %v", s.dir, err)
 	}
 	return nil
 }

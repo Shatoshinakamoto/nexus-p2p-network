@@ -1,0 +1,54 @@
+Test questions in the NEXUS P2P benchmark kit
+=============================================
+
+The folder packs/ holds questions and answers from the public test sets below. scripts/bench/nbs_adapters.py of
+nexus-engine converted them from the named revision to one JSON line per question. The texts were not changed.
+pack.json in each folder names the source, its revision, its SHA-256 and the licence again.
+
+gsm8k      GSM8K, test split
+           https://github.com/openai/grade-school-math, revision 3101c7d5072418e28b9008a6636bde82a006892c
+           MIT License, Copyright (c) 2021 OpenAI
+
+math-500   MATH-500, from PRM800K
+           https://github.com/openai/prm800k, revision 7ecc794703b2877f63226f2477a49b34f9b25163
+           MIT License, Copyright (c) 2023 OpenAI
+           The problems come from the MATH dataset, https://github.com/hendrycks/math
+           MIT License, Copyright (c) 2021 Dan Hendrycks
+
+bbh        BIG-Bench Hard
+           https://github.com/suzgunmirac/BIG-Bench-Hard, revision 9ee07bd481feebf959a6b59d61ea57bdcf30964d
+           MIT License, Copyright (c) 2022 suzgunmirac
+           The tasks come from BIG-bench, https://github.com/google/BIG-bench, Apache License 2.0
+
+mmlu-pro   MMLU-Pro, test split
+           https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro, revision b189ec765aa7ed75c8acfea42df31fdae71f97be
+           MIT License as stated on the dataset's page, TIGER-Lab. The authors' code repository,
+           https://github.com/TIGER-AI-Lab/MMLU-Pro, is under the Apache License 2.0
+
+ifeval     IFEval, input data
+           https://huggingface.co/datasets/google/IFEval, revision 966cd89545d6b6acfd7638bc708b98261ca58e84
+           Apache License 2.0, Google
+
+The wording of the prompts follows lm-evaluation-harness 0.4.13, https://github.com/EleutherAI/lm-evaluation-harness
+MIT License, Copyright (c) 2020 EleutherAI
+
+The Apache License 2.0 is in NEXUS-ENGINE-LICENSE-APACHE.txt beside this file. The MIT License, for each of the copyright
+notices above:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

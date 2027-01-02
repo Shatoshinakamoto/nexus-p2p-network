@@ -1,0 +1,48 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	1.121s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.128s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.303s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	2.960s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	3.032s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab-artex	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	38.620s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	15.122s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.198s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	1.044s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	1.160s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	1.293s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	5.662s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	1.363s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	1.050s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	1.019s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	6.125s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	1.133s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	1.841s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	4.868s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	1.011s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	28.019s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab/testhelpers	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	2.460s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	1.052s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	70.817s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	1.123s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	44.330s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	21.323s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	17.487s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	1.173s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport	138.574s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	1.033s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	6.452s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	1.010s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	1.914s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard	1.021s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	1.017s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	14.776s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	2.594s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/workflowcontract	1.027s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	5.308s

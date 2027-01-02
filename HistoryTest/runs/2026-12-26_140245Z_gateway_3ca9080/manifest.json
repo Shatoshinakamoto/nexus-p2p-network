@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0ab0ce58be0cbdd27f1936f8dcdc90421262b295b1ea1fce5fd1e0816c8a6683",
+   "size": 1485
+  },
+  "command.txt": {
+   "sha256": "e906c1cf1457140e86b4eeaf5717837e494f2d50a24dc97a2b727ba3d57d3b1e",
+   "size": 152
+  },
+  "environment.md": {
+   "sha256": "902f546f93bca46c1e81244120a6ecef6d8abca944027d5441924a4a8f7e3548",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "46ef3b0f212d4c5b83e047f200e17daaa90e238f8b8c6b67c9995d8843bd49a9",
+   "size": 67934
+  },
+  "results/summary.txt": {
+   "sha256": "a4379d5718a6e4fb0a1d9b160f02fdcf47a20da0dbcae3cb86acb743953d722f",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "02dc0164983edeb7cb007882f1a64109e8d3c165bd589875d5810290a4939af3",
+  "run_id": "2026-12-26_140231Z_node-go_3ca9080"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "815",
+  "collected_utc": "",
+  "commit": "3ca9080fc4f2d001b349938169a83875caeead40",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T14:02:45Z",
+  "dirty": false,
+  "duration_s": 45.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_140245Z_gateway_3ca9080",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 112,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 7
+   }
+  },
+  "requested_by": "A-10-decentralized-services",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Bucket routes of the gateway with the race detector",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

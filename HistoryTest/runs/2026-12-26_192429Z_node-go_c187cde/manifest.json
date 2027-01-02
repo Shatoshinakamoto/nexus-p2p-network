@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3e399d85ed0868a89eaa86957cab771661ae77f3d7e85241315165bc14db4389",
+   "size": 1459
+  },
+  "command.txt": {
+   "sha256": "0174f593941870aed2c20c814477a079367e7a47855fca28bbcb2fdb9e3580c8",
+   "size": 145
+  },
+  "environment.md": {
+   "sha256": "a58b0932cf38ecdd58b0bdb381b6d1770cac091c13b7844f40fddc81c3d3e1c4",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "4e2041ffe0d0518711d6496831027d449b5a091b61319345684165c5a2470d1b",
+   "size": 73
+  },
+  "results/summary.txt": {
+   "sha256": "f8e0f727ea99c090371981cfc5dd33d042c2b91aff1d213f03b07d1f02819264",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "455e6761dcdbd7e67c611418606fbfc442ed5d2137893b0d3996bcdf3d1cf2d6",
+  "run_id": "2026-12-26_191700Z_ci-checks_c187cde"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "c187cde00c3a54ed76b21b28cc5d8facc8ce4148",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T19:24:29Z",
+  "dirty": true,
+  "duration_s": 124.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_192429Z_node-go_c187cde",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community-hub",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Node: the reach package again, three times, alone",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -8,11 +8,12 @@
  *  2. Gateway and Both: a map of where this gateway sits: the hub it is a member of (if any), this gateway, the member
  *     gateways it is the hub for (if any), and its nodes grouped by cluster, online or not. Built from the two admin
  *     reads the Overview and Federation pages already use; nothing new is asked of the gateway.
- * The direct or relayed path of each connection is on the Connectivity page, linked from here.
+ * The direct or relayed path of each connection is on the Connectivity page, linked from here. Below are the cards of
+ * what this computer offers to the network, among them the benchmark provider (BenchProvider.tsx).
  * Trust boundary: every value comes from Rust (ipc.ts), shape-checked or cleaned there. Names and ids were written by
  * operators of other gateways and nodes, so everything is rendered as React text only (CWE-79); states map to fixed
  * badge tones.
- * Security: read-only; no change can be made here (the Federation and Nodes pages hold the controls, each confirmed).
+ * Security: the link and the map are read-only (the Federation and Nodes pages hold the controls, each confirmed).
  * Automatic refresh is opt-in, 5 s apart, and stops when the page closes (CWE-400). Layout uses classes only, never
  * inline styles (the CSP has no 'unsafe-inline').
  * Dependencies: react 19.3.1, the app's ui components, ipc.ts, view.ts and the shared helpers of Gateway.tsx.
@@ -23,6 +24,7 @@ import { useApp } from "../state.tsx";
 import { duration, type PageId } from "../view.ts";
 import { Badge, Button, Panel } from "../components/ui/index.tsx";
 import { Controls, useRead } from "./Gateway.tsx";
+import { BenchProvider } from "../components/BenchProvider.tsx";
 import { ProviderCapacityCard } from "../components/ProviderCapacityCard.tsx";
 import { MarketplaceCard } from "../components/MarketplaceCard.tsx";
 import { SandboxTimelineCard } from "../components/SandboxTimelineCard.tsx";
@@ -47,6 +49,7 @@ export function NetworkPage({ go }: { go: (p: PageId) => void }) {
     <>
       {app.role !== "gateway" && <NodeLinkPanel go={go} />}
       {app.role !== "node" && <GatewayMap go={go} />}
+      <BenchProvider />
       <ProviderCapacityCard />
       <MarketplaceCard />
       <SandboxTimelineCard />

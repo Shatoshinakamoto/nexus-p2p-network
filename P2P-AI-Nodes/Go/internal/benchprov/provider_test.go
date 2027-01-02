@@ -7,6 +7,7 @@ package benchprov
 
 import (
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -16,7 +17,6 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -35,6 +35,12 @@ type fakeGW struct {
 	old       bool // a gateway from before the refused field: it answers 400 to it
 	lostAfter int  // heartbeats before answering 409 (0 = never)
 	beats     int
+	beatCodes []int    // answers to the first heartbeats (0 = drop the connection); then 200
+	netClaims []string // claim_b64 of the heartbeats that got 200 (netjob_test.go)
+	onBeat    func()   // called for each heartbeat that gets 200
+	noParts   bool     // a gateway from before part_b64: it answers 400 to it
+	answers   []int    // answers to the first submits (0 = drop the connection); then 200
+	submits   int
 	claims    []map[string]any // claim bodies (NBS-16 tests read caps.slots)
 	adverts   []map[string]any // posted adverts
 }
@@ -67,6 +73,19 @@ func (f *fakeGW) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusConflict)
 			return
 		}
+		if f.beats <= len(f.beatCodes) {
+			if code := f.beatCodes[f.beats-1]; code != 0 {
+				w.WriteHeader(code)
+				return
+			}
+			panic(http.ErrAbortHandler)
+		}
+		if rec, has := body["claim_b64"].(string); has {
+			f.netClaims = append(f.netClaims, rec)
+		}
+		if f.onBeat != nil {
+			f.onBeat()
+		}
 		w.Write([]byte(`{}`))
 	case "/v1/bench/leases/release":
 		if _, has := body["refused"]; has {
@@ -79,6 +98,17 @@ func (f *fakeGW) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.released++
 		w.Write([]byte(`{}`))
 	case "/v1/bench/leases/submit":
+		if f.submits++; f.submits <= len(f.answers) {
+			if code := f.answers[f.submits-1]; code != 0 {
+				w.WriteHeader(code)
+				return
+			}
+			panic(http.ErrAbortHandler)
+		}
+		if body["part_b64"] != nil && f.noParts {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
 		f.submitted = body
 		w.Write([]byte(`{}`))
 	}
@@ -90,22 +120,10 @@ func lease(disk, ram int64) map[string]any {
 		"needs": map[string]any{"disk_mb": disk, "ram_mb": ram, "modality": "text"}}
 }
 
-func script(t *testing.T, body string) string {
-	t.Helper()
-	if runtime.GOOS == "windows" {
-		t.Skip("shell runner scripts are POSIX-only")
-	}
-	p := filepath.Join(t.TempDir(), "runner.sh")
-	if err := os.WriteFile(p, []byte("#!/bin/sh\nset -eu\n"+body+"\n"), 0o700); err != nil {
-		t.Fatal(err)
-	}
-	return p
-}
-
-func newCfg(t *testing.T, gw string, runner string) (*Config, string) {
+func newCfg(t *testing.T, gw string, runner []string) (*Config, string) {
 	scratch := t.TempDir()
 	c := &Config{Gateway: gw, APIKey: "sk-provider-secret", ScratchRoot: scratch, FloorMB: 1000, RAMMB: 8000,
-		Modalities: []string{"text"}, Runner: []string{"/bin/sh", runner}, RunTimeout: time.Minute,
+		Modalities: []string{"text"}, Runner: runner, RunTimeout: time.Minute,
 		Heartbeat: time.Second, Upload: true,
 		FreeDisk: func(string) int64 { return 50_000 * mib }}
 	if err := c.Check(); err != nil {
@@ -130,12 +148,7 @@ func TestRunOnceSubmitsAndKeepsNothing(t *testing.T) {
 	srv := httptest.NewServer(f)
 	defer srv.Close()
 	// The runner sees its job in the environment, must not see the provider's key, and writes result.json.
-	r := script(t, `test -z "${P2P_BENCH_KEY:-}"
-env | grep -q sk-provider-secret && exit 9
-test "$NEXUS_BENCH_SUITE" = gsm8k
-test "$(pwd)" = "$NEXUS_BENCH_WORKSPACE"
-printf '{"suite":"%s","cid":"%s"}' "$NEXUS_BENCH_SUITE" "$NEXUS_BENCH_MODEL_CID" > result.json
-dd if=/dev/zero of=model.gguf bs=1024 count=64 2>/dev/null`)
+	r := standin(t, "environment")
 	c, scratch := newCfg(t, srv.URL, r)
 	t.Setenv("P2P_BENCH_KEY", "sk-provider-secret")
 	out := c.RunOnce(context.Background())
@@ -155,12 +168,30 @@ dd if=/dev/zero of=model.gguf bs=1024 count=64 2>/dev/null`)
 	}
 }
 
+// A gateway that says no: the message names the reason where the person can change it, with and without an advert key.
+func TestRefusalsSayWhatIsWrong(t *testing.T) {
+	code := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(code) }))
+	defer srv.Close()
+	c, _ := newCfg(t, srv.URL, standin(t, "nothing"))
+	_, key, _ := ed25519.GenerateKey(nil)
+	for _, k := range []ed25519.PrivateKey{nil, key} {
+		c.AdvertKey = k
+		for status, words := range map[int]string{401: "does not know this API key", 403: "may not take part", 404: "no benchmark queue", 503: "(HTTP 503)"} {
+			code = status
+			if out := c.RunOnce(context.Background()); out.Err == nil || !strings.Contains(out.Err.Error(), words) {
+				t.Errorf("HTTP %d with advert key %t: %v", status, k != nil, out.Err)
+			}
+		}
+	}
+}
+
 func TestShardThatDoesNotFitIsReleasedBeforeRunning(t *testing.T) {
 	f := &fakeGW{lease: lease(900_000, 4000)} // needs more disk than the host has above its floor
 	srv := httptest.NewServer(f)
 	defer srv.Close()
 	marker := filepath.Join(t.TempDir(), "ran")
-	c, scratch := newCfg(t, srv.URL, script(t, "touch "+marker))
+	c, scratch := newCfg(t, srv.URL, standin(t, "touch", marker))
 	out := c.RunOnce(context.Background())
 	if out.Err == nil || f.released != 1 {
 		t.Fatalf("outcome %+v released %d", out, f.released)
@@ -174,7 +205,7 @@ func TestRunnerFailureAndLostLeaseKeepNothing(t *testing.T) {
 	f := &fakeGW{lease: lease(1, 1)}
 	srv := httptest.NewServer(f)
 	defer srv.Close()
-	c, scratch := newCfg(t, srv.URL, script(t, "echo partial > partial.txt; exit 3"))
+	c, scratch := newCfg(t, srv.URL, standin(t, "fail", "3"))
 	if out := c.RunOnce(context.Background()); out.Err == nil || f.released != 1 || len(leftovers(t, scratch)) != 0 {
 		t.Fatalf("failure: %+v released %d left %v", out, f.released, leftovers(t, scratch))
 	}
@@ -182,7 +213,7 @@ func TestRunnerFailureAndLostLeaseKeepNothing(t *testing.T) {
 	f2 := &fakeGW{lease: lease(1, 1), lostAfter: 2}
 	srv2 := httptest.NewServer(f2)
 	defer srv2.Close()
-	c2, scratch2 := newCfg(t, srv2.URL, script(t, "sleep 30; echo '{}' > result.json"))
+	c2, scratch2 := newCfg(t, srv2.URL, standin(t, "slow"))
 	start := time.Now()
 	out := c2.RunOnce(context.Background())
 	if out.Err == nil || out.Submitted || f2.submitted != nil || time.Since(start) > 15*time.Second {
@@ -193,15 +224,65 @@ func TestRunnerFailureAndLostLeaseKeepNothing(t *testing.T) {
 	}
 }
 
+// A finished run is not thrown away because of a short failure, and a shard whose result can't be handed in goes back to
+// the queue at once. A refused record would be refused again, so the provider asks not to get that job any more.
+func TestSubmitTriesAgainAndGivesTheShardBack(t *testing.T) {
+	for name, c := range map[string]struct {
+		answers                    []int
+		submits, released, refused int
+		ok                         bool
+	}{
+		"network failure, then busy": {[]int{0, 503, 429}, 4, 0, 0, true},
+		"record refused":             {[]int{400}, 1, 1, 1, false},
+		"key withdrawn":              {[]int{403}, 1, 1, 1, false},
+		"lease closed":               {[]int{409}, 1, 0, 0, false},
+		"arrived, answer lost":       {[]int{0, 409}, 2, 0, 0, false},
+		"gateway stays down":         {[]int{503, 0, 503, 502, 503}, submitTries, 1, 0, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := &fakeGW{lease: lease(1, 1), answers: c.answers}
+			srv := httptest.NewServer(f)
+			defer srv.Close()
+			cfg, scratch := newCfg(t, srv.URL, standin(t, "result"))
+			cfg.submitPause = time.Millisecond
+			out := cfg.RunOnce(context.Background())
+			if out.Submitted != c.ok || (out.Err == nil) != c.ok || (f.submitted != nil) != c.ok {
+				t.Fatalf("outcome %+v", out)
+			}
+			if f.submits != c.submits || f.released != c.released || f.refused != c.refused {
+				t.Fatalf("submits %d, released %d, refused %d", f.submits, f.released, f.refused)
+			}
+			if l := leftovers(t, scratch); len(l) != 0 {
+				t.Fatalf("workspace kept: %v", l)
+			}
+		})
+	}
+	// A stop of the program ends the waiting; the shard still goes back.
+	f := &fakeGW{lease: lease(1, 1), answers: []int{503}}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	cfg, _ := newCfg(t, srv.URL, standin(t, "result"))
+	cfg.submitPause = time.Hour
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if out := cfg.RunOnce(ctx); out.Err == nil || f.released != 1 {
+		t.Fatalf("stopped while waiting: %+v, released %d", out, f.released)
+	}
+}
+
 func TestResultLinkAndHostileLeaseRefused(t *testing.T) {
 	secret := filepath.Join(t.TempDir(), "secret.json")
 	os.WriteFile(secret, []byte(`{"key":"x"}`), 0o600)
-	f := &fakeGW{lease: lease(1, 1)}
-	srv := httptest.NewServer(f)
-	defer srv.Close()
-	c, _ := newCfg(t, srv.URL, script(t, "ln -s "+secret+" result.json"))
-	if out := c.RunOnce(context.Background()); out.Err == nil || f.submitted != nil {
-		t.Fatalf("a linked result.json was submitted: %+v", out) // CWE-59
+	if err := os.Symlink(secret, filepath.Join(t.TempDir(), "probe")); err != nil {
+		t.Log("this system lets us make no links here, so the linked result.json case did not run:", err)
+	} else {
+		f := &fakeGW{lease: lease(1, 1)}
+		srv := httptest.NewServer(f)
+		defer srv.Close()
+		c, _ := newCfg(t, srv.URL, standin(t, "link", secret))
+		if out := c.RunOnce(context.Background()); out.Err == nil || f.submitted != nil {
+			t.Fatalf("a linked result.json was submitted: %+v", out) // CWE-59
+		}
 	}
 	for name, mod := range map[string]func(map[string]any){
 		"traversal job": func(l map[string]any) { l["job"] = "../../etc" },
@@ -216,7 +297,7 @@ func TestResultLinkAndHostileLeaseRefused(t *testing.T) {
 		mod(l)
 		f := &fakeGW{lease: l}
 		srv := httptest.NewServer(f)
-		c, scratch := newCfg(t, srv.URL, script(t, "echo '{}' > result.json"))
+		c, scratch := newCfg(t, srv.URL, standin(t, "result"))
 		if out := c.RunOnce(context.Background()); out.Err == nil || out.Submitted || len(leftovers(t, scratch)) != 0 {
 			t.Fatalf("%s accepted: %+v", name, out)
 		}
@@ -277,14 +358,28 @@ func TestVerifyLeaseRunsItemSliceAndUploads(t *testing.T) {
 	f := &fakeGW{lease: l}
 	srv := httptest.NewServer(f)
 	defer srv.Close()
-	c, _ := newCfg(t, srv.URL, script(t, `test "$NEXUS_BENCH_SHARD" = 1
-test "$NEXUS_BENCH_SHARDS" = 3
-echo '{}' > result.json`))
+	c, _ := newCfg(t, srv.URL, standin(t, "shard", "1", "3"))
 	c.Upload = false
 	if out := c.RunOnce(context.Background()); !out.Submitted || out.Err != nil {
 		t.Fatalf("outcome: %+v", out)
 	}
 	if f.submitted["result_b64"] == nil || f.submitted["shard"] != float64(3) {
 		t.Fatalf("required upload missing or wrong shard: %v", f.submitted)
+	}
+}
+
+// A redirect would carry the API key along, to the same host even from https to http (CWE-319), so none is followed.
+func TestNoRedirectIsFollowed(t *testing.T) {
+	var second int
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		second++
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer other.Close()
+	srv := httptest.NewServer(http.RedirectHandler(other.URL+"/v1/bench/claim", http.StatusTemporaryRedirect))
+	defer srv.Close()
+	c, _ := newCfg(t, srv.URL, standin(t, "nothing"))
+	if out := c.RunOnce(context.Background()); out.Err == nil || out.Idle || second != 0 {
+		t.Fatalf("%+v, %d request(s) went to the other address", out, second)
 	}
 }

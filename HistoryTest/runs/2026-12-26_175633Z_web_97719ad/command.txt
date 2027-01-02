@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Web/TypeScript && npm run lint && npm run typecheck && npm test && npm run build && npx playwright test --trace off

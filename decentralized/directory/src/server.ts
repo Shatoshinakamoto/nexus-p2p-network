@@ -6,7 +6,6 @@
 //   generic errors with a machine code only, the advertisement text is never logged (CWE-532), nosniff header.
 import { createServer, IncomingMessage, Server, ServerResponse } from "node:http";
 import { createServer as createTlsServer } from "node:https";
-import { createHash } from "node:crypto";
 import { Store } from "./store.js";
 import { OperatorGate } from "./operator.js";
 import { Rendezvous } from "./rendezvous.js";
@@ -87,10 +86,8 @@ export function makeServer(store: Store, opts: { ratePerMin?: number; now?: () =
     const path = (req.url ?? "").split("?")[0];
     if (req.method === "GET" && path === "/healthz") return send(res, 200, { ok: true });
     if (req.method === "GET" && path === "/v1/adverts") {
-      const list = store.list(now());
       // ADR-039 M5: the ids this directory saw published by a signed-in operator (no operator ids, CWE-359).
-      const verified = store.verified(now());
-      const etag = '"' + createHash("sha256").update(list.join("\n") + "\n#" + verified.join(",")).digest("hex").slice(0, 32) + '"';
+      const { list, verified, etag } = store.listing(now());
       if (req.headers["if-none-match"] === etag) { res.writeHead(304, { etag }); return res.end(); }
       // Records are signed strings; the client verifies each one itself and never trusts this list (T5).
       return send(res, 200, { adverts: list, operator_verified: verified }, { etag });

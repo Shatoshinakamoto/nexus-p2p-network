@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "389de6d37e0fb8c2a06561ac500277cd07c8b65076a41ef7d6960f7c5df9cb24",
+   "size": 1857
+  },
+  "command.txt": {
+   "sha256": "7ba74a64374757a8badf81cc14152471c112811f5a8a8568070cbf0ac4d686fc",
+   "size": 10
+  },
+  "environment.md": {
+   "sha256": "08460d073b7db4e620c7f184061ddc7f1c83af49642ee21e1ec904f63b51b69c",
+   "size": 128
+  },
+  "logs/m822.log": {
+   "sha256": "8330206918d89e3709a2d4bf98a481be434d8f7f637d2bc224d1333e0320d1f0",
+   "size": 675
+  },
+  "results/summary.txt": {
+   "sha256": "aa8d97139c84fbc2df348d975eeded5f4526f2b768f20c90eada98228b287970",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "23872d51255be9cf04674a11edae30724921327800a48770377cd8d6c8832a2f",
+  "run_id": "2026-12-27_004817Z_ci_9bcafbd"
+ },
+ "run": {
+  "area": "ci-replay",
+  "branch_or_pr": "",
+  "collected_utc": "2027-01-02T12:24:58Z",
+  "commit": "c49939b307af33e6940548bf47754c06ac509c9b",
+  "count_unit": "",
+  "date_utc": "2027-01-02T12:24:58Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_122458Z_ci-replay_c49939b",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Local checks after merging main (through #883) into the workspaces branch",
+  "verdict": "partial",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

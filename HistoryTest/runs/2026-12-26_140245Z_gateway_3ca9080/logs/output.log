@@ -1,0 +1,586 @@
+=== RUN   TestA2APushConfigChecks
+--- PASS: TestA2APushConfigChecks (0.00s)
+=== RUN   TestA2APushConfigMethods
+2026/12/26 14:03:25 a2a on (card_key_id=[REDACTED:secret] card_public_key_hex=02ffda856e4a2c961c3aa41fc6e0c914dd0f2fd8410fd9815f2318d8458b8db4)
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 node attach: peer e8468bf11d428424ada54f7ca01555591884ff3a authenticated from 127.0.0.1
+2026/12/26 14:03:25 node attach: peer e8468bf11d428424ada54f7ca01555591884ff3a routed as docker-live-node-e8468b (cluster edge)
+2026/12/26 14:03:25 workspace sync: keep-list of 0 copy(ies) sent to peer e8468bf11d428424ada54f7ca01555591884ff3a
+2026/12/26 14:03:25 INFO request request_id=req-47a91ad81171c108 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-50352f41c653edf2 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 projects: key k34bf9cad9c created project 26894b0d027bb6ffdb58784f340baf11
+2026/12/26 14:03:25 INFO request request_id=req-1d22dd049053e83c method=POST route=projects path=/v1/projects status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 projects: key k34bf9cad9c set member k8cd564cf9e of project 26894b0d027bb6ffdb58784f340baf11 to viewer
+2026/12/26 14:03:25 INFO request request_id=req-dc4bf8269613067b method=PATCH route=projects path=/v1/projects/26894b0d027bb6ffdb58784f340baf11 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-cad275bccf2a1284 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 projects: key k34bf9cad9c committed 1 change(s) to project 26894b0d027bb6ffdb58784f340baf11 (version 1)
+2026/12/26 14:03:25 INFO request request_id=req-b91c8e828c6eecb5 method=POST route=projects path=/v1/projects/26894b0d027bb6ffdb58784f340baf11/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 workspace sync: key k34bf9cad9c started copy of project 26894b0d027bb6ffdb58784f340baf11 version 1 draft "" (1 file(s), 6 byte(s)) on peer e8468bf11d428424ada54f7ca01555591884ff3a
+2026/12/26 14:03:25 INFO request request_id=req-76dfee7a00280ea1 method=POST route=projects path=/v1/projects/26894b0d027bb6ffdb58784f340baf11/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-210c803bb0f5a856 method=GET route=projects path=/v1/projects/26894b0d027bb6ffdb58784f340baf11/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 workspace sync: project 26894b0d027bb6ffdb58784f340baf11 version 1 ready on peer e8468bf11d428424ada54f7ca01555591884ff3a (1 fetched, 0 reused)
+2026/12/26 14:03:25 INFO request request_id=req-39983e306a340bf4 method=GET route=projects path=/v1/projects/26894b0d027bb6ffdb58784f340baf11/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-a61ae397fb87ebf8 method=GET route=other path=/.well-known/agent-card.json status=200 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 14:03:25 agent runs: key k34bf9cad9c started run_1c5d5230554b380c947ac01220180c74 on project 26894b0d027bb6ffdb58784f340baf11 with 2 tool(s), 8 step(s)
+2026/12/26 14:03:25 a2a: key k34bf9cad9c started task run_1c5d5230554b380c947ac01220180c74
+2026/12/26 14:03:25 agent runs: run_1c5d5230554b380c947ac01220180c74 step 1: model call started (model m, 2 messages)
+2026/12/26 14:03:25 agent runs: run_1c5d5230554b380c947ac01220180c74 step 1: model call ended after 12ms (ok)
+2026/12/26 14:03:25 INFO request request_id=req-8e6f705fde64642c method=POST route=other path=/a2a/v1 status=200 duration_ms=18 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-391f768be0960840 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-eedf75aa4e13a46d method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-4f5c5b9c79ca4ae8 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-10aa3e9562f4cd07 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-15b1164496f96895 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-9bf28bc8bf90b804 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-d3ddafc3996e9b0e method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-b87f7175af3ef291 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-808d55a65b43f136 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-0002f60b5e3cb7c4 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-f8bf6be65deb4044 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-680b882ebe96694e method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-f3b3dd83487a77be method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8cd564cf9e
+2026/12/26 14:03:25 a2a: key k34bf9cad9c added push config push_3c09b03e48a0260168964342 to task run_1c5d5230554b380c947ac01220180c74
+2026/12/26 14:03:25 INFO request request_id=req-3d2e41888e77da51 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-4f902e5efb1867f0 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8cd564cf9e
+2026/12/26 14:03:25 INFO request request_id=req-b41f211351c01fb4 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 a2a: key k34bf9cad9c added push config push_7a60cb6728784a504b81f595 to task run_1c5d5230554b380c947ac01220180c74
+2026/12/26 14:03:25 INFO request request_id=req-7948a54137a9cf70 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 a2a: key k34bf9cad9c added push config push_63437f4e496309f51b29d032 to task run_1c5d5230554b380c947ac01220180c74
+2026/12/26 14:03:25 INFO request request_id=req-b37b8fa1a9fbfe65 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 a2a: key k34bf9cad9c added push config push_a05360c01434cd0892d65773 to task run_1c5d5230554b380c947ac01220180c74
+2026/12/26 14:03:25 INFO request request_id=req-0a085ed95c11f7fd method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-dcb112f4e6b67304 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-c078a9dc39fcbd2c method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-eef736ed795dba63 method=GET route=other path=/a2a/rest/tasks/run_1c5d5230554b380c947ac01220180c74/pushNotificationConfigs/push_3c09b03e48a0260168964342 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 a2a: key k34bf9cad9c deleted push config push_3c09b03e48a0260168964342 of task run_1c5d5230554b380c947ac01220180c74
+2026/12/26 14:03:25 INFO request request_id=req-e62081a5d5795169 method=DELETE route=other path=/a2a/rest/tasks/run_1c5d5230554b380c947ac01220180c74/pushNotificationConfigs/push_3c09b03e48a0260168964342 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-306365f457bbf80b method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-31b09e25db503faf method=GET route=other path=/a2a/rest/tasks/run_1c5d5230554b380c947ac01220180c74/pushNotificationConfigs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 a2a: key k34bf9cad9c added push config push_cf566f80c9794b6511f3cea6 to task run_1c5d5230554b380c947ac01220180c74
+2026/12/26 14:03:25 INFO request request_id=req-fa3a010358200c88 method=POST route=other path=/a2a/rest/tasks/run_1c5d5230554b380c947ac01220180c74/pushNotificationConfigs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 WARN request request_id=req-a80060df8b8dd445 method=POST route=other path=/a2a/rest/tasks/run_1c5d5230554b380c947ac01220180c74/pushNotificationConfigs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+2026/12/26 14:03:25 INFO request request_id=req-b4a692cade27fc5e method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k34bf9cad9c
+--- PASS: TestA2APushConfigMethods (0.10s)
+=== RUN   TestA2AConfigChecks
+--- PASS: TestA2AConfigChecks (0.00s)
+=== RUN   TestAccountsConfig
+--- PASS: TestAccountsConfig (0.00s)
+=== RUN   TestAccountsFeedConfig
+--- PASS: TestAccountsFeedConfig (0.00s)
+=== RUN   TestRetentionConfigAndExpiry
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 INFO request request_id=req-c92f0c0b384d4e11 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-06cb23cc1160a140 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kb7f8ddfd09
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 INFO request request_id=req-b452cb74529fe2ea method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-a5ccdef0fcf1b4b1 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k48e9c0cc58
+2026/12/26 14:03:25 INFO request request_id=req-c7f02de08a199b5d method=POST route=files path=/v1/uploads status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k48e9c0cc58
+2026/12/26 14:03:25 INFO request request_id=req-4a776faf26300319 method=PUT route=files path=/v1/uploads/61f1decb49560d1634910b219d5ba51e/parts/1 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k48e9c0cc58
+2026/12/26 14:03:25 INFO request request_id=req-0c05661e4584f5dc method=POST route=files path=/v1/uploads/61f1decb49560d1634910b219d5ba51e/complete status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k48e9c0cc58
+2026/12/26 14:03:25 INFO request request_id=req-5181e0d0cc0e146a method=GET route=files path=/v1/files/fd39bc19ad45772653b3dd253bfedb4a status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k48e9c0cc58
+2026/12/26 14:03:25 projects: key k48e9c0cc58 created project cece98d0457a5401815268d08dff4246
+2026/12/26 14:03:25 INFO request request_id=req-5cda090250a07e99 method=POST route=projects path=/v1/projects status=201 duration_ms=3 client_ip=127.0.0.1 key_id=k48e9c0cc58
+2026/12/26 14:03:25 projects: key k48e9c0cc58 committed 1 change(s) to project cece98d0457a5401815268d08dff4246 (version 1)
+2026/12/26 14:03:25 INFO request request_id=req-31ec2ad7c12da6ed method=POST route=projects path=/v1/projects/cece98d0457a5401815268d08dff4246/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k48e9c0cc58
+2026/12/26 14:03:25 WARN request request_id=req-d6040df675779b84 method=GET route=files path=/v1/files/fd39bc19ad45772653b3dd253bfedb4a status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k48e9c0cc58 error_code=not_found
+2026/12/26 14:03:25 INFO request request_id=req-a2091284d71217a2 method=GET route=projects path=/v1/projects/cece98d0457a5401815268d08dff4246/workspace/files/a.txt status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k48e9c0cc58
+--- PASS: TestRetentionConfigAndExpiry (0.03s)
+=== RUN   TestConfigSchemaMatchesConfig
+--- PASS: TestConfigSchemaMatchesConfig (0.06s)
+=== RUN   TestConfigPresetsValidate
+--- PASS: TestConfigPresetsValidate (0.00s)
+=== RUN   TestConfigValidateEndpoint
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 INFO request request_id=req-2ea78a809bdfaa73 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-fb3df135d9d8620e method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-837ad143b97f3147 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-e510f563c2174fce method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-6973137efd976e21 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-50dfb124f2588cff method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-ecc0547a815d683b method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-d8c63acd30db8959 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-920f02042004d134 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-2a572afd92700f4f method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-415661fe453dbf6d method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-5aea17071601ec78 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-35e77eb3974b7f63 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 WARN request request_id=req-fc4e134221103e18 method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 14:03:25 WARN request request_id=req-51faa86b928ae06e method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 14:03:25 WARN request request_id=req-341dc560f18001ce method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 14:03:25 WARN request request_id=req-ffb46c7553b52cbd method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 14:03:25 WARN request request_id=req-60d0488d2483808b method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 14:03:25 WARN request request_id=req-fd28c6acc835a1c7 method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 14:03:25 WARN request request_id=req-7f4f4ebf5465a303 method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 14:03:25 INFO request request_id=req-9854b220681066d2 method=GET route=admin path=/v1/admin/config/schema status=200 duration_ms=5 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestConfigValidateEndpoint (0.05s)
+=== RUN   TestConfigValidateOverlay
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 INFO request request_id=req-b9209e01b3d7c7d2 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-c5962d95c4553695 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-6efa3daefd0a1aa2 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-7f036ff2b3da9cb7 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-62266ffddce7bbf0 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-864183d01c77749b method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 WARN request request_id=req-242a6e8d6f24faf8 method=POST route=admin path=/v1/admin/config/validate status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+--- PASS: TestConfigValidateOverlay (0.01s)
+=== RUN   TestRendezvousOnlyConfigValidation
+--- PASS: TestRendezvousOnlyConfigValidation (0.00s)
+=== RUN   TestWindowConfig
+--- PASS: TestWindowConfig (0.00s)
+=== RUN   TestExportConfigValidation
+--- PASS: TestExportConfigValidation (0.00s)
+=== RUN   TestBenchCreditsOffByDefaultAndConfig
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 INFO request request_id=req-f684c08e33e08b07 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-3f4d4b46b5873ff4 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-8cf97386fa3f21ac method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/26 14:03:25 bench: job bj_ed0aab163efeac55f01b58c5a8a809d7 queued by key k1e12382071 (1 shard(s), seq 1)
+2026/12/26 14:03:25 INFO request request_id=req-ca748382063d68c1 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k1e12382071
+2026/12/26 14:03:25 INFO request request_id=req-411612ee6ac0fdbf method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k546190d6b6
+2026/12/26 14:03:25 bench: job bj_ed0aab163efeac55f01b58c5a8a809d7 shard 0 submitted by key k546190d6b6
+2026/12/26 14:03:25 INFO request request_id=req-523b432a70aaeb0c method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k546190d6b6
+2026/12/26 14:03:25 INFO request request_id=req-71820906c36dd158 method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb1b9c5aec8
+2026/12/26 14:03:25 bench: job bj_ed0aab163efeac55f01b58c5a8a809d7 shard 1 submitted by key kb1b9c5aec8
+2026/12/26 14:03:25 INFO request request_id=req-125092a6ea756e3d method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kb1b9c5aec8
+2026/12/26 14:03:25 INFO request request_id=req-8c422cd31e5ebde6 method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k546190d6b6
+--- PASS: TestBenchCreditsOffByDefaultAndConfig (0.02s)
+=== RUN   TestBenchFedConfig
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 federation hub on (hub_id=hub-1 hub_public_key_hex=c3196cd74a3a997b1704885da47f6496a5084431b2a91231675bdbce82d82839)
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 federation hub on (hub_id=hub-1 hub_public_key_hex=ddf5007a7a0427e4289ad509879f86d51adacd1a3a803c65fd83902bf25a9bcf)
+2026/12/26 14:03:25 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=on)
+--- PASS: TestBenchFedConfig (0.01s)
+=== RUN   TestBenchConfigChecks
+--- PASS: TestBenchConfigChecks (0.00s)
+=== RUN   TestBenchSchedConfigChecks
+--- PASS: TestBenchSchedConfigChecks (0.00s)
+=== RUN   TestBenchSharedSeedKeyAndConfig
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 INFO request request_id=req-c5c0183af86d5482 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/26 14:03:25 bench: job bj_3ee29d037097c05316b544efac63c515 queued by key kabaa56a74e (2 shard(s), seq 1)
+2026/12/26 14:03:25 INFO request request_id=req-5f801a749a2ed011 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=3 client_ip=127.0.0.1 key_id=kabaa56a74e
+2026/12/26 14:03:25 bench: replayed 1 queue line(s), 1 job(s)
+2026/12/26 14:03:25 bench: seeded the shared queue with 1 line(s) from the local queue file
+2026/12/26 14:03:25 INFO request request_id=req-2e811efe62f1eccd method=GET route=other path=/v1/bench/jobs/bj_3ee29d037097c05316b544efac63c515 status=200 duration_ms=10 client_ip=127.0.0.1 key_id=kabaa56a74e
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 INFO request request_id=req-6dee7caed249a911 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 bench: a shared benchmark queue (GATEWAY_REDIS_URL) needs the same GATEWAY_BENCH_KEY_FILE on every replica
+2026/12/26 14:03:25 ERROR request request_id=req-7f2e5666b32cf7b2 method=GET route=other path=/v1/bench/queue status=503 duration_ms=1 client_ip=127.0.0.1 key_id=k4e91e9b5f7 error_code=unavailable
+--- PASS: TestBenchSharedSeedKeyAndConfig (0.04s)
+=== RUN   TestBenchSwarmConfig
+--- PASS: TestBenchSwarmConfig (0.00s)
+=== RUN   TestBenchSwarmJobsConfig
+--- PASS: TestBenchSwarmJobsConfig (0.00s)
+=== RUN   TestBenchVerifyUnsampledAndConfig
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 INFO request request_id=req-4aededcbf6f44c1b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 INFO request request_id=req-e20a87018728656b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:25 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/26 14:03:25 bench: job bj_81b30a1a0553dc835156368d674a1472 queued by key k2db933c24a (1 shard(s), seq 1)
+2026/12/26 14:03:25 INFO request request_id=req-e146266e6329c25d method=POST route=other path=/v1/bench/jobs status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k2db933c24a
+2026/12/26 14:03:25 INFO request request_id=req-3497322b3642d4e1 method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k12fab4f8fc
+2026/12/26 14:03:25 bench: job bj_81b30a1a0553dc835156368d674a1472 shard 0 submitted by key k12fab4f8fc
+2026/12/26 14:03:25 INFO request request_id=req-448da001f41fdbf7 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k12fab4f8fc
+2026/12/26 14:03:25 INFO request request_id=req-b245989dbd979efd method=GET route=other path=/v1/bench/jobs/bj_81b30a1a0553dc835156368d674a1472 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2db933c24a
+2026/12/26 14:03:25 INFO request request_id=req-221c2ae8ba86bbeb method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k12fab4f8fc
+--- PASS: TestBenchVerifyUnsampledAndConfig (0.01s)
+=== RUN   TestBucketsOffAndConfig
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 WARN request request_id=req-51a0ffb603bf733a method=GET route=files path=/v1/buckets status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/26 14:03:25 WARN request request_id=req-c37498deb1635978 method=GET route=files path=/v1/buckets status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k6935ba9616 error_code=buckets_off
+2026/12/26 14:03:25 WARN request request_id=req-c7761d5703757e37 method=GET route=files path=/v1/bucket-links status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestBucketsOffAndConfig (0.00s)
+=== RUN   TestBucketsFilesAndOwners
+2026/12/26 14:03:25 buckets on (owner_key=[REDACTED:secret]; keep a copy of owner.secret in GATEWAY_BUCKETS_DIR: it opens every file
+2026/12/26 14:03:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:25 INFO request request_id=req-8b104d082bab25f0 method=POST route=files path=/v1/buckets status=201 duration_ms=3 client_ip=127.0.0.1 key_id=kc4b4133560
+2026/12/26 14:03:25 WARN request request_id=req-30c245f1073ad996 method=POST route=files path=/v1/buckets status=409 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560 error_code=bucket_exists
+2026/12/26 14:03:25 WARN request request_id=req-6457f04f3ecf08e1 method=POST route=files path=/v1/buckets status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560 error_code=bad_bucket_name
+2026/12/26 14:03:25 INFO request request_id=req-5934bb48314129c0 method=POST route=files path=/v1/buckets status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k2ddc6afe4f
+2026/12/26 14:03:25 INFO request request_id=req-44439b44dce02dec method=PUT route=files path="/v1/buckets/photos/files/2026/ä b.txt" status=201 duration_ms=32 client_ip=127.0.0.1 key_id=kc4b4133560
+2026/12/26 14:03:26 INFO request request_id=req-c41fdba306e885b7 method=GET route=files path="/v1/buckets/photos/files/2026/ä b.txt" status=200 duration_ms=68 client_ip=127.0.0.1 key_id=kc4b4133560
+2026/12/26 14:03:26 INFO request request_id=req-f3ca931d61394c98 method=GET route=files path="/v1/buckets/photos/files/2026/ä b.txt" status=206 duration_ms=6 client_ip=127.0.0.1 key_id=kc4b4133560
+2026/12/26 14:03:26 INFO request request_id=req-ff3b7218423d701e method=GET route=files path="/v1/buckets/photos/files/2026/ä b.txt" status=304 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560
+2026/12/26 14:03:26 WARN request request_id=req-50298bdc0b8e597a method=PUT route=files path="/v1/buckets/photos/files/2026/ä b.txt" status=409 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560 error_code=file_exists
+2026/12/26 14:03:26 WARN request request_id=req-f7df2cc3489d1165 method=GET route=files path="/v1/buckets/photos/files/2026/ä b.txt" status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k2ddc6afe4f error_code=file_not_found
+2026/12/26 14:03:26 WARN request request_id=req-621ebec533c6c293 method=DELETE route=files path="/v1/buckets/photos/files/2026/ä b.txt" status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k2ddc6afe4f error_code=file_not_found
+2026/12/26 14:03:26 INFO request request_id=req-687d4700909e6466 method=GET route=files path=/v1/buckets/photos/files status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2ddc6afe4f
+2026/12/26 14:03:26 INFO request request_id=req-c03ddbe3e6ef7b1a method=GET route=files path=/v1/buckets/photos/files status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560
+2026/12/26 14:03:26 WARN request request_id=req-a61aaf9a92379f10 method=PUT route=files path=/v1/buckets/photos/files/../x status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560 error_code=bad_file_name
+2026/12/26 14:03:26 WARN request request_id=req-ed83b85cb963991a method=PUT route=files path=/v1/buckets/photos/files/a//b status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560 error_code=bad_file_name
+2026/12/26 14:03:26 WARN request request_id=req-08af220db8c87bc5 method=PUT route=files path=/v1/buckets/photos/files/a\b status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560 error_code=bad_file_name
+2026/12/26 14:03:26 WARN request request_id=req-92e900df1b76b12e method=PUT route=files path="/v1/buckets/photos/files/a\x00b" status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560 error_code=bad_file_name
+2026/12/26 14:03:26 WARN request request_id=req-226071e027bda4e6 method=PUT route=files path=/v1/buckets/photos/files//etc status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560 error_code=bad_file_name
+2026/12/26 14:03:26 WARN request request_id=req-4de335be3db47934 method=PUT route=files path=/v1/buckets/photos/files/big status=413 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560 error_code=file_too_big
+2026/12/26 14:03:26 WARN request request_id=req-91b77f99428f8e87 method=DELETE route=files path=/v1/buckets/photos status=409 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560 error_code=bucket_not_empty
+2026/12/26 14:03:26 INFO request request_id=req-9f5d884884f3f586 method=DELETE route=files path=/v1/buckets/photos status=200 duration_ms=3 client_ip=127.0.0.1 key_id=kc4b4133560
+2026/12/26 14:03:26 WARN request request_id=req-164adbc537862638 method=GET route=files path=/v1/buckets/photos status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560 error_code=bucket_not_found
+2026/12/26 14:03:26 INFO request request_id=req-85a8c8c51b77b22c method=GET route=files path=/v1/buckets status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc4b4133560
+--- PASS: TestBucketsFilesAndOwners (0.67s)
+=== RUN   TestBucketsNeverShowActiveContent
+2026/12/26 14:03:26 buckets on (owner_key=[REDACTED:secret]; keep a copy of owner.secret in GATEWAY_BUCKETS_DIR: it opens every file
+2026/12/26 14:03:26 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:26 INFO request request_id=req-0120804805d38a2c method=POST route=files path=/v1/buckets status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kbf17dcf54a
+2026/12/26 14:03:26 INFO request request_id=req-a0d97d0c32aeb05b method=PUT route=files path=/v1/buckets/web/files/a.txt status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kbf17dcf54a
+2026/12/26 14:03:26 INFO request request_id=req-09baeb2ef5f4ce26 method=GET route=files path=/v1/bucket-public/0bd04a77d65973d2c5e5b9e93d36d8b4/a.txt status=200 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 14:03:26 INFO request request_id=req-f7c6e0d707d0f939 method=PUT route=files path=/v1/buckets/web/files/a.html status=201 duration_ms=3 client_ip=127.0.0.1 key_id=kbf17dcf54a
+2026/12/26 14:03:26 INFO request request_id=req-8c3b54cda1f2b963 method=GET route=files path=/v1/bucket-public/0bd04a77d65973d2c5e5b9e93d36d8b4/a.html status=200 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 14:03:26 INFO request request_id=req-19ce610ff87c5e2e method=PUT route=files path=/v1/buckets/web/files/a.svg status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kbf17dcf54a
+2026/12/26 14:03:26 INFO request request_id=req-829b5d02bfd54ab7 method=GET route=files path=/v1/bucket-public/0bd04a77d65973d2c5e5b9e93d36d8b4/a.svg status=200 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 14:03:26 INFO request request_id=req-65735d47d4a31940 method=PUT route=files path=/v1/buckets/web/files/a.pdf status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kbf17dcf54a
+2026/12/26 14:03:26 INFO request request_id=req-050a734a07ae9b86 method=GET route=files path=/v1/bucket-public/0bd04a77d65973d2c5e5b9e93d36d8b4/a.pdf status=200 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 14:03:26 INFO request request_id=req-36dcd75a0b606cf0 method=PUT route=files path=/v1/buckets/web/files/a.png status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kbf17dcf54a
+2026/12/26 14:03:26 INFO request request_id=req-1bd6bbb280504f96 method=GET route=files path=/v1/bucket-public/0bd04a77d65973d2c5e5b9e93d36d8b4/a.png status=200 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 14:03:26 INFO request request_id=req-ba0295a308f45b26 method=PUT route=files path=/v1/buckets/web/files/x status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kbf17dcf54a
+2026/12/26 14:03:26 INFO request request_id=req-cb99d95468faa2d1 method=GET route=files path=/v1/buckets/web/files/x status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbf17dcf54a
+2026/12/26 14:03:26 INFO request request_id=req-bb6a2e1424ca7ebf method=PATCH route=files path=/v1/buckets/web status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kbf17dcf54a
+2026/12/26 14:03:26 WARN request request_id=req-4c52186e26851a3f method=GET route=files path=/v1/bucket-public/0bd04a77d65973d2c5e5b9e93d36d8b4/a.png status=404 duration_ms=0 client_ip=127.0.0.1 error_code=file_not_found
+2026/12/26 14:03:26 buckets on (owner_key=[REDACTED:secret]; keep a copy of owner.secret in GATEWAY_BUCKETS_DIR: it opens every file
+2026/12/26 14:03:26 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:26 WARN request request_id=req-83ebb06da0ab5529 method=POST route=files path=/v1/buckets status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k6bba7f7c49 error_code=public_buckets_off
+--- PASS: TestBucketsNeverShowActiveContent (0.04s)
+=== RUN   TestBucketLinks
+2026/12/26 14:03:26 buckets on (owner_key=[REDACTED:secret]; keep a copy of owner.secret in GATEWAY_BUCKETS_DIR: it opens every file
+2026/12/26 14:03:26 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:26 INFO request request_id=req-87916bebe5f2dbee method=POST route=files path=/v1/buckets status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k5a849d6dc2
+2026/12/26 14:03:26 INFO request request_id=req-3f29eed3eba30baa method=PUT route=files path=/v1/buckets/docs/files/a.txt status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k5a849d6dc2
+2026/12/26 14:03:26 INFO request request_id=req-60378fef7d236eff method=POST route=files path=/v1/buckets/docs/links status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k5a849d6dc2
+2026/12/26 14:03:26 INFO request request_id=req-ea10fcd5e1906c7c method=GET route=files path=/v1/bucket-links status=200 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 14:03:26 WARN request request_id=req-7c566251d6f64924 method=PUT route=files path=/v1/bucket-links status=405 duration_ms=0 client_ip=127.0.0.1 error_code=method_not_allowed
+2026/12/26 14:03:26 WARN request request_id=req-f3158212fa556479 method=GET route=files path=/v1/bucket-links status=403 duration_ms=0 client_ip=127.0.0.1 error_code=link_not_valid
+2026/12/26 14:03:26 WARN request request_id=req-e20514c0a7074fa0 method=GET route=files path=/v1/bucket-links status=403 duration_ms=0 client_ip=127.0.0.1 error_code=link_not_valid
+2026/12/26 14:03:26 WARN request request_id=req-893d146d7092144e method=POST route=files path=/v1/buckets/docs/links status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k5a849d6dc2 error_code=invalid_request
+2026/12/26 14:03:26 INFO request request_id=req-1535c80d490d2f1e method=POST route=files path=/v1/buckets/docs/links status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k5a849d6dc2
+2026/12/26 14:03:26 WARN request request_id=req-e5c49fbc706d7f51 method=PUT route=files path=/v1/bucket-links status=413 duration_ms=0 client_ip=127.0.0.1 error_code=file_too_big
+2026/12/26 14:03:26 INFO request request_id=req-f8760f1a23d90366 method=PUT route=files path=/v1/bucket-links status=201 duration_ms=1 client_ip=127.0.0.1
+2026/12/26 14:03:26 WARN request request_id=req-5d165c943da70fbc method=PUT route=files path=/v1/bucket-links status=409 duration_ms=0 client_ip=127.0.0.1 error_code=file_exists
+2026/12/26 14:03:26 WARN request request_id=req-db80eab98b0cca31 method=GET route=files path=/v1/bucket-links status=405 duration_ms=0 client_ip=127.0.0.1 error_code=method_not_allowed
+2026/12/26 14:03:26 INFO request request_id=req-566c36fd0246518b method=OPTIONS route=files path=/v1/bucket-links status=204 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 14:03:26 INFO request request_id=req-009216636b16d7e8 method=DELETE route=files path=/v1/buckets/docs/links status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k5a849d6dc2
+2026/12/26 14:03:26 WARN request request_id=req-c2282927557a620e method=GET route=files path=/v1/bucket-links status=403 duration_ms=0 client_ip=127.0.0.1 error_code=link_not_valid
+2026/12/26 14:03:26 INFO request request_id=req-8a0699ef99f01649 method=POST route=files path=/v1/buckets/docs/links status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k5a849d6dc2
+2026/12/26 14:03:26 INFO request request_id=req-d82627a11ff33798 method=GET route=files path=/v1/bucket-links status=200 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 14:03:26 WARN request request_id=req-9f5c3f8c87674475 method=GET route=files path=/v1/bucket-links status=403 duration_ms=0 client_ip=127.0.0.1 error_code=link_not_valid
+--- PASS: TestBucketLinks (0.03s)
+=== RUN   TestBucketResumableUpload
+2026/12/26 14:03:26 buckets on (owner_key=[REDACTED:secret]; keep a copy of owner.secret in GATEWAY_BUCKETS_DIR: it opens every file
+2026/12/26 14:03:26 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:26 INFO request request_id=req-55c2ec282f9a806f method=POST route=files path=/v1/buckets status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k8a2fcac0e6
+2026/12/26 14:03:26 WARN request request_id=req-97dbb3d66e97923e method=POST route=files path=/v1/buckets/video/uploads status=412 duration_ms=0 client_ip=127.0.0.1 key_id=k8a2fcac0e6 error_code=tus_version
+2026/12/26 14:03:26 INFO request request_id=req-db1851f59c77112e method=POST route=files path=/v1/buckets/video/uploads status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k8a2fcac0e6
+2026/12/26 14:03:26 WARN request request_id=req-65c090e8b69a44a0 method=PATCH route=files path=/v1/bucket-uploads status=400 duration_ms=0 client_ip=127.0.0.1 error_code=piece_too_small
+2026/12/26 14:03:26 WARN request request_id=req-92ad773b247ac6c2 method=PATCH route=files path=/v1/bucket-uploads status=409 duration_ms=4 client_ip=127.0.0.1 error_code=wrong_offset
+2026/12/26 14:03:26 INFO request request_id=req-c08ccace147f57c2 method=PATCH route=files path=/v1/bucket-uploads status=204 duration_ms=14 client_ip=127.0.0.1
+2026/12/26 14:03:26 INFO request request_id=req-7204548d8fc5f02c method=HEAD route=files path=/v1/bucket-uploads status=200 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 14:03:26 WARN request request_id=req-040e3c204ab39a16 method=GET route=files path=/v1/buckets/video/files/clips/a.mp4 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k8a2fcac0e6 error_code=file_not_found
+2026/12/26 14:03:26 WARN request request_id=req-82420f5b748b1efe method=PATCH route=files path=/v1/bucket-uploads status=413 duration_ms=0 client_ip=127.0.0.1 error_code=piece_too_big
+2026/12/26 14:03:26 INFO request request_id=req-62dcb338d7ede44b method=PATCH route=files path=/v1/bucket-uploads status=204 duration_ms=17 client_ip=127.0.0.1
+2026/12/26 14:03:26 INFO request request_id=req-48e0187ca805d542 method=GET route=files path=/v1/buckets/video/files/clips/a.mp4 status=200 duration_ms=68 client_ip=127.0.0.1 key_id=k8a2fcac0e6
+2026/12/26 14:03:26 WARN request request_id=req-bdf852e5fe32a486 method=HEAD route=files path=/v1/bucket-uploads status=404 duration_ms=0 client_ip=127.0.0.1 error_code=upload_not_found
+2026/12/26 14:03:26 INFO request request_id=req-ea57ad7a4171e579 method=POST route=files path=/v1/buckets/video/links status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8a2fcac0e6
+2026/12/26 14:03:26 INFO request request_id=req-71b0e7352d96c97d method=POST route=files path=/v1/bucket-links status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 14:03:26 INFO request request_id=req-eb61f49348553424 method=PATCH route=files path=/v1/bucket-uploads status=204 duration_ms=1 client_ip=127.0.0.1
+2026/12/26 14:03:26 INFO request request_id=req-b7ea51a62d2350fb method=GET route=files path=/v1/buckets/video/files/clips/b.mp4 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8a2fcac0e6
+2026/12/26 14:03:26 INFO request request_id=req-e86b649456de2341 method=POST route=files path=/v1/buckets/video/uploads status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k8a2fcac0e6
+2026/12/26 14:03:26 INFO request request_id=req-c6326ce0a63251c2 method=DELETE route=files path=/v1/bucket-uploads status=204 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 14:03:26 WARN request request_id=req-de996bb606e80844 method=HEAD route=files path=/v1/bucket-uploads status=404 duration_ms=0 client_ip=127.0.0.1 error_code=upload_not_found
+--- PASS: TestBucketResumableUpload (0.54s)
+=== RUN   TestBucketsAdmin
+2026/12/26 14:03:27 buckets on (owner_key=[REDACTED:secret]; keep a copy of owner.secret in GATEWAY_BUCKETS_DIR: it opens every file
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 INFO request request_id=req-64ea88057eea45b6 method=POST route=files path=/v1/buckets status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k93bfaf42bd
+2026/12/26 14:03:27 INFO request request_id=req-1ff57d6fc0051531 method=PUT route=files path=/v1/buckets/a/files/secret-name.txt status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k93bfaf42bd
+2026/12/26 14:03:27 WARN request request_id=req-d1230085a32dee00 method=GET route=admin path=/v1/admin/buckets status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k93bfaf42bd error_code=forbidden
+2026/12/26 14:03:27 INFO request request_id=req-91e3cff8ab25edde method=GET route=admin path=/v1/admin/buckets status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 WARN request request_id=req-74e5287dc057315a method=DELETE route=admin path=/v1/admin/buckets/e3c5cbd8d02562b8cf88a5f53855c20d status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k93bfaf42bd error_code=forbidden
+2026/12/26 14:03:27 INFO request request_id=req-0319eedef980f4a2 method=DELETE route=admin path=/v1/admin/buckets/e3c5cbd8d02562b8cf88a5f53855c20d status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 WARN request request_id=req-a9ebe3ede098535b method=GET route=files path=/v1/buckets/a status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k93bfaf42bd error_code=bucket_not_found
+--- PASS: TestBucketsAdmin (0.01s)
+=== RUN   TestHubOffAndConfig
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 INFO request request_id=req-ae0e56edd152a1fc method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 WARN request request_id=req-6c8cdb3e0351aeb8 method=GET route=other path=/v1/hub/listings status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestHubOffAndConfig (0.00s)
+=== RUN   TestComposeTestsConfig
+--- PASS: TestComposeTestsConfig (0.00s)
+=== RUN   TestConnectorConfig
+--- PASS: TestConnectorConfig (0.00s)
+=== RUN   TestContributorAccountsConfig
+--- PASS: TestContributorAccountsConfig (0.00s)
+=== RUN   TestCreditsNexusSavedConfig
+--- PASS: TestCreditsNexusSavedConfig (0.00s)
+=== RUN   TestCreditsConfig
+--- PASS: TestCreditsConfig (0.00s)
+=== RUN   TestDiscoveryConfigValidation
+--- PASS: TestDiscoveryConfigValidation (0.00s)
+=== RUN   TestDiscoveryReachConfigValidation
+--- PASS: TestDiscoveryReachConfigValidation (0.00s)
+=== RUN   TestLANDiscoveryConfig
+--- PASS: TestLANDiscoveryConfig (0.01s)
+=== RUN   TestCommonsOffAndConfig
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 INFO request request_id=req-069e0f5a40977db0 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 WARN request request_id=req-827f7facf1d6cb24 method=GET route=other path=/v1/embodied/packs status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestCommonsOffAndConfig (0.00s)
+=== RUN   TestEmbodiedFedConfig
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 INFO request request_id=req-fbae4abfbea9499e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 WARN request request_id=req-35bc9fe73f13dcaa method=GET route=other path=/v1/embodied/federated status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestEmbodiedFedConfig (0.00s)
+=== RUN   TestHandsOffAndConfig
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 INFO request request_id=req-7c131e22bcf6fa9d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 WARN request request_id=req-ab1da918399fe94c method=GET route=other path=/v1/embodied/bodies status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2026/12/26 14:03:27 WARN request request_id=req-9cfcb23c8a24c01f method=GET route=other path=/v1/embodied/hands/tasks/ht_0123456789abcdef status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestHandsOffAndConfig (0.00s)
+=== RUN   TestEmbodiedTrustConfig
+--- PASS: TestEmbodiedTrustConfig (0.00s)
+=== RUN   TestMemBucket
+--- PASS: TestMemBucket (0.00s)
+=== RUN   TestExperienceShareConfig
+--- PASS: TestExperienceShareConfig (0.00s)
+=== RUN   TestExperienceConfigCaps
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestExperienceConfigCaps (0.00s)
+=== RUN   TestHubAccountsConfig
+--- PASS: TestHubAccountsConfig (0.00s)
+=== RUN   TestHubOpenClusterConfig
+--- PASS: TestHubOpenClusterConfig (0.00s)
+=== RUN   TestFederationHubConfigValidation
+--- PASS: TestFederationHubConfigValidation (0.00s)
+=== RUN   TestFederationConfigValidation
+--- PASS: TestFederationConfigValidation (0.00s)
+=== RUN   TestFleetLogConfigValidation
+--- PASS: TestFleetLogConfigValidation (0.00s)
+=== RUN   TestFlowConfigFailsClosed
+--- PASS: TestFlowConfigFailsClosed (0.00s)
+=== RUN   TestSandboxConfig
+--- PASS: TestSandboxConfig (0.01s)
+=== RUN   TestTokenBucket
+--- PASS: TestTokenBucket (0.00s)
+=== RUN   TestConfig
+--- PASS: TestConfig (0.00s)
+=== RUN   TestHeadDriverConfigChecks
+--- PASS: TestHeadDriverConfigChecks (0.00s)
+=== RUN   TestHostRunnerConfig
+--- PASS: TestHostRunnerConfig (0.00s)
+=== RUN   TestHubFedConfig
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 federation hub on (hub_id=hub-1 hub_public_key_hex=912ed3f0edcfa7ca37ca8d3d9fde77a4ca6800b5c7cf258010ec260fa23a503a)
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 federation hub on (hub_id=hub-1 hub_public_key_hex=01474b5f355d37a2b5ab5a87148cb2c5bdd41ec265ccfc9203882c64cc6dcdea)
+2026/12/26 14:03:27 community hub federation on (GATEWAY_HUB_FEDERATION=, hub=on)
+--- PASS: TestHubFedConfig (0.01s)
+=== RUN   TestHubRevocationsConfig
+--- PASS: TestHubRevocationsConfig (0.00s)
+=== RUN   TestJobFailoverConfig
+--- PASS: TestJobFailoverConfig (0.00s)
+=== RUN   TestKVConfigValidation
+--- PASS: TestKVConfigValidation (0.00s)
+=== RUN   TestOfflineLabApprovableConfig
+--- PASS: TestOfflineLabApprovableConfig (0.00s)
+=== RUN   TestOfflineLabRequireApprovalConfig
+--- PASS: TestOfflineLabRequireApprovalConfig (0.00s)
+=== RUN   TestLicenceAttestersConfig
+--- PASS: TestLicenceAttestersConfig (0.00s)
+=== RUN   TestLicenceFactsConfigWords
+--- PASS: TestLicenceFactsConfigWords (0.00s)
+=== RUN   TestFlowConfigLinuxBackends
+--- PASS: TestFlowConfigLinuxBackends (0.00s)
+=== RUN   TestAccessLogOffAndConfig
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestAccessLogOffAndConfig (0.01s)
+=== RUN   TestMCPExecConfigAndAccess
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 node attach: peer e6e9c1db7468e2a775bea7be6f2be5c012fa00b8 authenticated from 127.0.0.1
+2026/12/26 14:03:27 node attach: peer e6e9c1db7468e2a775bea7be6f2be5c012fa00b8 routed as docker-live-node-e6e9c1 (cluster edge)
+2026/12/26 14:03:27 workspace sync: keep-list of 0 copy(ies) sent to peer e6e9c1db7468e2a775bea7be6f2be5c012fa00b8
+2026/12/26 14:03:27 INFO request request_id=req-85be804531aa159f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 INFO request request_id=req-9059061ba83a74be method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 projects: key k6ba659ecdb created project 4fb1dc83e690f9382aa5168a4cb3fa96
+2026/12/26 14:03:27 INFO request request_id=req-e019ed9494d4acce method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k6ba659ecdb
+2026/12/26 14:03:27 projects: key k6ba659ecdb set member ke1b7ebbfe6 of project 4fb1dc83e690f9382aa5168a4cb3fa96 to viewer
+2026/12/26 14:03:27 INFO request request_id=req-c3eee952d0ca3b03 method=PATCH route=projects path=/v1/projects/4fb1dc83e690f9382aa5168a4cb3fa96 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6ba659ecdb
+2026/12/26 14:03:27 INFO request request_id=req-c75c3416237397c9 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k6ba659ecdb
+2026/12/26 14:03:27 projects: key k6ba659ecdb committed 1 change(s) to project 4fb1dc83e690f9382aa5168a4cb3fa96 (version 1)
+2026/12/26 14:03:27 INFO request request_id=req-ac1d5835f054e5c5 method=POST route=projects path=/v1/projects/4fb1dc83e690f9382aa5168a4cb3fa96/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k6ba659ecdb
+2026/12/26 14:03:27 workspace sync: key k6ba659ecdb started copy of project 4fb1dc83e690f9382aa5168a4cb3fa96 version 1 draft "" (1 file(s), 6 byte(s)) on peer e6e9c1db7468e2a775bea7be6f2be5c012fa00b8
+2026/12/26 14:03:27 INFO request request_id=req-98d76b46b5125b6b method=POST route=projects path=/v1/projects/4fb1dc83e690f9382aa5168a4cb3fa96/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k6ba659ecdb
+2026/12/26 14:03:27 INFO request request_id=req-275610f1809d115b method=GET route=projects path=/v1/projects/4fb1dc83e690f9382aa5168a4cb3fa96/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6ba659ecdb
+2026/12/26 14:03:27 workspace sync: project 4fb1dc83e690f9382aa5168a4cb3fa96 version 1 ready on peer e6e9c1db7468e2a775bea7be6f2be5c012fa00b8 (1 fetched, 0 reused)
+2026/12/26 14:03:27 INFO request request_id=req-33701b6e369b087a method=GET route=projects path=/v1/projects/4fb1dc83e690f9382aa5168a4cb3fa96/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6ba659ecdb
+2026/12/26 14:03:27 WARN request request_id=req-4333853e39c27d55 method=POST route=projects path=/v1/projects/4fb1dc83e690f9382aa5168a4cb3fa96/mcp status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k6ba659ecdb error_code=exec_not_allowed
+2026/12/26 14:03:27 mcp: key k6ba659ecdb opened mcp_8f1c515c0da38dc47943b6c01ee5e7cf on project 4fb1dc83e690f9382aa5168a4cb3fa96 (write access, protocol 2025-06-18)
+2026/12/26 14:03:27 INFO request request_id=req-45e92b532c08e6aa method=POST route=projects path=/v1/projects/4fb1dc83e690f9382aa5168a4cb3fa96/mcp status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6ba659ecdb
+2026/12/26 14:03:27 INFO request request_id=req-8e6e6dddd5521e58 method=POST route=projects path=/v1/projects/4fb1dc83e690f9382aa5168a4cb3fa96/mcp status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k6ba659ecdb
+2026/12/26 14:03:27 INFO request request_id=req-03fdc4675d5dfd35 method=POST route=projects path=/v1/projects/4fb1dc83e690f9382aa5168a4cb3fa96/mcp status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k6ba659ecdb
+2026/12/26 14:03:27 INFO request request_id=req-fc6bdce9d71ed3bd method=POST route=projects path=/v1/projects/4fb1dc83e690f9382aa5168a4cb3fa96/mcp status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6ba659ecdb
+2026/12/26 14:03:27 ERROR request request_id=req-f9ce3b7acc476d8b method=GET route=projects path=/v1/projects/4fb1dc83e690f9382aa5168a4cb3fa96/mcp/approvals status=503 duration_ms=0 client_ip=127.0.0.1 key_id=k6ba659ecdb error_code=service_unavailable
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 node attach: peer 67c4808d18f587d6191708750de86135ba0fe5cb authenticated from 127.0.0.1
+2026/12/26 14:03:27 node attach: peer 67c4808d18f587d6191708750de86135ba0fe5cb routed as docker-live-node-67c480 (cluster edge)
+2026/12/26 14:03:27 workspace sync: keep-list of 0 copy(ies) sent to peer 67c4808d18f587d6191708750de86135ba0fe5cb
+2026/12/26 14:03:27 INFO request request_id=req-6eb4be16c8556d8c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 INFO request request_id=req-04fd08837b36640b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 projects: key k6697ebdc07 created project 33e758556e8f50f677a0de750edfb4c7
+2026/12/26 14:03:27 INFO request request_id=req-829a823c9d4190a9 method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k6697ebdc07
+2026/12/26 14:03:27 projects: key k6697ebdc07 set member kdede03b91b of project 33e758556e8f50f677a0de750edfb4c7 to viewer
+2026/12/26 14:03:27 INFO request request_id=req-22f6f07bb4ad3439 method=PATCH route=projects path=/v1/projects/33e758556e8f50f677a0de750edfb4c7 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6697ebdc07
+2026/12/26 14:03:27 INFO request request_id=req-6158828c7dce8894 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k6697ebdc07
+2026/12/26 14:03:27 projects: key k6697ebdc07 committed 1 change(s) to project 33e758556e8f50f677a0de750edfb4c7 (version 1)
+2026/12/26 14:03:27 INFO request request_id=req-ccc86388c9fe9af7 method=POST route=projects path=/v1/projects/33e758556e8f50f677a0de750edfb4c7/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k6697ebdc07
+2026/12/26 14:03:27 workspace sync: key k6697ebdc07 started copy of project 33e758556e8f50f677a0de750edfb4c7 version 1 draft "" (1 file(s), 6 byte(s)) on peer 67c4808d18f587d6191708750de86135ba0fe5cb
+2026/12/26 14:03:27 INFO request request_id=req-ab7f73bd04af7843 method=POST route=projects path=/v1/projects/33e758556e8f50f677a0de750edfb4c7/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k6697ebdc07
+2026/12/26 14:03:27 INFO request request_id=req-dd5d4c0d4aa67403 method=GET route=projects path=/v1/projects/33e758556e8f50f677a0de750edfb4c7/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6697ebdc07
+2026/12/26 14:03:27 workspace sync: project 33e758556e8f50f677a0de750edfb4c7 version 1 ready on peer 67c4808d18f587d6191708750de86135ba0fe5cb (1 fetched, 0 reused)
+2026/12/26 14:03:27 INFO request request_id=req-84bed12a8479c18f method=GET route=projects path=/v1/projects/33e758556e8f50f677a0de750edfb4c7/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6697ebdc07
+2026/12/26 14:03:27 WARN request request_id=req-fd5175cbe6d3e20a method=POST route=projects path=/v1/projects/33e758556e8f50f677a0de750edfb4c7/mcp status=403 duration_ms=0 client_ip=127.0.0.1 key_id=kdede03b91b error_code=forbidden
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 node attach: peer 64eb780ded5319b5999b6ab813c19164961213d6 authenticated from 127.0.0.1
+2026/12/26 14:03:27 node attach: peer 64eb780ded5319b5999b6ab813c19164961213d6 routed as docker-live-node-64eb78 (cluster edge)
+2026/12/26 14:03:27 workspace sync: keep-list of 0 copy(ies) sent to peer 64eb780ded5319b5999b6ab813c19164961213d6
+2026/12/26 14:03:27 INFO request request_id=req-504bb7a829f2ce91 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 INFO request request_id=req-e8edbe735c83ecd5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 projects: key kbb3a9a114a created project 092648a9c66a5ef2fe4f1557144e318b
+2026/12/26 14:03:27 INFO request request_id=req-4e7aadc5a365c5ee method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kbb3a9a114a
+2026/12/26 14:03:27 projects: key kbb3a9a114a set member kfa66852d8b of project 092648a9c66a5ef2fe4f1557144e318b to viewer
+2026/12/26 14:03:27 INFO request request_id=req-8434d28a71bf80c5 method=PATCH route=projects path=/v1/projects/092648a9c66a5ef2fe4f1557144e318b status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbb3a9a114a
+2026/12/26 14:03:27 INFO request request_id=req-a9dcbf4a46754072 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kbb3a9a114a
+2026/12/26 14:03:27 projects: key kbb3a9a114a committed 1 change(s) to project 092648a9c66a5ef2fe4f1557144e318b (version 1)
+2026/12/26 14:03:27 INFO request request_id=req-46d3b5f6209d4d4a method=POST route=projects path=/v1/projects/092648a9c66a5ef2fe4f1557144e318b/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kbb3a9a114a
+2026/12/26 14:03:27 workspace sync: key kbb3a9a114a started copy of project 092648a9c66a5ef2fe4f1557144e318b version 1 draft "" (1 file(s), 6 byte(s)) on peer 64eb780ded5319b5999b6ab813c19164961213d6
+2026/12/26 14:03:27 INFO request request_id=req-d87e34411ade8507 method=POST route=projects path=/v1/projects/092648a9c66a5ef2fe4f1557144e318b/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=kbb3a9a114a
+2026/12/26 14:03:27 INFO request request_id=req-b11ec30a29d3eb1e method=GET route=projects path=/v1/projects/092648a9c66a5ef2fe4f1557144e318b/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbb3a9a114a
+2026/12/26 14:03:27 workspace sync: project 092648a9c66a5ef2fe4f1557144e318b version 1 ready on peer 64eb780ded5319b5999b6ab813c19164961213d6 (1 fetched, 0 reused)
+2026/12/26 14:03:27 INFO request request_id=req-bbf84efb7b71a522 method=GET route=projects path=/v1/projects/092648a9c66a5ef2fe4f1557144e318b/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbb3a9a114a
+2026/12/26 14:03:27 WARN request request_id=req-dd14670547ceaf59 method=POST route=projects path=/v1/projects/092648a9c66a5ef2fe4f1557144e318b/mcp status=403 duration_ms=0 client_ip=127.0.0.1 key_id=kbb3a9a114a error_code=exec_not_allowed
+2026/12/26 14:03:27 mcp: key k6697ebdc07 opened mcp_61ccb6e79c17cb17ad9cef5f41be51e4 on project 33e758556e8f50f677a0de750edfb4c7 (exec access, protocol 2025-06-18)
+2026/12/26 14:03:27 INFO request request_id=req-f730014e2bd90876 method=POST route=projects path=/v1/projects/33e758556e8f50f677a0de750edfb4c7/mcp status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6697ebdc07
+2026/12/26 14:03:27 INFO request request_id=req-17ba13c818413269 method=POST route=projects path=/v1/projects/33e758556e8f50f677a0de750edfb4c7/mcp status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k6697ebdc07
+2026/12/26 14:03:27 INFO request request_id=req-6ede0f0b3c391fd9 method=POST route=projects path=/v1/projects/33e758556e8f50f677a0de750edfb4c7/mcp status=200 duration_ms=4 client_ip=127.0.0.1 key_id=k6697ebdc07
+2026/12/26 14:03:27 INFO request request_id=req-dea9085c5137ee98 method=GET route=other path=/v1/toolkits status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k6697ebdc07
+--- PASS: TestMCPExecConfigAndAccess (0.16s)
+=== RUN   TestMediaConfigAndCaps
+--- PASS: TestMediaConfigAndCaps (0.00s)
+=== RUN   TestMetricsTokenConfig
+--- PASS: TestMetricsTokenConfig (0.00s)
+=== RUN   TestAutopilotConfigNeedsPolicies
+--- PASS: TestAutopilotConfigNeedsPolicies (0.00s)
+=== RUN   TestMissionsConfigCaps
+--- PASS: TestMissionsConfigCaps (0.00s)
+=== RUN   TestModelCatalogConfig
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestModelCatalogConfig (0.00s)
+=== RUN   TestNetLookupConfig
+--- PASS: TestNetLookupConfig (0.00s)
+=== RUN   TestNetConfig
+--- PASS: TestNetConfig (0.01s)
+=== RUN   TestFabricConfig
+--- PASS: TestFabricConfig (0.00s)
+=== RUN   TestChatMemoryConfig
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 INFO request request_id=req-8f7a741d10507670 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 WARN request request_id=req-54d7e1fb8825a7eb method=GET route=other path=/v1/memory status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kf1a641425c error_code=memory_off
+--- PASS: TestChatMemoryConfig (0.00s)
+=== RUN   TestNodeApprovalConfig
+--- PASS: TestNodeApprovalConfig (0.00s)
+=== RUN   TestNodeAckTimeoutConfig
+--- PASS: TestNodeAckTimeoutConfig (0.00s)
+=== RUN   TestAttachedPeerHasItsOwnRateBucket
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 node attach: peer 3a4ca3b09ced14c433d3dde5fafd7a542111a67c authenticated from 127.0.0.1
+2026/12/26 14:03:27 node attach: peer 3a4ca3b09ced14c433d3dde5fafd7a542111a67c routed as docker-live-node-3a4ca3 (cluster edge)
+--- PASS: TestAttachedPeerHasItsOwnRateBucket (0.03s)
+=== RUN   TestNodeAttachConfig
+--- PASS: TestNodeAttachConfig (0.00s)
+=== RUN   TestWorkspaceSyncConfig
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 INFO request request_id=req-ebe2d1dd058f4cab method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 14:03:27 projects: key kabf13d9183 created project d96c60a69005180da16c5b377f8fdb02
+2026/12/26 14:03:27 INFO request request_id=req-72caca84a6fbc6ee method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kabf13d9183
+2026/12/26 14:03:27 ERROR request request_id=req-866979f8c284a1e0 method=POST route=projects path=/v1/projects/d96c60a69005180da16c5b377f8fdb02/workspace/sync status=503 duration_ms=0 client_ip=127.0.0.1 key_id=kabf13d9183 error_code=service_unavailable
+--- PASS: TestWorkspaceSyncConfig (0.01s)
+=== RUN   TestOpenEnrollmentConfig
+--- PASS: TestOpenEnrollmentConfig (0.00s)
+=== RUN   TestOutputCheckConfig
+--- PASS: TestOutputCheckConfig (0.00s)
+=== RUN   TestPayFederationConfig
+--- PASS: TestPayFederationConfig (0.00s)
+=== RUN   TestPayQuotesConfigKeySeparation
+--- PASS: TestPayQuotesConfigKeySeparation (0.00s)
+=== RUN   TestPaySettleConfig
+--- PASS: TestPaySettleConfig (0.00s)
+=== RUN   TestPhaseRoutingConfig
+--- PASS: TestPhaseRoutingConfig (0.00s)
+=== RUN   TestPlanKeySeparationAndConfig
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 plan signing on (gateway_id=gw-1 plan_public_key_hex=a09aa5f47a6759802ff955f8dc2d2a14a5c99d23be97f864127ff9383455a4f0)
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestPlanKeySeparationAndConfig (0.00s)
+=== RUN   TestHubOpenConfig
+--- PASS: TestHubOpenConfig (0.00s)
+=== RUN   TestFederationOpenConfig
+--- PASS: TestFederationOpenConfig (0.00s)
+=== RUN   TestPublicOfferConfig
+--- PASS: TestPublicOfferConfig (0.00s)
+=== RUN   TestReachDialAllowConfig
+--- PASS: TestReachDialAllowConfig (0.00s)
+=== RUN   TestReachRendezvousConfig
+--- PASS: TestReachRendezvousConfig (0.00s)
+=== RUN   TestReachServeConfigValidation
+--- PASS: TestReachServeConfigValidation (0.01s)
+=== RUN   TestRelayOfferConfigValidation
+--- PASS: TestRelayOfferConfigValidation (0.00s)
+=== RUN   TestRunAffinityConfig
+--- PASS: TestRunAffinityConfig (0.00s)
+=== RUN   TestRunBonusConfig
+--- PASS: TestRunBonusConfig (0.00s)
+=== RUN   TestRunConfigValidation
+--- PASS: TestRunConfigValidation (0.00s)
+=== RUN   TestSchedulerConfigValidation
+--- PASS: TestSchedulerConfigValidation (0.00s)
+=== RUN   TestScheduleConfig
+--- PASS: TestScheduleConfig (0.00s)
+=== RUN   TestSelfTrainingConfig
+--- PASS: TestSelfTrainingConfig (0.00s)
+=== RUN   TestSettingsSharesConfigChecked
+--- PASS: TestSettingsSharesConfigChecked (0.00s)
+=== RUN   TestPipelinesConfigNeedsPlanKey
+--- PASS: TestPipelinesConfigNeedsPlanKey (0.00s)
+=== RUN   TestSharedUploadsConfig
+--- PASS: TestSharedUploadsConfig (0.00s)
+=== RUN   TestNodeSessionsFailoverConfig
+--- PASS: TestNodeSessionsFailoverConfig (0.00s)
+=== RUN   TestSharedNodeSessionsConfig
+--- PASS: TestSharedNodeSessionsConfig (0.00s)
+=== RUN   TestReplicaRelayConfig
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestReplicaRelayConfig (0.02s)
+=== RUN   TestSharedBucketRefillUsesRedisClock
+--- PASS: TestSharedBucketRefillUsesRedisClock (0.00s)
+=== RUN   TestRedisConfigValidation
+2026/12/26 14:03:27 master gateway sharing on but dormant: no master address is published yet
+redis: 2026/12/26 14:03:27 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/26 14:03:28 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/26 14:03:28 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/26 14:03:29 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+--- PASS: TestRedisConfigValidation (1.74s)
+=== RUN   TestToolHostConfig
+--- PASS: TestToolHostConfig (0.00s)
+=== RUN   TestTracingConfig
+--- PASS: TestTracingConfig (0.00s)
+=== RUN   TestTrustConfig
+--- PASS: TestTrustConfig (0.00s)
+=== RUN   TestUploadConfigValidation
+--- PASS: TestUploadConfigValidation (0.00s)
+=== RUN   TestFlowConfigWindowsBackends
+--- PASS: TestFlowConfigWindowsBackends (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	4.970s

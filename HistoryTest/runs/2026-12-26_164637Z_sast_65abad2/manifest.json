@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "40aed6f7d861550c0d83612d40345427ede9a4123241462fac9426fe4a1ec3a5",
+   "size": 1443
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "5aba45df5d92d1552189502f15533b35db9c720623fca4b8f9ec09485763ab72",
+   "size": 123
+  },
+  "results/gate.json": {
+   "sha256": "39cd82336581b3f23d232bec437142fea60704dc062e60591e32674171c0da37",
+   "size": 45777
+  },
+  "results/summary.txt": {
+   "sha256": "46b8ad513dc41e3326b8fc19e1d42da6e9bf2530639bc840ffa4c90cb8f306fb",
+   "size": 281
+  }
+ },
+ "previous": {
+  "manifest_sha256": "dd4d6bfa55abc8dc6eec276e1808ad3d6f4e0534329781ebddec862989cad644",
+  "run_id": "2026-12-26_164624Z_gateway_65abad2"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T16:46:37Z",
+  "commit": "65abad21bdc7f735fb39ba925a846d23cb202f21",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:46:37Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_164637Z_sast_65abad2",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate after merging main 817 and 827: 0 new findings",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "82406380dc3a0232e895268b547e03b8515bd50a17ebf83ac652d23b48e7846d",
+   "size": 1359
+  },
+  "command.txt": {
+   "sha256": "29abe9003fda8698d78b54aa7a02fa18a4fddcc11cbdcc67fa9d6f88c87e8e42",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "6e051e0a68290aaa848d830718a7390f98f445ec27351518070dc2f3e30132cb",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "11f065669428d1281c713959ae5048e41fcd8a3780045b50340692849d423ae7",
+   "size": 27979
+  },
+  "results/summary.txt": {
+   "sha256": "7f5a74e59722bf853d84dc34e2cb183dd3077ffc9a42a610318d94fec624dbbf",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ee7e51770f2a4e650654cc36583d2da2bed279d7e2eb547e8c0df73295540d15",
+  "run_id": "2027-01-02_120735Z_ci-checks_57cfac3"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "57cfac397c39fbee18d818ed9e14f1f1658ec77e",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T12:17:46Z",
+  "dirty": true,
+  "duration_s": 100.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_121746Z_desktop_57cfac3",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 82,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community-hub",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop job after merging main 3c489751",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2cdc1b62dab4fb3c072064a2a9015ce5e5484b41f87ac6b91fce0e6388a663a4",
+   "size": 1328
+  },
+  "command.txt": {
+   "sha256": "28b27645573f95b84c15159f33cb94d07d464043dea0c3058e17f3ccfe8d1650",
+   "size": 293
+  },
+  "environment.md": {
+   "sha256": "3c857e2b38cc06b4dfcf9622f71a3dc7de77de62e7a407f6bc1445eaa2ab6088",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "85406e4c991978ae5d7d681a62501bfc1c6f35a8a8abdf4834b66cf320f30dce",
+   "size": 27190
+  },
+  "results/summary.txt": {
+   "sha256": "3a472a3cb7175f51c4fe899b3a583236cf7aa639dafcfdb391082673b1658d48",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "14c16052278a0342c3b42915e4aad323547bfc32c85348152748f011ac5abf64",
+  "run_id": "2027-01-02_125357Z_gateway_656dca1"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "PR 823",
+  "collected_utc": "",
+  "commit": "656dca1539f28b907eda74dd4fa9a120817feae9",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T12:54:03Z",
+  "dirty": false,
+  "duration_s": 16.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_125403Z_desktop_656dca1",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 84,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop app job after merging PR 884",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

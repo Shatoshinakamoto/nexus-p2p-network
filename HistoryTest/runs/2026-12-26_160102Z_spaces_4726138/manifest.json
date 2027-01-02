@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7c81d9b8190bebc0773fbc785d0b4c8e0a8ecfed7d8d83f1e7ffc6c11ecaa743",
+   "size": 1530
+  },
+  "command.txt": {
+   "sha256": "35f7c84b12dfdf54c1ed9f5fd81661646fe9bcf5a501c966a0dd264f31cca4d5",
+   "size": 139
+  },
+  "environment.md": {
+   "sha256": "79f7f4181260993108911e66ac824242d95099c6dd3a13fc4b96be02b12cdf52",
+   "size": 196
+  },
+  "logs/output.log": {
+   "sha256": "38d925e01ec3263850431ddad326457cb9fe94d0bf1b04f85705dc97c09a3645",
+   "size": 1632
+  },
+  "results/summary.txt": {
+   "sha256": "868b3d59808e8c973c8c9eac626fbbfe06d86d52b1d65c96c92d17175fc0a9cb",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8e360ea4604fdf36ff53e39b553bc871f036018693a17451f18be3f95c5489cb",
+  "run_id": "2026-12-26_160027Z_spaces_4726138"
+ },
+ "run": {
+  "area": "spaces",
+  "branch_or_pr": "822",
+  "collected_utc": "",
+  "commit": "4726138ceb4b7866c93bdc245e9a03af921ffb0f",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T16:01:02Z",
+  "dirty": false,
+  "duration_s": 94.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_160102Z_spaces_4726138",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build peer sandboxes and tool controls",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Workspaces on a real engine under gVisor",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

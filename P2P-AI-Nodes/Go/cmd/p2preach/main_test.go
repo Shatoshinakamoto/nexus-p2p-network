@@ -3,7 +3,6 @@ package main
 // main_test.go: argument checks of p2preach (fail closed on bad input) and a natcheck against a local responder.
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"net"
@@ -21,8 +20,10 @@ func init() {
 	}
 }
 
+// runArgs runs the command and returns its exit code and output. The buffers are locked: a command points the
+// process-wide log at its stderr, and a relay or tunnel that an earlier test left running may still write there.
 func runArgs(args ...string) (int, string, string) {
-	var out, errb bytes.Buffer
+	var out, errb lockedBuf
 	code := run(args, &out, &errb)
 	return code, out.String(), errb.String()
 }

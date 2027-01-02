@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d9d4d3866e847046731b454506e45a6e7f4c517d08771e7baf4dbebb20d31d42",
+   "size": 1369
+  },
+  "command.txt": {
+   "sha256": "29abe9003fda8698d78b54aa7a02fa18a4fddcc11cbdcc67fa9d6f88c87e8e42",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "7f2b4d36ce8b62ee0e23f9d76760d75537a73d2716f0f7c3126a5fb339d53fe6",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "362b7658654a54157a894bba4f8bb3b0eb55403f26f0b69f65e115cb42fa33d2",
+   "size": 42642
+  },
+  "results/summary.txt": {
+   "sha256": "f473de44246ba2431405831b2542c134d9de6451c9e5a7408db3e35751bec044",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9a27f8885eec7d923dc1ce33e6b77e456f92782651a7fc4045ceedb550dae1f3",
+  "run_id": "2026-12-26_221923Z_train-board_593fe71"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "c11837ff44078808efc581348eaf1acbb66cfc87",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T22:25:20Z",
+  "dirty": false,
+  "duration_s": 285.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_222520Z_desktop_c11837f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 77,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community-hub",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop job of ci-cd.yml: view and Tauri shell after the merge with #837",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

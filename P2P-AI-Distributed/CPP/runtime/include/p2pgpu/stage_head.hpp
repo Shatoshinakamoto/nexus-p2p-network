@@ -1,4 +1,4 @@
-// stage_head.hpp -- head-side driver for two-stage sharded inference: StageHead over mTLS with a
+// stage_head.hpp -- head-side driver for sharded inference over two or more stages: StageHead over mTLS with a
 // gateway-signed plan.
 //
 // Purpose: the building blocks of the `p2p_stage_head` binary (runtime/src/stage_head_main.cpp). The head node
@@ -12,7 +12,7 @@
 // Inputs and trust boundaries:
 //   * Plan file: untrusted bytes until decoded (bounded, canonical-only) and authorized: signer pinned in the
 //     trust file and named with --trusted-gateway, signature, lifetime, model digest == --model-sha256, this node
-//     is stage 0 of exactly two stages, device 0. The tail re-checks all of it and keeps the replay ledger.
+//     is stage 0, device 0, and no peer appears twice. The next stage re-checks all of it and keeps the replay ledger.
 //   * Network: the tail is untrusted until the mTLS handshake proves a certificate from --ca whose SPIFFE peer id equals
 //     the plan's stage-1 peer id; every frame it sends must carry that peer's Ed25519 signature (trust file).
 //   * Prompt: user content read from a file or stdin, never from the command line (process listings, CWE-214),
@@ -40,13 +40,18 @@
 #include "ed25519_verifier.hpp"
 #include "execution_plan.hpp"
 #include "result.hpp"
+#include "session_checkpoint.hpp"
 #include "stage_protocol.hpp"
+#include "stage_worker.hpp"
 
 namespace p2pgpu {
 
 // Everything the head binary is configured with. Defaults are the secure choices.
 struct StageHeadOptions {
-  std::string connect_host;  // IPv4 literal of the tail worker
+  // Address of the plan's stage 1: the --next entry of that peer when there is one, else --connect. At least one of
+  // the two is required. SECURITY: whatever the address, the certificate found there must name the plan's peer.
+  PeerAddressBook next_peers;  // --next PEER_ID=IPV4:PORT (repeatable), needed when a failover plan uses another peer
+  std::string connect_host;  // IPv4 literal of the next stage's worker
   uint16_t connect_port = 0;
   std::string ca_path, cert_path, key_path, crl_path;  // TLS: this head's certificate (SPIFFE ID .../peer/<--peer-id>)
   std::string trust_domain;            // when set, the tail's SPIFFE ID must be in this trust domain
@@ -83,6 +88,15 @@ struct StageHeadOptions {
   uint16_t protocol_min = 1, protocol_max = 1;
   // --stream on|off (PRC-F-10, one-request mode): print each token's text as it arrives instead of at the end.
   bool stream = false;
+  ActivationCodec codec;  // --activation-codec none|lz4|zstd|adaptive|f16 (f16 and --probe need --protocol-range *:2)
+  bool probe = false;     // --probe on: measure the link after the Open and log it
+  // Recovery (session_checkpoint.hpp), one-request mode only.
+  std::vector<std::string> failover_plans;  // --failover-plan PATH (repeatable, at most 7): used in order when a session is lost
+  std::string checkpoint_path;              // --checkpoint PATH: sealed file, removed when the answer is complete
+  std::string checkpoint_key_path;          // --checkpoint-key PATH: 64 hex characters, owner-only
+  bool replay_exact = false;                // --replay fast|exact: how kept tokens are fed to a new session
+  uint32_t checkpoint_every = 16;           // --checkpoint-every: new tokens between saves, 1-4096
+  bool resume = false;                      // --resume on: continue from --checkpoint instead of --prompt-file
   int connect_timeout_ms = 5000;       // TCP connect + TLS handshake
   int recv_timeout_ms = 30000;         // per frame from the tail (prefill of a long prompt takes time)
   int send_timeout_ms = kDefaultSendTimeoutMs;
@@ -153,10 +167,15 @@ Result<ExecutionPlan> decode_plan_b64(const std::string& text);
 Result<ExecutionPlan> load_plan_file(const std::string& path);
 
 // The head's own authorization of a plan before it loads anything or dials the tail: authorize_plan with this
-// node's policy (peer id, one device, the pinned model digest, the trusted gateways), plus: exactly two
-// stages, this node is stage 0, the tail's key is in the trust store. Returns this node's assignment.
+// node's policy (peer id, one device, the pinned model digest, the trusted gateways), plus: at least two
+// stages, every peer once, this node is stage 0, the next stage's key is in the trust store. Returns this node's assignment.
 Result<StageAssignment> authorize_head_plan(const ExecutionPlan& plan, const StageHeadOptions& o,
                                             const Ed25519Verifier& verifier, int64_t now_s);
+
+// Loads the checkpoint key: 64 hex characters in an owner-only regular file, optional final newline (CWE-732).
+Result<CheckpointKey> load_checkpoint_key(const std::string& path);
+// Reads and opens a checkpoint and checks that it belongs to o.model_sha256.
+Result<SessionCheckpoint> load_checkpoint(const StageHeadOptions& o, const CheckpointKey& key);
 
 // Reads the prompt (file or "-" for stdin), at most kMaxPromptBytes, non-empty. Contents are never logged.
 Result<std::string> read_prompt(const std::string& path);
@@ -181,9 +200,11 @@ std::string sanitize_model_output(const std::string& s);
 struct StageHeadHooks {
   std::function<bool()> cancel_requested;  // polled before every step; true = send the sealed Cancel and stop
   std::function<void(int32_t)> on_token;   // each generated token in order (streaming)
+  std::function<void(const LinkMetrics&)> on_link;  // the measured link (--probe on)
+  uint32_t replay_from = 0;  // StageHeadConfig::replay_from (--replay exact)
 };
 
-// One session: dials the tail over mTLS (its SPIFFE peer id must equal stages[1].peer_id), then StageHead::generate.
+// One session: dials the next stage over mTLS (its SPIFFE peer id must equal stages[1].peer_id), then StageHead::generate.
 // `compute` must hold exactly the plan's stage-0 layers. The plan must already be authorized.
 Result<StageGeneration> run_stage_head_session(const StageHeadOptions& o, const ExecutionPlan& plan,
                                                const NodeIdentity& identity, const Ed25519Verifier& verifier,

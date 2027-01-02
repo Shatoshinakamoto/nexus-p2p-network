@@ -643,11 +643,43 @@ func (g *Gateway) uaclAndMeshRoute(w http.ResponseWriter, r *http.Request, ip st
 		allowCentral := mut.AllowCentralizedDiscovery && mut.CentralAdvertisesToMesh && mut.MeshDiscoversCentral
 		zeroPortChain := SelectZeroPortForwardChain(availTransports, allowCentral)
 
+		firstTier := "none"
+		if len(failsafeChain) > 0 {
+			firstTier = string(failsafeChain[0])
+		}
+		ladderOrder := []PolyglotTransport{
+			TransportLanMdnsDevMesh,
+			TransportNexusQuicStun,
+			TransportWebRtcIceStun,
+			TransportLibp2pAutoNatDcutr,
+			TransportIrohDerpMagic,
+			TransportMainlineDhtTorrent,
+			TransportNostrRelaySignal,
+			TransportCentralOptInDir,
+		}
+		// The ladder says what the operator opted in to. Nothing here probes a transport, so the
+		// answer carries no health value and no security claim.
+		ladder := make([]Map, 0, len(ladderOrder))
+		for _, tr := range ladderOrder {
+			role := "decentralized"
+			optedIn := mut.AllowDecentralizedDiscovery
+			if tr == TransportCentralOptInDir {
+				role = "centralized"
+				optedIn = allowCentral
+			}
+			ladder = append(ladder, Map{"transport": string(tr), "opted_in": optedIn, "role": role})
+		}
+		nodesOnline, nodesTotal := g.Reg.NodeCounts()
+
 		return true, ok(w, Map{
 			"mutual_policy":            mut,
 			"failsafe_discovery_tiers": failsafeChain,
 			"zero_port_forward_chain":  zeroPortChain,
-			// A worked example of the order, from a fixed list: nothing was probed, and no connection of this gateway uses
+			"first_discovery_tier":     firstTier,
+			"transport_ladder":         ladder,
+			"attached_nodes_online":    nodesOnline,
+			"attached_nodes_total":     nodesTotal,
+			// The tiers and chains above are a worked example of the order, from a fixed list: nothing was probed, and no connection of this gateway uses
 			// the stored choice. Said in the answer, so nobody takes it for a live state or a switch.
 			"informational": true,
 		})

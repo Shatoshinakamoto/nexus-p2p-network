@@ -1,0 +1,11 @@
+id: 2026-12-26_214530Z_media-flow_332bd20
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 1
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 350.3
+commit: 332bd2069033a4d83c07a2a5fd3e154380b8577c
+machine: cloud

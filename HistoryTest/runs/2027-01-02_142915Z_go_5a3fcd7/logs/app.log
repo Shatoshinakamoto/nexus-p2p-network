@@ -1,0 +1,532 @@
+
+> p2p-ai-desktop@0.1.0 test
+> node --test tests/model.test.ts tests/view.test.ts tests/licence-detect.test.ts tests/licence-profiles.test.ts tests/licence-presets.test.ts tests/local-boards.test.ts tests/usage.test.ts tests/isolation.test.ts tests/builtin-models.test.ts tests/provider-capacity.test.ts tests/marketplace-catalog.test.ts tests/sandbox-timeline.test.ts tests/dual-ledger.test.ts
+
+TAP version 13
+# Subtest: formatLocalModelOption includes size and quantization when present
+ok 1 - formatLocalModelOption includes size and quantization when present
+  ---
+  duration_ms: 3.580519
+  type: 'test'
+  ...
+# Subtest: appendModelName deduplicates and preserves order
+ok 2 - appendModelName deduplicates and preserves order
+  ---
+  duration_ms: 0.277934
+  type: 'test'
+  ...
+# Subtest: removeModelName removes exact match cleanly
+ok 3 - removeModelName removes exact match cleanly
+  ---
+  duration_ms: 0.203496
+  type: 'test'
+  ...
+# Subtest: matches exact 13 chains and 12 public exchanges from gateway/core
+ok 4 - matches exact 13 chains and 12 public exchanges from gateway/core
+  ---
+  duration_ms: 1.100931
+  type: 'test'
+  ...
+# Subtest: free and internal_credits pair without a wallet; auto-pay stays opt-in
+ok 5 - free and internal_credits pair without a wallet; auto-pay stays opt-in
+  ---
+  duration_ms: 0.32624
+  type: 'test'
+  ...
+# Subtest: rate card calculation, consumer filter, and exact BigInt payout splits
+ok 6 - rate card calculation, consumer filter, and exact BigInt payout splits
+  ---
+  duration_ms: 0.52478
+  type: 'test'
+  ...
+# Subtest: receipt shape validator, plain substring filter, and dual-ledger summary
+ok 7 - receipt shape validator, plain substring filter, and dual-ledger summary
+  ---
+  duration_ms: 1.179935
+  type: 'test'
+  ...
+# Subtest: P2P-AI-Desktop isolation & settings parity (U16, CCR-1..5)
+    # Subtest: defaults to foreground-yield on, keep-warm off, dynamic scale off, and peer-sandbox + bubblewrap
+    ok 1 - defaults to foreground-yield on, keep-warm off, dynamic scale off, and peer-sandbox + bubblewrap
+      ---
+      duration_ms: 0.737176
+      type: 'test'
+      ...
+    # Subtest: throttles background concurrency during window focus and UI input bursts
+    ok 2 - throttles background concurrency during window focus and UI input bursts
+      ---
+      duration_ms: 0.161479
+      type: 'test'
+      ...
+    # Subtest: refuses uncontained direct execution unless explicitly opted in
+    ok 3 - refuses uncontained direct execution unless explicitly opted in
+      ---
+      duration_ms: 0.133173
+      type: 'test'
+      ...
+    1..3
+ok 8 - P2P-AI-Desktop isolation & settings parity (U16, CCR-1..5)
+  ---
+  duration_ms: 2.173476
+  type: 'suite'
+  ...
+# Subtest: licence texts are identified by stable phrases, fail closed otherwise
+ok 9 - licence texts are identified by stable phrases, fail closed otherwise
+  ---
+  duration_ms: 1.824948
+  type: 'test'
+  ...
+# Subtest: every registry id has a fingerprint
+ok 10 - every registry id has a fingerprint
+  ---
+  duration_ms: 0.382547
+  type: 'test'
+  ...
+# Subtest: manifests resolve through the registry; expressions stay unknown
+ok 11 - manifests resolve through the registry; expressions stay unknown
+  ---
+  duration_ms: 2.107039
+  type: 'test'
+  ...
+# Subtest: disagreeing files are a conflict and suggest nothing
+ok 12 - disagreeing files are a conflict and suggest nothing
+  ---
+  duration_ms: 0.481593
+  type: 'test'
+  ...
+# Subtest: paths are reduced to base names and unrelated files are ignored
+ok 13 - paths are reduced to base names and unrelated files are ignored
+  ---
+  duration_ms: 0.340586
+  type: 'test'
+  ...
+# Subtest: suggestions never pre-tick use-restricted or NC terms for a permissive project
+ok 14 - suggestions never pre-tick use-restricted or NC terms for a permissive project
+  ---
+  duration_ms: 0.324722
+  type: 'test'
+  ...
+# Subtest: oversized text is truncated, not parsed whole
+ok 15 - oversized text is truncated, not parsed whole
+  ---
+  duration_ms: 1.133244
+  type: 'test'
+  ...
+# Subtest: desktop ChooseALicense presets and usable share (ADR-056 P3)
+    # Subtest: calculates usable share across doors and keeps MNPL excluded
+    ok 1 - calculates usable share across doors and keeps MNPL excluded
+      ---
+      duration_ms: 1.95868
+      type: 'test'
+      ...
+    1..1
+ok 16 - desktop ChooseALicense presets and usable share (ADR-056 P3)
+  ---
+  duration_ms: 2.94711
+  type: 'suite'
+  ...
+# Subtest: safe keys
+ok 17 - safe keys
+  ---
+  duration_ms: 1.577224
+  type: 'test'
+  ...
+# Subtest: a profile round-trips with its detected project licence
+ok 18 - a profile round-trips with its detected project licence
+  ---
+  duration_ms: 1.930568
+  type: 'test'
+  ...
+# Subtest: corrupt and planted records fail closed
+ok 19 - corrupt and planted records fail closed
+  ---
+  duration_ms: 0.606253
+  type: 'test'
+  ...
+# Subtest: evidence is bounded and cleaned
+ok 20 - evidence is bounded and cleaned
+  ---
+  duration_ms: 0.634808
+  type: 'test'
+  ...
+# Subtest: profile list holds only safe names, sorted and bounded
+ok 21 - profile list holds only safe names, sorted and bounded
+  ---
+  duration_ms: 0.899147
+  type: 'test'
+  ...
+# Subtest: storage errors never throw
+ok 22 - storage errors never throw
+  ---
+  duration_ms: 0.346972
+  type: 'test'
+  ...
+# Subtest: add, rename, complete, move, delete a card
+ok 23 - add, rename, complete, move, delete a card
+  ---
+  duration_ms: 1.605313
+  type: 'test'
+  ...
+# Subtest: reorder columns, ends stay put
+ok 24 - reorder columns, ends stay put
+  ---
+  duration_ms: 0.384835
+  type: 'test'
+  ...
+# Subtest: empty text and unknown ids change nothing; text is cleaned
+ok 25 - empty text and unknown ids change nothing; text is cleaned
+  ---
+  duration_ms: 0.990903
+  type: 'test'
+  ...
+# Subtest: card cap per board
+ok 26 - card cap per board
+  ---
+  duration_ms: 2.007066
+  type: 'test'
+  ...
+# Subtest: save and load round trip; storage-less and oversized saves refuse
+ok 27 - save and load round trip; storage-less and oversized saves refuse
+  ---
+  duration_ms: 4.041351
+  type: 'test'
+  ...
+# Subtest: hostile stored text fails closed or is cleaned
+ok 28 - hostile stored text fails closed or is cleaned
+  ---
+  duration_ms: 0.734901
+  type: 'test'
+  ...
+# Subtest: catalog lists all 20 verified A-10 service primitives
+ok 29 - catalog lists all 20 verified A-10 service primitives
+  ---
+  duration_ms: 1.159732
+  type: 'test'
+  ...
+# Subtest: filter matches by category and keyword
+ok 30 - filter matches by category and keyword
+  ---
+  duration_ms: 0.3057
+  type: 'test'
+  ...
+# Subtest: enforces copyleft isolation and consent gates
+ok 31 - enforces copyleft isolation and consent gates
+  ---
+  duration_ms: 0.377203
+  type: 'test'
+  ...
+# Subtest: another schema is refused
+ok 32 - another schema is refused
+  ---
+  duration_ms: 1.877854
+  type: 'test'
+  ...
+# Subtest: layout shows only the role's options, without the role switch
+ok 33 - layout shows only the role's options, without the role switch
+  ---
+  duration_ms: 4.192186
+  type: 'test'
+  ...
+# Subtest: a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+ok 34 - a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+  ---
+  duration_ms: 0.7468
+  type: 'test'
+  ...
+# Subtest: requires switches options off and toRequest drops them
+ok 35 - requires switches options off and toRequest drops them
+  ---
+  duration_ms: 2.231293
+  type: 'test'
+  ...
+# Subtest: hidden, default and unknown values never reach the request
+ok 36 - hidden, default and unknown values never reach the request
+  ---
+  duration_ms: 0.505031
+  type: 'test'
+  ...
+# Subtest: opens options must be confirmed
+ok 37 - opens options must be confirmed
+  ---
+  duration_ms: 0.685127
+  type: 'test'
+  ...
+# Subtest: form input becomes the option's type
+ok 38 - form input becomes the option's type
+  ---
+  duration_ms: 0.607443
+  type: 'test'
+  ...
+# Subtest: API key cap box: empty is the default, only whole numbers pass
+ok 39 - API key cap box: empty is the default, only whole numbers pass
+  ---
+  duration_ms: 0.483439
+  type: 'test'
+  ...
+# Subtest: live setup log keeps only the newest lines
+ok 40 - live setup log keeps only the newest lines
+  ---
+  duration_ms: 0.458601
+  type: 'test'
+  ...
+# Subtest: host line says what is missing
+ok 41 - host line says what is missing
+  ---
+  duration_ms: 1.023692
+  type: 'test'
+  ...
+# Subtest: Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+ok 42 - Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+  ---
+  duration_ms: 0.992516
+  type: 'test'
+  ...
+# Subtest: ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+ok 43 - ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+  ---
+  duration_ms: 1.027197
+  type: 'test'
+  ...
+# Subtest: ADR-037: the master switch is off by default (opt in) and warns while off
+ok 44 - ADR-037: the master switch is off by default (opt in) and warns while off
+  ---
+  duration_ms: 0.59379
+  type: 'test'
+  ...
+# Subtest: a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+ok 45 - a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+  ---
+  duration_ms: 0.600465
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: the container engine sits right after the role, in every role
+ok 46 - ADR-037 P2: the container engine sits right after the role, in every role
+  ---
+  duration_ms: 6.461795
+  type: 'test'
+  ...
+# Subtest: ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+ok 47 - ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+  ---
+  duration_ms: 0.617967
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+ok 48 - ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+  ---
+  duration_ms: 0.514825
+  type: 'test'
+  ...
+# Subtest: ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+ok 49 - ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+  ---
+  duration_ms: 2.12614
+  type: 'test'
+  ...
+# Subtest: a big PC meets the baseline and the Windows VM
+ok 50 - a big PC meets the baseline and the Windows VM
+  ---
+  duration_ms: 0.585035
+  type: 'test'
+  ...
+# Subtest: unknown facts block nothing
+ok 51 - unknown facts block nothing
+  ---
+  duration_ms: 0.605082
+  type: 'test'
+  ...
+# Subtest: Docker cannot run on Windows without virtualization, and the reason is named
+ok 52 - Docker cannot run on Windows without virtualization, and the reason is named
+  ---
+  duration_ms: 0.240209
+  type: 'test'
+  ...
+# Subtest: the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+ok 53 - the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+  ---
+  duration_ms: 0.310989
+  type: 'test'
+  ...
+# Subtest: choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+ok 54 - choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+  ---
+  duration_ms: 0.602508
+  type: 'test'
+  ...
+# Subtest: unified memory counts three quarters of the main memory as GPU memory
+ok 55 - unified memory counts three quarters of the main memory as GPU memory
+  ---
+  duration_ms: 0.142345
+  type: 'test'
+  ...
+# Subtest: fitToHardware puts unrunnable values back and toRequest drops them
+ok 56 - fitToHardware puts unrunnable values back and toRequest drops them
+  ---
+  duration_ms: 0.550324
+  type: 'test'
+  ...
+# Subtest: Show anyway: with no gating facts nothing is dropped or put back
+ok 57 - Show anyway: with no gating facts nothing is dropped or put back
+  ---
+  duration_ms: 0.230469
+  type: 'test'
+  ...
+# Subtest: presets keep low_priority_background true and build quote-only offers
+ok 58 - presets keep low_priority_background true and build quote-only offers
+  ---
+  duration_ms: 5.070395
+  type: 'test'
+  ...
+# Subtest: blocks private, loopback, metadata, query and http URLs
+ok 59 - blocks private, loopback, metadata, query and http URLs
+  ---
+  duration_ms: 0.846272
+  type: 'test'
+  ...
+# Subtest: reachability fallback prefers direct, then rendezvous, then relay, then unavailable
+ok 60 - reachability fallback prefers direct, then rendezvous, then relay, then unavailable
+  ---
+  duration_ms: 1.19337
+  type: 'test'
+  ...
+# Subtest: refuses workspace larger than shared storage and missing endpoint
+ok 61 - refuses workspace larger than shared storage and missing endpoint
+  ---
+  duration_ms: 0.318791
+  type: 'test'
+  ...
+# Subtest: sandbox timeline enforces created/running/paused/destroyed state machine
+ok 62 - sandbox timeline enforces created/running/paused/destroyed state machine
+  ---
+  duration_ms: 3.026781
+  type: 'test'
+  ...
+# Subtest: shared cross-repo provider-capacity vector matches TS validator and fallback
+ok 63 - shared cross-repo provider-capacity vector matches TS validator and fallback
+  ---
+  duration_ms: 1.745877
+  type: 'test'
+  ...
+# Subtest: safe numbers: negatives, NaN and infinity become 0
+ok 64 - safe numbers: negatives, NaN and infinity become 0
+  ---
+  duration_ms: 1.022467
+  type: 'test'
+  ...
+# Subtest: levels split active days by quartiles; days with no tokens are level 0
+ok 65 - levels split active days by quartiles; days with no tokens are level 0
+  ---
+  duration_ms: 1.115056
+  type: 'test'
+  ...
+# Subtest: the calendar puts each UTC day in its week column and weekday row
+ok 66 - the calendar puts each UTC day in its week column and weekday row
+  ---
+  duration_ms: 0.853765
+  type: 'test'
+  ...
+# Subtest: a full year fits in at most 54 columns and month labels never sit in adjacent columns
+ok 67 - a full year fits in at most 54 columns and month labels never sit in adjacent columns
+  ---
+  duration_ms: 11.979071
+  type: 'test'
+  ...
+# Subtest: rows out of order, repeated, or not on a day boundary are dropped
+ok 68 - rows out of order, repeated, or not on a day boundary are dropped
+  ---
+  duration_ms: 0.557698
+  type: 'test'
+  ...
+# Subtest: the drawing stops at 54 columns even for a longer answer
+ok 69 - the drawing stops at 54 columns even for a longer answer
+  ---
+  duration_ms: 2.665851
+  type: 'test'
+  ...
+# Subtest: shares and dates
+ok 70 - shares and dates
+  ---
+  duration_ms: 0.63574
+  type: 'test'
+  ...
+# Subtest: the per-month table sums tokens, requests and active days by UTC month
+ok 71 - the per-month table sums tokens, requests and active days by UTC month
+  ---
+  duration_ms: 0.422198
+  type: 'test'
+  ...
+# Subtest: the Usage page is a built gateway page, hidden from a node-only computer
+ok 72 - the Usage page is a built gateway page, hidden from a node-only computer
+  ---
+  duration_ms: 0.419338
+  type: 'test'
+  ...
+# Subtest: a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+ok 73 - a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+  ---
+  duration_ms: 1.267989
+  type: 'test'
+  ...
+# Subtest: the Connectivity page is built and offered in every role (ADR-026 phase 5)
+ok 74 - the Connectivity page is built and offered in every role (ADR-026 phase 5)
+  ---
+  duration_ms: 0.247017
+  type: 'test'
+  ...
+# Subtest: theme preference is allow-listed
+ok 75 - theme preference is allow-listed
+  ---
+  duration_ms: 0.160674
+  type: 'test'
+  ...
+# Subtest: container tone follows state and health
+ok 76 - container tone follows state and health
+  ---
+  duration_ms: 0.276632
+  type: 'test'
+  ...
+# Subtest: durations and compact numbers read well
+ok 77 - durations and compact numbers read well
+  ---
+  duration_ms: 0.32606
+  type: 'test'
+  ...
+# Subtest: the log filter is a plain, case-insensitive substring test with a line cap
+ok 78 - the log filter is a plain, case-insensitive substring test with a line cap
+  ---
+  duration_ms: 1.080733
+  type: 'test'
+  ...
+# Subtest: the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+ok 79 - the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+  ---
+  duration_ms: 0.28068
+  type: 'test'
+  ...
+# Subtest: the Coding agents page is offered in every role (B4 agents matrix)
+ok 80 - the Coding agents page is offered in every role (B4 agents matrix)
+  ---
+  duration_ms: 0.303476
+  type: 'test'
+  ...
+# Subtest: the Agent waits & safety page is built and offered in every role (Wave N6)
+ok 81 - the Agent waits & safety page is built and offered in every role (Wave N6)
+  ---
+  duration_ms: 0.315696
+  type: 'test'
+  ...
+# Subtest: agent context window: digits only, 8192..2000000 (CWE-20)
+ok 82 - agent context window: digits only, 8192..2000000 (CWE-20)
+  ---
+  duration_ms: 0.583766
+  type: 'test'
+  ...
+1..82
+# tests 84
+# suites 2
+# pass 84
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 756.378184

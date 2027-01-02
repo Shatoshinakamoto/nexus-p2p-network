@@ -1,0 +1,13 @@
+benchmark kit OK: gsm8k (8) - TEST BUILD
+app: the kit is checked after 176 ms; results are signed with 0083fdea621d235d75d5a73c330d6932a42d4ffa68e4e0fe36ab31b6909e47dd
+2026/12/26 22:47:23 bench: running job bj_a14dc3ab74c94dfeef5f172301701d80 shard 0 (gsm8k, quick)
+2026/12/26 22:47:28 bench: job bj_a14dc3ab74c94dfeef5f172301701d80 model verified: 8 files, 272437573 bytes; 7 small files pinned by commit only
+2026/12/26 22:48:01 bench: job bj_a14dc3ab74c94dfeef5f172301701d80 shard 0 submitted (11510 bytes)
+2026/12/26 22:48:01 bench: connected; the gateway has no work for this computer now
+scored: HuggingFaceTB/SmolLM2-135M-Instruct (safetensors) value 0 on 8 questions
+app: the provider stopped after 100 ms
+stopped in the middle of a job: no program and no file is left
+app killed in the middle of a job: everything had ended after 1 s, no file is left
+the gateway hands the same job out again
+app: "packs/gsm8k/items.jsonl" is not the file that belongs to the benchmark programs
+PASS

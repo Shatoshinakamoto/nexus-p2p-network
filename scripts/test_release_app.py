@@ -172,6 +172,53 @@ class ReleaseAppChecks(unittest.TestCase):
             run = next(c for c in self._linux_build_calls(Path(t) / "cache") if c[:2] == ["docker", "run"])
         self.assertTrue(any(m.startswith("type=bind,") and m.endswith("target=/home/builder/.cargo") for m in run))
 
+    def test_linux_build_takes_the_extra_folders(self):
+        """The verified folders and their config overlay reach the source tree in the container."""
+        config = {"bundle": {"resources": {"bench-kit": "bench-kit"}}}
+        with tempfile.TemporaryDirectory() as t:
+            work = Path(t) / "work"
+            (work / "stage" / "bench-kit").mkdir(parents=True)
+
+            def fake_run(cmd, **kw):
+                if cmd[1] == "run":
+                    io = work / "io"
+                    self.assertTrue((io / "stage" / "bench-kit").is_dir())
+                    self.assertEqual(json.loads((io / "extra.conf.json").read_text()), config)
+                    self.assertIn("cp -R /io/stage/. /src/P2P-AI-Desktop/app/src-tauri/ && ", cmd[-1])
+                    self.assertIn("--bundles deb --config /io/extra.conf.json", cmd[-1])
+                    (io / "bundle" / "deb").mkdir()
+                return ""
+
+            with mock.patch.object(release, "run", side_effect=fake_run) as ran, \
+                    mock.patch.object(release, "ctr", return_value="docker"), mock.patch.object(A.subprocess, "run"):
+                A.build_linux(Path(t), "desktop", ["deb"], None, work, config)
+            self.assertIn("run", [c[0][0][1] for c in ran.call_args_list])
+
+    def test_build_ships_both_folders(self):
+        """--native-bin and --bench-kit together: one overlay with both, and BUILD-INFO names both."""
+        seen = {}
+
+        def fake_linux(repo, app, bundles, cache, work, extra):
+            seen.update(extra["bundle"]["resources"])
+            return work
+
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(A, "ROOT", Path(t)), \
+                mock.patch.object(A, "check_tree", return_value="c" * 40), mock.patch.object(A, "check_conf_version"), \
+                mock.patch.object(A, "tool", return_value="x"), mock.patch.object(A, "notices_gate"), \
+                mock.patch.object(release, "run", return_value="v1"), mock.patch.object(release, "ctr", return_value="docker"), \
+                mock.patch.object(A, "stage_native_bin", return_value={"p2pnode": "1"}), \
+                mock.patch.object(A, "stage_bench_kit", return_value={"sha256sums": "2"}) as kit, \
+                mock.patch.object(A, "build_linux", side_effect=fake_linux), mock.patch.object(A, "collect", return_value=[]), \
+                mock.patch.object(A, "write_sbom", return_value="s"):
+            A.cmd_build(self._build_args(platform="linux", native_bin="n", bench_kit="k"))
+            info = json.loads(next(Path(t).rglob("BUILD-INFO-linux.json")).read_text())
+        self.assertEqual(seen, {"bench-kit": "bench-kit"} | A.native_config("linux")["bundle"]["resources"])
+        self.assertEqual((info["native_bin"], info["bench_kit"]), ({"p2pnode": "1"}, {"sha256sums": "2"}))
+        self.assertIs(kit.call_args[0][3], True)  # a test build may ship a test kit
+        with self.assertRaises(release.ReleaseError), mock.patch.object(A, "app_repo"), mock.patch.object(A, "check_tree"), \
+                mock.patch.object(A, "check_conf_version"):
+            A.cmd_build(self._build_args(app="ide", platform="linux", native_bin=None, bench_kit="k"))
+
     def test_ide_needs_repo(self):
         with self.assertRaises(release.ReleaseError):
             A.app_repo("ide", None)

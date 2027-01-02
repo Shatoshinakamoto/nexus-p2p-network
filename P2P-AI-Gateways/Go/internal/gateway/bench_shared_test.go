@@ -5,13 +5,15 @@ package gateway
 // files end up byte-identical; a heartbeat on one replica keeps the lease alive on the other; adverts count on both;
 // a forged line in Redis stops the queue (503); a replica whose local copy missed a line stops until its restart
 // (NIST AU-10); an existing local queue seeds an empty shared log; a missing queue key file fails closed; compaction is
-// refused; the config check needs the key file with GATEWAY_REDIS_URL.
+// refused; the config check needs the key file with GATEWAY_REDIS_URL; automatic and network jobs get through a replica
+// that is behind.
 
 import (
 	"bytes"
 	"context"
 	"crypto/ed25519"
 	"encoding/hex"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -19,6 +21,7 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 )
 
 // benchSharedPair starts replicas A and B on one Redis with the same queue key and their own queue files.
@@ -92,7 +95,7 @@ func benchSharedFlow(t *testing.T, a, b *env, fa, fb string) {
 		}
 	}
 	// The result record B stored can be fetched through A.
-	if r := a.call("GET", "/v1/bench/jobs/"+id+"/shards/0/result", sub, nil); r.status != 200 || !bytes.Equal([]byte(r.text), honest) {
+	if r := a.call("GET", "/v1/bench/jobs/"+id+"/shards/0/result", sub, nil); r.status != 200 || !bytes.Equal([]byte(r.text), mkRec(t, "gsm8k", honest)) {
 		t.Fatalf("record through the other replica: %d", r.status)
 	}
 	// Both local files are the same verified copy.
@@ -229,5 +232,41 @@ func TestBenchSharedSeedKeyAndConfig(t *testing.T) {
 	c.Fabric.Bench, c.RedisURL = "on", "redis://127.0.0.1:6379"
 	if err := c.Validate(); err == nil {
 		t.Errorf("GATEWAY_BENCH with GATEWAY_REDIS_URL and no key file accepted")
+	}
+}
+
+// Jobs that no request brings (the automatic ones of a new model, those of the peer network) reach the shared queue also
+// through a replica that has not read the lines of the others yet.
+func TestBenchSharedJobsThroughAReplicaThatIsBehind(t *testing.T) {
+	a, b, _, _ := benchSharedPair(t, miniredis.RunT(t), filepath.Join(t.TempDir(), "bench-key.hex"))
+	sub := a.userKey(-1)
+	recs, keys := benchSwarmJobVectors(t)
+	job, err := sharepkg.VerifyBenchJob([]byte(recs[0]), sharepkg.Policy{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.gw.benchBook()                   // loaded, so it knows every line up to here
+	benchSubmit(t, a, sub, "gsm8k", 1) // a line that B does not know
+	l := &hubListing{Listing: sharepkg.Listing{CID: job.ModelCID, Publisher: keys[1], Kind: "model", Bytes: 1},
+		Uploader: "k_lister", AddedAt: time.Now().UnixMilli()}
+	if m := b.gw.hubBenchAuto(l); m["queued"] != len(benchQuickSuites["text"]) || m["reason"] != nil {
+		t.Fatalf("automatic jobs: %v", m)
+	}
+	benchSubmit(t, a, sub, "bbh", 1)
+	b.gw.share = &communityHub{listings: map[string]*hubListing{job.ModelCID: l}}
+	s := newBenchSwarmRelay(nil)
+	b.gw.benchSwarm = s
+	s.hold(&benchHeldJob{job: job, raw: []byte(recs[0]), key: benchPeerKey(job.Key), at: benchSwarmJobNow})
+	if err := b.gw.benchSwarmQueue(b.gw.benchBook(), benchSwarmJobNow); err != nil || s.jobsQueued != 1 || len(s.waiting) != 0 {
+		t.Fatalf("network job: %v, %d queued, %d wait", err, s.jobsQueued, len(s.waiting))
+	}
+	// A queue that is not available: the round fails and the job waits for the next one, instead of being skipped.
+	b.gw.benchBook().loadErr = errors.New("test")
+	s.hold(&benchHeldJob{job: job, raw: []byte(recs[0]), key: benchPeerKey(job.Key), at: benchSwarmJobNow})
+	if err := b.gw.benchSwarmQueue(b.gw.benchBook(), benchSwarmJobNow); err == nil || s.jobsSkipped != 0 || len(s.waiting) != 1 {
+		t.Fatalf("a stopped queue: %v, %d skipped, %d wait", err, s.jobsSkipped, len(s.waiting))
+	}
+	if m := b.gw.hubBenchAuto(l); m["queued"] != 0 || m["reason"] == nil {
+		t.Fatalf("a stopped queue: %v", m)
 	}
 }

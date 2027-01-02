@@ -1,0 +1,11 @@
+id: 2026-12-26_161428Z_node-go_ff2c40f
+verdict: partial
+verdict_reason: not recorded
+passed: 125
+failed: 2
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: ff2c40fb817ac7faec199590865e842de521b084
+machine: cloud

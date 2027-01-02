@@ -1,0 +1,11 @@
+id: 2027-01-02_122551Z_media-music_e935d93
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 191.1
+commit: e935d935fc62dc7bfd81c74618665906418ef986
+machine: cloud

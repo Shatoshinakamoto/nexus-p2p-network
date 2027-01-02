@@ -39,7 +39,7 @@ const (
 // composeCodes are the broker's error codes that pass through to the gateway.
 var composeCodes = map[string]bool{"invalid_argument": true, "permission_denied": true, "unauthenticated": true,
 	"expired": true, "replay": true, "resource_exhausted": true, "internal": true, "unavailable": true,
-	"refused": true, "timeout": true, "pull_failed": true}
+	"refused": true, "timeout": true, "pull_failed": true, "not_found": true, "start_failed": true}
 
 // composeInfo returns the broker's GET /v1/compose/info, or nil when there is no broker, it does not answer, it has
 // a network, or its engine cannot run tests. Sent as "compose" in capabilities.
@@ -82,7 +82,8 @@ func (n *Node) refreshCompose() {
 		return
 	}
 	n.composeCheck.Store(now)
-	if (n.composeInfo() != nil) != n.composeUp.Load() {
+	info := n.composeInfo()
+	if (info != nil) != n.composeUp.Load() || spacesOffered(info) != n.spacesUp.Load() {
 		_, _ = n.authed("/v1/node/capabilities", n.Capabilities()) // best effort; retried next check
 	}
 }
@@ -149,13 +150,19 @@ func (n *Node) forwardComposeTest(cid string, e *Envelope) {
 		n.result(cid, false, "internal", "compose broker answer too large", nil)
 		return
 	}
+	n.relayBroker(cid, res.StatusCode, data, "compose broker refused the test")
+}
+
+// relayBroker reports the broker's answer data (HTTP status status) as the result of command cid. refused is the
+// message when the broker gave none.
+func (n *Node) relayBroker(cid string, status int, data []byte, refused string) {
 	var out map[string]any
 	if json.Unmarshal(data, &out) != nil {
 		n.result(cid, false, "internal", "compose broker answer invalid", nil)
 		return
 	}
-	if ok, _ := out["ok"].(bool); !ok || res.StatusCode != 200 {
-		code, msg := "internal", "compose broker refused the test"
+	if ok, _ := out["ok"].(bool); !ok || status != 200 {
+		code, msg := "internal", refused
 		var extra map[string]any
 		if em, _ := out["error"].(map[string]any); em != nil {
 			// Only known codes and fixed words pass through; the message is a fixed text of the broker.

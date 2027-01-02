@@ -1,0 +1,11 @@
+id: 2026-12-27_013453Z_release_ac22e79
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 5
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 71.9
+commit: ac22e790ac1deed45a6f84777f563e950b317d57
+machine: cloud

@@ -276,6 +276,7 @@ type NetworkInfo struct {
 			Gateway string `json:"Gateway"`
 		} `json:"Config"`
 	} `json:"IPAM"`
+	Containers map[string]struct{} `json:"Containers"` // the running ones, by ID
 }
 
 // CreateNetwork makes an internal bridge without a host address (inhibit_ipv4) and without IPv6.
@@ -305,6 +306,12 @@ func (e *Engine) InspectNetwork(ctx context.Context, id string) (*NetworkInfo, e
 func (e *Engine) ConnectNetwork(ctx context.Context, network, container string, aliases []string) error {
 	body := map[string]any{"Container": container, "EndpointConfig": map[string]any{"Aliases": aliases}}
 	return e.call(ctx, http.MethodPost, "/networks/"+url.PathEscape(network)+"/connect", nil, body, nil, 200)
+}
+
+// DisconnectNetwork takes a container off a network.
+func (e *Engine) DisconnectNetwork(ctx context.Context, network, container string) error {
+	body := map[string]any{"Container": container, "Force": true}
+	return e.call(ctx, http.MethodPost, "/networks/"+url.PathEscape(network)+"/disconnect", nil, body, nil, 200)
 }
 
 // CreateVolume makes a local volume backed by tmpfs of size bytes, so a test never writes a volume to the disk.
@@ -347,11 +354,19 @@ type ContainerState struct {
 
 // ContainerInfo is a container inspect: its state and, with size, the bytes written to its own layer.
 type ContainerInfo struct {
+	ID     string         `json:"Id"`
 	State  ContainerState `json:"State"`
 	SizeRw int64          `json:"SizeRw"`
 	Config struct {
-		Tty bool `json:"Tty"`
+		Tty    bool              `json:"Tty"`
+		Labels map[string]string `json:"Labels"`
 	} `json:"Config"`
+	NetworkSettings struct {
+		Networks map[string]struct {
+			Aliases   []string `json:"Aliases"`
+			IPAddress string   `json:"IPAddress"`
+		} `json:"Networks"` // by network name
+	} `json:"NetworkSettings"`
 }
 
 // InspectContainer returns a container's state (and SizeRw when size is true).

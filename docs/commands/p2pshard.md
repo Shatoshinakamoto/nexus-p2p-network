@@ -53,6 +53,9 @@ Every other path answers 404.
 
 The head process inherits p2pshard's environment, for example `GGML_VK_VISIBLE_DEVICES`.
 
+**Limits file:** this program follows the computer's [limits file](../configuration/lend-limits.md) (`P2P_LEND_LIMITS`), row DSV-72. While lending is paused, `compute` is off or it is outside
+your hours, a new request gets 429 `busy` and the gateway asks another node; an answer that runs is finished. With an invalid file it does not start (2).
+
 ## Exit codes
 | Code | Meaning |
 |---|---|

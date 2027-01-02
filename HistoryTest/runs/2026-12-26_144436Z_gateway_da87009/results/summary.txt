@@ -1,0 +1,11 @@
+id: 2026-12-26_144436Z_gateway_da87009
+verdict: fail
+verdict_reason: not recorded
+passed: not recorded
+failed: 1
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: da87009a32a81480ef9e1e857924d0085aaecac4
+machine: ci

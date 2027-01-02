@@ -1,0 +1,11 @@
+id: 2026-12-26_175237Z_gateway_b6360ca
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 28
+failed: 0
+skipped: 5
+count_unit: packages
+exit_code: 0
+duration_s: 394.1
+commit: b6360caec402c73433eedf04641ff1efee1bd05a
+machine: cloud

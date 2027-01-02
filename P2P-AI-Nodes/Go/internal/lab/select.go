@@ -29,6 +29,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/auditplan"
 )
 
 // Default locations of the offline data sets in the lab images (deploy/Dockerfile.sandbox.lab-toolbox).
@@ -59,6 +61,10 @@ type Plan struct {
 	Captures      int        `json:"captures,omitempty"`
 	DynamicTarget string     `json:"dynamic_target,omitempty"`
 	Items         []PlanItem `json:"items"`
+	// ProjectTypes are the kinds of project found, with the questions a reviewer answers by reading. Elsewhere are
+	// checks that fit but do not run in this lab; nexus-audit runs them on the owner's computer (AUDIT-SEC-12).
+	ProjectTypes []auditplan.Detected `json:"project_types,omitempty"`
+	Elsewhere    []auditplan.Step     `json:"elsewhere,omitempty"`
 }
 
 // SelectOptions are the run conditions the selector needs.

@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Desktop/app`, as an argument list (no shell)
+bash -c npm ci --no-fund && npm run check && npm test && npm run build && npm audit --omit=dev --audit-level=high && cd src-tauri && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test

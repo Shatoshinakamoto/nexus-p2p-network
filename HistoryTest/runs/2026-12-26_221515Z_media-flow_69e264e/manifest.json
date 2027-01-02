@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3bef89f78213e6a9271096f290d52761597598808145dbcaa7b698078f64e7ff",
+   "size": 1422
+  },
+  "command.txt": {
+   "sha256": "3051fcad075ed22f46a1ddec118fc21df6e79082b829ff933718ef7be482748c",
+   "size": 192
+  },
+  "environment.md": {
+   "sha256": "fed44d79a684fad5bea2f940d3efe143e9d5e3bfd24254c64f0807c59ed528a1",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "8cd99948af5c7e007d36504572c6396a4ecd9edd93f1f0e13d338ec48e46b4a3",
+   "size": 7065
+  },
+  "results/summary.txt": {
+   "sha256": "4332b12066e5c4db2e646123a0c9726ac2cc6e0063e065f6b1cc34a38e81de64",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "50a421166a832f235349c7552e03b7705b4dea171a5ea60366a24d44c3fadf7e",
+  "run_id": "2026-12-26_214530Z_media-flow_332bd20"
+ },
+ "run": {
+  "area": "media-flow",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "69e264e5a4fa6637b16ddc72fae6e63c0439ce43",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T22:15:15Z",
+  "dirty": false,
+  "duration_s": 36.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_221515Z_media-flow_69e264e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 79,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 16,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway and node tests after the reader test repair",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

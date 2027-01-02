@@ -1,0 +1,11 @@
+id: 2027-01-02_131709Z_ci_993b0f1
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 1
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 1341.8
+commit: 993b0f1a930d2c2e7aecd92c2ebdc5a5e4367f4a
+machine: cloud

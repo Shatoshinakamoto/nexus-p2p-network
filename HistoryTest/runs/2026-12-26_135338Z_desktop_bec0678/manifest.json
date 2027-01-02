@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4f711066479b8d0b92c13c81034c255a246cf3a0214f589937e822e068e58396",
+   "size": 1592
+  },
+  "command.txt": {
+   "sha256": "f221dccaef4a78d0038d767ad762f7d43ee9f7e10e3dc6865440c41f7d6bbfe1",
+   "size": 181
+  },
+  "environment.md": {
+   "sha256": "b71b33bf45c887fe64836ed58fcd4e3c4745674cae1b0ba5182c6ed0a086f08d",
+   "size": 227
+  },
+  "logs/output.log": {
+   "sha256": "95dc1b2b403252d7cf79abc809f4b97c34e3682ec85166cebe2ce5dcc013f397",
+   "size": 33460
+  },
+  "results/summary.txt": {
+   "sha256": "bb8db8d148829f3666a6a32b0f88c95582f8caafc57686c173142be4013f80ef",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "eef443c4f7eac3e19fd39ed3116dd27adf6e9038ebc9517b1258d89632405c92",
+  "run_id": "2026-12-26_135059Z_node-go_bec0678"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "bec06785ce6f7147600491f4a11ee993aa1c4d7b",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T13:53:38Z",
+  "dirty": false,
+  "duration_s": 4.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135338Z_desktop_bec0678",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 79,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "finish-distributed-runtime-rows",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop pages: type check, unit tests, both builds and the page package smoke test",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

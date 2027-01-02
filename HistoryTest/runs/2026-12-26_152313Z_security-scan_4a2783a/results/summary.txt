@@ -1,0 +1,11 @@
+id: 2026-12-26_152313Z_security-scan_4a2783a
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 5.9
+commit: 4a2783a3b9a44774165b41328dfe3d77ac66182c
+machine: cloud

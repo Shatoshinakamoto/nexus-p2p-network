@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b12cc42978048f8ae94a2d630c62b674768b2bec6d8c1c0ec91a01cc9dd4af1c",
+   "size": 1604
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "5fb906670f0086b22d46293e3f2ef48cfb584a973f2c1c01840a64ab7e2f7eb2",
+   "size": 126
+  },
+  "logs/core-test.log": {
+   "sha256": "7f97ddf8e2073c9df4ca05cf594f825863e434722a2206b03d439f095ed3c455",
+   "size": 20559
+  },
+  "logs/npm.log": {
+   "sha256": "3027069ccfb2eab3e96cd88d4ede7488feeb7c62c53c1a275aa60a2ffe739ffe",
+   "size": 24716
+  },
+  "logs/shell-test.log": {
+   "sha256": "91e40aeb0c3d4a28a98f362e758cb165746c9ed8603f0d1d15ec213c14518169",
+   "size": 6377
+  },
+  "logs/ui.log": {
+   "sha256": "20018ea0da7ddab478119ec93650eb7bcbd6d6a5a8536aa0150746dd8b9e367c",
+   "size": 16191
+  },
+  "results/summary.txt": {
+   "sha256": "bfa92689e34613e2a5ff96f9ee460d749b69f9b3d427ccb70c29fe7e0fe0e19b",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ecd76aa5860289f9e6ad712bb23bf7491dded0b07e88969a542ca9f754230f85",
+  "run_id": "2026-12-26_225401Z_sast_83854f9"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T22:54:02Z",
+  "commit": "83854f9ed",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:54:02Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225402Z_desktop_83854f9",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop app: core, shell and window checks before the pull request",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

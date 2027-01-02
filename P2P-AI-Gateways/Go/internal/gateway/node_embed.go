@@ -110,20 +110,7 @@ func (a *nodeAttach) embedOnAttached(ctx context.Context, n *Node, body Map, wan
 		a.mu.Unlock()
 		return nil, 0, 404, errors.New("model digest not allowed")
 	}
-	cmd := Map{"request_id": "em_" + randHex(8), "model_digest": digest, "input": inputs, "origin": "public"}
-	// Only the fields parseEmbed allowed, under their NODE-SPEC names.
-	if v, has := body["truncate"].(bool); has {
-		cmd["truncate"] = v
-	}
-	if v, has := body["dimensions"].(int); has {
-		cmd["dimensions"] = v
-	}
-	if o, isMap := body["options"].(Map); isMap {
-		if v, has := o["num_ctx"].(float64); has {
-			cmd["options"] = Map{"context_tokens": v}
-		}
-	}
-	cid, ch, queued := a.enqueueLocked(p, "embed", cmd, true)
+	cid, ch, queued := a.enqueueLocked(p, "embed", embedCommand(body, inputs, digest), true)
 	if !queued {
 		a.mu.Unlock()
 		return nil, 0, 429, errors.New("node busy")
@@ -152,6 +139,31 @@ func (a *nodeAttach) embedOnAttached(ctx context.Context, n *Node, body Map, wan
 	default: // node_offline, node_restarted
 		return nil, 0, 0, errEmbedOffline
 	}
+	return readEmbedAnswer(res, want)
+}
+
+// embedCommand builds the body of a signed `embed` command (NODE-SPEC 3.2) for inputs on the model with digest.
+// Only the fields parseEmbed allowed are copied from body, under their NODE-SPEC names (CWE-20).
+func embedCommand(body Map, inputs []string, digest string) Map {
+	cmd := Map{"request_id": "em_" + randHex(8), "model_digest": digest, "input": inputs, "origin": "public"}
+	if v, has := body["truncate"].(bool); has {
+		cmd["truncate"] = v
+	}
+	if v, has := body["dimensions"].(int); has {
+		cmd["dimensions"] = v
+	}
+	if o, isMap := body["options"].(Map); isMap {
+		if v, has := o["num_ctx"].(float64); has {
+			cmd["options"] = Map{"context_tokens": v}
+		}
+	}
+	return cmd
+}
+
+// readEmbedAnswer turns a node's command_result for an `embed` command into vectors, the prompt token count and a
+// status with the meaning embedOnAttached documents. SECURITY: untrusted node output (CWE-20); node errors become
+// fixed messages (CWE-209).
+func readEmbedAnswer(res Map, want int) ([][]float64, int, int, error) {
 	if ok, _ := res["ok"].(bool); !ok {
 		code := ""
 		if e, _ := res["error"].(Map); e != nil {

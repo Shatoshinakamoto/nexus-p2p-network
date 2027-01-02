@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e6dab9e9d92c2becbe9b7917b28082510cc93de800893f1473ed02ffb8b2d9b7",
+   "size": 1695
+  },
+  "command.txt": {
+   "sha256": "7dd618002fd74698a54335b4c1e10149146653c1ec47c974db9401fd11ac979c",
+   "size": 20
+  },
+  "environment.md": {
+   "sha256": "6720d13e7d8ea44dc73f44b910438dda18ec0a41c62527a402d6d51355dfa07a",
+   "size": 126
+  },
+  "logs/nodes.log": {
+   "sha256": "59853a481f8a6fb4aa2198ebc9605608717a519be99344a8b64ebc1b84129fea",
+   "size": 3541
+  },
+  "results/summary.txt": {
+   "sha256": "18e55eaac63b3cd47b6313fe178a235ba42f4dea9e14a358ee7016e597f4657a",
+   "size": 263
+  }
+ },
+ "previous": {
+  "manifest_sha256": "956562be6e5151b035d4b41c75ef77e8990c88b4ade13dc3a434e61a05078984",
+  "run_id": "2026-12-26_141041Z_gateway_03850ed"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/project-thread-8ifzon",
+  "collected_utc": "2026-12-26T14:10:49Z",
+  "commit": "03850ed9d0946cf0923b8e32c747f9b933e940d2",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:10:49Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_141049Z_node-go_03850ed",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 41,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Audit planner and offline lab: whole node suite",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

@@ -167,7 +167,12 @@ func (s *Server) fetch(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, &Error{Code: "invalid_argument", Message: "web_fetch needs request_id and url"})
 		return
 	}
-	links, _ := body["links"].(bool)
+	// Unknown or wrong options are left out: an older gateway sends none, a newer one reads "format" in the answer.
+	opt := Options{Markdown: body["format"] == "markdown"}
+	opt.Links, _ = body["links"].(bool)
+	if n, isNum := body["max_links"].(float64); isNum && n >= 1 && n <= MaxLinksAsked {
+		opt.MaxLinks = int(n)
+	}
 	select {
 	case s.sem <- struct{}{}:
 		defer func() { <-s.sem }()
@@ -177,7 +182,7 @@ func (s *Server) fetch(w http.ResponseWriter, r *http.Request) {
 	}
 	start := now()
 	// The fetch ends with the node's request: when the node gives up, so does the runner.
-	res, ferr := s.Fetcher.Fetch(r.Context(), raw, links)
+	res, ferr := s.Fetcher.FetchAs(r.Context(), raw, opt)
 	ms := now().Sub(start).Milliseconds()
 	// SECURITY: the log names the host only. A URL can carry project text in its path or query,
 	// and a refused URL is not logged at all (CWE-532, CWE-117).

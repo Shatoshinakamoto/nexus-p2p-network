@@ -1,0 +1,11 @@
+id: 2027-01-02_122913Z_ci-checks_b75693d
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 33
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 1.1
+commit: b75693d24b8fa0d01a90ef00b2e7b2e76c111269
+machine: cloud

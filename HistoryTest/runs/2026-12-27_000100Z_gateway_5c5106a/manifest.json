@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "67f233ea5256630a22412adbfcfddc6a3335a803d536aa3e51cf718d6c332084",
+   "size": 1481
+  },
+  "command.txt": {
+   "sha256": "270ef834a2cf69787f5a2deecb0006e451150d48a89383c2bc4389568f6f0d14",
+   "size": 86
+  },
+  "environment.md": {
+   "sha256": "8a33cbd0c36c7c2808cdb7ebf42514e325e94680c74747bedade40c15406e5b4",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "255db29eb5f2cd56d1583f9c2fe123447f04bfb2ad4465a7927571d572570a68",
+   "size": 237
+  },
+  "results/summary.txt": {
+   "sha256": "866fdb2e9a21f4ee34068cf32315d1a697472683804971f5fbe76e9949bf68ce",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a9d27e218be96881a3d03a383276177a1ab783425f3eca7d121a7693f6eef561",
+  "run_id": "2026-12-26_233653Z_release_940910b"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "5c5106a73bbdb8d53b415b3155993da1a9c15d0b",
+  "count_unit": "tests",
+  "date_utc": "2026-12-27T00:01:00Z",
+  "dirty": true,
+  "duration_s": 627.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_000100Z_gateway_5c5106a",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Shared API cases: whole suite and every case picked alone",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

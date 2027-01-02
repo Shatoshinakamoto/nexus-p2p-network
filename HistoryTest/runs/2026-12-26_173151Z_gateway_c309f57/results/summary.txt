@@ -1,0 +1,11 @@
+id: 2026-12-26_173151Z_gateway_c309f57
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 195
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 27.6
+commit: c309f57a5276466fa3159368260f6fe0ef22f763
+machine: cloud

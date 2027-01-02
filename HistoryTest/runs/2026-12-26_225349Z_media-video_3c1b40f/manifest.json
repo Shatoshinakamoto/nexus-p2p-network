@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f90ebc3548bced59015037d1a7f8612d27e884f4160ac284a050877e45a9d561",
+   "size": 1436
+  },
+  "command.txt": {
+   "sha256": "945187a6c0ef42c275348ec693d01e80f491d3273c85dd79fb80a8e968ee1dc9",
+   "size": 210
+  },
+  "environment.md": {
+   "sha256": "7d700496740fc64d09e83036bae1c45e5b077ec184c48a895e3d0e9e851e903d",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "81645eafab8110b9cad04192394cdb94c04186d602882546df82e0937359e9e8",
+   "size": 6920
+  },
+  "results/summary.txt": {
+   "sha256": "d5cfd08c912c925a5c16762c9ffd33ed810947f14e2f14ddf32e5a10b502d8a8",
+   "size": 258
+  }
+ },
+ "previous": {
+  "manifest_sha256": "2b105c1159128566f2110a22c76a7e1b320d86b5eb6cb1a66d9b8f955f3e6b68",
+  "run_id": "2026-12-26_224514Z_media-video_13cee75"
+ },
+ "run": {
+  "area": "media-video",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "3c1b40ffc485590cad1b8f5a36867bfec44aef66",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T22:53:49Z",
+  "dirty": false,
+  "duration_s": 330.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225349Z_media-video_3c1b40f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 79,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 16,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "All gateway and node Go tests with video jobs",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "905f9b46e4fe67677483f34c34e37ce6de888beb811725c18f5ee81d6fa1da6c",
+   "size": 1366
+  },
+  "command.txt": {
+   "sha256": "fd5a8acb299b1d8e2afa54dc866d4e1e851bb67266e06754e08d32274b8af6a5",
+   "size": 100
+  },
+  "environment.md": {
+   "sha256": "a7f464d6ee0991f4e1394fcec638c7fecd59602e5857bf40c4b887c3efe1323f",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "43a8ddcf689a45d8143db21e4a8ff1fb4fb791f6d9ac0ba07cd8a3b3d6e78809",
+   "size": 2525
+  },
+  "results/summary.txt": {
+   "sha256": "4864db995b85529154785b623d5c0c0268db5df57391518b121c6d87f142ba05",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9dc479d701a876801abfbfbccd0dac4fa8a0ff38cd4ab4d470a4dddbf4c16a8b",
+  "run_id": "2026-12-26_192735Z_node-go_c1a33ff"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c1a33ffb85650fabec3e7b3f81f18532932efa26",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T19:31:56Z",
+  "dirty": false,
+  "duration_s": 345.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_193156Z_gateway_c1a33ff",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 29,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway: full suite with the race detector after merging main 825 and 831",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

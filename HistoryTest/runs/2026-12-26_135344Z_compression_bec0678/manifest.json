@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3af26088ea9f24c5ac327ad6ea2dce4debcb9722b6941a671d74f620be11bf73",
+   "size": 1519
+  },
+  "artifacts/main_test.go": {
+   "sha256": "fa2a725733cd95863956ccaa92573d7898d0b4fa8150940bf6610a8580d56e9e",
+   "size": 1535
+  },
+  "command.txt": {
+   "sha256": "f9ba8d1b7cf362b4cfb8b89a27daaf43768e1be325c6415e247d46c45ef92870",
+   "size": 34
+  },
+  "environment.md": {
+   "sha256": "2029dbefb21a96d0a5f1fbfe30ca23560970bfd37bb15d3479af759c45be7f3f",
+   "size": 118
+  },
+  "results/lz4bench.txt": {
+   "sha256": "20e28d8a356697e4e6d31f80c2654c2d76ec98434fbfaade44e0adc63919faff",
+   "size": 1277
+  },
+  "results/summary.txt": {
+   "sha256": "d025f73abe83cf4cd4ca85b350dbd2883e9da394d9f078610ce18946ed8edfdf",
+   "size": 274
+  }
+ },
+ "previous": {
+  "manifest_sha256": "80929eb6aba55c5429d13fa96d5c19ae730a765051d4f8c21b8ff38c2bb38370",
+  "run_id": "2026-12-26_135344Z_stage-bench_bec0678"
+ },
+ "run": {
+  "area": "compression",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T13:53:44Z",
+  "commit": "bec06785ce6f7147600491f4a11ee993aa1c4d7b",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:53:44Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135344Z_compression_bec0678",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "finish-distributed-runtime-rows",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go lz4 against zstd and gzip for node answers",
+  "verdict": "pass",
+  "verdict_reason": "measurement complete"
+ },
+ "schema": 1
+}

@@ -1,0 +1,11 @@
+id: 2026-12-26_191659Z_node-go_c187cde
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 2
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 193.0
+commit: c187cde00c3a54ed76b21b28cc5d8facc8ce4148
+machine: cloud

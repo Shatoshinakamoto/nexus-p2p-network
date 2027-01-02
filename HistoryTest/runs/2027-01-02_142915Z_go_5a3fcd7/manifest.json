@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "51076325dda019b01650b8e8266282c159a567066c359be6a28f5dadbdb44fe1",
+   "size": 1597
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "a242df8d1eecbddc78fc1314041bc155aec3c6fe1828445266625ae9c89d3b73",
+   "size": 121
+  },
+  "logs/app.log": {
+   "sha256": "e68a5d107cf5be9c0c11fc6c143a5cfb72dd88b9823c49e2310e9c0ca12dc740",
+   "size": 17050
+  },
+  "logs/apptc.log": {
+   "sha256": "d2e1be096f10549dc7b6a124bca6d28e23499c8d963384e1617ee420812b80ac",
+   "size": 46
+  },
+  "logs/gw.log": {
+   "sha256": "697d4c90bf1a0bbba324f9fdab1f77374f3e64230bb8a530aa655c33370ae729",
+   "size": 9116
+  },
+  "results/summary.txt": {
+   "sha256": "c396ef878df265b6ebcac5c94a879a55d0b81fc35af69ebc166b742652989932",
+   "size": 321
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d2b1aaf0c761d5638db42ef6ed5321112ae953206abecf6f09cb17a527ee9a6f",
+  "run_id": "2027-01-02_121821Z_go_d701c29"
+ },
+ "run": {
+  "area": "go",
+  "branch_or_pr": "821",
+  "collected_utc": "2027-01-02T14:29:15Z",
+  "commit": "5a3fcd76f75b8b35fdd5e8b0424c440dcf2a8640",
+  "count_unit": "",
+  "date_utc": "2027-01-02T14:29:15Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_142915Z_go_5a3fcd7",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 206,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PR 821 after merging main with PR 884: gateway vet and tests, desktop app tests and type check",
+  "verdict": "pass",
+  "verdict_reason": "122 Go packages ok, 84 app tests pass, type check and bundle check exit 0."
+ },
+ "schema": 1
+}
