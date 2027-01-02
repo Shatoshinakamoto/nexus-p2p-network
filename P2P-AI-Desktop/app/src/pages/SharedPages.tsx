@@ -431,7 +431,7 @@ function Outside({ page, run, close, flush }: { page: ipc.SharedPage; run: Run; 
   };
   const picture = async () => {
     await flush();
-    const folder = await ipc.pickFolder("Folder for the picture");
+    const folder = await ipc.pickFolder("Folder for the file");
     if (!folder.ok) { app.fail(folder.error); return; }
     if (!folder.value) return;
     const data = toPng(page.parts ?? [], which);
