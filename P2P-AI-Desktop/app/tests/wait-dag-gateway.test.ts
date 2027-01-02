@@ -5,13 +5,20 @@ import {
   initialPreviewTimers,
 } from "../src/components/WaitDagPhysicsModel.ts";
 import {
+  DUAL_LEDGER_CHAINS,
+  DUAL_LEDGER_EXCHANGES,
+  samplePreviewReceipts,
+} from "../src/dualLedger.ts";
+import {
   buildCanaryProbeRequest,
+  buildDualLedgerRequest,
   buildOpenLifeEvalRequest,
   buildResidencyHhiRequest,
   buildSnapshotFromPreview,
   buildWaitDagExportRequest,
   buildWaitDagImportRequest,
   CANARY_PROBE_PATH,
+  DUAL_LEDGER_PATH,
   invokeCheckpointFileRoute,
   invokeGatewayRoute,
   IPC_UNAVAILABLE_MESSAGE,
@@ -22,6 +29,7 @@ import {
   MAX_DAG_SUBTASKS,
   OPENLIFE_EVAL_PATH,
   parseCanaryProbeResponse,
+  parseDualLedgerResponse,
   parseOpenLifeEvalResponse,
   parseResidencyHhiResponse,
   parseWaitDagExportResponse,
@@ -522,4 +530,97 @@ test("wave4 governance request builders and response parsers validate schemas an
     },
   });
   assert.equal(resOk.ok, true);
+});
+
+test("dual ledger manual sync validates 13 chains / 12 exchanges BigInt parity, 429 shed, FLM-05, and offline fallback", async () => {
+  const req = buildDualLedgerRequest();
+  assert.equal(req.method, "GET");
+  assert.equal(req.path, DUAL_LEDGER_PATH);
+
+  const chains = DUAL_LEDGER_CHAINS.map((c) => c.id);
+  const exchanges = DUAL_LEDGER_EXCHANGES.map((e) => e.id);
+  const samples = samplePreviewReceipts();
+
+  const adminOk = parseDualLedgerResponse(200, {
+    supported_chains: chains,
+    supported_exchanges: exchanges,
+    receipt_count: samples.length,
+    receipts: samples,
+    utilization_rho: 0.84,
+    free_os_ram_mib: 512,
+  });
+  assert.equal(adminOk.ok, true);
+  if (adminOk.ok) {
+    assert.equal(adminOk.value.chainCount, 13n);
+    assert.equal(adminOk.value.exchangeCount, 12n);
+    assert.equal(adminOk.value.chainParityOk, true);
+    assert.equal(adminOk.value.exchangeParityOk, true);
+    assert.equal(adminOk.value.freeByDefault, true);
+    assert.equal(adminOk.value.defaultWallets, 0);
+    assert.equal(adminOk.value.receiptsAdminVisible, true);
+    assert.equal(adminOk.value.totalCreditsDelta, 350n);
+    assert.equal(adminOk.value.totalCryptoMicroUsd, 2250n);
+    assert.equal(adminOk.value.rhoLoadShed, true);
+    assert.equal(adminOk.value.flm05LowRam, true);
+  }
+
+  const nonAdminNullReceipts = parseDualLedgerResponse(200, {
+    supported_chains: chains,
+    supported_exchanges: exchanges,
+    receipt_count: 5,
+    receipts: null,
+  });
+  assert.equal(nonAdminNullReceipts.ok, true);
+  if (nonAdminNullReceipts.ok) {
+    assert.equal(nonAdminNullReceipts.value.receiptsAdminVisible, true);
+    assert.equal(nonAdminNullReceipts.value.receipts.length, 0);
+    assert.equal(nonAdminNullReceipts.value.receiptCount, 5);
+    assert.equal(nonAdminNullReceipts.value.flm05LowRam, false);
+    assert.equal(nonAdminNullReceipts.value.freeOsRamMiB, null);
+  }
+
+  const countOnly = parseDualLedgerResponse(200, {
+    supported_chains: chains,
+    supported_exchanges: exchanges,
+    receipt_count: 2,
+  });
+  assert.equal(countOnly.ok, true);
+  if (countOnly.ok) {
+    assert.equal(countOnly.value.receiptsAdminVisible, false);
+  }
+
+  const badParity = parseDualLedgerResponse(200, {
+    supported_chains: chains.slice(0, 12),
+    supported_exchanges: exchanges,
+    receipt_count: 0,
+  });
+  assert.equal(badParity.ok, false);
+
+  const extraField = parseDualLedgerResponse(200, {
+    supported_chains: chains,
+    supported_exchanges: exchanges,
+    receipt_count: 0,
+    unexpected: true,
+  });
+  assert.equal(extraField.ok, false);
+
+  const shed429 = await invokeGatewayRoute(
+    async () => ({ ok: true, value: { status: 429, body: { error: { message: "busy" } }, retry_after_secs: 9 } }),
+    parseDualLedgerResponse,
+  );
+  assert.equal(shed429.ok, false);
+  if (!shed429.ok) {
+    assert.equal(shed429.error.kind, "rate_limited");
+    assert.equal(shed429.error.retryAfterSecs, 9);
+  }
+
+  const offline = await invokeGatewayRoute(
+    async () => ({ ok: false, error: "Command dual_ledger not found" }),
+    parseDualLedgerResponse,
+  );
+  assert.equal(offline.ok, false);
+  if (!offline.ok) {
+    assert.equal(offline.error.kind, "unavailable");
+    assert.equal(offline.error.message, IPC_UNAVAILABLE_MESSAGE);
+  }
 });
