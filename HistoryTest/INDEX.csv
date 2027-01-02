@@ -2455,3 +2455,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_012754Z_node-go_3b0972b,2026-12-27T01:27:54Z,node-go,3b0972b,,cloud container,pass,2,0,0,CI job store and browser fetch after the Windows test fixes
 2026-12-27_013453Z_release_ac22e79,2026-12-27T01:34:53Z,release,ac22e79,,cloud container,pass,5,0,0,Test build for pre-release v0.1.0-alpha.6 from main ac22e790a (nothing published)
 2027-01-02_120810Z_gateway_eb61a87,2027-01-02T12:08:10Z,gateway,eb61a87,,cloud container,pass,11,0,0,Pull request 842 on today's main: shared cases and the two node packages
+2027-01-02_125439Z_release_c48336a,2027-01-02T12:54:39Z,release,c48336a,,cloud container,pass,5,0,0,Pre-release test build at 3c489751c
