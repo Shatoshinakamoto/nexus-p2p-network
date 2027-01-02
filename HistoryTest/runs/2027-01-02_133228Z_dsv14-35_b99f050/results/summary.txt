@@ -1,0 +1,11 @@
+id: 2027-01-02_133228Z_dsv14-35_b99f050
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 162
+failed: 0
+skipped: 11
+count_unit: packages
+exit_code: 0
+duration_s: 78.6
+commit: b99f050cd7b437cdd2062317288787db634894d9
+machine: cloud

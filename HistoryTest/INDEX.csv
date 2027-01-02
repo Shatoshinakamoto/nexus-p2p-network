@@ -2499,3 +2499,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
 2027-01-02_121928Z_merge-815_cabfd6c,2027-01-02T12:19:28Z,merge-815,cabfd6c,claude/project-thread-teq3go,cloud container,pass,173,0,16,Gateway and node Go tests after merging main into PR 815
 2027-01-02_122551Z_media-music_e935d93,2027-01-02T12:25:51Z,media-music,e935d93,claude/project-thread-teq3go,cloud container,pass,,,,"Media jobs end to end with music (MusicGen small, testing only)"
+2027-01-02_133228Z_dsv14-35_b99f050,2027-01-02T13:32:28Z,dsv14-35,b99f050,claude/project-thread-teq3go,cloud container,pass,162,0,11,Own domains (DSV-14) and canvas PNG (DSV-35)
