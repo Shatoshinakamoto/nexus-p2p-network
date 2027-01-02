@@ -1178,6 +1178,8 @@
 644 P2P-AI-Gateways/Go/internal/paritycheck/parity_test.go
 644 P2P-AI-Gateways/Go/internal/paydual/paydual.go
 644 P2P-AI-Gateways/Go/internal/paydual/paydual_test.go
+644 P2P-AI-Gateways/Go/internal/peeradvcap/peeradvcap.go
+644 P2P-AI-Gateways/Go/internal/peeradvcap/peeradvcap_test.go
 644 P2P-AI-Gateways/Go/internal/peerdrift/peerdrift.go
 644 P2P-AI-Gateways/Go/internal/peerdrift/peerdrift_test.go
 644 P2P-AI-Gateways/Go/internal/peerhello/handshake.go

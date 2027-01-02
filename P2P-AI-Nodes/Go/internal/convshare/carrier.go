@@ -58,18 +58,40 @@ func NewCarrier(base, apiKey string, roots *x509.CertPool) (*Carrier, error) {
 }
 
 func (c *Carrier) do(ctx context.Context, method, id string, body []byte, head map[string]string) (int, []byte, error) {
-	req, err := http.NewRequestWithContext(ctx, method, c.Base+"/v1/settings-shares/"+id, bytes.NewReader(body))
+	makeReq := func() (*http.Request, error) {
+		var bodyReader io.Reader
+		if len(body) > 0 {
+			bodyReader = bytes.NewReader(body)
+		}
+		req, err := http.NewRequestWithContext(ctx, method, c.Base+"/v1/settings-shares/"+id, bodyReader)
+		if err != nil {
+			return nil, errors.New("the address of the gateway cannot be used")
+		}
+		for k, v := range head {
+			req.Header.Set(k, v)
+		}
+		req.Header.Set("User-Agent", "p2pnode")
+		if c.APIKey != "" {
+			req.Header.Set("Authorization", "Bearer "+c.APIKey)
+		}
+		return req, nil
+	}
+	req, err := makeReq()
 	if err != nil {
-		return 0, nil, errors.New("the address of the gateway cannot be used")
-	}
-	for k, v := range head {
-		req.Header.Set(k, v)
-	}
-	req.Header.Set("User-Agent", "p2pnode")
-	if c.APIKey != "" {
-		req.Header.Set("Authorization", "Bearer "+c.APIKey)
+		return 0, nil, err
 	}
 	res, err := c.HTTP.Do(req)
+	if err != nil && ctx.Err() == nil && (method == http.MethodDelete || method == http.MethodGet) {
+		if res != nil && res.Body != nil {
+			_ = res.Body.Close()
+		}
+		c.HTTP.CloseIdleConnections()
+		req, err = makeReq()
+		if err != nil {
+			return 0, nil, err
+		}
+		res, err = c.HTTP.Do(req)
+	}
 	if err != nil {
 		return 0, nil, errors.New("the gateway cannot be reached, or its certificate does not check out")
 	}
