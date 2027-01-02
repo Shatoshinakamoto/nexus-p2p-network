@@ -264,7 +264,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-11 | Rollback and protection against an older release being shown | 10 | network | Done |
 | DSV-12 | A site node fetches from other providers, checks every block, keeps serving when the owner is offline | 10 | network | Done |
 | DSV-13 | The same without an open port, through relays | 12 | network | Done |
-| DSV-14 | Own domain names with a proof of control, and automatic certificates | 12 | private | Open |
+| DSV-14 | Own domain names with a proof of control, and automatic certificates | 12 | network, private | Partial: names with a DNS proof are built; certificates come from the provider's HTTPS proxy, which asks first |
 | DSV-15 | "Publish" button for a project's build folder, with preview links | 10 | engine, IDE, desktop | Partial: done in the desktop app for any folder; open in engine and IDE |
 | DSV-16 | Publish a page or canvas as a site | 10, 30 | network | Done: a page, a table or one view, a canvas or one frame ([shared-pages.md](../features/shared-pages.md)) |
 | DSV-17 | Smaller image sizes made when publishing | 10 | engine | Open |

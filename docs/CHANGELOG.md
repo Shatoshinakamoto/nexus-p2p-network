@@ -1,6 +1,7 @@
 ## 2027-01-02 - A canvas can be saved as a PNG picture (DSV-35)
 
 ### Added
+- Own domain names for sites: `web.domains` and a DNS TXT proof (DSV-14, [features/peer-hosting.md](features/peer-hosting.md#own-domain-names)).
 - Desktop app, Shared pages: **Save as PNG picture** for a canvas or one of its frames ([features/shared-canvas.md](features/shared-canvas.md)).
 
 ## 2026-12-26 - Repairs after the security review of the DSV batches 1 to 5

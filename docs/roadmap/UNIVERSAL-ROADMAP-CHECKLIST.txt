@@ -862,7 +862,7 @@ Format: [state] source:line (kind) text
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:264 (table) DSV-11 | Rollback and protection against an older release being shown | 10
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:265 (table) DSV-12 | A site node fetches from other providers, checks every block, keeps serving when the owner is offline | 10
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:266 (table) DSV-13 | The same without an open port, through relays | 12
-[ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:267 (table) DSV-14 | Own domain names with a proof of control, and automatic certificates | 12
+[~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:267 (table) DSV-14 | Own domain names with a proof of control, and automatic certificates | 12
 [~] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:268 (table) DSV-15 | "Publish" button for a project's build folder, with preview links | 10
 [x] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:269 (table) DSV-16 | Publish a page or canvas as a site | 10, 30
 [ ] docs/roadmap/DECENTRALIZED-SERVICES-PLAN.md:270 (table) DSV-17 | Smaller image sizes made when publishing | 10

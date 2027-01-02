@@ -158,6 +158,15 @@ func TestSitePublishedServedAndRolledBack(t *testing.T) {
 	allOK(t, rs, err)
 	web := r.p.WebHandler("sites.example.org", 8)
 	host := s.ID + ".sites.example.org"
+	// A person's own name shows the site its DNS proves, and only the proxy on this computer may ask (DSV-14).
+	r.p.lookupTXT = func(context.Context, string) ([]string, error) { return []string{"nexus-site=" + s.ID}, nil }
+	named := r.p.WebHandler("sites.example.org", 8, "www.example.net")
+	if w := browse(named, "GET", "www.example.net", "/"); w.Code != 200 || w.Body.String() != "<h1>one</h1>" {
+		t.Errorf("own name: %d %.40q", w.Code, w.Body.String())
+	}
+	if w := browse(named, "GET", "other.example.net", "/"); w.Code != 404 {
+		t.Errorf("a name that is not listed: %d", w.Code)
+	}
 	for _, c := range []struct {
 		path, body string
 		status     int
