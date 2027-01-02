@@ -11,7 +11,7 @@
  */
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { createContext, useContext, useId } from "react";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 /** Joins class names, skipping empty ones. */
 export function cx(...parts: (string | false | null | undefined)[]): string {
@@ -78,6 +78,12 @@ const control = "box-border min-h-9 w-full rounded-lg border border-line bg-pane
 export function TextInput({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   const id = useContext(FieldId);
   return <input id={rest["aria-label"] ? undefined : id} spellCheck={false} className={cx(control, className)} {...rest} />;
+}
+
+/** A text box of several lines. It takes the id of its Field, so the label names it (WCAG 1.3.1). No markup is read. */
+export function TextArea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const id = useContext(FieldId);
+  return <textarea id={rest["aria-label"] ? undefined : id} className={className} {...rest} />;
 }
 
 /** A native select (keyboard and screen reader support for free). */

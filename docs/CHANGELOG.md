@@ -5,6 +5,14 @@
   refuses because it names no drive. The usual places now get the current drive there. Linux and macOS are unchanged.
   Found by the Windows test run of UIX-30.
 
+## 2027-01-02 - Desktop app: the new pages work with the easy-to-use changes
+
+### Fixed
+- After merging with `main`, boxes of several lines on Storage and sites and on shared tables had no label for a screen
+  reader. A shared `TextArea` takes the label of its field.
+- The sidebar lists Shared pages, Storage and sites and Payments, and the config wizard offers the usual place of the
+  provider directory, web jobs, buckets and spaces settings.
+
 ## 2026-12-26 - Desktop app: every page is walked with the keyboard (UIX-27)
 
 ### Added

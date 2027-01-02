@@ -21,7 +21,7 @@ import {
   findings, fromDraft, fromLendDraft, LEND_KINDS, lendingText, reports, reportText, siteName, toDraft, toLendDraft, type Finding, type LendDraft,
   type LimitsDraft, type Report,
 } from "../hosting.ts";
-import { Badge, Button, Checkbox, Field, Panel, Select, TextInput, cx } from "../components/ui/index.tsx";
+import { Badge, Button, Checkbox, Field, TextArea, Panel, Select, TextInput, cx } from "../components/ui/index.tsx";
 import { useConfirm } from "../components/ui/confirm.tsx";
 
 const AREA = "box-border w-full rounded-lg border border-line bg-panel px-2.5 py-2 font-mono text-xs text-fg";
@@ -136,10 +136,10 @@ function AllLimitsPanel({ dir, ready }: { dir: string; ready: boolean }) {
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="Hours for all lending (empty = always)" hint="One time per line, in this computer's time.">
-          <textarea className={AREA} rows={2} spellCheck={false} placeholder={"mon-fri 18:00-08:00\nsat,sun 00:00-24:00"} value={d.hours} onChange={(e) => set({ hours: e.target.value })} />
+          <TextArea className={AREA} rows={2} spellCheck={false} placeholder={"mon-fri 18:00-08:00\nsat,sun 00:00-24:00"} value={d.hours} onChange={(e) => set({ hours: e.target.value })} />
         </Field>
         <Field label="Gateways that you run yourself" hint="One id per line. Their work is yours, so it is not limited here. Never add somebody else's.">
-          <textarea className={AREA} rows={2} spellCheck={false} value={d.own} onChange={(e) => set({ own: e.target.value })} />
+          <TextArea className={AREA} rows={2} spellCheck={false} value={d.own} onChange={(e) => set({ own: e.target.value })} />
         </Field>
       </div>
       <div><Button disabled={busy || !ready} onClick={() => void save()}>Save limits for everything</Button></div>
@@ -242,10 +242,10 @@ function LendPanel({ dir, st, load }: { dir: string; st: ipc.HostingStatus; load
 
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="Hours (empty = always)" hint="One time per line, in this computer's time.">
-          <textarea className={AREA} rows={3} spellCheck={false} placeholder={"mon-fri 18:00-08:00\nsat,sun 00:00-24:00"} value={d.hours} onChange={(e) => set({ hours: e.target.value })} />
+          <TextArea className={AREA} rows={3} spellCheck={false} placeholder={"mon-fri 18:00-08:00\nsat,sun 00:00-24:00"} value={d.hours} onChange={(e) => set({ hours: e.target.value })} />
         </Field>
         <Field label="Relays (no port forwarding needed)" hint="One address per line, at most 4. A relay passes on encrypted traffic and cannot read it.">
-          <textarea className={AREA} rows={3} spellCheck={false} placeholder="https://relay.example.org:443/pin/PIN" value={d.relays} onChange={(e) => set({ relays: e.target.value })} />
+          <TextArea className={AREA} rows={3} spellCheck={false} placeholder="https://relay.example.org:443/pin/PIN" value={d.relays} onChange={(e) => set({ relays: e.target.value })} />
         </Field>
       </div>
       <Checkbox label="Try a direct path beside the relay" hint="Faster. The person you talk to can then see this computer's internet address." checked={d.holePunching} onChange={(x) => set({ holePunching: x })} />

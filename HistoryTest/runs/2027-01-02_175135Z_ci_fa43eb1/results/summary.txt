@@ -1,0 +1,11 @@
+id: 2027-01-02_175135Z_ci_fa43eb1
+verdict: fail
+verdict_reason: The command ended with exit code 4.
+passed: 23
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 4
+duration_s: 1328.9
+commit: fa43eb129f1aaa0d7bfbeea948092c0d9e68cbaf
+machine: cloud
