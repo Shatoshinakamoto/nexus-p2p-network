@@ -28,6 +28,7 @@ What a person lends, and to whom. Read by `P2P-AI-Nodes/Go/internal/peerhost/ser
 | `refused_sites` | list of site ids | | no | Never kept or shown, whoever asks | Your choice comes before an owner's. `p2phost refuse` does the same without a restart |
 | `prices` | `gib_day_micro_usd`, `gib_sent_micro_usd`; 0 = free | 0 to 1000000000 | no | What you ask for a GiB kept for a day and a GiB sent to its owner, in millionths of a US dollar | Signed for each owner, for 31 days. No money moves through this program ([peer-hosting.md](../features/peer-hosting.md#prices)) |
 | `web.listen` | text, off | `address:port` | no | Shows the sites you keep to browsers | Off by default |
+| `web.domains` | list of host names, empty | at most 64, small letters, not equal to, below or above `web.domain` | no | People's own names that may show a site here, each after a DNS proof ([peer hosting](../features/peer-hosting.md#own-domain-names)) | List a name only for someone you agreed with; their site then answers under it |
 | `web.domain` | text, `localhost` | host name | no | Sites are at `SITE-ID.domain` | Use a domain only for this. Sites below a domain you use elsewhere could set cookies for it |
 | `web.cert_file`, `web.key_file` | paths | PEM, for `*.domain` | together | HTTPS (TLS 1.2 or newer) | Required when `web.listen` is open to others (NIST SC-8) |
 | `web.plain_http_ok` | true or false, `false` | | no | Allow plain HTTP on an open address | **Only behind your own HTTPS proxy** (CWE-319) |

@@ -180,6 +180,47 @@ fn file_name(title: &str, format: Format) -> String {
     format!("nexus-{name}.{end}").replace("-.", ".")
 }
 
+/// The most base64 text of a PNG picture that is taken: about 24 MB of file.
+const MAX_PNG_TEXT: usize = 32 * 1024 * 1024;
+
+/// Writes a picture of a canvas that the webview drew (canvasPng.ts) as a new file in `folder`, and returns its path.
+///
+/// `folder`: a full path from the system's folder dialog. `title`: names the file. `data`: the PNG file as base64 text.
+/// Errors: a plain sentence for the person.
+///
+/// Security: the name comes from letters and digits of the title only (CWE-22); the file is made with `create_new`, so
+/// nothing is ever written over (CWE-73); the text is limited and must decode to a PNG (CWE-400, CWE-434).
+pub fn write_png(folder: &str, title: &str, data: &str) -> Result<String, String> {
+    use base64::Engine as _;
+    if !Path::new(folder).is_absolute() {
+        return Err("choose a folder for the file".into());
+    }
+    if data.len() > MAX_PNG_TEXT {
+        return Err("the picture is too large; save one frame at a time".into());
+    }
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(data)
+        .map_err(|_| "the picture cannot be read")?;
+    if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        return Err("the picture cannot be read".into());
+    }
+    let name = file_name(title, Format::Svg);
+    let path = Path::new(folder).join(format!("{}.png", name.trim_end_matches(".svg")));
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)
+        .map_err(|e| match e.kind() {
+            std::io::ErrorKind::AlreadyExists => {
+                "a file with this name is already there; nothing was written over".to_string()
+            }
+            _ => "the file could not be written in this folder".to_string(),
+        })?;
+    std::io::Write::write_all(&mut file, &bytes)
+        .map_err(|_| "the file could not be written in this folder")?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
 /// The arguments of `a` and what goes to the program's standard input.
 ///
 /// Errors: a plain sentence for the person.
@@ -390,6 +431,24 @@ mod tests {
             act(json!({"do": "fill", "code": "c"})).unwrap().1,
             r#"{"code":"c"}"#
         );
+    }
+
+    #[test]
+    fn a_canvas_picture_is_a_new_png_file_only() {
+        let dir = std::env::temp_dir().join(format!("nexus-png-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let folder = dir.to_str().unwrap();
+        // The eight bytes that start every PNG file, as base64.
+        let png = "iVBORw0KGgo=";
+        let written = write_png(folder, "../My Plan", png).unwrap();
+        assert!(written.ends_with("nexus-my-plan.png"));
+        assert!(write_png(folder, "../My Plan", png)
+            .unwrap_err()
+            .contains("already there"));
+        assert!(write_png(folder, "x", "PHN2Zz4=").is_err(), "not a PNG");
+        assert!(write_png(folder, "x", "no base64!").is_err());
+        assert!(write_png("relative", "x", png).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

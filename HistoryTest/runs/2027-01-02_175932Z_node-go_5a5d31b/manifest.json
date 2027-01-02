@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f72ff94563df3e0e213f67e1cc9b2e7a75f1dafa1f7cc33e6c2d73b0a3229902",
+   "size": 1465
+  },
+  "command.txt": {
+   "sha256": "e12049f51f1356c8b02d71a0c278a9320a45401e25b69f3c08264f5d221400e0",
+   "size": 111
+  },
+  "environment.md": {
+   "sha256": "cfad71f37127306162eca5b3923061b34d040033b81141533efadc6d82985554",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "419dc8e92c23e496ac8bc7b5141cd504b4989cfe6f7fa85ecafb427c9d420b16",
+   "size": 71
+  },
+  "results/summary.txt": {
+   "sha256": "2f6a6ee45b198988193796897c8c4165c4fe512f3a6feb413c7b329786f8e703",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1ad539c7246f3ff9aedd85754eb1eda6cf987ced4dc9e6774e6e28a128a4a286",
+  "run_id": "2027-01-02_164741Z_ci_fc786c0"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "5a5d31b296e5447fb5b0ff72f55f75fa2deccb90",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T17:59:32Z",
+  "dirty": false,
+  "duration_s": 60.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_175932Z_node-go_5a5d31b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Node package tests with the event-counting A1 stream test",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

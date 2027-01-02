@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5bc2bc7236bd06174981874e6e524df16a8c0cf6effb9f37bb2c4b49e1dceb6e",
+   "size": 1586
+  },
+  "command.txt": {
+   "sha256": "413d281d2f96e0eff258615b02c616631e6c4e4ea7aafd542ead29252116289a",
+   "size": 466
+  },
+  "environment.md": {
+   "sha256": "0ecfa76d212124b8fda74d56c8164ce48ae0f8da73c661935ee822fc2e46899b",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "d15bfc6ef5db2ff7425b310bd2661d1d3ef8ea7e3e848bd84c852063cd15c161",
+   "size": 91291
+  },
+  "results/summary.txt": {
+   "sha256": "feb7735935d9c3603438a548a08fd2eb985190b56ee848090a8e1c31967eaa36",
+   "size": 261
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1ad539c7246f3ff9aedd85754eb1eda6cf987ced4dc9e6774e6e28a128a4a286",
+  "run_id": "2027-01-02_164741Z_ci_fc786c0"
+ },
+ "run": {
+  "area": "dsv14-35-main",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "4248db644b1f7c30a43e9f4505081322be4f204a",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T17:45:50Z",
+  "dirty": false,
+  "duration_s": 365.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_174550Z_dsv14-35-main_4248db6",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 171,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 10,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Own domains and canvas PNG on the newest main",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

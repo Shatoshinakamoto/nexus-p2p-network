@@ -20,6 +20,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -115,8 +116,9 @@ func (r *blockReader) Seek(off int64, whence int) (int64, error) {
 // put it into a frame of another page, and no plug-in runs.
 const SitePolicy = "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
 
-// WebHandler answers for sites below domain ("sites.example.org" or "localhost"). maxOpen caps requests at once.
-func (p *Provider) WebHandler(domain string, maxOpen int) http.Handler {
+// WebHandler answers for sites below domain ("sites.example.org" or "localhost"). maxOpen caps requests at once. own are
+// people's own names; each shows the site that its DNS proves (domains.go).
+func (p *Provider) WebHandler(domain string, maxOpen int, own ...string) http.Handler {
 	lookup := func(id string) *siteIndex {
 		p.mu.Lock()
 		defer p.mu.Unlock()
@@ -129,9 +131,21 @@ func (p *Provider) WebHandler(domain string, maxOpen int) http.Handler {
 	domain = strings.ToLower(domain)
 	reports := &reporter{state: p.opt.Dir, held: func(id string) bool { return lookup(id) != nil }, now: p.opt.Now, logf: p.opt.Logf,
 		tokens: reportBurst, last: p.opt.Now()}
+	domains := newOwnDomains(own, p.lookupTXT, p.opt.Now)
+	held := func(id string) bool { return lookup(id) != nil && !p.refused.has(id) }
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		answerWithin(w, webAnswerIn)
 		host := hostOf(r)
+		if r.URL.Path == domainPath && loopback(net.JoinHostPort(host, "0")) {
+			domains.ask(w, r, held)
+			return
+		}
+		if id := domains.site(r.Context(), host); id != "" {
+			// From here the request is one for the site's own name: the same limits, takedown and headers apply.
+			host = id + "." + domain
+			r = r.Clone(r.Context())
+			r.Host = host
+		}
 		if host == domain {
 			reports.ServeHTTP(w, r)
 			return

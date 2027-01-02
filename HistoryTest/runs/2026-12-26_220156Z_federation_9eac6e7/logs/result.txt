@@ -1,0 +1,37 @@
+0
+A:\nexus-tests\nf\token-1798322506.txt BUILTIN\Users:(R)
+                                       BUILTIN\Administrators:(I)(F)
+                                       NT AUTHORITY\SYSTEM:(I)(F)
+                                       NT AUTHORITY\Authenticated Users:(I)(M)
+                                       BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+start 1: running True, health listening, warnings 1, token in the log False
+   2026/12/26 17:01:46 master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master
+   2026/12/26 17:01:46 SECURITY-WARNING: other users of this computer may be able to read federation token file: token file grants access to an untrusted SID. Give only your own user access to it.
+   2026/12/26 17:01:46 federation member on (hub https://127.0.0.1:51052, member_id=9408948296dfa286a37a61f2729730695687e50a)
+   2026/12/26 17:01:46 p2p-gateway listening on 127.0.0.1:51051
+   2026/12/26 17:01:47 INFO federation event=link_error code=hub_unreachable
+0
+A:\nexus-tests\nf\token-1798322506.txt PC\USER:(R)
+                                       BUILTIN\Users:(R)
+
+Successfully processed 1 files; Failed processing 0 files
+
+start 2: running True, health listening, warnings 1, token in the log False
+   2026/12/26 17:01:50 master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master
+   2026/12/26 17:01:50 SECURITY-WARNING: other users of this computer may be able to read federation token file: token file grants access to an untrusted SID. Give only your own user access to it.
+   2026/12/26 17:01:50 federation member on (hub https://127.0.0.1:51057, member_id=9408948296dfa286a37a61f2729730695687e50a)
+   2026/12/26 17:01:50 p2p-gateway listening on 127.0.0.1:51056
+   2026/12/26 17:01:50 INFO federation event=link_error code=hub_unreachable
+0
+A:\nexus-tests\nf\token-1798322506.txt PC\USER:(R)
+
+Successfully processed 1 files; Failed processing 0 files
+
+start 3: running True, health listening, warnings 0, token in the log False
+   2026/12/26 17:01:53 master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master
+   2026/12/26 17:01:53 federation member on (hub https://127.0.0.1:51063, member_id=9408948296dfa286a37a61f2729730695687e50a)
+   2026/12/26 17:01:53 p2p-gateway listening on 127.0.0.1:51062
+   2026/12/26 17:01:53 INFO federation event=link_error code=hub_unreachable

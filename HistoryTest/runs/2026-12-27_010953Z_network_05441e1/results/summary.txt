@@ -1,0 +1,11 @@
+id: 2026-12-27_010953Z_network_05441e1
+verdict: pass
+verdict_reason: The three skips are expected.
+passed: 127
+failed: 0
+skipped: 3
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 05441e1c4
+machine: pc

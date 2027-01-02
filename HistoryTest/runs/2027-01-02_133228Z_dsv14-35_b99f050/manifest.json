@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "72e224a93273d09fa7b2a12e766f7fa345552b950a413afe69793eb6c8fa30a3",
+   "size": 1516
+  },
+  "command.txt": {
+   "sha256": "9b39e3a6ac9819b1b0ed598d00417b23ac8ab382c985d05419979df1fa6796f4",
+   "size": 247
+  },
+  "environment.md": {
+   "sha256": "a50984139c779150ca9584b9b0ccaf6a62df99d0e0b1dfa1dda1becb174813a5",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "e7bf70a8c7a667c75f44376a8e005017c6fcdc7e82bd06c9bbde5536492388b9",
+   "size": 32581
+  },
+  "results/summary.txt": {
+   "sha256": "798874d0841225e91a686c2d5f381f96f1a93e91d1211b29751c274a5eba5388",
+   "size": 255
+  }
+ },
+ "previous": {
+  "manifest_sha256": "be670bcf4c1af3fa990021dda5427875a0a888b914463d367698e914b1af4b17",
+  "run_id": "2027-01-02_122551Z_media-music_e935d93"
+ },
+ "run": {
+  "area": "dsv14-35",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "b99f050cd7b437cdd2062317288787db634894d9",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T13:32:28Z",
+  "dirty": false,
+  "duration_s": 78.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_133228Z_dsv14-35_b99f050",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 162,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 11,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Own domains (DSV-14) and canvas PNG (DSV-35)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

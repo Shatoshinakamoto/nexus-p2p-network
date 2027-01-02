@@ -3205,6 +3205,7 @@ fn main() {
             hosting_cmds::lending_status,
             hosting_cmds::lending_save,
             hosting_cmds::pages_action,
+            hosting_cmds::canvas_png,
             bench_cmds::bench_status,
             bench_cmds::bench_save,
             bench_cmds::bench_forget_key,

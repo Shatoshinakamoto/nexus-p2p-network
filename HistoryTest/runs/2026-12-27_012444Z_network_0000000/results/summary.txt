@@ -1,0 +1,11 @@
+id: 2026-12-27_012444Z_network_0000000
+verdict: partial
+verdict_reason: TestStoreTwoProcesses and TestBrowseOutcomes fail under load; both pass alone. The commit is not recorded here.
+passed: 3497
+failed: 2
+skipped: 105
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 0000000
+machine: pc

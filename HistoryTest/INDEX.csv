@@ -2544,6 +2544,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_214627Z_node-go_166146a,2026-12-26T21:46:27Z,node-go,166146a,PR 837,cloud container,pass,42,0,0,Lab package after the Windows path repair
 2026-12-26_215737Z_test-all_43f552a,2026-12-26T21:57:37Z,test-all,43f552a,PR 837,user PC (Windows),partial,,,,Windows job of PR 837 on the owner's PC (report)
 2026-12-26_220140Z_go_593fe71,2026-12-26T22:01:40Z,go,593fe71,,cloud container,pass,76,0,14,All Go tests with the race detector after merging main 9eac6e7c
+2026-12-26_220156Z_federation_9eac6e7,2026-12-26T22:01:56Z,federation,9eac6e7,,user PC (Windows),pass,,,,NF-PC-1: folder rights and start of the file share on Windows
 2026-12-26_220248Z_fleet_058f6f4,2026-12-26T22:02:48Z,fleet,058f6f4,,cloud container,fail,4,0,0,"Node: Windows repairs and shared folders on main with 837; changed packages, three systems, bundle, DCO, secrets, SAST g"
 2026-12-26_220314Z_node-go_ee29e62,2026-12-26T22:03:14Z,node-go,ee29e62,windows command fix,cloud container,partial,,,,Shard package and syntax checks after the command text change
 2026-12-26_220653Z_node-go_0fe2211,2026-12-26T22:06:53Z,node-go,0fe2211,PR 838,cloud container,partial,,,,Shard package and the PC report after the two-shell commands
@@ -2589,10 +2590,12 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_230539Z_ci-replay_d5436a7,2026-12-26T23:05:39Z,ci-replay,d5436a7,,cloud container,pass,10,0,0,The workflow on the merged tree before the merge of pull request 819
 2026-12-26_230547Z_web-trim_7c6d08d,2026-12-26T23:05:47Z,web-trim,7c6d08d,claude/project-thread-teq3go,cloud container,pass,2,0,0,Web research trim and the gateway's web and bucket tests
 2026-12-26_231153Z_ci_c169228,2026-12-26T23:11:53Z,ci,c169228,,cloud container,fail,0,3,0,Workflow replay: teleport and byte-order mark repairs
+2026-12-26_231655Z_runtime_0000000,2026-12-26T23:16:55Z,runtime,0000000,,user PC (Windows),partial,5,1,,Long texts through a node: questions about a text of 139014 characters
 2026-12-26_233556Z_release_940910b,2026-12-26T23:35:56Z,release,940910b,,cloud container,invalid,,,,"INVALID (The script built inside the checkout that the recorder was writing its own run folder into, so the build record said the source was changed. Not a fault of the commit; run again from a clean"
 2026-12-26_233653Z_release_940910b,2026-12-26T23:36:53Z,release,940910b,,cloud container,pass,5,0,0,"Test build for pre-release v0.1.0-alpha.6, clean worktree (nothing published)"
 2026-12-26_233716Z_reach_c169228,2026-12-26T23:37:16Z,reach,c169228,,cloud container,pass,2,0,0,The reach tests again after one timing failure in the workflow replay
 2026-12-26_233922Z_gateway_d3b6157,2026-12-26T23:39:22Z,gateway,d3b6157,context pool test repair,cloud container,pass,,,,Cause and repair of the unsteady TestContextPoolEmbeddings
+2026-12-26_234036Z_network_940910b,2026-12-26T23:40:36Z,network,940910b,,user PC (Windows),pass,129,0,,ENW-PC-7 step 7 and the shared API cases
 2026-12-27_000100Z_gateway_5c5106a,2026-12-27T00:01:00Z,gateway,5c5106a,,cloud container,pass,11,0,0,Shared API cases: whole suite and every case picked alone
 2026-12-27_000533Z_peerhost_fea6339,2026-12-27T00:05:33Z,peerhost,fea6339,claude/project-thread-teq3go,cloud container,pass,1,0,0,Shared page leak check run 30 times
 2026-12-27_000537Z_ci_cdbab59,2026-12-27T00:05:37Z,ci,cdbab59,,cloud container,pass,76,0,14,Workflow replay: teleport batch with the hang repair
@@ -2601,8 +2604,10 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_003700Z_fuzz-job_0233b93,2026-12-27T00:37:00Z,fuzz-job,0233b93,claude/project-thread-teq3go,cloud container,pass,9,0,0,Fuzz job time limit check
 2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
+2026-12-27_010953Z_network_05441e1,2026-12-27T01:09:53Z,network,05441e1,,user PC (Windows),pass,127,0,3,"PR 841: bench kit and provider tests on Windows, second repair"
 2026-12-27_011645Z_node-go_9775d40,2026-12-27T01:16:45Z,node-go,9775d40,,cloud container,pass,303,0,1,Provider tests with the stand-in runner program
 2026-12-27_011726Z_bench_9775d40,2026-12-27T01:17:26Z,bench,9775d40,,cloud container,pass,15,0,0,Benchmark kit tests
+2026-12-27_012444Z_network_0000000,2026-12-27T01:24:44Z,network,0000000,,user PC (Windows),partial,3497,2,105,"PR 823: Gateways, Nodes and Clients packages on Windows"
 2026-12-27_012754Z_node-go_3b0972b,2026-12-27T01:27:54Z,node-go,3b0972b,,cloud container,pass,2,0,0,CI job store and browser fetch after the Windows test fixes
 2026-12-27_013453Z_release_ac22e79,2026-12-27T01:34:53Z,release,ac22e79,,cloud container,pass,5,0,0,Test build for pre-release v0.1.0-alpha.6 from main ac22e790a (nothing published)
 2026-12-27_013904Z_node-go_ac1a023,2026-12-27T01:39:04Z,node-go,ac1a023,,cloud container,pass,303,0,1,"Provider tests, all files on the stand-in program"
@@ -2641,6 +2646,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_131136Z_desktop_7dd5356,2027-01-02T13:11:36Z,desktop,7dd5356,claude/project-thread-1v2ag8,cloud container,pass,,,,Setup file list and desktop core tests with the new p2preach test file
 2027-01-02_131709Z_ci_993b0f1,2027-01-02T13:17:09Z,ci,993b0f1,,cloud container,fail,0,1,0,SHP-N8 and SHP-N9: workflow replay before the push
 2027-01-02_132807Z_ci-replay_b66356f,2027-01-02T13:28:07Z,ci-replay,b66356f,841,cloud container,pass,,,,Local replay of the CI workflow after merging main
+2027-01-02_133228Z_dsv14-35_b99f050,2027-01-02T13:32:28Z,dsv14-35,b99f050,claude/project-thread-teq3go,cloud container,pass,162,0,11,Own domains (DSV-14) and canvas PNG (DSV-35)
 2027-01-02_133638Z_peer-spaces_28f2f58,2027-01-02T13:36:38Z,peer-spaces,28f2f58,,cloud container,partial,,,,"Workspace tools for models and package installs (PSB-16, PSB-10)"
 2027-01-02_134432Z_ci_993b0f1,2027-01-02T13:44:32Z,ci,993b0f1,,cloud container,fail,0,1,0,"The one failed gateway test again, 30 times with the race detector"
 2027-01-02_134451Z_ci_fb16371,2027-01-02T13:44:51Z,ci,fb16371,,cloud container,pass,1,0,0,"The allow-list relay test after its repair, 60 times with the race detector"
@@ -2649,3 +2655,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_141549Z_ci_0fc6459,2027-01-02T14:15:49Z,ci,0fc6459,841,CI runner,fail,129,1,,Windows test-all on PR 841: one priority test failed
 2027-01-02_142915Z_go_5a3fcd7,2027-01-02T14:29:15Z,go,5a3fcd7,821,cloud container,pass,206,0,,"PR 821 after merging main with PR 884: gateway vet and tests, desktop app tests and type check"
 2027-01-02_164741Z_ci_fc786c0,2027-01-02T16:47:41Z,ci,fc786c0,PR 891,cloud container,pass,22,0,0,Joint merge: scripts/test-all on Linux
+2027-01-02_174550Z_dsv14-35-main_4248db6,2027-01-02T17:45:50Z,dsv14-35-main,4248db6,claude/project-thread-teq3go,cloud container,pass,171,0,10,Own domains and canvas PNG on the newest main
+2027-01-02_175501Z_dsv14-review_cbbfd3f,2027-01-02T17:55:01Z,dsv14-review,cbbfd3f,claude/project-thread-teq3go,cloud container,pass,55,0,10,Own domains after review
+2027-01-02_175932Z_node-go_5a5d31b,2027-01-02T17:59:32Z,node-go,5a5d31b,,cloud container,pass,1,0,0,Node package tests with the event-counting A1 stream test

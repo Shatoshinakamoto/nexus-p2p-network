@@ -1,3 +1,16 @@
+## 2027-01-02 - Steadier check that streaming is not capped by the round trip
+
+### Fixed
+- `TestStreamRateNotCappedByRoundTrip` failed now and then on Windows runners because it compared a wall time with a
+  fixed limit. It now keeps the first token event in flight until the backend has written everything and counts the
+  token events. A cap of 8 tokens per event still makes it fail. Test code only; the node is unchanged.
+
+## 2027-01-02 - A canvas can be saved as a PNG picture (DSV-35)
+
+### Added
+- Own domain names for sites: `web.domains` and a DNS TXT proof (DSV-14, [features/peer-hosting.md](features/peer-hosting.md#own-domain-names)).
+- Desktop app, Shared pages: **Save as PNG picture** for a canvas or one of its frames ([features/shared-canvas.md](features/shared-canvas.md)).
+
 ## 2026-12-26 - Receipt lookup, checked commands and loop limits for the desktop core (`P2P-NEXT-*`)
 
 Work of 2026-12-23 that had stayed on one computer, merged with what `main` had gained since.
@@ -445,6 +458,11 @@ Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [2
 - The terminal test of host access waits for the session's end line instead of expecting it at once.
 - A link piped into `p2pnode --share-op view` with a byte-order mark before it works; a teleport pack or unpack that is
   stopped at any step says that it was stopped; the page on teleport now says that batch files always arrive byte for byte.
+
+## 2027-01-02 - Follow-ups from the video references (plan only)
+
+### Added
+- [roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md](roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md). No code changed.
 
 ## 2027-01-02 - The decentralized directory answers list requests faster
 

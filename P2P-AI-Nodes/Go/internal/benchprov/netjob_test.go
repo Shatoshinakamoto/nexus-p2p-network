@@ -214,7 +214,11 @@ func TestNetworkJobAndGateways(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			f := &fakeGW{lease: netLease(job), beatCodes: c.codes, noParts: c.noParts}
 			cfg, _ := netProv(t, f, result)
-			if out := cfg.RunOnce(context.Background()); !out.Submitted || out.Err != nil || f.released != 0 {
+			out := cfg.RunOnce(context.Background())
+			// A heartbeat can still be in the stand-in gateway when the run returns, so read its fields under its lock.
+			f.mu.Lock()
+			defer f.mu.Unlock()
+			if !out.Submitted || out.Err != nil || f.released != 0 {
 				t.Fatalf("%+v", out)
 			}
 			if len(f.netClaims) != c.claims || f.beats <= len(c.codes) || (f.submitted["part_b64"] == nil) != c.noParts || f.submitted["result_b64"] == nil {
@@ -226,7 +230,10 @@ func TestNetworkJobAndGateways(t *testing.T) {
 	f := &fakeGW{lease: netLease(job), lostAfter: 1}
 	cfg, _ := netProv(t, f, result)
 	cfg.Heartbeat = time.Hour
-	if out := cfg.RunOnce(context.Background()); out.Err == nil || !strings.Contains(out.Err.Error(), "lease lost") || f.submitted != nil {
+	out := cfg.RunOnce(context.Background())
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if out.Err == nil || !strings.Contains(out.Err.Error(), "lease lost") || f.submitted != nil {
 		t.Errorf("lost lease: %+v", out)
 	}
 }

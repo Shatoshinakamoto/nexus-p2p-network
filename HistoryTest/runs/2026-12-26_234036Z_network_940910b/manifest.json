@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3dd251943203337fee462a1e88cd3a2221dfa8b2ae61955e9e620dfd26a8bc07",
+   "size": 1863
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "646c084d2d681597b4d609377270e75574d71bcff5aa7ee8e4e9d2ce04ff5b85",
+   "size": 128
+  },
+  "logs/enw8.txt": {
+   "sha256": "9c414b2deb5e3c47ec449a93f28ad4b33330988880f927069b0bdaef66ae71d1",
+   "size": 3563
+  },
+  "results/summary.txt": {
+   "sha256": "9a3bd477dcfd8d687d3543ae4efa73b8c8b82df9be8d12564b13cf3403ac85f2",
+   "size": 440
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1b2d925ee758cd56ddcf7fe382bd5ffe8ef77e811ee51c5deb636f9b6c94b6a1",
+  "run_id": "2027-01-02_174343Z_library_e0cec38"
+ },
+ "run": {
+  "area": "network",
+  "branch_or_pr": "",
+  "collected_utc": "2027-01-02T18:03:53Z",
+  "commit": "940910bbb",
+  "count_unit": "",
+  "date_utc": "2026-12-26T23:40:36Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_234036Z_network_940910b",
+  "kind": "integration",
+  "machine": "pc",
+  "passed": 129,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Full PC test pass",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-PC-7 step 7 and the shared API cases",
+  "verdict": "pass",
+  "verdict_reason": "The attached log shows two failures in 7b: the step named the command devices, which reads the log only and never opens fleet.json. Repeated by hand with a command that opens the file, 7b passes; that part has no log file."
+ },
+ "schema": 1
+}
