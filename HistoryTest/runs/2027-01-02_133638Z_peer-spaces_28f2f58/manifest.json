@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b1e6b38e339662024e92c9f8615f7ad746afcadc1bd929a95a2dd8c68f75b2a3",
+   "size": 1618
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "5d29301624246e762943391f5ea657c6b9ed39ef8dc8b587ddc14c0615d1d95e",
+   "size": 130
+  },
+  "results/h16.txt": {
+   "sha256": "d5fa91ff1d53e7b32804cdbb330f97b475ea06a9a49e94c4b0a056894a436b8c",
+   "size": 399
+  },
+  "results/summary.txt": {
+   "sha256": "8fc6d1f78835be3df966c628e63ea6f35bdcb1e23cffd44ba339f22cfda9c3c1",
+   "size": 370
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3b09f8183dbf20832be36ac44345e060c1d265016cc313172523b3e749260b98",
+  "run_id": "2027-01-02_122458Z_ci-replay_c49939b"
+ },
+ "run": {
+  "area": "peer-spaces",
+  "branch_or_pr": "",
+  "collected_utc": "2027-01-02T13:36:39Z",
+  "commit": "28f2f58fdd1130a28fcbf4b3710669b673e740a3",
+  "count_unit": "",
+  "date_utc": "2027-01-02T13:36:38Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_133638Z_peer-spaces_28f2f58",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Workspace tools for models and package installs (PSB-16, PSB-10)",
+  "verdict": "partial",
+  "verdict_reason": "no live provider and gateway end to end, no browser test of the new checkbox, no real model"
+ },
+ "schema": 1
+}
