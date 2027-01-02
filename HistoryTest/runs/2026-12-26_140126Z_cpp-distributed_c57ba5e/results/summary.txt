@@ -1,0 +1,11 @@
+id: 2026-12-26_140126Z_cpp-distributed_c57ba5e
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 36.6
+commit: c57ba5e971a5ac7f4ef6cdf668b66c86a53af1bc
+machine: cloud

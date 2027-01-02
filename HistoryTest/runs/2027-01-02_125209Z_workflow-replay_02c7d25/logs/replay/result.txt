@@ -1,0 +1,13 @@
+protocol 0 43s
+scripts 1 111s
+deps 0 32s
+rust 0 218s
+gitleaks 0 165s
+sast 0 474s
+test-all 0 886s
+go-race-Gateways 0 499s
+go-race-Nodes 1 242s
+go-race-Clients 0 6s
+web 0 43s
+desktop 0 154s
+ALLDONE

@@ -612,6 +612,82 @@ void test_gateway_plan_vector() {
   CHECK(refused == bytes.size() * 8);
 }
 
+// ---------- Control message vectors ----------
+
+// The messages of protocol/examples/control-v1.txt, built from fixed public test values ("name=hex" lines, in file
+// order). The key seed is 32 bytes of 0x07: test data, never a real identity.
+std::vector<std::pair<std::string, std::string>> build_control_vector() {
+  std::array<uint8_t, 32> seed{};
+  seed.fill(7);
+  auto id = NodeIdentity::from_seed(seed);
+  CHECK(id.ok());
+  if (!id.ok()) return {};
+  ResourcePolicy pol;
+  pol.max_vram_bytes = 8ull << 30; pol.max_ram_bytes = 16ull << 30; pol.max_context_tokens = 4096;
+  pol.max_concurrent_sessions = 2; pol.max_bandwidth_kbps = 100000; pol.max_cpu_percent = 50; pol.max_gpu_percent = 80;
+  Hello h;
+  h.node_id = "node-a"; h.public_key = id.value().public_key(); h.compression_mask = kCompNone | kCompZstd | kCompLz4;
+  h.tier = 2; h.vram_bytes = 8ull << 30; h.cpu_threads = 8; h.nonce.fill(0x11);
+  Challenge c;
+  c.compression = kCompZstd; c.server_nonce.fill(0x22);
+  auto reg = make_register(id.value(), h, c, pol);
+  CHECK(reg.ok());
+  if (!reg.ok()) return {};
+  Checkpoint k;
+  k.session_id = 0x1122334455667788ull; k.layer_begin = 8; k.layer_end = 16;
+  k.next_in_seq = 5; k.next_out_seq = 5; k.completed_frames = 4;
+  std::vector<uint8_t> tok;  // stage protocol TokenEvent body: position echo, token id
+  put_u32(tok, 129); put_u32(tok, 9707);
+  const auto hex = [](const std::vector<uint8_t>& v) { return vec_to_hex(v.data(), v.size()); };
+  return {{"public_key", hex({h.public_key.begin(), h.public_key.end()})},
+          {"hello", hex(encode(h))}, {"challenge", hex(encode(c))}, {"policy", hex(encode_policy(pol))},
+          {"register_transcript", hex(register_transcript(h, c, pol))}, {"register", hex(encode(reg.value()))},
+          {"register_ack", hex(encode(RegisterAck{true, 5000, 42}))}, {"checkpoint", hex(encode_checkpoint(k))},
+          {"stage_token_event", hex(tok)}};
+}
+
+// The committed file must hold exactly these bytes, so a changed layout cannot pass unnoticed; tools/control_vectors.py
+// checks the same file with an independent encoder written from the protocol text.
+void test_control_vector() {
+  std::string file;
+  for (const std::string& path : {std::string(P2PGPU_CONTROL_VECTOR_SRC), std::string("protocol/examples/control-v1.txt")}) {
+    std::ifstream f(path);
+    if (!f) continue;
+    for (std::string line; std::getline(f, line);) {
+      if (!line.empty() && line.back() == '\r') line.pop_back();
+      if (!line.empty() && line[0] != '#') file += line + "\n";
+    }
+    break;
+  }
+  std::string want;
+  std::map<std::string, std::vector<uint8_t>> b;
+  for (const auto& [name, hex] : build_control_vector()) {
+    want += name + "=" + hex + "\n";
+    CHECK(vec_from_hex(hex, b[name]));
+  }
+  CHECK(file == want);
+  if (file != want) std::fprintf(stderr, "control-v1.txt should hold:\n%s", want.c_str());
+  auto h = decode_hello(b["hello"]);
+  auto c = decode_challenge(b["challenge"]);
+  auto r = decode_register(b["register"]);
+  CHECK(h.ok() && c.ok() && r.ok() && decode_register_ack(b["register_ack"]).ok() && decode_checkpoint(b["checkpoint"]).ok());
+  if (!h.ok() || !c.ok() || !r.ok()) return;
+  std::string key;
+  for (const auto& [name, hex] : build_control_vector()) if (name == "public_key") key = hex;
+  Ed25519Verifier v;
+  CHECK(v.set_trusted_key("node-a", key).ok());
+  CHECK(verify_register(h.value(), c.value(), r.value(), v).ok());
+  // SECURITY: every single-bit change of the signed registration is refused (CWE-345).
+  size_t refused = 0;
+  for (size_t i = 0; i < b["register"].size() * 8; ++i) {
+    auto x = b["register"];
+    x[i / 8] = static_cast<uint8_t>(x[i / 8] ^ (1u << (i % 8)));
+    auto rr = decode_register(x);
+    if (!rr.ok() || !verify_register(h.value(), c.value(), rr.value(), v).ok()) ++refused;
+  }
+  CHECK(refused == b["register"].size() * 8);
+}
+
 // ---------- Prompt verifier tests ----------
 
 void test_prompt_verifier_consistent() {
@@ -673,6 +749,7 @@ int main() {
   test_ed25519_verifier_invalid_key_hex(); test_prompt_verifier_consistent();
   test_prompt_verifier_empty_response(); test_prompt_verifier_chain();
   test_gateway_plan_vector();
+  test_control_vector();
   std::printf("%s: %d checks passed, %d failed\n", g_fail ? "FAIL" : "PASS",
               g_pass, g_fail);
   return g_fail ? 1 : 0;

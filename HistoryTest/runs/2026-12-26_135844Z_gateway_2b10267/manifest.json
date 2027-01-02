@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2ba703ff5fdc1e367b21377b9879ee388f7aed7fe1b3968b157fe3efc923e038",
+   "size": 1702
+  },
+  "command.txt": {
+   "sha256": "3d675fac9fcc05ffefefcc19858167838780da454834945a6c9b3ae581d6d613",
+   "size": 203
+  },
+  "environment.md": {
+   "sha256": "ccaf19b38af4dc4dd12788a332ca892e1a38ab1167a41953450305148ce37d8e",
+   "size": 227
+  },
+  "logs/output.log": {
+   "sha256": "0a717b5c1e61e343eb13e0eb04ccee41baf761f35cf3f90e6641f87003f865f6",
+   "size": 134234
+  },
+  "results/summary.txt": {
+   "sha256": "c1cd4383aee9640549c4664d1a7bf88e7ccc80ca2b293ff3aaeb3b7d7b8e6af4",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7ef42c734de74113e39279231c8e866eb39053e7ce49164ac31237ba1ad96b31",
+  "run_id": "2026-12-26_135807Z_cpp-distributed-sanitizers_2b10267"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "2b102670bf422da02a17627f48f468685cdd6250",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T13:58:44Z",
+  "dirty": false,
+  "duration_s": 78.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135844Z_gateway_2b10267",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 128,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 1
+   }
+  },
+  "requested_by": "finish-distributed-runtime-rows",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway: the packages that failed in the full run, after the fixes",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

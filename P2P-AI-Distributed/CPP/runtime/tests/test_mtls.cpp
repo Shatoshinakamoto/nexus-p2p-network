@@ -62,6 +62,10 @@
 //      serial worker would fail), both match the reference; two heads opening
 //      the SAME plan at once: exactly one is served (CWE-362, CWE-294); slot
 //      config guards (none, null, duplicate, 17 slots); --sessions 1-16
+//  33. three stages through two real worker loops; plan replay, an unconfigured next peer (CWE-918) and a wrong
+//      certificate behind the configured address are refused
+//  34. fair queue: a head that arrives after another head's three sessions is served second
+//  35. flags of --next, --queue, codecs, checkpoints; checkpoint key permissions and model binding
 //
 // Dependencies: OpenSSL >= 3.0 (EVP_EC_gen), already required by the runtime
 // for mTLS; libsodium (via the runtime) for the stage-protocol keys. Built
@@ -86,6 +90,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -1459,6 +1464,161 @@ int main() {
     CHECK(pw.ok() && pw.value().trust_domain == kTd);
     w[9] = "node:b";
     CHECK(!parse_stage_worker_args(w).ok());
+  }
+  {  // 33. three stages over mTLS through the real worker loops: node-a -> node-b (middle) -> node-c (tail)
+    using namespace p2pgpu_test;
+    Rig r;
+    MockStage mid(1, 3), tail(3, 4);
+    MtlsListener lb, lc;
+    CHECK(lb.listen(cfg(p.ca, p.server, ""), "127.0.0.1", 0).ok() && lc.listen(cfg(p.ca, p.other_server, ""), "127.0.0.1", 0).ok());
+    auto worker_cfg = [&](const std::string& peer, StageCompute* c) {
+      auto s = r.server_cfg(c, 0, p.dir + "/ledger-chain-" + peer);
+      s.policy.local_peer_id = peer;
+      s.identity = &r.key_of(peer);
+      s.allow_plaintext_dev_only = false;
+      s.protocol_max = 2;
+      return s;
+    };
+    auto cb = worker_cfg("node-b", &mid), cc = worker_cfg("node-c", &tail);
+    cb.next_f16 = true;
+    cb.connect_next = make_mtls_next_connector(cfg(p.ca, p.server, ""), {{"node-c", {"127.0.0.1", lc.port()}}}, cb.limits, 2000);
+    std::atomic<bool> stop{false};
+    Result<StageWorkerStats> sb = Err(ErrorCode::InvalidArgument, ""), sc = sb;
+    std::thread wb([&] { sb = run_stage_worker(lb, cb, 3, 100, stop, nullptr); });
+    std::thread wc([&] { sc = run_stage_worker(lc, cc, 0, 100, stop, nullptr); });
+    auto run = [&](const ExecutionPlan& plan) {
+      MockStage head(0, 1);
+      auto h = r.head_cfg(&head, plan);
+      h.allow_plaintext_dev_only = false;
+      auto t = std::make_unique<MtlsTransport>();
+      if (auto s = t->initialize(cfg(p.ca, p.client, "node-b")); !s.ok()) return Result<StageGeneration>(s.error());
+      if (auto c = t->connect("127.0.0.1", lb.port(), 3000); !c.ok()) return Result<StageGeneration>(c.error());
+      auto ch = make_channel(std::move(t), plan.session_id, h.limits);
+      return StageHead(h).generate(ch, {5, 9, 2}, 6, [](int32_t) { return false; });
+    };
+    const auto plan = r.chain_plan(3300, 9330, {"node-a", "node-b", "node-c"}, {0, 1, 3, 4});
+    auto g = run(plan);
+    CHECK(g.ok() && g.value().tokens == chain_reference({5, 9, 2}, 6, {0, 1, 3, 4}));
+    auto again = run(plan);  // SECURITY: single use holds for a chain too (CWE-294)
+    CHECK(!again.ok() && again.error().code == ErrorCode::PlanReplay);
+    // SECURITY: a plan whose next stage is not in the operator's address book reaches nobody (CWE-918).
+    auto other = run(r.chain_plan(3301, 9331, {"node-a", "node-b", "node-d"}, {0, 1, 3, 4}));
+    CHECK(!other.ok() && other.error().code == ErrorCode::NotAssigned);
+    wb.join();
+    // SECURITY: the address is right but the certificate there names another peer: refused before the plan is sent.
+    auto wrong = make_mtls_next_connector(cfg(p.ca, p.server, ""), {{"node-d", {"127.0.0.1", lc.port()}}}, cb.limits, 2000);
+    CHECK(!wrong(plan, {2, "node-d", 0, 3, 4}).ok());
+    stop = true;
+    wc.join();
+    CHECK(sb.ok() && sb.value().sessions_ok == 1 && sb.value().sessions_failed == 2);
+    CHECK(sc.ok() && sc.value().sessions_ok == 1);
+    // A middle stage without a connector is refused at start, not at the first session.
+    auto none = worker_cfg("node-b", &mid);
+    std::atomic<bool> stopped{true};
+    CHECK(!run_stage_worker(lb, none, 1, 100, stopped, nullptr).ok());
+  }
+  {  // 34. fair queue: one slot, one busy head with three sessions, a second head that arrives last but goes second
+    using namespace p2pgpu_test;
+    struct Slow : MockStage {
+      Slow() : MockStage(2, 4) {}
+      Result<StageOutput> run(const StageInput& in) override {
+        std::this_thread::sleep_for(std::chrono::milliseconds(40));
+        return MockStage::run(in);
+      }
+    } slow;
+    Rig r;
+    auto scfg = r.server_cfg(&slow, 0, p.dir + "/ledger-fair");
+    scfg.allow_plaintext_dev_only = false;
+    MtlsListener l;
+    CHECK(l.listen(cfg(p.ca, p.server, ""), "127.0.0.1", 0).ok());
+    std::atomic<bool> stop{false};
+    std::mutex mu;
+    std::condition_variable cv;
+    std::vector<std::string> served;
+    size_t accepted = 0;
+    Result<StageWorkerStats> st = Err(ErrorCode::InvalidArgument, "");
+    std::thread w([&] {
+      st = run_stage_worker(l, scfg, {&slow}, 4, 100, stop, [&](const std::string& line) {
+        std::lock_guard<std::mutex> lk(mu);
+        if (line.find("event=connection_accepted") != std::string::npos) ++accepted;
+        if (line.find("event=session_") != std::string::npos) served.push_back(line.find("peer=node-a") != std::string::npos ? "a" : "c");
+        cv.notify_all();
+      }, {6, 0, 10000});
+    });
+    // node-c is a second head; it holds the same head layers, so its plan has node-c at stage 0.
+    auto as_c = [&](uint64_t id) {
+      MockStage head(0, 2);
+      auto plan = r.chain_plan(id, id + 6000, {"node-c", "node-b"}, {0, 2, 4});
+      auto h = r.head_cfg(&head, plan, &r.c);
+      h.local_peer_id = "node-c";
+      h.allow_plaintext_dev_only = false;
+      auto t = std::make_unique<MtlsTransport>();
+      if (!t->initialize(cfg(p.ca, p.other_client, "node-b")).ok() || !t->connect("127.0.0.1", l.port(), 3000).ok()) return false;
+      auto ch = make_channel(std::move(t), plan.session_id, h.limits);
+      return StageHead(h).generate(ch, {5, 9, 2}, 6, [](int32_t) { return false; }).ok();
+    };
+    std::atomic<int> good{0};
+    std::vector<std::thread> heads;
+    auto wait_accepted = [&](size_t n) {
+      std::unique_lock<std::mutex> lk(mu);
+      return cv.wait_for(lk, std::chrono::seconds(5), [&] { return accepted >= n; });
+    };
+    for (uint64_t i = 0; i < 3; ++i) {
+      heads.emplace_back([&, i] { good += head_session(p, r, l.port(), p.client, r.plan(3400 + i, 9400 + i, 4, 2, Rig::digest())).ok(); });
+      CHECK(wait_accepted(i + 1));
+    }
+    heads.emplace_back([&] { good += as_c(3410); });
+    for (auto& t : heads) t.join();
+    w.join();
+    CHECK(good == 4 && served == (std::vector<std::string>{"a", "c", "a", "a"}));
+    CHECK(st.ok() && st.value().sessions_ok == 4 && st.value().queue_refused == 0);
+  }
+  {  // 35. flags of the chain, queue, codec and recovery options
+    using V = std::vector<std::string>;
+    const V w{"--listen", "127.0.0.1:7400", "--ca", "c", "--cert", "c", "--key", "k", "--peer-id", "node-b", "--identity-seed", "s",
+              "--trust", "t", "--trusted-gateway", "gw", "--model", "m", "--model-sha256", std::string(64, 'a'), "--layers", "2:4", "--ledger", "l"};
+    const V h{"--ca", "c", "--cert", "c", "--key", "k", "--peer-id", "node-a", "--identity-seed", "s", "--trust", "t", "--trusted-gateway", "gw",
+              "--plan", "p", "--model", "m", "--model-sha256", std::string(64, 'a')};
+    auto wk = [&](V x) { x.insert(x.begin(), w.begin(), w.end()); return parse_stage_worker_args(x); };
+    auto hd = [&](V x) { x.insert(x.begin(), h.begin(), h.end()); return parse_stage_head_args(x); };
+    auto ok = wk({"--next", "node-c=10.0.0.3:7400", "--next", "node-d=10.0.0.4:7401", "--next-codec", "f16", "--protocol-range", "1:2",
+                  "--queue", "8", "--sessions-per-peer", "2", "--queue-timeout-ms", "500", "--accept-compressed", "on", "--connect-timeout-ms", "900"});
+    CHECK(ok.ok() && ok.value().next_peers.at("node-d").port == 7401 && ok.value().next_codec.f16 && ok.value().queue == 8 &&
+          ok.value().sessions_per_peer == 2 && ok.value().accept_compressed);
+    CHECK(wk({}).ok() && wk({}).value().queue == 0 && !wk({}).value().accept_compressed);
+    for (const V& bad : {V{"--next", "node-c"}, V{"--next", "node-c=host:1"}, V{"--next", "=1.2.3.4:1"}, V{"--next", "node-c=1.2.3.4:0"},
+                         V{"--next", "node-c=1.2.3.4:1", "--next", "node-c=1.2.3.4:2"}, V{"--next", "node-b=1.2.3.4:1"}, V{"--next-codec", "gzip"},
+                         V{"--next-codec", "f16"}, V{"--queue", "257"}, V{"--sessions-per-peer", "1"}, V{"--accept-compressed", "yes"}})
+      CHECK(!wk(bad).ok());
+    CHECK(hd({"--connect", "1.2.3.4:1", "--prompt-file", "-"}).ok() && hd({"--next", "node-b=1.2.3.4:1", "--prompt-file", "-"}).ok());
+    auto rec = hd({"--connect", "1.2.3.4:1", "--checkpoint", "c", "--checkpoint-key", "k", "--resume", "on", "--failover-plan", "q", "--checkpoint-every", "4", "--replay", "exact"});
+    CHECK(rec.ok() && rec.value().replay_exact && rec.value().resume && rec.value().failover_plans.size() == 1);
+    CHECK(hd({"--connect", "1.2.3.4:1", "--prompt-file", "-", "--probe", "on", "--activation-codec", "adaptive", "--protocol-range", "1:2"}).ok());
+    for (const V& bad : {V{"--prompt-file", "-"}, V{"--connect", "1.2.3.4:1", "--prompt-file", "-", "--resume", "on"},
+                         V{"--connect", "1.2.3.4:1", "--prompt-file", "-", "--checkpoint", "c"}, V{"--connect", "1.2.3.4:1", "--resume", "on"},
+                         V{"--connect", "1.2.3.4:1", "--prompt-file", "-", "--probe", "on"},
+                         V{"--connect", "1.2.3.4:1", "--prompt-file", "-", "--activation-codec", "f16"},
+                         V{"--connect", "1.2.3.4:1", "--prompt-file", "-", "--checkpoint-every", "0"}, V{"--connect", "1.2.3.4:1", "--prompt-file", "-", "--replay", "slow"}})
+      CHECK(!hd(bad).ok());
+    // Checkpoint key and file: owner-only key, another model's checkpoint refused.
+    const std::string kp = p.dir + "/ckpt.key", cp = p.dir + "/s.ckpt";
+    CHECK(write_file(kp, std::string(64, 'b') + "\n", 0600));
+    auto key = load_checkpoint_key(kp);
+    CHECK(key.ok());
+    if (key.ok()) {
+      StageHeadOptions o;
+      o.checkpoint_path = cp;
+      o.model_sha256 = std::string(64, 'a');
+      SessionCheckpoint c{o.model_sha256, 9, {1, 2}, {3}};
+      CHECK(write_checkpoint_file(cp, seal_checkpoint(c, key.value()).value()).ok());
+      auto back = load_checkpoint(o, key.value());
+      CHECK(back.ok() && back.value().generated == c.generated);
+      o.model_sha256 = std::string(64, 'c');
+      auto wrong = load_checkpoint(o, key.value());
+      CHECK(!wrong.ok() && wrong.error().code == ErrorCode::ModelNotAllowed);
+    }
+    CHECK(write_file(kp, std::string(64, 'b'), 0644) && !load_checkpoint_key(kp).ok());
+    CHECK(write_file(kp, "short", 0600) && !load_checkpoint_key(kp).ok());
   }
 
   std::error_code ec;

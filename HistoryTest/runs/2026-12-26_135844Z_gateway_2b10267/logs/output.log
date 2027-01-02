@@ -1,0 +1,993 @@
+=== RUN   TestConfinedProcess
+--- PASS: TestConfinedProcess (11.56s)
+=== RUN   TestConfinedProcessLimits
+--- PASS: TestConfinedProcessLimits (1.31s)
+=== RUN   TestNewFailsClosed
+--- PASS: TestNewFailsClosed (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/toolexec	13.892s
+=== RUN   TestA2APushConfigChecks
+--- PASS: TestA2APushConfigChecks (0.00s)
+=== RUN   TestA2APushConfigMethods
+2026/12/26 13:59:35 a2a on (card_key_id=[REDACTED:secret] card_public_key_hex=36871da897abc006ebce67340fa6d47caecb5edd4dc9d4b8cd772820b9f1e1bc)
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 node attach: peer 5aa9623768b37691ee576952199d9fdf8faedc98 authenticated from 127.0.0.1
+2026/12/26 13:59:35 node attach: peer 5aa9623768b37691ee576952199d9fdf8faedc98 routed as docker-live-node-5aa962 (cluster edge)
+2026/12/26 13:59:35 workspace sync: keep-list of 0 copy(ies) sent to peer 5aa9623768b37691ee576952199d9fdf8faedc98
+2026/12/26 13:59:35 INFO request request_id=req-08dc0ede6d92b1bc method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-16807c6136d1c68c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 projects: key kc1d61fb9ee created project 8b9a5428963ec9c5665e73cea577b5cc
+2026/12/26 13:59:35 INFO request request_id=req-d55da128717f1f64 method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 projects: key kc1d61fb9ee set member kaa49c43cf9 of project 8b9a5428963ec9c5665e73cea577b5cc to viewer
+2026/12/26 13:59:35 INFO request request_id=req-b15483d557bb096d method=PATCH route=projects path=/v1/projects/8b9a5428963ec9c5665e73cea577b5cc status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-1338a607edaeed7f method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 projects: key kc1d61fb9ee committed 1 change(s) to project 8b9a5428963ec9c5665e73cea577b5cc (version 1)
+2026/12/26 13:59:35 INFO request request_id=req-32efd3faa4f557ab method=POST route=projects path=/v1/projects/8b9a5428963ec9c5665e73cea577b5cc/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 workspace sync: key kc1d61fb9ee started copy of project 8b9a5428963ec9c5665e73cea577b5cc version 1 draft "" (1 file(s), 6 byte(s)) on peer 5aa9623768b37691ee576952199d9fdf8faedc98
+2026/12/26 13:59:35 INFO request request_id=req-18c27349c70a54c3 method=POST route=projects path=/v1/projects/8b9a5428963ec9c5665e73cea577b5cc/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-8bfcf1cf27641aa8 method=GET route=projects path=/v1/projects/8b9a5428963ec9c5665e73cea577b5cc/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 workspace sync: project 8b9a5428963ec9c5665e73cea577b5cc version 1 ready on peer 5aa9623768b37691ee576952199d9fdf8faedc98 (1 fetched, 0 reused)
+2026/12/26 13:59:35 INFO request request_id=req-b37e8bb80fe0d990 method=GET route=projects path=/v1/projects/8b9a5428963ec9c5665e73cea577b5cc/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-c80c057bd461a058 method=GET route=other path=/.well-known/agent-card.json status=200 duration_ms=0 client_ip=127.0.0.1
+2026/12/26 13:59:35 agent runs: key kc1d61fb9ee started run_014ae6875f27f6732e1fa56cbf05a50e on project 8b9a5428963ec9c5665e73cea577b5cc with 2 tool(s), 8 step(s)
+2026/12/26 13:59:35 a2a: key kc1d61fb9ee started task run_014ae6875f27f6732e1fa56cbf05a50e
+2026/12/26 13:59:35 agent runs: run_014ae6875f27f6732e1fa56cbf05a50e step 1: model call started (model m, 2 messages)
+2026/12/26 13:59:35 agent runs: run_014ae6875f27f6732e1fa56cbf05a50e step 1: model call ended after 12ms (ok)
+2026/12/26 13:59:35 INFO request request_id=req-9ed5c273daa2bc2c method=POST route=other path=/a2a/v1 status=200 duration_ms=16 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-64e95b56d8284c58 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-e805f4053fd49adc method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-edaf34001e069fc0 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-581a7ec2907b63b9 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-3dd9afb83023e287 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-960cd9e6fca6b316 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-adbc67e277b96e08 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-69eed482a9d84557 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-08926c5d23fb6b03 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-d2334a1d63a6e988 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-2e27a86cc8177470 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-2a5d8ce360c919b5 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-e67954d5970f68aa method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kaa49c43cf9
+2026/12/26 13:59:35 a2a: key kc1d61fb9ee added push config push_cd0b3187211c3c027ecb59f2 to task run_014ae6875f27f6732e1fa56cbf05a50e
+2026/12/26 13:59:35 INFO request request_id=req-f369000ad08ee90a method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-f136d81a348cede5 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kaa49c43cf9
+2026/12/26 13:59:35 INFO request request_id=req-6ebf766bd0cfc970 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 a2a: key kc1d61fb9ee added push config push_1dc04632d7a29ddef6ce7a76 to task run_014ae6875f27f6732e1fa56cbf05a50e
+2026/12/26 13:59:35 INFO request request_id=req-09e2091354ba3747 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 a2a: key kc1d61fb9ee added push config push_9b5f1c37631144b2c79a13f5 to task run_014ae6875f27f6732e1fa56cbf05a50e
+2026/12/26 13:59:35 INFO request request_id=req-36f0ea8774243010 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 a2a: key kc1d61fb9ee added push config push_07396808de0259067289104b to task run_014ae6875f27f6732e1fa56cbf05a50e
+2026/12/26 13:59:35 INFO request request_id=req-d4b7219e99c1a8f7 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-7a8a0617af0dfeb9 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-30eb4f70b2783dae method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-b59feab9995f164e method=GET route=other path=/a2a/rest/tasks/run_014ae6875f27f6732e1fa56cbf05a50e/pushNotificationConfigs/push_cd0b3187211c3c027ecb59f2 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 a2a: key kc1d61fb9ee deleted push config push_cd0b3187211c3c027ecb59f2 of task run_014ae6875f27f6732e1fa56cbf05a50e
+2026/12/26 13:59:35 INFO request request_id=req-c905477c263abc64 method=DELETE route=other path=/a2a/rest/tasks/run_014ae6875f27f6732e1fa56cbf05a50e/pushNotificationConfigs/push_cd0b3187211c3c027ecb59f2 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-ee9c2b7d40d6ea6c method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-86b204691ccba781 method=GET route=other path=/a2a/rest/tasks/run_014ae6875f27f6732e1fa56cbf05a50e/pushNotificationConfigs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 a2a: key kc1d61fb9ee added push config push_9ba61a0e7e46f82ebd5d3e35 to task run_014ae6875f27f6732e1fa56cbf05a50e
+2026/12/26 13:59:35 INFO request request_id=req-f822c3f0880fb0f4 method=POST route=other path=/a2a/rest/tasks/run_014ae6875f27f6732e1fa56cbf05a50e/pushNotificationConfigs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 WARN request request_id=req-63752e2eee52f82b method=POST route=other path=/a2a/rest/tasks/run_014ae6875f27f6732e1fa56cbf05a50e/pushNotificationConfigs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+2026/12/26 13:59:35 INFO request request_id=req-e6e1502c4a201db9 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1d61fb9ee
+--- PASS: TestA2APushConfigMethods (0.09s)
+=== RUN   TestA2AConfigChecks
+--- PASS: TestA2AConfigChecks (0.00s)
+=== RUN   TestAccountsConfig
+--- PASS: TestAccountsConfig (0.00s)
+=== RUN   TestAccountsFeedConfig
+--- PASS: TestAccountsFeedConfig (0.00s)
+=== RUN   TestRetentionConfigAndExpiry
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 INFO request request_id=req-1d0fabebac99feaa method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-1d786b2132bd6c06 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kec7fffe6dd
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 INFO request request_id=req-dc6113aa743c6cb2 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-b23b496bfc6c734e method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k3d18f251b6
+2026/12/26 13:59:35 INFO request request_id=req-5ce070e8741c4892 method=POST route=files path=/v1/uploads status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k3d18f251b6
+2026/12/26 13:59:35 INFO request request_id=req-23d70f365119f9f9 method=PUT route=files path=/v1/uploads/96a29b0611b2e565e9db39af81328a13/parts/1 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k3d18f251b6
+2026/12/26 13:59:35 INFO request request_id=req-c4fffee75b1c9620 method=POST route=files path=/v1/uploads/96a29b0611b2e565e9db39af81328a13/complete status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k3d18f251b6
+2026/12/26 13:59:35 INFO request request_id=req-cd35d57d21efe1d8 method=GET route=files path=/v1/files/23a7e104db53d51e39f0fadc91e25d3f status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3d18f251b6
+2026/12/26 13:59:35 projects: key k3d18f251b6 created project 8fcdf6a7e23257b888d5083a5cf28192
+2026/12/26 13:59:35 INFO request request_id=req-f9c5cdaa3452b673 method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k3d18f251b6
+2026/12/26 13:59:35 projects: key k3d18f251b6 committed 1 change(s) to project 8fcdf6a7e23257b888d5083a5cf28192 (version 1)
+2026/12/26 13:59:35 INFO request request_id=req-76235d00f19f51ec method=POST route=projects path=/v1/projects/8fcdf6a7e23257b888d5083a5cf28192/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k3d18f251b6
+2026/12/26 13:59:35 WARN request request_id=req-5295ddc772703a97 method=GET route=files path=/v1/files/23a7e104db53d51e39f0fadc91e25d3f status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k3d18f251b6 error_code=not_found
+2026/12/26 13:59:35 INFO request request_id=req-4b3487757f066599 method=GET route=projects path=/v1/projects/8fcdf6a7e23257b888d5083a5cf28192/workspace/files/a.txt status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3d18f251b6
+--- PASS: TestRetentionConfigAndExpiry (0.02s)
+=== RUN   TestConfigSchemaMatchesConfig
+--- PASS: TestConfigSchemaMatchesConfig (0.06s)
+=== RUN   TestConfigPresetsValidate
+--- PASS: TestConfigPresetsValidate (0.00s)
+=== RUN   TestConfigValidateEndpoint
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 INFO request request_id=req-b03ee1965d604925 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-3b8443f6a0d92e8c method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-08776449c281156d method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-ee9e5b1ede8f6901 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-2f3c151c020f9674 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-72766fad2502a65f method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-f779b16df656e35f method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-0a82db2abeba3c0f method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-484331227124f0be method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-1b43298b45b48697 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-9d44d084b5d953da method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-5c0eaa080f39f964 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-38adbf4beb8c25aa method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 WARN request request_id=req-314805dd9b899b83 method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 13:59:35 WARN request request_id=req-bd05185d8e5244dc method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 13:59:35 WARN request request_id=req-1b288e36fe311866 method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 13:59:35 WARN request request_id=req-115513d3bf9ac620 method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 13:59:35 WARN request request_id=req-2294be2e90d3bcab method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 13:59:35 WARN request request_id=req-64ed8d45145adff6 method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 13:59:35 WARN request request_id=req-f032f6c8993db052 method=POST route=admin path=/v1/admin/config/validate status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/26 13:59:35 INFO request request_id=req-093e3c0d741f49da method=GET route=admin path=/v1/admin/config/schema status=200 duration_ms=3 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestConfigValidateEndpoint (0.03s)
+=== RUN   TestConfigValidateOverlay
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 INFO request request_id=req-cc3e7e1655782074 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-3b271e26c3b89e0a method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-567651d117b2802c method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-817f46ba6abdfcf3 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-e35371ba1c1572f0 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-1325906a35e9b1b6 method=POST route=admin path=/v1/admin/config/validate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 WARN request request_id=req-a9a1804c4b1642b0 method=POST route=admin path=/v1/admin/config/validate status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+--- PASS: TestConfigValidateOverlay (0.01s)
+=== RUN   TestRendezvousOnlyConfigValidation
+--- PASS: TestRendezvousOnlyConfigValidation (0.00s)
+=== RUN   TestWindowConfig
+--- PASS: TestWindowConfig (0.00s)
+=== RUN   TestExportConfigValidation
+--- PASS: TestExportConfigValidation (0.00s)
+=== RUN   TestBenchCreditsOffByDefaultAndConfig
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 INFO request request_id=req-848e2c485a9656a1 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-88e847ff4c743f57 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-dec2d9496042ed46 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/26 13:59:35 bench: job bj_9a017aa35fd67b848407059a85cf29d1 queued by key kd949f4711f (1 shard(s), seq 1)
+2026/12/26 13:59:35 INFO request request_id=req-fccdb251b96e878b method=POST route=other path=/v1/bench/jobs status=201 duration_ms=2 client_ip=127.0.0.1 key_id=kd949f4711f
+2026/12/26 13:59:35 INFO request request_id=req-a6cdcd11a41222b2 method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=keb52ce9380
+2026/12/26 13:59:35 bench: job bj_9a017aa35fd67b848407059a85cf29d1 shard 0 submitted by key keb52ce9380
+2026/12/26 13:59:35 INFO request request_id=req-17cca2b17970f1f6 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=2 client_ip=127.0.0.1 key_id=keb52ce9380
+2026/12/26 13:59:35 INFO request request_id=req-ffef415a87f90afc method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k11834471a2
+2026/12/26 13:59:35 bench: job bj_9a017aa35fd67b848407059a85cf29d1 shard 1 submitted by key k11834471a2
+2026/12/26 13:59:35 INFO request request_id=req-2b4ca624472196d5 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k11834471a2
+2026/12/26 13:59:35 INFO request request_id=req-2578f7d3dd89976a method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=keb52ce9380
+--- PASS: TestBenchCreditsOffByDefaultAndConfig (0.02s)
+=== RUN   TestBenchFedConfig
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 federation hub on (hub_id=hub-1 hub_public_key_hex=25ead27c66343e7343eae915f695d34c944c86b5d1ff88f8daec78f1f538228d)
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 federation hub on (hub_id=hub-1 hub_public_key_hex=3dedf0863d910a2c5e4cf899d75d22114c34c6361b4a5fdff623a177882c5420)
+2026/12/26 13:59:35 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=on)
+--- PASS: TestBenchFedConfig (0.01s)
+=== RUN   TestBenchConfigChecks
+--- PASS: TestBenchConfigChecks (0.00s)
+=== RUN   TestBenchSchedConfigChecks
+--- PASS: TestBenchSchedConfigChecks (0.00s)
+=== RUN   TestBenchSharedSeedKeyAndConfig
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 INFO request request_id=req-1b3b7677d7f520f2 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/26 13:59:35 bench: job bj_1c7d3837ae55a76b3225cd26fb23a69f queued by key k8263c6eab0 (2 shard(s), seq 1)
+2026/12/26 13:59:35 INFO request request_id=req-e57c8389816474dd method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k8263c6eab0
+2026/12/26 13:59:35 bench: replayed 1 queue line(s), 1 job(s)
+2026/12/26 13:59:35 bench: seeded the shared queue with 1 line(s) from the local queue file
+2026/12/26 13:59:35 INFO request request_id=req-a81c1538d00ba9f2 method=GET route=other path=/v1/bench/jobs/bj_1c7d3837ae55a76b3225cd26fb23a69f status=200 duration_ms=6 client_ip=127.0.0.1 key_id=k8263c6eab0
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 INFO request request_id=req-d56f65aba5bfeb3e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 bench: a shared benchmark queue (GATEWAY_REDIS_URL) needs the same GATEWAY_BENCH_KEY_FILE on every replica
+2026/12/26 13:59:35 ERROR request request_id=req-7161f414723ac324 method=GET route=other path=/v1/bench/queue status=503 duration_ms=1 client_ip=127.0.0.1 key_id=k01ac24ad3a error_code=unavailable
+--- PASS: TestBenchSharedSeedKeyAndConfig (0.03s)
+=== RUN   TestBenchSwarmConfig
+--- PASS: TestBenchSwarmConfig (0.00s)
+=== RUN   TestBenchSwarmJobsConfig
+--- PASS: TestBenchSwarmJobsConfig (0.00s)
+=== RUN   TestBenchVerifyUnsampledAndConfig
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 INFO request request_id=req-b5d0cc888396666f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-0c00dae4f56d55f4 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/26 13:59:35 bench: job bj_6c106c30b767f22f0a35748e708bfdec queued by key kca3337e736 (1 shard(s), seq 1)
+2026/12/26 13:59:35 INFO request request_id=req-6471193ad2d4d6d9 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kca3337e736
+2026/12/26 13:59:35 INFO request request_id=req-5f683c699c640eed method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7fac1e98d2
+2026/12/26 13:59:35 bench: job bj_6c106c30b767f22f0a35748e708bfdec shard 0 submitted by key k7fac1e98d2
+2026/12/26 13:59:35 INFO request request_id=req-95898457ca8554c6 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k7fac1e98d2
+2026/12/26 13:59:35 INFO request request_id=req-b2366efde78a6d4f method=GET route=other path=/v1/bench/jobs/bj_6c106c30b767f22f0a35748e708bfdec status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kca3337e736
+2026/12/26 13:59:35 INFO request request_id=req-7c7f9e5d0acac3ae method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7fac1e98d2
+--- PASS: TestBenchVerifyUnsampledAndConfig (0.01s)
+=== RUN   TestHubOffAndConfig
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 INFO request request_id=req-81de270de0797307 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 WARN request request_id=req-3da8e74ab8350022 method=GET route=other path=/v1/hub/listings status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestHubOffAndConfig (0.00s)
+=== RUN   TestSanitizeComposeBackdoors
+--- PASS: TestSanitizeComposeBackdoors (0.00s)
+=== RUN   TestSanitizeComposeSafeFile
+--- PASS: TestSanitizeComposeSafeFile (0.00s)
+=== RUN   TestSanitizeComposeRefused
+--- PASS: TestSanitizeComposeRefused (0.00s)
+=== RUN   TestParseComposeText
+--- PASS: TestParseComposeText (0.01s)
+=== RUN   TestSanitizeComposeIdempotent
+--- PASS: TestSanitizeComposeIdempotent (0.00s)
+=== RUN   TestParseComposeCaps
+--- PASS: TestParseComposeCaps (0.00s)
+=== RUN   TestComposeTestsConfig
+--- PASS: TestComposeTestsConfig (0.00s)
+=== RUN   TestComposeUpTestDenyByDefault
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 node attach: peer de597d4257609357da43fa724ca84b68e7329f13 authenticated from 127.0.0.1
+2026/12/26 13:59:35 node attach: peer de597d4257609357da43fa724ca84b68e7329f13 routed as docker-live-node-de597d (cluster edge)
+2026/12/26 13:59:35 workspace sync: keep-list of 0 copy(ies) sent to peer de597d4257609357da43fa724ca84b68e7329f13
+2026/12/26 13:59:35 INFO request request_id=req-d5377ec93042524c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-d3ff906cb0916684 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 projects: key kdb7633690b created project 5b49ce19eb0bb555ef6285382a451d6e
+2026/12/26 13:59:35 INFO request request_id=req-8d536c849c2d69ab method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kdb7633690b
+2026/12/26 13:59:35 projects: key kdb7633690b set member k7e4f96a62b of project 5b49ce19eb0bb555ef6285382a451d6e to viewer
+2026/12/26 13:59:35 INFO request request_id=req-f2d4f4cf593486b3 method=PATCH route=projects path=/v1/projects/5b49ce19eb0bb555ef6285382a451d6e status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kdb7633690b
+2026/12/26 13:59:35 INFO request request_id=req-4e17e309a484b91a method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kdb7633690b
+2026/12/26 13:59:35 projects: key kdb7633690b committed 1 change(s) to project 5b49ce19eb0bb555ef6285382a451d6e (version 1)
+2026/12/26 13:59:35 INFO request request_id=req-882fb4e7ed5d31e2 method=POST route=projects path=/v1/projects/5b49ce19eb0bb555ef6285382a451d6e/workspace/commit status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kdb7633690b
+2026/12/26 13:59:35 workspace sync: key kdb7633690b started copy of project 5b49ce19eb0bb555ef6285382a451d6e version 1 draft "" (1 file(s), 6 byte(s)) on peer de597d4257609357da43fa724ca84b68e7329f13
+2026/12/26 13:59:35 INFO request request_id=req-a41dd91343d4b5df method=POST route=projects path=/v1/projects/5b49ce19eb0bb555ef6285382a451d6e/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=kdb7633690b
+2026/12/26 13:59:35 INFO request request_id=req-1a073d5742116024 method=GET route=projects path=/v1/projects/5b49ce19eb0bb555ef6285382a451d6e/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kdb7633690b
+2026/12/26 13:59:35 workspace sync: project 5b49ce19eb0bb555ef6285382a451d6e version 1 ready on peer de597d4257609357da43fa724ca84b68e7329f13 (1 fetched, 0 reused)
+2026/12/26 13:59:35 INFO request request_id=req-9b36778e1e94e2bb method=GET route=projects path=/v1/projects/5b49ce19eb0bb555ef6285382a451d6e/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kdb7633690b
+2026/12/26 13:59:35 INFO request request_id=req-ce71df76f5688d75 method=GET route=projects path=/v1/projects/5b49ce19eb0bb555ef6285382a451d6e/workspace/tools status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kdb7633690b
+2026/12/26 13:59:35 ERROR request request_id=req-ee52292e68445f17 method=POST route=projects path=/v1/projects/5b49ce19eb0bb555ef6285382a451d6e/workspace/tools/compose_up_test status=503 duration_ms=0 client_ip=127.0.0.1 key_id=kdb7633690b error_code=service_unavailable
+2026/12/26 13:59:35 WARN request request_id=req-0b2083a486d8afd7 method=POST route=agents path=/v1/agents/runs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kdb7633690b error_code=unknown_tool
+2026/12/26 13:59:35 INFO request request_id=req-c12688ac8f008e5c method=GET route=other path=/v1/toolkits status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kdb7633690b
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 node attach: peer 30fc79fc98baa01e30477677845550ad8fb79018 authenticated from 127.0.0.1
+2026/12/26 13:59:35 node attach: peer 30fc79fc98baa01e30477677845550ad8fb79018 routed as docker-live-node-30fc79 (cluster edge)
+2026/12/26 13:59:35 workspace sync: keep-list of 0 copy(ies) sent to peer 30fc79fc98baa01e30477677845550ad8fb79018
+2026/12/26 13:59:35 INFO request request_id=req-c066f323a5f8832c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-3e9682d3da5bbc23 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 projects: key k78f650643a created project de21f1f60c2142c3bca0fec2316a74b6
+2026/12/26 13:59:35 INFO request request_id=req-38ae56fa8d501df1 method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k78f650643a
+2026/12/26 13:59:35 projects: key k78f650643a set member k1e0a75480a of project de21f1f60c2142c3bca0fec2316a74b6 to viewer
+2026/12/26 13:59:35 INFO request request_id=req-5780284e6ece2792 method=PATCH route=projects path=/v1/projects/de21f1f60c2142c3bca0fec2316a74b6 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k78f650643a
+2026/12/26 13:59:35 INFO request request_id=req-e13f71123981eab0 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k78f650643a
+2026/12/26 13:59:35 projects: key k78f650643a committed 1 change(s) to project de21f1f60c2142c3bca0fec2316a74b6 (version 1)
+2026/12/26 13:59:35 INFO request request_id=req-bf5dd3087b738241 method=POST route=projects path=/v1/projects/de21f1f60c2142c3bca0fec2316a74b6/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k78f650643a
+2026/12/26 13:59:35 workspace sync: key k78f650643a started copy of project de21f1f60c2142c3bca0fec2316a74b6 version 1 draft "" (1 file(s), 6 byte(s)) on peer 30fc79fc98baa01e30477677845550ad8fb79018
+2026/12/26 13:59:35 INFO request request_id=req-80ada3481c92527a method=POST route=projects path=/v1/projects/de21f1f60c2142c3bca0fec2316a74b6/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k78f650643a
+2026/12/26 13:59:35 INFO request request_id=req-28e3a3d3b138027d method=GET route=projects path=/v1/projects/de21f1f60c2142c3bca0fec2316a74b6/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k78f650643a
+2026/12/26 13:59:35 workspace sync: project de21f1f60c2142c3bca0fec2316a74b6 version 1 ready on peer 30fc79fc98baa01e30477677845550ad8fb79018 (1 fetched, 0 reused)
+2026/12/26 13:59:35 INFO request request_id=req-13cacac72d3869c4 method=GET route=projects path=/v1/projects/de21f1f60c2142c3bca0fec2316a74b6/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k78f650643a
+2026/12/26 13:59:35 INFO request request_id=req-38c19b017903becc method=GET route=projects path=/v1/projects/de21f1f60c2142c3bca0fec2316a74b6/workspace/tools status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k78f650643a
+2026/12/26 13:59:35 WARN request request_id=req-0c4811e94b9f9ad5 method=POST route=projects path=/v1/projects/de21f1f60c2142c3bca0fec2316a74b6/workspace/tools/compose_up_test status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k78f650643a error_code=exec_not_allowed
+2026/12/26 13:59:35 WARN request request_id=req-4c260a87ec57c3a7 method=POST route=agents path=/v1/agents/runs status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k78f650643a error_code=exec_not_allowed
+2026/12/26 13:59:35 WARN request request_id=req-adf87c7802f1144c method=POST route=projects path=/v1/projects/de21f1f60c2142c3bca0fec2316a74b6/workspace/tools/compose_up_test status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k1e0a75480a error_code=forbidden
+2026/12/26 13:59:35 WARN request request_id=req-f9f77acd739b0c7f method=POST route=projects path=/v1/projects/5b49ce19eb0bb555ef6285382a451d6e/workspace/tools/compose_up_test status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k7e4f96a62b error_code=forbidden
+--- PASS: TestComposeUpTestDenyByDefault (0.10s)
+=== RUN   TestComposeUpTestRoute
+2026/12/26 13:59:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:35 node attach: peer b64b28ec057bf499a9cdec2f47873fdd555d2b25 authenticated from 127.0.0.1
+2026/12/26 13:59:35 node attach: peer b64b28ec057bf499a9cdec2f47873fdd555d2b25 routed as docker-live-node-b64b28 (cluster edge)
+2026/12/26 13:59:35 workspace sync: keep-list of 0 copy(ies) sent to peer b64b28ec057bf499a9cdec2f47873fdd555d2b25
+2026/12/26 13:59:35 INFO request request_id=req-791b600dfe0aac98 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 INFO request request_id=req-85709186e9281db3 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:35 projects: key k4b57b923e1 created project 5ed93fb09783c89536290f192fc8826e
+2026/12/26 13:59:35 INFO request request_id=req-1639eaf0531db751 method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 projects: key k4b57b923e1 set member kdee2180304 of project 5ed93fb09783c89536290f192fc8826e to viewer
+2026/12/26 13:59:35 INFO request request_id=req-ff31dd7e1063e697 method=PATCH route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 INFO request request_id=req-05df5e98f93ed4ca method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 projects: key k4b57b923e1 committed 1 change(s) to project 5ed93fb09783c89536290f192fc8826e (version 1)
+2026/12/26 13:59:35 INFO request request_id=req-b0074eba77055229 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 workspace sync: key k4b57b923e1 started copy of project 5ed93fb09783c89536290f192fc8826e version 1 draft "" (1 file(s), 6 byte(s)) on peer b64b28ec057bf499a9cdec2f47873fdd555d2b25
+2026/12/26 13:59:35 INFO request request_id=req-83f883b6a04f8602 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 INFO request request_id=req-2cab85ff34ee83cd method=GET route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 workspace sync: project 5ed93fb09783c89536290f192fc8826e version 1 ready on peer b64b28ec057bf499a9cdec2f47873fdd555d2b25 (1 fetched, 0 reused)
+2026/12/26 13:59:35 INFO request request_id=req-68ec055d730be929 method=GET route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 INFO request request_id=req-8484faea27a77c97 method=GET route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 INFO request request_id=req-399ab6925c47f4ed method=GET route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kdee2180304
+2026/12/26 13:59:35 INFO request request_id=req-d73b957ddc43eb33 method=GET route=other path=/v1/toolkits status=200 duration_ms=4 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran read_file on project 5ed93fb09783c89536290f192fc8826e for compose_up_test: ok in 3 ms
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: ok in 16 ms
+2026/12/26 13:59:35 INFO request request_id=req-c1c5a8dc3ecca593 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=200 duration_ms=17 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran read_file on project 5ed93fb09783c89536290f192fc8826e for compose_up_test: ok in 10 ms
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: ok in 23 ms
+2026/12/26 13:59:35 INFO request request_id=req-1f02a8c8899115bd method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=200 duration_ms=23 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran read_file on project 5ed93fb09783c89536290f192fc8826e for compose_up_test: ok in 10 ms
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: ok in 23 ms
+2026/12/26 13:59:35 INFO request request_id=req-c7d177cbf8734175 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=200 duration_ms=23 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran read_file on project 5ed93fb09783c89536290f192fc8826e for compose_up_test: ok in 10 ms
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: ok in 22 ms
+2026/12/26 13:59:35 INFO request request_id=req-2fd30659ce841959 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=200 duration_ms=22 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 0 ms
+2026/12/26 13:59:35 WARN request request_id=req-0bf8ee1e2d341d63 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 WARN request request_id=req-76f4bb3c592ef807 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 0 ms
+2026/12/26 13:59:35 WARN request request_id=req-f4f580e0eda1a07d method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 0 ms
+2026/12/26 13:59:35 WARN request request_id=req-7d90dd2794d09572 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 0 ms
+2026/12/26 13:59:35 WARN request request_id=req-2bae0bd76fa7e6d0 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 0 ms
+2026/12/26 13:59:35 WARN request request_id=req-b516b4f27d9ae3e6 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 0 ms
+2026/12/26 13:59:35 WARN request request_id=req-3770e6f1aef266db method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran read_file on project 5ed93fb09783c89536290f192fc8826e for compose_up_test: ok in 4 ms
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 4 ms
+2026/12/26 13:59:35 WARN request request_id=req-e27d07f6b4515ff5 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=5 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 0 ms
+2026/12/26 13:59:35 WARN request request_id=req-abd816146304c925 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 0 ms
+2026/12/26 13:59:35 WARN request request_id=req-c2c8a0db9c50420d method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 0 ms
+2026/12/26 13:59:35 WARN request request_id=req-36b2f6f68cb53151 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 0 ms
+2026/12/26 13:59:35 WARN request request_id=req-f56b0b65511fd5c0 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 0 ms
+2026/12/26 13:59:35 WARN request request_id=req-22868352647372c7 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: refused (invalid_request) after 0 ms
+2026/12/26 13:59:35 WARN request request_id=req-7424c8ba88108d7f method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4b57b923e1 error_code=invalid_request
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran read_file on project 5ed93fb09783c89536290f192fc8826e for compose_up_test: ok in 5 ms
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: failing result (compose test not run: invalid_compose) in 5 ms
+2026/12/26 13:59:35 INFO request request_id=req-353b5c63915ae936 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=200 duration_ms=5 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran read_file on project 5ed93fb09783c89536290f192fc8826e for compose_up_test: failing result (exit -1) in 10 ms
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: failing result (compose test not run: read_failed) in 10 ms
+2026/12/26 13:59:35 INFO request request_id=req-2288d1bc457fc1ae method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=200 duration_ms=11 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran read_file on project 5ed93fb09783c89536290f192fc8826e for compose_up_test: ok in 11 ms
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: failing result (compose test not run: invalid_compose) in 11 ms
+2026/12/26 13:59:35 INFO request request_id=req-62ddcd52cb3a6a06 method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=200 duration_ms=12 client_ip=127.0.0.1 key_id=k4b57b923e1
+2026/12/26 13:59:35 workspace tools: key k4b57b923e1 ran read_file on project 5ed93fb09783c89536290f192fc8826e for compose_up_test: ok in 10 ms
+2026/12/26 13:59:36 workspace tools: key k4b57b923e1 ran compose_up_test on project 5ed93fb09783c89536290f192fc8826e: failing result (compose test failed) in 24 ms
+2026/12/26 13:59:36 INFO request request_id=req-553cec0f8e58606e method=POST route=projects path=/v1/projects/5ed93fb09783c89536290f192fc8826e/workspace/tools/compose_up_test status=200 duration_ms=25 client_ip=127.0.0.1 key_id=k4b57b923e1
+--- PASS: TestComposeUpTestRoute (0.23s)
+=== RUN   TestComposeUpTestNodeAnswers
+2026/12/26 13:59:36 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:36 node attach: peer 0559984a9d49be493f72ac03b18b5b847d2bd0bd authenticated from 127.0.0.1
+2026/12/26 13:59:36 node attach: peer 0559984a9d49be493f72ac03b18b5b847d2bd0bd routed as docker-live-node-055998 (cluster edge)
+2026/12/26 13:59:36 workspace sync: keep-list of 0 copy(ies) sent to peer 0559984a9d49be493f72ac03b18b5b847d2bd0bd
+2026/12/26 13:59:36 INFO request request_id=req-e7d8e579f6a1c9cb method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 INFO request request_id=req-3b3d12022ab06c49 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 projects: key k87fde198de created project b1028c7f6fdb8855c79c45af42b6f15a
+2026/12/26 13:59:36 INFO request request_id=req-049ae27dc82d53b0 method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 projects: key k87fde198de set member kc02abc9cda of project b1028c7f6fdb8855c79c45af42b6f15a to viewer
+2026/12/26 13:59:36 INFO request request_id=req-d0d0156373c1ca24 method=PATCH route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 INFO request request_id=req-b0e105c0ec72f06d method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 projects: key k87fde198de committed 1 change(s) to project b1028c7f6fdb8855c79c45af42b6f15a (version 1)
+2026/12/26 13:59:36 INFO request request_id=req-eb082360ac01209e method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 workspace sync: key k87fde198de started copy of project b1028c7f6fdb8855c79c45af42b6f15a version 1 draft "" (1 file(s), 6 byte(s)) on peer 0559984a9d49be493f72ac03b18b5b847d2bd0bd
+2026/12/26 13:59:36 INFO request request_id=req-7f9284da4cb3ac21 method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 INFO request request_id=req-8d14d7c354fcbf51 method=GET route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 workspace sync: project b1028c7f6fdb8855c79c45af42b6f15a version 1 ready on peer 0559984a9d49be493f72ac03b18b5b847d2bd0bd (1 fetched, 0 reused)
+2026/12/26 13:59:36 INFO request request_id=req-050aa9cd643881b1 method=GET route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 4 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: ok in 21 ms
+2026/12/26 13:59:36 INFO request request_id=req-de38f2f445570575 method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=200 duration_ms=22 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 3 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: failing result (compose test not run: refused) in 16 ms
+2026/12/26 13:59:36 INFO request request_id=req-4c174d6ac31f6146 method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=200 duration_ms=16 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 10 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: failing result (compose test not run: refused) in 23 ms
+2026/12/26 13:59:36 INFO request request_id=req-9e86105b03f51f25 method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=200 duration_ms=23 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 11 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: TOOL ERROR (compose test not run: pull_failed) in 23 ms
+2026/12/26 13:59:36 INFO request request_id=req-3ba22f3669181a03 method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=200 duration_ms=24 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 11 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: failing result (compose test not run: refused) in 22 ms
+2026/12/26 13:59:36 INFO request request_id=req-dc34daef32f0e41c method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=200 duration_ms=23 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 10 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: failing result (compose test not run: timeout) in 23 ms
+2026/12/26 13:59:36 INFO request request_id=req-dd346790edcaccfe method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=200 duration_ms=23 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 10 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: failing result (compose test not run: invalid_argument) in 23 ms
+2026/12/26 13:59:36 INFO request request_id=req-eaad90f3247d9e08 method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=200 duration_ms=24 client_ip=127.0.0.1 key_id=k87fde198de
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 11 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: refused (origin_denied) after 23 ms
+2026/12/26 13:59:36 WARN request request_id=req-5aa67f09b0961d04 method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=403 duration_ms=23 client_ip=127.0.0.1 key_id=k87fde198de error_code=origin_denied
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 11 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: refused (compose_unavailable) after 23 ms
+2026/12/26 13:59:36 WARN request request_id=req-02d74165a4d3672c method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=409 duration_ms=23 client_ip=127.0.0.1 key_id=k87fde198de error_code=compose_unavailable
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 10 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: refused (busy) after 23 ms
+2026/12/26 13:59:36 ERROR request request_id=req-8e6824edb5112057 method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=503 duration_ms=23 client_ip=127.0.0.1 key_id=k87fde198de error_code=busy
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 10 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: refused (unavailable) after 23 ms
+2026/12/26 13:59:36 ERROR request request_id=req-5b012f2f6e50402e method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=503 duration_ms=23 client_ip=127.0.0.1 key_id=k87fde198de error_code=unavailable
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 10 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: refused (node_error) after 23 ms
+2026/12/26 13:59:36 ERROR request request_id=req-525fd7d1acb01661 method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=502 duration_ms=23 client_ip=127.0.0.1 key_id=k87fde198de error_code=node_error
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 10 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: refused (node_error) after 23 ms
+2026/12/26 13:59:36 ERROR request request_id=req-9ce9ce76bf874c33 method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=502 duration_ms=23 client_ip=127.0.0.1 key_id=k87fde198de error_code=node_error
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 10 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: refused (node_error) after 23 ms
+2026/12/26 13:59:36 ERROR request request_id=req-32e778dfccd1daa2 method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=502 duration_ms=23 client_ip=127.0.0.1 key_id=k87fde198de error_code=node_error
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 11 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: refused (node_error) after 23 ms
+2026/12/26 13:59:36 ERROR request request_id=req-b934de255620d1ba method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=502 duration_ms=23 client_ip=127.0.0.1 key_id=k87fde198de error_code=node_error
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 10 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: refused (node_error) after 24 ms
+2026/12/26 13:59:36 ERROR request request_id=req-32d6da2fe663062e method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=502 duration_ms=25 client_ip=127.0.0.1 key_id=k87fde198de error_code=node_error
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran read_file on project b1028c7f6fdb8855c79c45af42b6f15a for compose_up_test: ok in 15 ms
+2026/12/26 13:59:36 workspace tools: key k87fde198de ran compose_up_test on project b1028c7f6fdb8855c79c45af42b6f15a: refused (node_error) after 23 ms
+2026/12/26 13:59:36 ERROR request request_id=req-32234733b6df65f0 method=POST route=projects path=/v1/projects/b1028c7f6fdb8855c79c45af42b6f15a/workspace/tools/compose_up_test status=502 duration_ms=24 client_ip=127.0.0.1 key_id=k87fde198de error_code=node_error
+--- PASS: TestComposeUpTestNodeAnswers (0.45s)
+=== RUN   TestComposeUpTestNeedsAnIsolatedBroker
+2026/12/26 13:59:36 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:36 node attach: peer 7442f640d9b5e362ef7af8697991ddf9ee8a881f authenticated from 127.0.0.1
+2026/12/26 13:59:36 node attach: peer 7442f640d9b5e362ef7af8697991ddf9ee8a881f routed as docker-live-node-7442f6 (cluster edge)
+2026/12/26 13:59:36 workspace sync: keep-list of 0 copy(ies) sent to peer 7442f640d9b5e362ef7af8697991ddf9ee8a881f
+2026/12/26 13:59:36 INFO request request_id=req-8dc51a3b398ee4ec method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 INFO request request_id=req-7f5944f39a064c49 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 projects: key k84803ff333 created project 2791018da8c4a546c8fe5e6d6c098323
+2026/12/26 13:59:36 INFO request request_id=req-5c7429aaeb23bcfd method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k84803ff333
+2026/12/26 13:59:36 projects: key k84803ff333 set member k0d02895cbf of project 2791018da8c4a546c8fe5e6d6c098323 to viewer
+2026/12/26 13:59:36 INFO request request_id=req-1c8971c8d4f29b79 method=PATCH route=projects path=/v1/projects/2791018da8c4a546c8fe5e6d6c098323 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k84803ff333
+2026/12/26 13:59:36 INFO request request_id=req-bcdc831a68108bf4 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k84803ff333
+2026/12/26 13:59:36 projects: key k84803ff333 committed 1 change(s) to project 2791018da8c4a546c8fe5e6d6c098323 (version 1)
+2026/12/26 13:59:36 INFO request request_id=req-0899f1236899af0c method=POST route=projects path=/v1/projects/2791018da8c4a546c8fe5e6d6c098323/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k84803ff333
+2026/12/26 13:59:36 workspace sync: key k84803ff333 started copy of project 2791018da8c4a546c8fe5e6d6c098323 version 1 draft "" (1 file(s), 6 byte(s)) on peer 7442f640d9b5e362ef7af8697991ddf9ee8a881f
+2026/12/26 13:59:36 INFO request request_id=req-21ae3fe1580577fd method=POST route=projects path=/v1/projects/2791018da8c4a546c8fe5e6d6c098323/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k84803ff333
+2026/12/26 13:59:36 INFO request request_id=req-789394f503afb03a method=GET route=projects path=/v1/projects/2791018da8c4a546c8fe5e6d6c098323/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k84803ff333
+2026/12/26 13:59:36 workspace sync: project 2791018da8c4a546c8fe5e6d6c098323 version 1 ready on peer 7442f640d9b5e362ef7af8697991ddf9ee8a881f (1 fetched, 0 reused)
+2026/12/26 13:59:36 INFO request request_id=req-900b03f6a95e110a method=GET route=projects path=/v1/projects/2791018da8c4a546c8fe5e6d6c098323/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k84803ff333
+2026/12/26 13:59:36 INFO request request_id=req-66eb9d5894abba6c method=GET route=projects path=/v1/projects/2791018da8c4a546c8fe5e6d6c098323/workspace/tools status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k84803ff333
+2026/12/26 13:59:36 workspace tools: key k84803ff333 ran read_file on project 2791018da8c4a546c8fe5e6d6c098323 for compose_up_test: ok in 9 ms
+2026/12/26 13:59:36 workspace tools: key k84803ff333 ran compose_up_test on project 2791018da8c4a546c8fe5e6d6c098323: refused (compose_unavailable) after 10 ms
+2026/12/26 13:59:36 WARN request request_id=req-9c0e723935b542a9 method=POST route=projects path=/v1/projects/2791018da8c4a546c8fe5e6d6c098323/workspace/tools/compose_up_test status=409 duration_ms=10 client_ip=127.0.0.1 key_id=k84803ff333 error_code=compose_unavailable
+2026/12/26 13:59:36 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:36 node attach: peer 54aed0f3e794cc6a8e04deac955852d4047fac0d authenticated from 127.0.0.1
+2026/12/26 13:59:36 node attach: peer 54aed0f3e794cc6a8e04deac955852d4047fac0d sent an invalid compose record (compose.network is not none); no compose tests go to it
+2026/12/26 13:59:36 node attach: peer 54aed0f3e794cc6a8e04deac955852d4047fac0d routed as docker-live-node-54aed0 (cluster edge)
+2026/12/26 13:59:36 workspace sync: keep-list of 0 copy(ies) sent to peer 54aed0f3e794cc6a8e04deac955852d4047fac0d
+2026/12/26 13:59:36 INFO request request_id=req-328d525f5dc2fa14 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 INFO request request_id=req-f43640ffce7c36c4 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 projects: key kcc09f0972e created project e809e08bb3fb3d495636da258e4b9f25
+2026/12/26 13:59:36 INFO request request_id=req-fc11726ddac65bfa method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kcc09f0972e
+2026/12/26 13:59:36 projects: key kcc09f0972e set member ke3a83c327a of project e809e08bb3fb3d495636da258e4b9f25 to viewer
+2026/12/26 13:59:36 INFO request request_id=req-c9040acee1e9843a method=PATCH route=projects path=/v1/projects/e809e08bb3fb3d495636da258e4b9f25 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kcc09f0972e
+2026/12/26 13:59:36 INFO request request_id=req-7e1a0153be163408 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kcc09f0972e
+2026/12/26 13:59:36 projects: key kcc09f0972e committed 1 change(s) to project e809e08bb3fb3d495636da258e4b9f25 (version 1)
+2026/12/26 13:59:36 INFO request request_id=req-69f2a68a59313b81 method=POST route=projects path=/v1/projects/e809e08bb3fb3d495636da258e4b9f25/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kcc09f0972e
+2026/12/26 13:59:36 workspace sync: key kcc09f0972e started copy of project e809e08bb3fb3d495636da258e4b9f25 version 1 draft "" (1 file(s), 6 byte(s)) on peer 54aed0f3e794cc6a8e04deac955852d4047fac0d
+2026/12/26 13:59:36 INFO request request_id=req-400e646e55d2757e method=POST route=projects path=/v1/projects/e809e08bb3fb3d495636da258e4b9f25/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=kcc09f0972e
+2026/12/26 13:59:36 INFO request request_id=req-473b23b62cc46588 method=GET route=projects path=/v1/projects/e809e08bb3fb3d495636da258e4b9f25/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kcc09f0972e
+2026/12/26 13:59:36 workspace sync: project e809e08bb3fb3d495636da258e4b9f25 version 1 ready on peer 54aed0f3e794cc6a8e04deac955852d4047fac0d (1 fetched, 0 reused)
+2026/12/26 13:59:36 INFO request request_id=req-6f9db8a60ba463c9 method=GET route=projects path=/v1/projects/e809e08bb3fb3d495636da258e4b9f25/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kcc09f0972e
+2026/12/26 13:59:36 INFO request request_id=req-4537f39dff0d8a9e method=GET route=projects path=/v1/projects/e809e08bb3fb3d495636da258e4b9f25/workspace/tools status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kcc09f0972e
+2026/12/26 13:59:36 workspace tools: key kcc09f0972e ran read_file on project e809e08bb3fb3d495636da258e4b9f25 for compose_up_test: ok in 11 ms
+2026/12/26 13:59:36 workspace tools: key kcc09f0972e ran compose_up_test on project e809e08bb3fb3d495636da258e4b9f25: refused (compose_unavailable) after 11 ms
+2026/12/26 13:59:36 WARN request request_id=req-08eca27c41fd915d method=POST route=projects path=/v1/projects/e809e08bb3fb3d495636da258e4b9f25/workspace/tools/compose_up_test status=409 duration_ms=11 client_ip=127.0.0.1 key_id=kcc09f0972e error_code=compose_unavailable
+2026/12/26 13:59:36 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:36 node attach: peer 911d1e0f60f52c12c1baf7f73f38bc5aa0eeaed2 authenticated from 127.0.0.1
+2026/12/26 13:59:36 node attach: peer 911d1e0f60f52c12c1baf7f73f38bc5aa0eeaed2 sent an invalid compose record (compose.engine is not usable); no compose tests go to it
+2026/12/26 13:59:36 node attach: peer 911d1e0f60f52c12c1baf7f73f38bc5aa0eeaed2 routed as docker-live-node-911d1e (cluster edge)
+2026/12/26 13:59:36 workspace sync: keep-list of 0 copy(ies) sent to peer 911d1e0f60f52c12c1baf7f73f38bc5aa0eeaed2
+2026/12/26 13:59:36 INFO request request_id=req-f0cc6d006c5b9415 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 INFO request request_id=req-2e1ccfb719ae9200 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 projects: key ke0321b1946 created project 8ab4d49b994fd62fb58021d8c7d2e173
+2026/12/26 13:59:36 INFO request request_id=req-e28f357255864da9 method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ke0321b1946
+2026/12/26 13:59:36 projects: key ke0321b1946 set member k347bc266bc of project 8ab4d49b994fd62fb58021d8c7d2e173 to viewer
+2026/12/26 13:59:36 INFO request request_id=req-3d46caf1f6743fbe method=PATCH route=projects path=/v1/projects/8ab4d49b994fd62fb58021d8c7d2e173 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ke0321b1946
+2026/12/26 13:59:36 INFO request request_id=req-86d140ee28fb11e9 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ke0321b1946
+2026/12/26 13:59:36 projects: key ke0321b1946 committed 1 change(s) to project 8ab4d49b994fd62fb58021d8c7d2e173 (version 1)
+2026/12/26 13:59:36 INFO request request_id=req-5887f64340bf4dd2 method=POST route=projects path=/v1/projects/8ab4d49b994fd62fb58021d8c7d2e173/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ke0321b1946
+2026/12/26 13:59:36 workspace sync: key ke0321b1946 started copy of project 8ab4d49b994fd62fb58021d8c7d2e173 version 1 draft "" (1 file(s), 6 byte(s)) on peer 911d1e0f60f52c12c1baf7f73f38bc5aa0eeaed2
+2026/12/26 13:59:36 INFO request request_id=req-f0b4f7f16ce111c4 method=POST route=projects path=/v1/projects/8ab4d49b994fd62fb58021d8c7d2e173/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=ke0321b1946
+2026/12/26 13:59:36 INFO request request_id=req-ed43a7f0dc670d25 method=GET route=projects path=/v1/projects/8ab4d49b994fd62fb58021d8c7d2e173/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ke0321b1946
+2026/12/26 13:59:36 workspace sync: project 8ab4d49b994fd62fb58021d8c7d2e173 version 1 ready on peer 911d1e0f60f52c12c1baf7f73f38bc5aa0eeaed2 (1 fetched, 0 reused)
+2026/12/26 13:59:36 INFO request request_id=req-200043f49b022e4e method=GET route=projects path=/v1/projects/8ab4d49b994fd62fb58021d8c7d2e173/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ke0321b1946
+2026/12/26 13:59:36 INFO request request_id=req-30fca44ca24fba72 method=GET route=projects path=/v1/projects/8ab4d49b994fd62fb58021d8c7d2e173/workspace/tools status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ke0321b1946
+2026/12/26 13:59:36 workspace tools: key ke0321b1946 ran read_file on project 8ab4d49b994fd62fb58021d8c7d2e173 for compose_up_test: ok in 1 ms
+2026/12/26 13:59:36 workspace tools: key ke0321b1946 ran compose_up_test on project 8ab4d49b994fd62fb58021d8c7d2e173: refused (compose_unavailable) after 2 ms
+2026/12/26 13:59:36 WARN request request_id=req-25e0609ec8b17edc method=POST route=projects path=/v1/projects/8ab4d49b994fd62fb58021d8c7d2e173/workspace/tools/compose_up_test status=409 duration_ms=2 client_ip=127.0.0.1 key_id=ke0321b1946 error_code=compose_unavailable
+2026/12/26 13:59:36 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:36 node attach: peer d880d98ec19cee67e9311f9ce9da8070da4cba25 authenticated from 127.0.0.1
+2026/12/26 13:59:36 node attach: peer d880d98ec19cee67e9311f9ce9da8070da4cba25 routed as docker-live-node-d880d9 (cluster edge)
+2026/12/26 13:59:36 workspace sync: keep-list of 0 copy(ies) sent to peer d880d98ec19cee67e9311f9ce9da8070da4cba25
+2026/12/26 13:59:36 INFO request request_id=req-39f5e761512e79c3 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 INFO request request_id=req-dafde60c27221a98 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 projects: key k2aa7fac459 created project 19f0b91decff29b2d80296fe9a165a9d
+2026/12/26 13:59:36 INFO request request_id=req-d942809cafa1a4ea method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k2aa7fac459
+2026/12/26 13:59:36 projects: key k2aa7fac459 set member kcf82215e99 of project 19f0b91decff29b2d80296fe9a165a9d to viewer
+2026/12/26 13:59:36 INFO request request_id=req-4646d6829cc5eb78 method=PATCH route=projects path=/v1/projects/19f0b91decff29b2d80296fe9a165a9d status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2aa7fac459
+2026/12/26 13:59:36 INFO request request_id=req-0b1496aaaeb95ac1 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k2aa7fac459
+2026/12/26 13:59:36 projects: key k2aa7fac459 committed 1 change(s) to project 19f0b91decff29b2d80296fe9a165a9d (version 1)
+2026/12/26 13:59:36 INFO request request_id=req-0563c708bcb5c4d5 method=POST route=projects path=/v1/projects/19f0b91decff29b2d80296fe9a165a9d/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2aa7fac459
+2026/12/26 13:59:36 workspace sync: key k2aa7fac459 started copy of project 19f0b91decff29b2d80296fe9a165a9d version 1 draft "" (1 file(s), 6 byte(s)) on peer d880d98ec19cee67e9311f9ce9da8070da4cba25
+2026/12/26 13:59:36 INFO request request_id=req-6019eef4e63612b5 method=POST route=projects path=/v1/projects/19f0b91decff29b2d80296fe9a165a9d/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k2aa7fac459
+2026/12/26 13:59:36 INFO request request_id=req-7b95b2ed2599f074 method=GET route=projects path=/v1/projects/19f0b91decff29b2d80296fe9a165a9d/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2aa7fac459
+2026/12/26 13:59:36 workspace sync: project 19f0b91decff29b2d80296fe9a165a9d version 1 ready on peer d880d98ec19cee67e9311f9ce9da8070da4cba25 (1 fetched, 0 reused)
+2026/12/26 13:59:36 INFO request request_id=req-d8e1e4f8870c99ce method=GET route=projects path=/v1/projects/19f0b91decff29b2d80296fe9a165a9d/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2aa7fac459
+2026/12/26 13:59:36 workspace tools: key k2aa7fac459 ran read_file on project 19f0b91decff29b2d80296fe9a165a9d for compose_up_test: ok in 5 ms
+2026/12/26 13:59:36 workspace tools: key k2aa7fac459 ran compose_up_test on project 19f0b91decff29b2d80296fe9a165a9d: refused (compose_unavailable) after 6 ms
+2026/12/26 13:59:36 WARN request request_id=req-fe83179083f6f34a method=POST route=projects path=/v1/projects/19f0b91decff29b2d80296fe9a165a9d/workspace/tools/compose_up_test status=409 duration_ms=6 client_ip=127.0.0.1 key_id=k2aa7fac459 error_code=compose_unavailable
+--- PASS: TestComposeUpTestNeedsAnIsolatedBroker (0.21s)
+=== RUN   TestComposeUpTestOneAtATime
+2026/12/26 13:59:36 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:36 node attach: peer 0555df8e8ec27a71b50c897f826ea7cfdb2290ac authenticated from 127.0.0.1
+2026/12/26 13:59:36 node attach: peer 0555df8e8ec27a71b50c897f826ea7cfdb2290ac routed as docker-live-node-0555df (cluster edge)
+2026/12/26 13:59:36 workspace sync: keep-list of 0 copy(ies) sent to peer 0555df8e8ec27a71b50c897f826ea7cfdb2290ac
+2026/12/26 13:59:36 INFO request request_id=req-dcd45c1f9d6b95df method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 INFO request request_id=req-180e59f0db9e8f40 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 projects: key kf7be0bac6f created project b89d01cb4eab20b3f92cc1797e4239b8
+2026/12/26 13:59:36 INFO request request_id=req-23a177c8ea6484d8 method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kf7be0bac6f
+2026/12/26 13:59:36 projects: key kf7be0bac6f set member k9a82e68a52 of project b89d01cb4eab20b3f92cc1797e4239b8 to viewer
+2026/12/26 13:59:36 INFO request request_id=req-b0eb54edf970aef5 method=PATCH route=projects path=/v1/projects/b89d01cb4eab20b3f92cc1797e4239b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf7be0bac6f
+2026/12/26 13:59:36 INFO request request_id=req-d61e6be41085d33a method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kf7be0bac6f
+2026/12/26 13:59:36 projects: key kf7be0bac6f committed 1 change(s) to project b89d01cb4eab20b3f92cc1797e4239b8 (version 1)
+2026/12/26 13:59:36 INFO request request_id=req-34a050c4d12a09a3 method=POST route=projects path=/v1/projects/b89d01cb4eab20b3f92cc1797e4239b8/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kf7be0bac6f
+2026/12/26 13:59:36 workspace sync: key kf7be0bac6f started copy of project b89d01cb4eab20b3f92cc1797e4239b8 version 1 draft "" (1 file(s), 6 byte(s)) on peer 0555df8e8ec27a71b50c897f826ea7cfdb2290ac
+2026/12/26 13:59:36 INFO request request_id=req-5bd263f5f3efa7b8 method=POST route=projects path=/v1/projects/b89d01cb4eab20b3f92cc1797e4239b8/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=kf7be0bac6f
+2026/12/26 13:59:36 INFO request request_id=req-5766d23fa9940d4b method=GET route=projects path=/v1/projects/b89d01cb4eab20b3f92cc1797e4239b8/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf7be0bac6f
+2026/12/26 13:59:36 workspace sync: project b89d01cb4eab20b3f92cc1797e4239b8 version 1 ready on peer 0555df8e8ec27a71b50c897f826ea7cfdb2290ac (1 fetched, 0 reused)
+2026/12/26 13:59:36 INFO request request_id=req-a5460472dffe0bd5 method=GET route=projects path=/v1/projects/b89d01cb4eab20b3f92cc1797e4239b8/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf7be0bac6f
+2026/12/26 13:59:36 workspace tools: key kf7be0bac6f ran read_file on project b89d01cb4eab20b3f92cc1797e4239b8 for compose_up_test: ok in 5 ms
+2026/12/26 13:59:36 workspace tools: key kf7be0bac6f ran read_file on project b89d01cb4eab20b3f92cc1797e4239b8 for compose_up_test: ok in 7 ms
+2026/12/26 13:59:36 workspace tools: key kf7be0bac6f ran compose_up_test on project b89d01cb4eab20b3f92cc1797e4239b8: refused (busy) after 8 ms
+2026/12/26 13:59:36 ERROR request request_id=req-15d12d4a2f0094d5 method=POST route=projects path=/v1/projects/b89d01cb4eab20b3f92cc1797e4239b8/workspace/tools/compose_up_test status=503 duration_ms=8 client_ip=127.0.0.1 key_id=kf7be0bac6f error_code=busy
+2026/12/26 13:59:36 workspace tools: key kf7be0bac6f ran compose_up_test on project b89d01cb4eab20b3f92cc1797e4239b8: ok in 31 ms
+2026/12/26 13:59:36 INFO request request_id=req-e5627866a4c62f32 method=POST route=projects path=/v1/projects/b89d01cb4eab20b3f92cc1797e4239b8/workspace/tools/compose_up_test status=200 duration_ms=31 client_ip=127.0.0.1 key_id=kf7be0bac6f
+2026/12/26 13:59:36 workspace tools: key kf7be0bac6f ran read_file on project b89d01cb4eab20b3f92cc1797e4239b8 for compose_up_test: ok in 8 ms
+2026/12/26 13:59:36 workspace tools: key kf7be0bac6f ran compose_up_test on project b89d01cb4eab20b3f92cc1797e4239b8: ok in 21 ms
+2026/12/26 13:59:36 INFO request request_id=req-653df6e074938ed5 method=POST route=projects path=/v1/projects/b89d01cb4eab20b3f92cc1797e4239b8/workspace/tools/compose_up_test status=200 duration_ms=22 client_ip=127.0.0.1 key_id=kf7be0bac6f
+--- PASS: TestComposeUpTestOneAtATime (0.09s)
+=== RUN   TestComposeUpTestTrustLevels
+2026/12/26 13:59:36 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:36 node attach: peer 9b123ec1decb361167eb7d305346835bfc50d99e authenticated from 127.0.0.1
+2026/12/26 13:59:36 node attach: peer 9b123ec1decb361167eb7d305346835bfc50d99e routed as docker-live-node-9b123e (cluster edge)
+2026/12/26 13:59:36 workspace sync: keep-list of 0 copy(ies) sent to peer 9b123ec1decb361167eb7d305346835bfc50d99e
+2026/12/26 13:59:36 INFO request request_id=req-7b392b9799762001 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 INFO request request_id=req-ed81ca5cd1a99d2c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 projects: key ka64fa81210 created project 68a868c9c8ec6b30208843b639de3c4f
+2026/12/26 13:59:36 INFO request request_id=req-935e41fe462f0cb0 method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ka64fa81210
+2026/12/26 13:59:36 projects: key ka64fa81210 set member k969dafea56 of project 68a868c9c8ec6b30208843b639de3c4f to viewer
+2026/12/26 13:59:36 INFO request request_id=req-ffe7b0760ed7b384 method=PATCH route=projects path=/v1/projects/68a868c9c8ec6b30208843b639de3c4f status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka64fa81210
+2026/12/26 13:59:36 INFO request request_id=req-851b701ff01a3bab method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ka64fa81210
+2026/12/26 13:59:36 projects: key ka64fa81210 committed 1 change(s) to project 68a868c9c8ec6b30208843b639de3c4f (version 1)
+2026/12/26 13:59:36 INFO request request_id=req-b7b3e978c8c0a90d method=POST route=projects path=/v1/projects/68a868c9c8ec6b30208843b639de3c4f/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ka64fa81210
+2026/12/26 13:59:36 workspace sync: key ka64fa81210 started copy of project 68a868c9c8ec6b30208843b639de3c4f version 1 draft "" (1 file(s), 6 byte(s)) on peer 9b123ec1decb361167eb7d305346835bfc50d99e
+2026/12/26 13:59:36 INFO request request_id=req-9ab2fffc8ebbb904 method=POST route=projects path=/v1/projects/68a868c9c8ec6b30208843b639de3c4f/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=ka64fa81210
+2026/12/26 13:59:36 INFO request request_id=req-53d11bdc027821f8 method=GET route=projects path=/v1/projects/68a868c9c8ec6b30208843b639de3c4f/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka64fa81210
+2026/12/26 13:59:36 workspace sync: project 68a868c9c8ec6b30208843b639de3c4f version 1 ready on peer 9b123ec1decb361167eb7d305346835bfc50d99e (1 fetched, 0 reused)
+2026/12/26 13:59:36 INFO request request_id=req-e7037732ba1cd5b4 method=GET route=projects path=/v1/projects/68a868c9c8ec6b30208843b639de3c4f/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka64fa81210
+2026/12/26 13:59:36 workspace tools: key ka64fa81210 ran read_file on project 68a868c9c8ec6b30208843b639de3c4f for compose_up_test: ok in 4 ms
+2026/12/26 13:59:36 workspace tools: key ka64fa81210 ran compose_up_test on project 68a868c9c8ec6b30208843b639de3c4f: ok in 16 ms
+2026/12/26 13:59:36 INFO request request_id=req-d0d932357fe3a41e method=POST route=projects path=/v1/projects/68a868c9c8ec6b30208843b639de3c4f/workspace/tools/compose_up_test status=200 duration_ms=17 client_ip=127.0.0.1 key_id=ka64fa81210
+2026/12/26 13:59:36 workspace tools: key ka64fa81210 ran read_file on project 68a868c9c8ec6b30208843b639de3c4f for compose_up_test: refused (no_eligible_node) after 0 ms
+2026/12/26 13:59:36 workspace tools: key ka64fa81210 ran compose_up_test on project 68a868c9c8ec6b30208843b639de3c4f: refused (no_eligible_node) after 0 ms
+2026/12/26 13:59:36 ERROR request request_id=req-469e833e7c3303b9 method=POST route=projects path=/v1/projects/68a868c9c8ec6b30208843b639de3c4f/workspace/tools/compose_up_test status=503 duration_ms=0 client_ip=127.0.0.1 key_id=ka64fa81210 error_code=no_eligible_node
+2026/12/26 13:59:36 gateway: node trust changed: node_id=4ad4d1cb9318cd97 name="docker-live-node-9b123e" from=trusted to=public by=admin-root
+2026/12/26 13:59:36 INFO request request_id=req-883a1b63ce1b35db method=POST route=admin path=/v1/admin/nodes/4ad4d1cb9318cd97/trust status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 workspace tools: key ka64fa81210 ran read_file on project 68a868c9c8ec6b30208843b639de3c4f for compose_up_test: refused (no_eligible_node) after 0 ms
+2026/12/26 13:59:36 workspace tools: key ka64fa81210 ran compose_up_test on project 68a868c9c8ec6b30208843b639de3c4f: refused (no_eligible_node) after 0 ms
+2026/12/26 13:59:36 ERROR request request_id=req-1d023458bb7a7fff method=POST route=projects path=/v1/projects/68a868c9c8ec6b30208843b639de3c4f/workspace/tools/compose_up_test status=503 duration_ms=0 client_ip=127.0.0.1 key_id=ka64fa81210 error_code=no_eligible_node
+2026/12/26 13:59:36 INFO request request_id=req-526149d204183cd0 method=GET route=projects path=/v1/projects/68a868c9c8ec6b30208843b639de3c4f/workspace/tools status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ka64fa81210
+2026/12/26 13:59:36 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:36 node attach: peer 2760b88042728648fb87ff5bedf7a92c01f9b4e9 authenticated from 127.0.0.1
+2026/12/26 13:59:36 node attach: peer 2760b88042728648fb87ff5bedf7a92c01f9b4e9 routed as docker-live-node-2760b8 (cluster edge)
+2026/12/26 13:59:36 workspace sync: keep-list of 0 copy(ies) sent to peer 2760b88042728648fb87ff5bedf7a92c01f9b4e9
+2026/12/26 13:59:36 INFO request request_id=req-11b77532f9b8bcc1 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 INFO request request_id=req-cb88ffe5d074c841 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 projects: key ka882ee9afe created project 1af30c19f1a50af282cfea6b5faa4ada
+2026/12/26 13:59:36 INFO request request_id=req-d322dc16af584b42 method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ka882ee9afe
+2026/12/26 13:59:36 projects: key ka882ee9afe set member ka73e53fbe0 of project 1af30c19f1a50af282cfea6b5faa4ada to viewer
+2026/12/26 13:59:36 INFO request request_id=req-7f388a01eb3499e3 method=PATCH route=projects path=/v1/projects/1af30c19f1a50af282cfea6b5faa4ada status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka882ee9afe
+2026/12/26 13:59:36 INFO request request_id=req-b9924eac9f25f799 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ka882ee9afe
+2026/12/26 13:59:36 projects: key ka882ee9afe committed 1 change(s) to project 1af30c19f1a50af282cfea6b5faa4ada (version 1)
+2026/12/26 13:59:36 INFO request request_id=req-4af6bd3531b1d21c method=POST route=projects path=/v1/projects/1af30c19f1a50af282cfea6b5faa4ada/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ka882ee9afe
+2026/12/26 13:59:36 workspace sync: key ka882ee9afe started copy of project 1af30c19f1a50af282cfea6b5faa4ada version 1 draft "" (1 file(s), 6 byte(s)) on peer 2760b88042728648fb87ff5bedf7a92c01f9b4e9
+2026/12/26 13:59:36 INFO request request_id=req-e1e94a38b7323614 method=POST route=projects path=/v1/projects/1af30c19f1a50af282cfea6b5faa4ada/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=ka882ee9afe
+2026/12/26 13:59:36 INFO request request_id=req-c1f55ff6bfad7b11 method=GET route=projects path=/v1/projects/1af30c19f1a50af282cfea6b5faa4ada/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka882ee9afe
+2026/12/26 13:59:36 workspace sync: project 1af30c19f1a50af282cfea6b5faa4ada version 1 ready on peer 2760b88042728648fb87ff5bedf7a92c01f9b4e9 (1 fetched, 0 reused)
+2026/12/26 13:59:36 INFO request request_id=req-3c6d28897f67010c method=GET route=projects path=/v1/projects/1af30c19f1a50af282cfea6b5faa4ada/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka882ee9afe
+2026/12/26 13:59:36 node attach: peer bf90edd566707d7164c110255c7d7b2ffa6b3638 authenticated from 127.0.0.1
+2026/12/26 13:59:36 node attach: peer bf90edd566707d7164c110255c7d7b2ffa6b3638 routed as docker-live-node-bf90ed (cluster edge)
+2026/12/26 13:59:36 workspace sync: keep-list of 0 copy(ies) sent to peer bf90edd566707d7164c110255c7d7b2ffa6b3638
+2026/12/26 13:59:36 workspace tools: key ka882ee9afe ran read_file on project 1af30c19f1a50af282cfea6b5faa4ada for compose_up_test: ok in 12 ms
+2026/12/26 13:59:36 workspace tools: key ka882ee9afe ran compose_up_test on project 1af30c19f1a50af282cfea6b5faa4ada: ok in 25 ms
+2026/12/26 13:59:36 INFO request request_id=req-ac6dcb7c1595f7c3 method=POST route=projects path=/v1/projects/1af30c19f1a50af282cfea6b5faa4ada/workspace/tools/compose_up_test status=200 duration_ms=25 client_ip=127.0.0.1 key_id=ka882ee9afe
+2026/12/26 13:59:36 gateway: node trust changed: node_id=312b401b59558543 name="docker-live-node-bf90ed" from=trusted to=public by=admin-root
+2026/12/26 13:59:36 INFO request request_id=req-887eb4b57f9a1ac5 method=POST route=admin path=/v1/admin/nodes/312b401b59558543/trust status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 workspace tools: key ka882ee9afe ran read_file on project 1af30c19f1a50af282cfea6b5faa4ada for compose_up_test: ok in 7 ms
+2026/12/26 13:59:36 workspace tools: key ka882ee9afe ran compose_up_test on project 1af30c19f1a50af282cfea6b5faa4ada: refused (no_eligible_node) after 8 ms
+2026/12/26 13:59:36 ERROR request request_id=req-75ac07512cb573c9 method=POST route=projects path=/v1/projects/1af30c19f1a50af282cfea6b5faa4ada/workspace/tools/compose_up_test status=503 duration_ms=8 client_ip=127.0.0.1 key_id=ka882ee9afe error_code=no_eligible_node
+--- PASS: TestComposeUpTestTrustLevels (0.14s)
+=== RUN   TestAgentRunComposeApproval
+2026/12/26 13:59:36 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:36 node attach: peer a96e4add5c2965805d9256e99e280ef0835dad2f authenticated from 127.0.0.1
+2026/12/26 13:59:36 node attach: peer a96e4add5c2965805d9256e99e280ef0835dad2f routed as docker-live-node-a96e4a (cluster edge)
+2026/12/26 13:59:36 workspace sync: keep-list of 0 copy(ies) sent to peer a96e4add5c2965805d9256e99e280ef0835dad2f
+2026/12/26 13:59:36 INFO request request_id=req-bb5c3bfff9322dfa method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 INFO request request_id=req-ba8d7d73d0b5bc8d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:36 projects: key k70c66d1cb8 created project 2e10001e1e05b465bae41b53b3a36696
+2026/12/26 13:59:36 INFO request request_id=req-2b9b65e023f6ffb3 method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 projects: key k70c66d1cb8 set member kb6096a19e4 of project 2e10001e1e05b465bae41b53b3a36696 to viewer
+2026/12/26 13:59:36 INFO request request_id=req-20528ba167c1a007 method=PATCH route=projects path=/v1/projects/2e10001e1e05b465bae41b53b3a36696 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 INFO request request_id=req-39c5d660f8596f1d method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 projects: key k70c66d1cb8 committed 1 change(s) to project 2e10001e1e05b465bae41b53b3a36696 (version 1)
+2026/12/26 13:59:36 INFO request request_id=req-e9c1e1d8331a2e08 method=POST route=projects path=/v1/projects/2e10001e1e05b465bae41b53b3a36696/workspace/commit status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 workspace sync: key k70c66d1cb8 started copy of project 2e10001e1e05b465bae41b53b3a36696 version 1 draft "" (1 file(s), 6 byte(s)) on peer a96e4add5c2965805d9256e99e280ef0835dad2f
+2026/12/26 13:59:36 INFO request request_id=req-5dc4a8f85b11dbb2 method=POST route=projects path=/v1/projects/2e10001e1e05b465bae41b53b3a36696/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 INFO request request_id=req-370c376700e99800 method=GET route=projects path=/v1/projects/2e10001e1e05b465bae41b53b3a36696/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 workspace sync: project 2e10001e1e05b465bae41b53b3a36696 version 1 ready on peer a96e4add5c2965805d9256e99e280ef0835dad2f (1 fetched, 0 reused)
+2026/12/26 13:59:36 INFO request request_id=req-b0d805a9fb7f1321 method=GET route=projects path=/v1/projects/2e10001e1e05b465bae41b53b3a36696/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 agent runs: key k70c66d1cb8 started run_3f3afbe8c6190663f1c7c972b0d1c878 on project 2e10001e1e05b465bae41b53b3a36696 with 1 tool(s), 8 step(s)
+2026/12/26 13:59:36 INFO request request_id=req-fde19777c1b7c853 method=POST route=agents path=/v1/agents/runs status=202 duration_ms=1 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 agent runs: run_3f3afbe8c6190663f1c7c972b0d1c878 step 1: model call started (model m, 2 messages)
+2026/12/26 13:59:36 INFO request request_id=req-4dc986f2ddfab018 method=GET route=agents path=/v1/agents/runs/run_3f3afbe8c6190663f1c7c972b0d1c878/approvals status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 agent runs: run_3f3afbe8c6190663f1c7c972b0d1c878 step 1: model call ended after 4ms (ok)
+2026/12/26 13:59:36 INFO request request_id=req-8d2ab8396d60899e method=GET route=agents path=/v1/agents/runs/run_3f3afbe8c6190663f1c7c972b0d1c878/approvals status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 INFO request request_id=req-7f4de7faa582306c method=GET route=agents path=/v1/agents/runs/run_3f3afbe8c6190663f1c7c972b0d1c878/approvals status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 agent runs: key k70c66d1cb8 approved call 1 (compose_up_test) of run_3f3afbe8c6190663f1c7c972b0d1c878
+2026/12/26 13:59:36 INFO request request_id=req-3b65f0df72f7d450 method=POST route=agents path=/v1/agents/runs/run_3f3afbe8c6190663f1c7c972b0d1c878/approvals status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 INFO request request_id=req-5e02b41cd1f3fc96 method=GET route=agents path=/v1/agents/runs/run_3f3afbe8c6190663f1c7c972b0d1c878 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 workspace tools: key k70c66d1cb8 ran read_file on project 2e10001e1e05b465bae41b53b3a36696 for compose_up_test: ok in 2 ms
+2026/12/26 13:59:36 INFO request request_id=req-fcce1b6c06576900 method=GET route=agents path=/v1/agents/runs/run_3f3afbe8c6190663f1c7c972b0d1c878 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 workspace tools: key k70c66d1cb8 ran compose_up_test on project 2e10001e1e05b465bae41b53b3a36696 for run_3f3afbe8c6190663f1c7c972b0d1c878: ok in 13 ms
+2026/12/26 13:59:36 agent runs: run_3f3afbe8c6190663f1c7c972b0d1c878 step 2: model call started (model m, 4 messages)
+2026/12/26 13:59:36 INFO request request_id=req-425ae60a6dccbffb method=GET route=agents path=/v1/agents/runs/run_3f3afbe8c6190663f1c7c972b0d1c878 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+2026/12/26 13:59:36 agent runs: run_3f3afbe8c6190663f1c7c972b0d1c878 step 2: model call ended after 13ms (ok)
+2026/12/26 13:59:36 INFO request request_id=req-4405ca0e30b71936 method=GET route=agents path=/v1/agents/runs/run_3f3afbe8c6190663f1c7c972b0d1c878 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k70c66d1cb8
+--- PASS: TestAgentRunComposeApproval (0.09s)
+=== RUN   TestComposeRunnerRechecksTheSwitches
+--- PASS: TestComposeRunnerRechecksTheSwitches (0.00s)
+=== RUN   TestComposeFailReason
+--- PASS: TestComposeFailReason (0.00s)
+=== RUN   TestComposeCheckRoute
+2026/12/26 13:59:36 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:36 node attach: peer 1c58404a5dfb3a710b379167b689a36909cc248c authenticated from 127.0.0.1
+2026/12/26 13:59:36 node attach: peer 1c58404a5dfb3a710b379167b689a36909cc248c routed as docker-live-node-1c5840 (cluster edge)
+2026/12/26 13:59:36 workspace sync: keep-list of 0 copy(ies) sent to peer 1c58404a5dfb3a710b379167b689a36909cc248c
+2026/12/26 13:59:36 INFO request request_id=req-8aa5305cfee3f157 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 INFO request request_id=req-95fd6f12bd849631 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 projects: key k7c7be4e764 created project a8aea3677081a20b43cb5be01750b8ff
+2026/12/26 13:59:37 INFO request request_id=req-591e0042f174fa21 method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7c7be4e764
+2026/12/26 13:59:37 projects: key k7c7be4e764 set member k3097050a5d of project a8aea3677081a20b43cb5be01750b8ff to viewer
+2026/12/26 13:59:37 INFO request request_id=req-5d019c9bbaf868af method=PATCH route=projects path=/v1/projects/a8aea3677081a20b43cb5be01750b8ff status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7c7be4e764
+2026/12/26 13:59:37 INFO request request_id=req-01ea5b255f2586cc method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7c7be4e764
+2026/12/26 13:59:37 projects: key k7c7be4e764 committed 1 change(s) to project a8aea3677081a20b43cb5be01750b8ff (version 1)
+2026/12/26 13:59:37 INFO request request_id=req-e8e2a72ee93512c5 method=POST route=projects path=/v1/projects/a8aea3677081a20b43cb5be01750b8ff/workspace/commit status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7c7be4e764
+2026/12/26 13:59:37 workspace sync: key k7c7be4e764 started copy of project a8aea3677081a20b43cb5be01750b8ff version 1 draft "" (1 file(s), 6 byte(s)) on peer 1c58404a5dfb3a710b379167b689a36909cc248c
+2026/12/26 13:59:37 INFO request request_id=req-ecbfd004fd65eaca method=POST route=projects path=/v1/projects/a8aea3677081a20b43cb5be01750b8ff/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k7c7be4e764
+2026/12/26 13:59:37 INFO request request_id=req-023af7a7e4f9efa6 method=GET route=projects path=/v1/projects/a8aea3677081a20b43cb5be01750b8ff/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7c7be4e764
+2026/12/26 13:59:37 workspace sync: project a8aea3677081a20b43cb5be01750b8ff version 1 ready on peer 1c58404a5dfb3a710b379167b689a36909cc248c (1 fetched, 0 reused)
+2026/12/26 13:59:37 INFO request request_id=req-08bf351755c2d2fb method=GET route=projects path=/v1/projects/a8aea3677081a20b43cb5be01750b8ff/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7c7be4e764
+2026/12/26 13:59:37 workspace tools: key k3097050a5d ran read_file on project a8aea3677081a20b43cb5be01750b8ff for compose_check: ok in 6 ms
+2026/12/26 13:59:37 workspace tools: key k3097050a5d ran compose_check on project a8aea3677081a20b43cb5be01750b8ff: ok in 6 ms
+2026/12/26 13:59:37 INFO request request_id=req-924a75cf7c64f979 method=POST route=projects path=/v1/projects/a8aea3677081a20b43cb5be01750b8ff/workspace/tools/compose_check status=200 duration_ms=6 client_ip=127.0.0.1 key_id=k3097050a5d
+2026/12/26 13:59:37 workspace tools: key k7c7be4e764 ran read_file on project a8aea3677081a20b43cb5be01750b8ff for compose_check: ok in 9 ms
+2026/12/26 13:59:37 workspace tools: key k7c7be4e764 ran compose_check on project a8aea3677081a20b43cb5be01750b8ff: ok in 10 ms
+2026/12/26 13:59:37 INFO request request_id=req-85e2ac47ed2444d2 method=POST route=projects path=/v1/projects/a8aea3677081a20b43cb5be01750b8ff/workspace/tools/compose_check status=200 duration_ms=10 client_ip=127.0.0.1 key_id=k7c7be4e764
+2026/12/26 13:59:37 workspace tools: key k7c7be4e764 ran read_file on project a8aea3677081a20b43cb5be01750b8ff for compose_check: ok in 10 ms
+2026/12/26 13:59:37 workspace tools: key k7c7be4e764 ran compose_check on project a8aea3677081a20b43cb5be01750b8ff: ok in 10 ms
+2026/12/26 13:59:37 INFO request request_id=req-84e1fc0409a1f747 method=POST route=projects path=/v1/projects/a8aea3677081a20b43cb5be01750b8ff/workspace/tools/compose_check status=200 duration_ms=11 client_ip=127.0.0.1 key_id=k7c7be4e764
+2026/12/26 13:59:37 workspace tools: key k7c7be4e764 ran read_file on project a8aea3677081a20b43cb5be01750b8ff for compose_check: failing result (exit -1) in 11 ms
+2026/12/26 13:59:37 workspace tools: key k7c7be4e764 ran compose_check on project a8aea3677081a20b43cb5be01750b8ff: failing result (exit -1) in 11 ms
+2026/12/26 13:59:37 INFO request request_id=req-b7ef5ea3e8105397 method=POST route=projects path=/v1/projects/a8aea3677081a20b43cb5be01750b8ff/workspace/tools/compose_check status=200 duration_ms=11 client_ip=127.0.0.1 key_id=k7c7be4e764
+2026/12/26 13:59:37 workspace tools: key k7c7be4e764 ran read_file on project a8aea3677081a20b43cb5be01750b8ff for compose_check: ok in 11 ms
+2026/12/26 13:59:37 workspace tools: key k7c7be4e764 ran compose_check on project a8aea3677081a20b43cb5be01750b8ff: failing result (exit -1) in 11 ms
+2026/12/26 13:59:37 INFO request request_id=req-2b3df717e2932978 method=POST route=projects path=/v1/projects/a8aea3677081a20b43cb5be01750b8ff/workspace/tools/compose_check status=200 duration_ms=11 client_ip=127.0.0.1 key_id=k7c7be4e764
+2026/12/26 13:59:37 WARN request request_id=req-ba588f56f5888521 method=POST route=projects path=/v1/projects/a8aea3677081a20b43cb5be01750b8ff/workspace/tools/compose_check status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7c7be4e764 error_code=invalid_request
+--- PASS: TestComposeCheckRoute (0.09s)
+=== RUN   TestConnectorConfig
+--- PASS: TestConnectorConfig (0.00s)
+=== RUN   TestContributorAccountsConfig
+--- PASS: TestContributorAccountsConfig (0.00s)
+=== RUN   TestCreditsNexusSavedConfig
+--- PASS: TestCreditsNexusSavedConfig (0.00s)
+=== RUN   TestCreditsConfig
+--- PASS: TestCreditsConfig (0.00s)
+=== RUN   TestDiscoveryConfigValidation
+--- PASS: TestDiscoveryConfigValidation (0.00s)
+=== RUN   TestDiscoveryReachConfigValidation
+--- PASS: TestDiscoveryReachConfigValidation (0.00s)
+=== RUN   TestLANDiscoveryConfig
+--- PASS: TestLANDiscoveryConfig (0.01s)
+=== RUN   TestCommonsOffAndConfig
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 INFO request request_id=req-2b4d87a4d096aab5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 WARN request request_id=req-364dc8a22fd34006 method=GET route=other path=/v1/embodied/packs status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestCommonsOffAndConfig (0.00s)
+=== RUN   TestHandsExecutorScore
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/26 13:59:37 INFO request request_id=req-29412f957641f503 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 INFO request request_id=req-18dd025f3d51bd90 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 embodied hands: key k4e029b4ad7 registered provider hp_049469909c101300 (1 capabilities)
+2026/12/26 13:59:37 INFO request request_id=req-1bc70ab7f62cc827 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=4 client_ip=127.0.0.1 key_id=k4e029b4ad7
+2026/12/26 13:59:37 INFO request request_id=req-f5fcc357787deaf7 method=GET route=other path=/v1/embodied/bodies status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k58644f93be
+2026/12/26 13:59:37 embodied hands: key k58644f93be queued task ht_ddd1526253480708 on hp_049469909c101300 (desktop.app)
+2026/12/26 13:59:37 INFO request request_id=req-a221e428c48360dc method=POST route=other path=/v1/embodied/hands/hp_049469909c101300/tasks status=201 duration_ms=4 client_ip=127.0.0.1 key_id=k58644f93be
+2026/12/26 13:59:37 WARN request request_id=req-5e37bf43e762f922 method=POST route=other path=/v1/embodied/hands/hp_049469909c101300/tasks status=409 duration_ms=1 client_ip=127.0.0.1 key_id=k58644f93be error_code=score_not_met
+2026/12/26 13:59:37 WARN request request_id=req-2cba901e51cebe19 method=POST route=other path=/v1/embodied/hands/hp_049469909c101300/tasks status=409 duration_ms=1 client_ip=127.0.0.1 key_id=k58644f93be error_code=score_not_met
+2026/12/26 13:59:37 WARN request request_id=req-124cd7ffe91b3952 method=POST route=other path=/v1/embodied/hands/hp_049469909c101300/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k58644f93be error_code=invalid_request
+2026/12/26 13:59:37 WARN request request_id=req-772b294afca4911f method=POST route=other path=/v1/embodied/hands/hp_049469909c101300/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k58644f93be error_code=invalid_request
+2026/12/26 13:59:37 WARN request request_id=req-dde4d7dc3b31c2ca method=POST route=other path=/v1/embodied/hands/hp_049469909c101300/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k58644f93be error_code=invalid_request
+2026/12/26 13:59:37 INFO request request_id=req-e68ec2d8191be23d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 embodied hands: key k5add3b4e6f registered provider hp_3c8b5cfd93cb7b41 (1 capabilities)
+2026/12/26 13:59:37 INFO request request_id=req-0b3a57edd7f69c57 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=3 client_ip=127.0.0.1 key_id=k5add3b4e6f
+2026/12/26 13:59:37 WARN request request_id=req-79f912376ab82ba7 method=POST route=other path=/v1/embodied/hands/hp_3c8b5cfd93cb7b41/tasks status=409 duration_ms=1 client_ip=127.0.0.1 key_id=k58644f93be error_code=score_not_met
+2026/12/26 13:59:37 embodied hands: key k58644f93be queued task ht_86bf79938a52030d on hp_3c8b5cfd93cb7b41 (desktop.app)
+2026/12/26 13:59:37 INFO request request_id=req-d54d21d3773d3cad method=POST route=other path=/v1/embodied/hands/hp_3c8b5cfd93cb7b41/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k58644f93be
+2026/12/26 13:59:37 INFO request request_id=req-2b4914953e3badd5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 embodied hands: key k7cc6b77ab1 registered provider hp_3a95c81559504d28 (1 capabilities)
+2026/12/26 13:59:37 INFO request request_id=req-a31bfc1af7e33578 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7cc6b77ab1
+2026/12/26 13:59:37 WARN request request_id=req-f6d7b53863cb58e8 method=POST route=other path=/v1/embodied/hands/hp_3a95c81559504d28/tasks status=409 duration_ms=1 client_ip=127.0.0.1 key_id=k58644f93be error_code=score_not_met
+2026/12/26 13:59:37 WARN request request_id=req-de1619b67349c6a9 method=POST route=other path=/v1/embodied/hands/hp_0000000000000000/tasks status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k58644f93be error_code=not_found
+2026/12/26 13:59:37 INFO request request_id=req-70005c10660c2884 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 WARN request request_id=req-2cec703fcf026d1a method=POST route=other path=/v1/embodied/hands status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k5e0be35777 error_code=bad_executor_score
+2026/12/26 13:59:37 WARN request request_id=req-a17b84946a5fd9e6 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=3 client_ip=127.0.0.1 key_id=k5e0be35777 error_code=bad_executor_score
+2026/12/26 13:59:37 WARN request request_id=req-2a316aa72f26258b method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k5e0be35777 error_code=bad_executor_score
+2026/12/26 13:59:37 WARN request request_id=req-e1f4094ecbc49a17 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k5e0be35777 error_code=bad_executor_score
+2026/12/26 13:59:37 WARN request request_id=req-e553b9017f169200 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k5e0be35777 error_code=bad_executor_score
+--- PASS: TestHandsExecutorScore (0.09s)
+=== RUN   TestHandsExecutorScoreNeverUnchecked
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/26 13:59:37 INFO request request_id=req-58aa6f8a292bb085 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 WARN request request_id=req-6f300e1ac60325d4 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=ka3556dd486 error_code=min_score_off
+2026/12/26 13:59:37 INFO request request_id=req-2288a5b31a00ce3e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 embodied hands: key k4206b497ae registered provider hp_3dc4e05e1ad04368 (1 capabilities)
+2026/12/26 13:59:37 INFO request request_id=req-0a46289044a26ede method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k4206b497ae
+2026/12/26 13:59:37 INFO request request_id=req-0c0b1109a0fd0d37 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 WARN request request_id=req-20c1813e429f1b0d method=POST route=other path=/v1/embodied/hands/hp_3dc4e05e1ad04368/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k0e802ecdb5 error_code=min_score_off
+2026/12/26 13:59:37 embodied hands: key k0e802ecdb5 queued task ht_ca305b541f85ff84 on hp_3dc4e05e1ad04368 (desktop.app)
+2026/12/26 13:59:37 INFO request request_id=req-aa007da3ebf4304b method=POST route=other path=/v1/embodied/hands/hp_3dc4e05e1ad04368/tasks status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k0e802ecdb5
+--- PASS: TestHandsExecutorScoreNeverUnchecked (0.02s)
+=== RUN   TestEmbodiedFedConfig
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 INFO request request_id=req-02ebe32e53271a3d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 WARN request request_id=req-e577a54a29d51a24 method=GET route=other path=/v1/embodied/federated status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestEmbodiedFedConfig (0.00s)
+=== RUN   TestHandsOffAndConfig
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 INFO request request_id=req-6f9754722c498725 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 WARN request request_id=req-9efa42ea73cc3c9a method=GET route=other path=/v1/embodied/bodies status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2026/12/26 13:59:37 WARN request request_id=req-5284bcd80fe39011 method=GET route=other path=/v1/embodied/hands/tasks/ht_0123456789abcdef status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestHandsOffAndConfig (0.00s)
+=== RUN   TestEmbodiedTrustConfig
+--- PASS: TestEmbodiedTrustConfig (0.00s)
+=== RUN   TestExperienceShareConfig
+--- PASS: TestExperienceShareConfig (0.00s)
+=== RUN   TestExperienceConfigCaps
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestExperienceConfigCaps (0.00s)
+=== RUN   TestHubAccountsConfig
+--- PASS: TestHubAccountsConfig (0.00s)
+=== RUN   TestHubOpenClusterConfig
+--- PASS: TestHubOpenClusterConfig (0.00s)
+=== RUN   TestFederationHubConfigValidation
+--- PASS: TestFederationHubConfigValidation (0.00s)
+=== RUN   TestFederationConfigValidation
+--- PASS: TestFederationConfigValidation (0.00s)
+=== RUN   TestFleetLogConfigValidation
+--- PASS: TestFleetLogConfigValidation (0.00s)
+=== RUN   TestFlowConfigFailsClosed
+--- PASS: TestFlowConfigFailsClosed (0.00s)
+=== RUN   TestSandboxConfig
+--- PASS: TestSandboxConfig (0.01s)
+=== RUN   TestConfig
+--- PASS: TestConfig (0.00s)
+=== RUN   TestHeadDriverConfigChecks
+--- PASS: TestHeadDriverConfigChecks (0.00s)
+=== RUN   TestHostRunnerConfig
+--- PASS: TestHostRunnerConfig (0.00s)
+=== RUN   TestHubFedConfig
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 federation hub on (hub_id=hub-1 hub_public_key_hex=24c6faf2ad278924a367fa641f721a4b76201dff77c989cff452663ab12f5cb8)
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 federation hub on (hub_id=hub-1 hub_public_key_hex=f262573e0cbde204cd8ae03ff9c3f87a1c9337e369c51fef4018f4c9fb183876)
+2026/12/26 13:59:37 community hub federation on (GATEWAY_HUB_FEDERATION=, hub=on)
+--- PASS: TestHubFedConfig (0.01s)
+=== RUN   TestHubRevocationsConfig
+--- PASS: TestHubRevocationsConfig (0.00s)
+=== RUN   TestJobFailoverConfig
+--- PASS: TestJobFailoverConfig (0.00s)
+=== RUN   TestKVConfigValidation
+--- PASS: TestKVConfigValidation (0.00s)
+=== RUN   TestOfflineLabApprovableConfig
+--- PASS: TestOfflineLabApprovableConfig (0.00s)
+=== RUN   TestOfflineLabRequireApprovalConfig
+--- PASS: TestOfflineLabRequireApprovalConfig (0.00s)
+=== RUN   TestLicenceAttestersConfig
+--- PASS: TestLicenceAttestersConfig (0.00s)
+=== RUN   TestLicenceFactsConfigWords
+--- PASS: TestLicenceFactsConfigWords (0.00s)
+=== RUN   TestFlowConfigLinuxBackends
+--- PASS: TestFlowConfigLinuxBackends (0.00s)
+=== RUN   TestAccessLogOffAndConfig
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestAccessLogOffAndConfig (0.00s)
+=== RUN   TestMCPExecConfigAndAccess
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 node attach: peer 802a0540a3883ecbbe8c55c32d0296d68d15a0b6 authenticated from 127.0.0.1
+2026/12/26 13:59:37 node attach: peer 802a0540a3883ecbbe8c55c32d0296d68d15a0b6 routed as docker-live-node-802a05 (cluster edge)
+2026/12/26 13:59:37 workspace sync: keep-list of 0 copy(ies) sent to peer 802a0540a3883ecbbe8c55c32d0296d68d15a0b6
+2026/12/26 13:59:37 INFO request request_id=req-7102eee7760f548b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 INFO request request_id=req-465da12f0be23959 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 projects: key k64e9c36087 created project 44d6729abe5aac9ba9da9bd928d5a7ff
+2026/12/26 13:59:37 INFO request request_id=req-cf8208aee63d8dee method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k64e9c36087
+2026/12/26 13:59:37 projects: key k64e9c36087 set member k1144533757 of project 44d6729abe5aac9ba9da9bd928d5a7ff to viewer
+2026/12/26 13:59:37 INFO request request_id=req-26283c756f9574c7 method=PATCH route=projects path=/v1/projects/44d6729abe5aac9ba9da9bd928d5a7ff status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k64e9c36087
+2026/12/26 13:59:37 INFO request request_id=req-eef89d70a450a6d1 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k64e9c36087
+2026/12/26 13:59:37 projects: key k64e9c36087 committed 1 change(s) to project 44d6729abe5aac9ba9da9bd928d5a7ff (version 1)
+2026/12/26 13:59:37 INFO request request_id=req-d41fdc338763a7d3 method=POST route=projects path=/v1/projects/44d6729abe5aac9ba9da9bd928d5a7ff/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k64e9c36087
+2026/12/26 13:59:37 workspace sync: key k64e9c36087 started copy of project 44d6729abe5aac9ba9da9bd928d5a7ff version 1 draft "" (1 file(s), 6 byte(s)) on peer 802a0540a3883ecbbe8c55c32d0296d68d15a0b6
+2026/12/26 13:59:37 INFO request request_id=req-bf428a467bcc5be7 method=POST route=projects path=/v1/projects/44d6729abe5aac9ba9da9bd928d5a7ff/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k64e9c36087
+2026/12/26 13:59:37 INFO request request_id=req-145c4dadaba4a5c7 method=GET route=projects path=/v1/projects/44d6729abe5aac9ba9da9bd928d5a7ff/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k64e9c36087
+2026/12/26 13:59:37 workspace sync: project 44d6729abe5aac9ba9da9bd928d5a7ff version 1 ready on peer 802a0540a3883ecbbe8c55c32d0296d68d15a0b6 (1 fetched, 0 reused)
+2026/12/26 13:59:37 INFO request request_id=req-22dd07bc34d90943 method=GET route=projects path=/v1/projects/44d6729abe5aac9ba9da9bd928d5a7ff/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k64e9c36087
+2026/12/26 13:59:37 WARN request request_id=req-54a644a43738ae6a method=POST route=projects path=/v1/projects/44d6729abe5aac9ba9da9bd928d5a7ff/mcp status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k64e9c36087 error_code=exec_not_allowed
+2026/12/26 13:59:37 mcp: key k64e9c36087 opened mcp_70014f11b41906af2bb7227aae358881 on project 44d6729abe5aac9ba9da9bd928d5a7ff (write access, protocol 2025-06-18)
+2026/12/26 13:59:37 INFO request request_id=req-7ba996bb0a028cb6 method=POST route=projects path=/v1/projects/44d6729abe5aac9ba9da9bd928d5a7ff/mcp status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k64e9c36087
+2026/12/26 13:59:37 INFO request request_id=req-b66cd9412735fbe9 method=POST route=projects path=/v1/projects/44d6729abe5aac9ba9da9bd928d5a7ff/mcp status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k64e9c36087
+2026/12/26 13:59:37 INFO request request_id=req-2b583869ad2e9649 method=POST route=projects path=/v1/projects/44d6729abe5aac9ba9da9bd928d5a7ff/mcp status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k64e9c36087
+2026/12/26 13:59:37 INFO request request_id=req-8123234f85b8abfa method=POST route=projects path=/v1/projects/44d6729abe5aac9ba9da9bd928d5a7ff/mcp status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k64e9c36087
+2026/12/26 13:59:37 ERROR request request_id=req-d35dc843432f12d2 method=GET route=projects path=/v1/projects/44d6729abe5aac9ba9da9bd928d5a7ff/mcp/approvals status=503 duration_ms=0 client_ip=127.0.0.1 key_id=k64e9c36087 error_code=service_unavailable
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 node attach: peer 5f9bf1a2b8780ff2a6eec6a2ad69fb69a417a20c authenticated from 127.0.0.1
+2026/12/26 13:59:37 node attach: peer 5f9bf1a2b8780ff2a6eec6a2ad69fb69a417a20c routed as docker-live-node-5f9bf1 (cluster edge)
+2026/12/26 13:59:37 workspace sync: keep-list of 0 copy(ies) sent to peer 5f9bf1a2b8780ff2a6eec6a2ad69fb69a417a20c
+2026/12/26 13:59:37 INFO request request_id=req-6df2032aa6202101 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 INFO request request_id=req-2f79f88344b787a5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 projects: key k9e92f0c2da created project 1718392f636f8e000162809f91bbe854
+2026/12/26 13:59:37 INFO request request_id=req-01a40e4d705e4a9d method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k9e92f0c2da
+2026/12/26 13:59:37 projects: key k9e92f0c2da set member kb043eb9ec1 of project 1718392f636f8e000162809f91bbe854 to viewer
+2026/12/26 13:59:37 INFO request request_id=req-71345025b24ca38d method=PATCH route=projects path=/v1/projects/1718392f636f8e000162809f91bbe854 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k9e92f0c2da
+2026/12/26 13:59:37 INFO request request_id=req-6373fa72ab8e6cc3 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k9e92f0c2da
+2026/12/26 13:59:37 projects: key k9e92f0c2da committed 1 change(s) to project 1718392f636f8e000162809f91bbe854 (version 1)
+2026/12/26 13:59:37 INFO request request_id=req-6ea6a44a0ee11271 method=POST route=projects path=/v1/projects/1718392f636f8e000162809f91bbe854/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k9e92f0c2da
+2026/12/26 13:59:37 workspace sync: key k9e92f0c2da started copy of project 1718392f636f8e000162809f91bbe854 version 1 draft "" (1 file(s), 6 byte(s)) on peer 5f9bf1a2b8780ff2a6eec6a2ad69fb69a417a20c
+2026/12/26 13:59:37 INFO request request_id=req-e8d678d3bdddeeff method=POST route=projects path=/v1/projects/1718392f636f8e000162809f91bbe854/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k9e92f0c2da
+2026/12/26 13:59:37 INFO request request_id=req-5ac8d508e46cd3bf method=GET route=projects path=/v1/projects/1718392f636f8e000162809f91bbe854/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k9e92f0c2da
+2026/12/26 13:59:37 workspace sync: project 1718392f636f8e000162809f91bbe854 version 1 ready on peer 5f9bf1a2b8780ff2a6eec6a2ad69fb69a417a20c (1 fetched, 0 reused)
+2026/12/26 13:59:37 INFO request request_id=req-c6c5a17369151399 method=GET route=projects path=/v1/projects/1718392f636f8e000162809f91bbe854/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k9e92f0c2da
+2026/12/26 13:59:37 WARN request request_id=req-ee1a9832d25e281e method=POST route=projects path=/v1/projects/1718392f636f8e000162809f91bbe854/mcp status=403 duration_ms=0 client_ip=127.0.0.1 key_id=kb043eb9ec1 error_code=forbidden
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 node attach: peer 7f8eededbec088adcea1608532a24c0b6d06d49b authenticated from 127.0.0.1
+2026/12/26 13:59:37 node attach: peer 7f8eededbec088adcea1608532a24c0b6d06d49b routed as docker-live-node-7f8eed (cluster edge)
+2026/12/26 13:59:37 workspace sync: keep-list of 0 copy(ies) sent to peer 7f8eededbec088adcea1608532a24c0b6d06d49b
+2026/12/26 13:59:37 INFO request request_id=req-cd15e31e658819bb method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 INFO request request_id=req-a409d5462e2778ad method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 projects: key kab759e408f created project 757fab7fa57740367ab005f559f3eeca
+2026/12/26 13:59:37 INFO request request_id=req-537ab3768c3aa6db method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kab759e408f
+2026/12/26 13:59:37 projects: key kab759e408f set member k5f31f5f118 of project 757fab7fa57740367ab005f559f3eeca to viewer
+2026/12/26 13:59:37 INFO request request_id=req-8f6c376df02f7508 method=PATCH route=projects path=/v1/projects/757fab7fa57740367ab005f559f3eeca status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kab759e408f
+2026/12/26 13:59:37 INFO request request_id=req-8cbe4a212aac75eb method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kab759e408f
+2026/12/26 13:59:37 projects: key kab759e408f committed 1 change(s) to project 757fab7fa57740367ab005f559f3eeca (version 1)
+2026/12/26 13:59:37 INFO request request_id=req-17788a40f06434cf method=POST route=projects path=/v1/projects/757fab7fa57740367ab005f559f3eeca/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kab759e408f
+2026/12/26 13:59:37 workspace sync: key kab759e408f started copy of project 757fab7fa57740367ab005f559f3eeca version 1 draft "" (1 file(s), 6 byte(s)) on peer 7f8eededbec088adcea1608532a24c0b6d06d49b
+2026/12/26 13:59:37 INFO request request_id=req-f295469c2120ed4f method=POST route=projects path=/v1/projects/757fab7fa57740367ab005f559f3eeca/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=kab759e408f
+2026/12/26 13:59:37 INFO request request_id=req-5c52af58ebb3846e method=GET route=projects path=/v1/projects/757fab7fa57740367ab005f559f3eeca/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kab759e408f
+2026/12/26 13:59:37 workspace sync: project 757fab7fa57740367ab005f559f3eeca version 1 ready on peer 7f8eededbec088adcea1608532a24c0b6d06d49b (1 fetched, 0 reused)
+2026/12/26 13:59:37 INFO request request_id=req-a11c9c85be4e885e method=GET route=projects path=/v1/projects/757fab7fa57740367ab005f559f3eeca/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kab759e408f
+2026/12/26 13:59:37 WARN request request_id=req-4831ba12d237bcce method=POST route=projects path=/v1/projects/757fab7fa57740367ab005f559f3eeca/mcp status=403 duration_ms=0 client_ip=127.0.0.1 key_id=kab759e408f error_code=exec_not_allowed
+2026/12/26 13:59:37 mcp: key k9e92f0c2da opened mcp_894c1468031dcea0ad5879c35bcefcf4 on project 1718392f636f8e000162809f91bbe854 (exec access, protocol 2025-06-18)
+2026/12/26 13:59:37 INFO request request_id=req-5d3e97bafc853911 method=POST route=projects path=/v1/projects/1718392f636f8e000162809f91bbe854/mcp status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k9e92f0c2da
+2026/12/26 13:59:37 INFO request request_id=req-2af6174240c4930d method=POST route=projects path=/v1/projects/1718392f636f8e000162809f91bbe854/mcp status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k9e92f0c2da
+2026/12/26 13:59:37 INFO request request_id=req-5b2a627aebd09b32 method=POST route=projects path=/v1/projects/1718392f636f8e000162809f91bbe854/mcp status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k9e92f0c2da
+2026/12/26 13:59:37 INFO request request_id=req-78f10c6fd1e9c632 method=GET route=other path=/v1/toolkits status=200 duration_ms=4 client_ip=127.0.0.1 key_id=k9e92f0c2da
+--- PASS: TestMCPExecConfigAndAccess (0.15s)
+=== RUN   TestMediaConfigAndCaps
+--- PASS: TestMediaConfigAndCaps (0.00s)
+=== RUN   TestMetricsTokenConfig
+--- PASS: TestMetricsTokenConfig (0.00s)
+=== RUN   TestAutopilotConfigNeedsPolicies
+--- PASS: TestAutopilotConfigNeedsPolicies (0.00s)
+=== RUN   TestMissionsConfigCaps
+--- PASS: TestMissionsConfigCaps (0.00s)
+=== RUN   TestModelCatalogConfig
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestModelCatalogConfig (0.00s)
+=== RUN   TestNetLookupConfig
+--- PASS: TestNetLookupConfig (0.00s)
+=== RUN   TestNetConfig
+--- PASS: TestNetConfig (0.01s)
+=== RUN   TestFabricConfig
+--- PASS: TestFabricConfig (0.00s)
+=== RUN   TestChatMemoryConfig
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 INFO request request_id=req-6efb5b2dcc20338a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 WARN request request_id=req-2bb2b3dae04b9d97 method=GET route=other path=/v1/memory status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kf19d2d9dae error_code=memory_off
+--- PASS: TestChatMemoryConfig (0.00s)
+=== RUN   TestNodeApprovalConfig
+--- PASS: TestNodeApprovalConfig (0.00s)
+=== RUN   TestNodeAckTimeoutConfig
+--- PASS: TestNodeAckTimeoutConfig (0.00s)
+=== RUN   TestNodeAttachConfig
+--- PASS: TestNodeAttachConfig (0.00s)
+=== RUN   TestWorkspaceSyncConfig
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 INFO request request_id=req-57a36a6a57ae70cd method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:59:37 projects: key kc1a152ea26 created project 2d48a831f2dd040e23476686011f8124
+2026/12/26 13:59:37 INFO request request_id=req-a215085331c0cf79 method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kc1a152ea26
+2026/12/26 13:59:37 ERROR request request_id=req-11edc16265ef36c3 method=POST route=projects path=/v1/projects/2d48a831f2dd040e23476686011f8124/workspace/sync status=503 duration_ms=0 client_ip=127.0.0.1 key_id=kc1a152ea26 error_code=service_unavailable
+--- PASS: TestWorkspaceSyncConfig (0.01s)
+=== RUN   TestOpenEnrollmentConfig
+--- PASS: TestOpenEnrollmentConfig (0.00s)
+=== RUN   TestOutputCheckConfig
+--- PASS: TestOutputCheckConfig (0.00s)
+=== RUN   TestPayFederationConfig
+--- PASS: TestPayFederationConfig (0.00s)
+=== RUN   TestPayQuotesConfigKeySeparation
+--- PASS: TestPayQuotesConfigKeySeparation (0.00s)
+=== RUN   TestPaySettleConfig
+--- PASS: TestPaySettleConfig (0.00s)
+=== RUN   TestPhaseRoutingConfig
+--- PASS: TestPhaseRoutingConfig (0.00s)
+=== RUN   TestPlanKeySeparationAndConfig
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 plan signing on (gateway_id=gw-1 plan_public_key_hex=a09aa5f47a6759802ff955f8dc2d2a14a5c99d23be97f864127ff9383455a4f0)
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestPlanKeySeparationAndConfig (0.00s)
+=== RUN   TestHubOpenConfig
+--- PASS: TestHubOpenConfig (0.00s)
+=== RUN   TestFederationOpenConfig
+--- PASS: TestFederationOpenConfig (0.00s)
+=== RUN   TestPublicOfferConfig
+--- PASS: TestPublicOfferConfig (0.00s)
+=== RUN   TestReachDialAllowConfig
+--- PASS: TestReachDialAllowConfig (0.00s)
+=== RUN   TestReachRendezvousConfig
+--- PASS: TestReachRendezvousConfig (0.00s)
+=== RUN   TestReachServeConfigValidation
+--- PASS: TestReachServeConfigValidation (0.01s)
+=== RUN   TestRelayOfferConfigValidation
+--- PASS: TestRelayOfferConfigValidation (0.00s)
+=== RUN   TestRunAffinityConfig
+--- PASS: TestRunAffinityConfig (0.00s)
+=== RUN   TestRunBonusConfig
+--- PASS: TestRunBonusConfig (0.00s)
+=== RUN   TestRunConfigValidation
+--- PASS: TestRunConfigValidation (0.00s)
+=== RUN   TestComposeWorkspaceRunnerTwoServicesLifecycleAndTeardown
+--- PASS: TestComposeWorkspaceRunnerTwoServicesLifecycleAndTeardown (0.00s)
+=== RUN   TestComposeWorkspaceRejectsPrivilegedHostNetAndSocketMount
+--- PASS: TestComposeWorkspaceRejectsPrivilegedHostNetAndSocketMount (0.00s)
+=== RUN   TestSchedulerConfigValidation
+--- PASS: TestSchedulerConfigValidation (0.00s)
+=== RUN   TestScheduleConfig
+--- PASS: TestScheduleConfig (0.00s)
+=== RUN   TestSelfTrainingConfig
+--- PASS: TestSelfTrainingConfig (0.00s)
+=== RUN   TestSettingsSharesConfigChecked
+--- PASS: TestSettingsSharesConfigChecked (0.00s)
+=== RUN   TestShardChecksConfig
+--- PASS: TestShardChecksConfig (0.00s)
+=== RUN   TestPipelinesConfigNeedsPlanKey
+--- PASS: TestPipelinesConfigNeedsPlanKey (0.00s)
+=== RUN   TestSharedUploadsConfig
+--- PASS: TestSharedUploadsConfig (0.00s)
+=== RUN   TestNodeSessionsFailoverConfig
+--- PASS: TestNodeSessionsFailoverConfig (0.00s)
+=== RUN   TestSharedNodeSessionsConfig
+--- PASS: TestSharedNodeSessionsConfig (0.00s)
+=== RUN   TestReplicaRelayConfig
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestReplicaRelayConfig (0.01s)
+=== RUN   TestRedisConfigValidation
+2026/12/26 13:59:37 master gateway sharing on but dormant: no master address is published yet
+redis: 2026/12/26 13:59:37 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/26 13:59:38 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/26 13:59:38 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/26 13:59:39 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+--- PASS: TestRedisConfigValidation (1.70s)
+=== RUN   TestToolExecutorSameVerdicts
+--- PASS: TestToolExecutorSameVerdicts (19.76s)
+=== RUN   TestToolExecutorFailsClosed
+2026/12/26 14:00:00 gateway: the confined tool process did not read a compose file: the tool ran longer than the tool executor allows
+2026/12/26 14:00:00 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 14:00:01 gateway: the confined tool process is on (no files, network or programs); compose files are read there
+--- PASS: TestToolExecutorFailsClosed (2.30s)
+=== RUN   TestToolHostConfig
+--- PASS: TestToolHostConfig (0.00s)
+=== RUN   TestTracingConfig
+--- PASS: TestTracingConfig (0.00s)
+=== RUN   TestTrustConfig
+--- PASS: TestTrustConfig (0.00s)
+=== RUN   TestUploadConfigValidation
+--- PASS: TestUploadConfigValidation (0.00s)
+=== RUN   TestFlowConfigWindowsBackends
+--- PASS: TestFlowConfigWindowsBackends (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	27.126s

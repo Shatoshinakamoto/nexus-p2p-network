@@ -154,6 +154,10 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2027-01-02 14:29:15 | go | `5a3fcd7` | pass | [PR 821 after merging main with PR 884: gateway vet and tests, desktop app tests and type check](runs/2027-01-02_142915Z_go_5a3fcd7/RUN.md) |
 | 2027-01-02 13:52:55 | dsv-815-ci | `d01b160` | pass | [815: two failed checks repaired](runs/2027-01-02_135255Z_dsv-815-ci_d01b160/RUN.md) |
+| 2027-01-02 12:54:03 | desktop | `656dca1` | pass | [Desktop app job after merging PR 884](runs/2027-01-02_125403Z_desktop_656dca1/RUN.md) |
+| 2027-01-02 12:53:57 | gateway | `656dca1` | pass | [Gateway package added by PR 884, vet and race test](runs/2027-01-02_125357Z_gateway_656dca1/RUN.md) |
+| 2027-01-02 12:52:11 | node-go | `656dca1` | pass | [Go node race suite after the resident head fix](runs/2027-01-02_125211Z_node-go_656dca1/RUN.md) |
+| 2027-01-02 12:52:09 | workflow-replay | `02c7d25` | partial | [Local replay of the GitHub workflow after merging main](runs/2027-01-02_125209Z_workflow-replay_02c7d25/RUN.md) |
 | 2027-01-02 12:25:51 | media-music | `e935d93` | pass | [Media jobs end to end with music (MusicGen small, testing only)](runs/2027-01-02_122551Z_media-music_e935d93/RUN.md) |
 | 2027-01-02 12:21:17 | site | `d47589b` | pass | [Whole P2P site, built at publish time, on main of 2027-01-02](runs/2027-01-02_122117Z_site_d47589b/RUN.md) |
 | 2027-01-02 12:19:28 | merge-815 | `cabfd6c` | pass | [Gateway and node Go tests after merging main into PR 815](runs/2027-01-02_121928Z_merge-815_cabfd6c/RUN.md) |
@@ -176,6 +180,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 22:30:22 | site | `243805f` | pass | [Page checks after the media jobs correction, main merged](runs/2026-12-26_223022Z_site_243805f/RUN.md) |
 | 2026-12-26 22:24:19 | media-flow | `2e90d65` | pass | [Tool, picture and speech jobs through real programs](runs/2026-12-26_222419Z_media-flow_2e90d65/RUN.md) |
 | 2026-12-26 22:24:08 | ci | `9003c61` | pass | [Workflow replay: node folder repair merged with main](runs/2026-12-26_222408Z_ci_9003c61/RUN.md) |
+| 2026-12-26 22:22:29 | gateway | `82e1325` | pass | [Gateway: full suite with the race detector after the executor limit fix and merge of main](runs/2026-12-26_222229Z_gateway_82e1325/RUN.md) |
 | 2026-12-26 22:19:23 | train-board | `593fe71` | pass | [Training board up to the training, after merging main 9eac6e7c](runs/2026-12-26_221923Z_train-board_593fe71/RUN.md) |
 | 2026-12-26 22:15:15 | media-flow | `69e264e` | pass | [Gateway and node tests after the reader test repair](runs/2026-12-26_221515Z_media-flow_69e264e/RUN.md) |
 | 2026-12-26 22:10:36 | sast | `593fe71` | pass | [Code scan and its gate after merging main 9eac6e7c](runs/2026-12-26_221036Z_sast_593fe71/RUN.md) |
@@ -217,6 +222,9 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 19:57:58 | go | `7b7dfcc` | pass | [Both Go modules of the 9router sign-in branch after merging main](runs/2026-12-26_195758Z_go_7b7dfcc/RUN.md) |
 | 2026-12-26 19:47:42 | desktop | `7b7dfcc` | pass | [Desktop file tool for AI apps: core, page, real program](runs/2026-12-26_194742Z_desktop_7b7dfcc/RUN.md) |
 | 2026-12-26 19:40:29 | go | `eda566d` | pass | [PR 821 after the second merge of main: gateway, nodes and clients with the race detector](runs/2026-12-26_194029Z_go_eda566d/RUN.md) |
+| 2026-12-26 19:37:42 | client-go | `c1a33ff` | pass | [Go client: full suite with the race detector after merging main 825 and 831](runs/2026-12-26_193742Z_client-go_c1a33ff/RUN.md) |
+| 2026-12-26 19:31:56 | gateway | `c1a33ff` | pass | [Gateway: full suite with the race detector after merging main 825 and 831](runs/2026-12-26_193156Z_gateway_c1a33ff/RUN.md) |
+| 2026-12-26 19:27:35 | node-go | `c1a33ff` | pass | [Go node: full suite with the race detector after the p2preach test fix and merge of main](runs/2026-12-26_192735Z_node-go_c1a33ff/RUN.md) |
 | 2026-12-26 19:16:33 | fleet | `020dea0` | fail | [Fleet rows SHP-N6, N7, N10 to N14 joined with main: full local replay](runs/2026-12-26_191633Z_fleet_020dea0/RUN.md) |
 | 2026-12-26 18:57:09 | gateway | `68a9b5d` | pass | [The second fault branch with main 543e46957](runs/2026-12-26_185709Z_gateway_68a9b5d/RUN.md) |
 | 2026-12-26 18:48:28 | gateway | `ae1b7ea` | fail | [GitHub's Windows job on PR 829, and the gateway suite with the fix](runs/2026-12-26_184828Z_gateway_ae1b7ea/RUN.md) |
@@ -230,6 +238,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 18:36:36 | desktop | `b6c7939` | pass | [Desktop interface logic after the repairs](runs/2026-12-26_183636Z_desktop_b6c7939/RUN.md) |
 | 2026-12-26 18:31:08 | gateway | `b6c7939` | pass | [Gateway after the repairs](runs/2026-12-26_183108Z_gateway_b6c7939/RUN.md) |
 | 2026-12-26 18:27:48 | node-go | `b6c7939` | pass | [Node programs after the repairs](runs/2026-12-26_182748Z_node-go_b6c7939/RUN.md) |
+| 2026-12-26 18:24:19 | gateway | `dd8f0e1` | pass | [Gateway: full Go suite with the race detector after the community hub test fix](runs/2026-12-26_182419Z_gateway_dd8f0e1/RUN.md) |
 | 2026-12-26 18:23:05 | train-board | `8d1ee0c` | pass | [Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits](runs/2026-12-26_182305Z_train-board_8d1ee0c/RUN.md) |
 | 2026-12-26 18:21:44 | ci-replay | `f236262` | pass | [The affected CI steps with the screen map check of the pack commons](runs/2026-12-26_182144Z_ci-replay_f236262/RUN.md) |
 | 2026-12-26 18:13:41 | go | `8d1ee0c` | pass | [All three Go modules with the race detector: carry command, repeat and effect records](runs/2026-12-26_181341Z_go_8d1ee0c/RUN.md) |
@@ -245,8 +254,15 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 17:57:02 | node-go | `352eaea` | pass | [Shared tables, sealed forms and canvas (DSV-31, 32, 35)](runs/2026-12-26_175702Z_node-go_352eaea/RUN.md) |
 | 2026-12-26 17:28:39 | fleet | `09b59ed` | fail | [Fleet rows SHP-N6, N7, N11, N12, N14 joined with main: full local replay](runs/2026-12-26_172839Z_fleet_09b59ed/RUN.md) |
 | 2026-12-26 16:55:18 | gateway | `74c250e` | pass | [Context pool vectors after a passing read error, and the lab's gosec test](runs/2026-12-26_165518Z_gateway_74c250e/RUN.md) |
+| 2026-12-26 16:48:49 | node-go | `65abad2` | pass | [Go node: lab package again without scanners on PATH, as in CI](runs/2026-12-26_164849Z_node-go_65abad2/RUN.md) |
+| 2026-12-26 16:46:37 | sast | `65abad2` | pass | [SAST gate after merging main 817 and 827: 0 new findings](runs/2026-12-26_164637Z_sast_65abad2/RUN.md) |
+| 2026-12-26 16:46:24 | gateway | `65abad2` | pass | [Gateway: full Go suite after merging main 817 and 827](runs/2026-12-26_164624Z_gateway_65abad2/RUN.md) |
+| 2026-12-26 16:46:22 | client-go | `65abad2` | pass | [Go client: full suite after merging main 817 and 827](runs/2026-12-26_164622Z_client-go_65abad2/RUN.md) |
 | 2026-12-26 16:45:02 | release-workflow | `9b3d917` | pass | [Rules of the release workflow, with the installer list](runs/2026-12-26_164502Z_release-workflow_9b3d917/RUN.md) |
+| 2026-12-26 16:44:11 | node-go | `65abad2` | fail | [Go node: full suite after merging main 817 and 827](runs/2026-12-26_164411Z_node-go_65abad2/RUN.md) |
 | 2026-12-26 16:42:05 | gateway | `afd3dca` | pass | [All local checks of the second fault branch on main d1981e10a](runs/2026-12-26_164205Z_gateway_afd3dca/RUN.md) |
+| 2026-12-26 16:42:05 | cpp-distributed | `65abad2` | pass | [C++ runtime, CI configuration on Linux: full ctest after the checkpoint and TicketLock test change](runs/2026-12-26_164205Z_cpp-distributed_65abad2/RUN.md) |
+| 2026-12-26 16:40:47 | cpp-distributed-windows | `65abad2` | pass | [Windows (MinGW, msvcrt) build of the C++ runtime under Wine 9: full ctest](runs/2026-12-26_164047Z_cpp-distributed-windows_65abad2/RUN.md) |
 | 2026-12-26 16:38:44 | fleet-ci | `e2d27f8` | pass | [My fleet as local CI runners (SHP-N14) and the dispatch client (SHP-N6), final code](runs/2026-12-26_163844Z_fleet-ci_e2d27f8/RUN.md) |
 | 2026-12-26 16:30:24 | ci-replay | `9097911` | pass | [The affected CI steps with pull requests 817 and 827 merged in](runs/2026-12-26_163024Z_ci-replay_9097911/RUN.md) |
 | 2026-12-26 16:30:20 | shared-api-windows | `ad3b94a` | partial | [Shared API cases against both gateways on Windows](runs/2026-12-26_163020Z_shared-api-windows_ad3b94a/RUN.md) |
@@ -279,6 +295,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 15:11:43 | gateway | `4a2783a` | pass | [Go gateway: all packages, with unit prices, web research and the provider directory](runs/2026-12-26_151143Z_gateway_4a2783a/RUN.md) |
 | 2026-12-26 15:02:05 | gateway | `1bfe773` | pass | [Policy file guard, package updates and test recorder: checks before the pull request](runs/2026-12-26_150205Z_gateway_1bfe773/RUN.md) |
 | 2026-12-26 14:59:59 | gateway-gaps | `2eda616` | pass | [Gap rows have one order](runs/2026-12-26_145959Z_gateway-gaps_2eda616/RUN.md) |
+| 2026-12-26 14:59:06 | gateway | `97d632b` | pass | [Gateway full suite with the race detector after the read deadline fix](runs/2026-12-26_145906Z_gateway_97d632b/RUN.md) |
 | 2026-12-26 14:44:36 | gateway | `da87009` | fail | [CI on windows-latest: the audit catalogue lost its bytes in the checkout](runs/2026-12-26_144436Z_gateway_da87009/RUN.md) |
 | 2026-12-26 14:43:10 | gateway | `8f94341` | pass | [Bucket and hosting tests as Windows programs](runs/2026-12-26_144310Z_gateway_8f94341/RUN.md) |
 | 2026-12-26 14:39:34 | ci-checks | `8aa3518` | pass | [Code scan, script checks and container stack: sections B to E of the fault list](runs/2026-12-26_143934Z_ci-checks_8aa3518/RUN.md) |
@@ -291,24 +308,44 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 14:36:22 | fleet-file | `112b6c5` | pass | [Device list file: owner-only on Windows, older copies refused](runs/2026-12-26_143622Z_fleet-file_112b6c5/RUN.md) |
 | 2026-12-26 14:35:28 | site | `b95c441` | pass | [Public site: site map, page heads and all pages in a browser](runs/2026-12-26_143528Z_site_b95c441/RUN.md) |
 | 2026-12-26 14:34:59 | gateway | `1251931` | pass | [Exact money, run-to-run spread, node quantities and the network status report (OMS-N1 to N4)](runs/2026-12-26_143459Z_gateway_1251931/RUN.md) |
+| 2026-12-26 14:31:40 | cpp-distributed | `52769f0` | pass | [C++ runtime suite with llama.cpp and a real model](runs/2026-12-26_143140Z_cpp-distributed_52769f0/RUN.md) |
+| 2026-12-26 14:31:16 | split-sessions | `52769f0` | pass | [Three stages through the gateway after merging main](runs/2026-12-26_143116Z_split-sessions_52769f0/RUN.md) |
+| 2026-12-26 14:30:27 | cpp-distributed | `52769f0` | pass | [C++ runtime suite, CI configuration, with p2p_stage_plan](runs/2026-12-26_143027Z_cpp-distributed_52769f0/RUN.md) |
+| 2026-12-26 14:29:39 | cpp-distributed | `52769f0` | fail | [C++ runtime suite with the new stage planner command](runs/2026-12-26_142939Z_cpp-distributed_52769f0/RUN.md) |
 | 2026-12-26 14:23:24 | ci-replay | `ba30c5c` | pass | [CI steps for the Go node, the scripts and the code scan with ENW-37 merged in](runs/2026-12-26_142324Z_ci-replay_ba30c5c/RUN.md) |
 | 2026-12-26 14:21:46 | embodied-own-machines | `6fb645c` | pass | [Remote hands only for the owner's own machines (ENW-37)](runs/2026-12-26_142146Z_embodied-own-machines_6fb645c/RUN.md) |
 | 2026-12-26 14:21:33 | sandbox-windows | `ad3b94a` | pass | [Windows job runner after the job-variable fix: Go and Rust halves, long paths, refusals (PC)](runs/2026-12-26_142133Z_sandbox-windows_ad3b94a/RUN.md) |
 | 2026-12-26 14:20:19 | gateway | `13c1fef` | pass | [Audit plans: whole gateway suite with the race detector after merging main](runs/2026-12-26_142019Z_gateway_13c1fef/RUN.md) |
 | 2026-12-26 14:19:35 | gateway | `aba6619` | pass | [All gateway packages after the merge with main](runs/2026-12-26_141935Z_gateway_aba6619/RUN.md) |
+| 2026-12-26 14:19:15 | gateway | `66fa715` | pass | [Gateway full suite with the race detector after merging main (#773)](runs/2026-12-26_141915Z_gateway_66fa715/RUN.md) |
 | 2026-12-26 14:16:38 | ci-replay | `12ac6df` | pass | [CI job 'Script and Compose validation', replayed before the push](runs/2026-12-26_141638Z_ci-replay_12ac6df/RUN.md) |
 | 2026-12-26 14:14:17 | site | `12ac6df` | pass | [Public site: all 64 Visual Labs, page checks and a browser check of every lab](runs/2026-12-26_141417Z_site_12ac6df/RUN.md) |
 | 2026-12-26 14:13:15 | gateway | `8c4f450` | pass | [Gateway race tests, code scan, script checks and secret scan after merging main 1c9a22df5](runs/2026-12-26_141315Z_gateway_8c4f450/RUN.md) |
 | 2026-12-26 14:10:50 | security-scan | `03850ed` | pass | [Audit plans: SAST gate, secrets, known vulnerabilities](runs/2026-12-26_141050Z_security-scan_03850ed/RUN.md) |
 | 2026-12-26 14:10:49 | node-go | `03850ed` | pass | [Audit planner and offline lab: whole node suite](runs/2026-12-26_141049Z_node-go_03850ed/RUN.md) |
 | 2026-12-26 14:10:41 | gateway | `03850ed` | pass | [Audit plans: whole gateway suite](runs/2026-12-26_141041Z_gateway_03850ed/RUN.md) |
+| 2026-12-26 14:04:22 | stage-bench | `c57ba5e` | pass | [Ring all-reduce and the tensor-parallel estimate](runs/2026-12-26_140422Z_stage-bench_c57ba5e/RUN.md) |
 | 2026-12-26 14:03:37 | desktop | `3ca9080` | pass | [Every page of the desktop app in a browser](runs/2026-12-26_140337Z_desktop_3ca9080/RUN.md) |
 | 2026-12-26 14:03:32 | desktop | `3ca9080` | pass | [Desktop hosting commands with the real p2phost](runs/2026-12-26_140332Z_desktop_3ca9080/RUN.md) |
 | 2026-12-26 14:03:31 | ci-replay | `0bf3f7e` | pass | [The affected parts of the CI workflow once more after merging main (gateway stop and file locks, pull request 773)](runs/2026-12-26_140331Z_ci-replay_0bf3f7e/RUN.md) |
 | 2026-12-26 14:02:45 | gateway | `3ca9080` | pass | [Bucket routes of the gateway with the race detector](runs/2026-12-26_140245Z_gateway_3ca9080/RUN.md) |
 | 2026-12-26 14:02:31 | node-go | `3ca9080` | pass | [Buckets, hosting and p2phost with the race detector](runs/2026-12-26_140231Z_node-go_3ca9080/RUN.md) |
+| 2026-12-26 14:01:26 | cpp-distributed | `c57ba5e` | pass | [C++ runtime: ctest as in CI (no llama.cpp), final sources](runs/2026-12-26_140126Z_cpp-distributed_c57ba5e/RUN.md) |
+| 2026-12-26 14:00:49 | cpp-distributed-sanitizers | `c57ba5e` | pass | [C++ runtime under the sanitizers, after both lz4 empty-size fixes](runs/2026-12-26_140049Z_cpp-distributed-sanitizers_c57ba5e/RUN.md) |
+| 2026-12-26 13:58:44 | gateway | `2b10267` | pass | [Gateway: the packages that failed in the full run, after the fixes](runs/2026-12-26_135844Z_gateway_2b10267/RUN.md) |
+| 2026-12-26 13:58:07 | cpp-distributed-sanitizers | `2b10267` | fail | [C++ runtime under AddressSanitizer and UndefinedBehaviorSanitizer, after the lz4 empty-input fix](runs/2026-12-26_135807Z_cpp-distributed-sanitizers_2b10267/RUN.md) |
+| 2026-12-26 13:57:00 | cpp-distributed-sanitizers | `23ab998` | fail | [C++ runtime under AddressSanitizer and UndefinedBehaviorSanitizer](runs/2026-12-26_135700Z_cpp-distributed-sanitizers_23ab998/RUN.md) |
 | 2026-12-26 13:55:43 | ci-secret-scan | `bced16d` | pass | [The secret scan judges the change under test and warns about other branches](runs/2026-12-26_135543Z_ci-secret-scan_bced16d/RUN.md) |
+| 2026-12-26 13:53:44 | stage-bench | `bec0678` | pass | [Split pipeline and collectives benchmarks on one machine](runs/2026-12-26_135344Z_stage-bench_bec0678/RUN.md) |
+| 2026-12-26 13:53:44 | split-sessions | `bec0678` | pass | [Split session end to end, two stages: 11 of 11](runs/2026-12-26_135344Z_split-sessions_bec0678/RUN.md) |
+| 2026-12-26 13:53:44 | desktop-ui-smoke | `bec0678` | pass | [Desktop UI smoke after the host split: 84 of 84](runs/2026-12-26_135344Z_desktop-ui-smoke_bec0678/RUN.md) |
+| 2026-12-26 13:53:44 | compression | `bec0678` | pass | [Go lz4 against zstd and gzip for node answers](runs/2026-12-26_135344Z_compression_bec0678/RUN.md) |
+| 2026-12-26 13:53:43 | split-sessions | `bec0678` | pass | [Split session end to end, three stages plus a spare, f16 activations: 18 of 18](runs/2026-12-26_135343Z_split-sessions_bec0678/RUN.md) |
+| 2026-12-26 13:53:43 | cpp-distributed | `bec0678` | pass | [C++ runtime: ctest 24 of 24 with a real model](runs/2026-12-26_135343Z_cpp-distributed_bec0678/RUN.md) |
+| 2026-12-26 13:53:38 | desktop | `bec0678` | pass | [Desktop pages: type check, unit tests, both builds and the page package smoke test](runs/2026-12-26_135338Z_desktop_bec0678/RUN.md) |
 | 2026-12-26 13:53:35 | sandbox-label | `303b039` | pass | [Windows job runner: a refused workspace label says which right is missing](runs/2026-12-26_135335Z_sandbox-label_303b039/RUN.md) |
+| 2026-12-26 13:50:59 | node-go | `bec0678` | pass | [Go node: full suite with the race detector (p2pshard address book, codec, waiting line)](runs/2026-12-26_135059Z_node-go_bec0678/RUN.md) |
+| 2026-12-26 13:45:57 | gateway | `bec0678` | fail | [Gateway: full Go suite with the race detector (shard checks, tool executor, home-less embeddings)](runs/2026-12-26_134557Z_gateway_bec0678/RUN.md) |
 | 2026-12-26 13:34:42 | ci-checks | `23597fd` | pass | [Script job, web app, component stack, protocol and secret scan](runs/2026-12-26_133442Z_ci-checks_23597fd/RUN.md) |
 | 2026-12-26 13:34:41 | sast | `b5771a7` | fail | [Code scan before the review of one new finding: the gate stops](runs/2026-12-26_133441Z_sast_b5771a7/RUN.md) |
 | 2026-12-26 13:34:41 | sast | `23597fd` | pass | [Code scan after the review: no new finding](runs/2026-12-26_133441Z_sast_23597fd/RUN.md) |
