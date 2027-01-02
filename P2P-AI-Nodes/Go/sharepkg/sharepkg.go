@@ -64,7 +64,7 @@ const (
 
 // Kinds are the package kinds of nexus-share kinds.rs.
 var Kinds = []string{"quorum", "lora", "skill", "router", "settings", "mcp", "prompt", "runtime", "embodied-pack",
-	"nxdb-pack", "model", "workflow", "dataset"}
+	"nxdb-pack", "model", "workflow", "dataset", "collection"}
 
 // TopCategories are the allowed top categories (manifest.rs TOP_CATEGORIES).
 var TopCategories = []string{"models", "adapters", "quorums", "routing", "skills", "tools", "prompts", "runtime",

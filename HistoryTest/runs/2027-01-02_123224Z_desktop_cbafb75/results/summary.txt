@@ -1,0 +1,11 @@
+id: 2027-01-02_123224Z_desktop_cbafb75
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 82
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 22.7
+commit: cbafb75a5bb65062fc801258b4e2b95dff41a212
+machine: cloud

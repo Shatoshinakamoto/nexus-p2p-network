@@ -185,6 +185,56 @@ Work of 2026-12-23 that had stayed on one computer, merged with what `main` had 
   now uses the Windows file calls and, as on Linux, writes to disk before it replaces the old file.
 - lz4 frames of size 0 no longer lead to arithmetic on a null pointer in the C++ runtime.
 
+## 2026-12-26 - Community hub: the items that too few people keep (CSH-51)
+
+### Added
+- `GET /v1/hub/listings?needs_keepers=true`: only items with fewer than 3 keepers or with a promise that ends within 2 days, fewest
+  keepers first. The other filters and pages work as before ([features/community-hub.md](features/community-hub.md)). Older
+  gateways ignore the option and send the ordinary list, so a reader checks `availability.recruit` of each row. Runs: [gateway](../HistoryTest/runs/2026-12-26_175237Z_gateway_b6360ca/RUN.md),
+  [nodes](../HistoryTest/runs/2026-12-26_175932Z_node-go_b6360ca/RUN.md), [scripts](../HistoryTest/runs/2026-12-26_175932Z_docs_b6360ca/RUN.md); after the merge with
+  #825 and #831: [gateway](../HistoryTest/runs/2026-12-26_191658Z_gateway-go_c187cde/RUN.md),
+  [nodes](../HistoryTest/runs/2026-12-26_191659Z_node-go_c187cde/RUN.md) (one subtest of a package that this change does not touch
+  ran out of time; [it passes three times alone](../HistoryTest/runs/2026-12-26_192429Z_node-go_c187cde/RUN.md)).
+
+## 2027-01-02 — p2preach log race
+### Fixed
+- `p2preach`: the serve commands' log lines and error messages no longer race each other ([security log](SECURITY-LOG.md)).
+
+## 2026-12-26 - Community hub: collections can be listed (CSH-53)
+
+### Added
+- The hub and `p2pshare` accept the package kind `collection`: a signed list of community items, made with NEXUS. The hub reads
+  the signed description like for every other kind and does not open the list
+  ([features/community-hub.md](features/community-hub.md)). Older gateways answer `bad_manifest (bad_kind)`.
+
+## 2026-12-26 - Community hub: a pack has one score, the measured one (CSH-37)
+
+### Changed
+- `POST /v1/hub/votes` refuses votes for `embodied-pack` and `nxdb-pack` items (409 `scored_by_replays`). Their score comes from
+  the replays in the embodied commons (`GET /v1/embodied/hub?cid=`). Pack votes stored by an older version are dropped at start.
+- `GET /v1/hub/listings/{cid}/votes` has a new field `scored_by`: `votes` or `replays`
+  ([features/community-hub.md](features/community-hub.md), section 13).
+
+Checked again after the merge with #832, #835 and #836:
+[gateway](../HistoryTest/runs/2026-12-26_210024Z_gateway-go_cc68ddd/RUN.md),
+[node](../HistoryTest/runs/2026-12-26_210025Z_node-go_cc68ddd/RUN.md),
+[docs and script checks](../HistoryTest/runs/2026-12-26_210026Z_ci-checks_cc68ddd/RUN.md).
+
+After the merge with #829, #834 and #837, with a format-only repair of the desktop shell that `main` carried:
+[desktop](../HistoryTest/runs/2026-12-26_222520Z_desktop_c11837f/RUN.md),
+[gateway](../HistoryTest/runs/2026-12-26_222520Z_gateway-go_c11837f/RUN.md),
+[node, one timing failure under load](../HistoryTest/runs/2026-12-26_222521Z_node-go_c11837f/RUN.md),
+[that package alone, passed](../HistoryTest/runs/2026-12-26_223326Z_node-go_c11837f/RUN.md),
+[docs and script checks](../HistoryTest/runs/2026-12-26_222522Z_ci-checks_c11837f/RUN.md).
+After the merge with #828 and #838:
+[gateway](../HistoryTest/runs/2026-12-26_223550Z_gateway-go_8ee7290/RUN.md),
+[node](../HistoryTest/runs/2026-12-26_223551Z_node-go_8ee7290/RUN.md),
+[docs and script checks](../HistoryTest/runs/2026-12-26_223552Z_ci-checks_8ee7290/RUN.md).
+After the merge with #840:
+[gateway](../HistoryTest/runs/2026-12-26_230349Z_gateway-go_6e7192b/RUN.md),
+[node](../HistoryTest/runs/2026-12-26_230350Z_node-go_6e7192b/RUN.md),
+[docs and script checks](../HistoryTest/runs/2026-12-26_230351Z_ci-checks_6e7192b/RUN.md).
+
 ## 2026-12-26 - Teleport and hand-edited files on Windows
 
 ### Changed

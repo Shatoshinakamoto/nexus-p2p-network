@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d8e7e9ec324df57600162d14a85062ab4d15984da5c9cacc5cc6f850beb0690d",
+   "size": 1416
+  },
+  "command.txt": {
+   "sha256": "212ab9d7dc47dd9e1cd4773378634df3e072ae236a73acc2846198b743550ee0",
+   "size": 231
+  },
+  "environment.md": {
+   "sha256": "38576514ad45744689c063812858cfd02ff4848669f05b8c8674f6923aa723db",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "e0f1a204e9ef4e9a28a17991846a53cd0bdc0cf32c3ff80fdd54a68c4649f3df",
+   "size": 23616
+  },
+  "results/summary.txt": {
+   "sha256": "89a93e6e097087af3107bc5f383a09d71211505c3871e661f23d2318c74987bb",
+   "size": 288
+  }
+ },
+ "previous": {
+  "manifest_sha256": "393fa3f3c49417a309c535403e3bd8a5942521384a8a50e90cc067a418360647",
+  "run_id": "2027-01-02_123224Z_desktop_cbafb75"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "7dd53560f20aace8f3a17306c2cb16dc3b9448ce",
+  "count_unit": "",
+  "date_utc": "2027-01-02T13:11:36Z",
+  "dirty": true,
+  "duration_s": 51.6,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_131136Z_desktop_7dd5356",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community-hub",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Setup file list and desktop core tests with the new p2preach test file",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

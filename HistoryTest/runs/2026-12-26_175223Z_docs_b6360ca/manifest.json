@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0de76e1321e91716802ec3fe864e5515670577636a6db098cd0999bd86367655",
+   "size": 1311
+  },
+  "command.txt": {
+   "sha256": "42683d9e887a4b756bb3703730e890395248787bd68cb64d0fdc879d499b16b9",
+   "size": 91
+  },
+  "environment.md": {
+   "sha256": "86ced975872691182d03a989534d1ada2f2c5071b4da878657667adc4cf8e9b6",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "e87a49a8d8aba757f46a50644eb958e37fe74b9d3e360f266754e3eb159fc3e9",
+   "size": 5047
+  },
+  "results/summary.txt": {
+   "sha256": "e00f493fedb72f81ce26d97819e53eb51e82771b4604476e3c9ab5d16d358023",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f4467227136fefb7430e89d37c5761f34a72156d9a58880328790588074eb087",
+  "run_id": "2026-12-26_173151Z_gateway_c309f57"
+ },
+ "run": {
+  "area": "docs",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "b6360caec402c73433eedf04641ff1efee1bd05a",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T17:52:23Z",
+  "dirty": false,
+  "duration_s": 13.5,
+  "exit_code": 1,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_175223Z_docs_b6360ca",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 59,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community-hub",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Script checks of the workflow, and the Go nodes build",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

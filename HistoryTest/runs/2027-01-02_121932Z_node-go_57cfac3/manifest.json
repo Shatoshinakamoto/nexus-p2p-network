@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d6e6b41b48173a7ae7c2529dda33e022e7b1f17ac7c20c7274c8008ccfa7d74f",
+   "size": 1332
+  },
+  "command.txt": {
+   "sha256": "da427474e1152ff0698edb910edb0462470949667f7f2894723e8b95715924bb",
+   "size": 131
+  },
+  "environment.md": {
+   "sha256": "3c814db02b5a28806a96b6747f37b8877364f0be888bfdfadce7808679ff5f18",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "e020b0fee5d57a6144d9bb3812095c90cd8a89c9eb76ad4cd3d064c426dba54a",
+   "size": 70
+  },
+  "results/summary.txt": {
+   "sha256": "201149f17fe4510ab3e66fa1adfd0855360b590d89c117306e6f7398eb9cdf60",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d0ab7c62c65960f7cc13fc71b48812464b357b63b09c1901d5288027addef486",
+  "run_id": "2027-01-02_121746Z_desktop_57cfac3"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "57cfac397c39fbee18d818ed9e14f1f1658ec77e",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T12:19:32Z",
+  "dirty": true,
+  "duration_s": 41.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_121932Z_node-go_57cfac3",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community-hub",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Node: cmd/p2preach again, 3 times with race detection",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

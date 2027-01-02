@@ -1,0 +1,11 @@
+id: 2026-12-26_210024Z_gateway-go_cc68ddd
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 28
+failed: 0
+skipped: 5
+count_unit: packages
+exit_code: 0
+duration_s: 415.3
+commit: cc68ddd55d72d51a423607ced27fbd6927f1799a
+machine: cloud
