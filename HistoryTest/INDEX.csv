@@ -2444,9 +2444,17 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_223325Z_site_383ffc3,2026-12-26T22:33:25Z,site,383ffc3,,cloud container,pass,40,0,0,"Whole P2P site after the full rebuild of 26 December, 22:40 UTC"
 2026-12-26_230539Z_ci-replay_d5436a7,2026-12-26T23:05:39Z,ci-replay,d5436a7,,cloud container,pass,10,0,0,The workflow on the merged tree before the merge of pull request 819
 2026-12-26_231153Z_ci_c169228,2026-12-26T23:11:53Z,ci,c169228,,cloud container,fail,0,3,0,Workflow replay: teleport and byte-order mark repairs
+2026-12-26_233556Z_release_940910b,2026-12-26T23:35:56Z,release,940910b,,cloud container,invalid,,,,"INVALID (The script built inside the checkout that the recorder was writing its own run folder into, so the build record said the source was changed. Not a fault of the commit; run again from a clean"
+2026-12-26_233653Z_release_940910b,2026-12-26T23:36:53Z,release,940910b,,cloud container,pass,5,0,0,"Test build for pre-release v0.1.0-alpha.6, clean worktree (nothing published)"
 2026-12-26_233716Z_reach_c169228,2026-12-26T23:37:16Z,reach,c169228,,cloud container,pass,2,0,0,The reach tests again after one timing failure in the workflow replay
 2026-12-26_233922Z_gateway_d3b6157,2026-12-26T23:39:22Z,gateway,d3b6157,context pool test repair,cloud container,pass,,,,Cause and repair of the unsteady TestContextPoolEmbeddings
+2026-12-27_000100Z_gateway_5c5106a,2026-12-27T00:01:00Z,gateway,5c5106a,,cloud container,pass,11,0,0,Shared API cases: whole suite and every case picked alone
 2026-12-27_000537Z_ci_cdbab59,2026-12-27T00:05:37Z,ci,cdbab59,,cloud container,pass,76,0,14,Workflow replay: teleport batch with the hang repair
+2026-12-27_001146Z_embodied-network_940910b,2026-12-27T00:11:46Z,embodied-network,940910b,,user PC (Windows),pass,,,,Windows PC: ENW-PC-7 recheck and the shared API cases on both gateways (result as reported)
 2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
+2026-12-27_012754Z_node-go_3b0972b,2026-12-27T01:27:54Z,node-go,3b0972b,,cloud container,pass,2,0,0,CI job store and browser fetch after the Windows test fixes
+2026-12-27_013453Z_release_ac22e79,2026-12-27T01:34:53Z,release,ac22e79,,cloud container,pass,5,0,0,Test build for pre-release v0.1.0-alpha.6 from main ac22e790a (nothing published)
+2027-01-02_120810Z_gateway_eb61a87,2027-01-02T12:08:10Z,gateway,eb61a87,,cloud container,pass,11,0,0,Pull request 842 on today's main: shared cases and the two node packages
 2027-01-02_122117Z_site_d47589b,2027-01-02T12:21:17Z,site,d47589b,,cloud container,pass,69,0,0,"Whole P2P site, built at publish time, on main of 2027-01-02"
+2027-01-02_125439Z_release_c48336a,2027-01-02T12:54:39Z,release,c48336a,,cloud container,pass,5,0,0,Pre-release test build at 3c489751c

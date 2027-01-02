@@ -1,0 +1,11 @@
+id: 2026-12-27_000100Z_gateway_5c5106a
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 11
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 627.1
+commit: 5c5106a73bbdb8d53b415b3155993da1a9c15d0b
+machine: cloud
