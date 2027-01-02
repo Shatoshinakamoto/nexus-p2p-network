@@ -106,7 +106,7 @@ func ReadSettings(path string) (*Settings, error) {
 	case !reach.ValidHostName(s.Web.Domain) && s.Web.Domain != "localhost":
 		return nil, errors.New("web.domain must be a host name")
 	case !validDomains(s.Web.Domains, s.Web.Domain):
-		return nil, errors.New("web.domains: at most 64 host names in small letters, none twice and none below web.domain")
+		return nil, errors.New("web.domains: at most 64 host names in small letters, none twice and none equal to, below or above web.domain")
 	case (s.Web.CertFile == "") != (s.Web.KeyFile == ""):
 		return nil, errors.New("web.cert_file and web.key_file belong together")
 	case s.Web.Listen != "" && s.Web.CertFile == "" && !loopback(s.Web.Listen) && !s.Web.PlainHTTPOK:

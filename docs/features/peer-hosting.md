@@ -127,11 +127,15 @@ drop in sealed answers; these too count as the owner's bytes and are capped. Req
 3. The site answers under the name within a minute. Removing the record stops it within five minutes. Two records with different
    site ids, or a wrong one, show nothing.
 
+Pick a `web.domain` whose registered domain you use for nothing else: a person's name beside it under the same registered
+domain (`a.example.org` beside `sites.example.org`) could set cookies for `example.org`. A name above `web.domain` is
+refused.
+
 **Certificates** come from the provider's own HTTPS proxy in front of `web.listen`; `p2phost` does not accept a certificate
 authority's terms for anyone. Caddy, for example, can get one on the first visit and asks `p2phost` first, so that only proved
 names get one (`ask http://127.0.0.1:PORT/nexus/domain` in its
-[on-demand TLS](https://caddyserver.com/docs/automatic-https#on-demand-tls) settings). The question is answered only on the
-provider's own computer. Controls: CWE-346, CWE-350, CWE-400, CWE-295.
+[on-demand TLS](https://caddyserver.com/docs/automatic-https#on-demand-tls) settings). The question is answered only to a
+caller on the provider's own computer whose request no proxy passed on. Controls: CWE-346, CWE-350, CWE-400, CWE-295.
 
 ## 5. Dependencies
 

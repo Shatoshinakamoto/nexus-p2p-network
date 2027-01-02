@@ -50,13 +50,14 @@ type ownDomain struct {
 }
 
 // validDomains reports whether the names can be served beside sites below base: at most maxDomains host names in small letters,
-// none twice, and none equal to or below base (that space belongs to the site ids).
+// none twice, and none equal to, below or above base. SECURITY: below is the space of the site ids; a name above base could set
+// cookies for every site and the report page (CWE-1275).
 func validDomains(names []string, base string) bool {
 	base = strings.ToLower(base)
 	seen := map[string]bool{}
 	for _, n := range names {
 		if !reach.ValidHostName(n) || n != strings.ToLower(n) || !strings.Contains(n, ".") || net.ParseIP(n) != nil ||
-			n == base || strings.HasSuffix(n, "."+base) || seen[n] {
+			n == base || strings.HasSuffix(n, "."+base) || strings.HasSuffix(base, "."+n) || seen[n] {
 			return false
 		}
 		seen[n] = true
@@ -89,7 +90,8 @@ func (d *ownDomains) site(ctx context.Context, host string) string {
 	// The answer is kept for others, so a visitor who leaves must not cancel the question.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), domainAsk)
 	defer cancel()
-	records, err := d.txt(ctx, domainLabel+host)
+	// SECURITY: the final dot keeps the resolver from trying its own search suffixes after "no such name" (CWE-350).
+	records, err := d.txt(ctx, domainLabel+host+".")
 	id, keep := "", domainBad
 	if err == nil {
 		for _, r := range records {
@@ -112,10 +114,12 @@ func (d *ownDomains) site(ctx context.Context, host string) string {
 }
 
 // ask answers the provider's own HTTPS proxy: may a certificate be got for this name? 200 only for a proved name, and only
-// for a caller on this computer.
+// for a caller on this computer. SECURITY: a request that a proxy passed on comes from loopback too, so one with a forwarding
+// header is refused; the proxy's own question has none.
 func (d *ownDomains) ask(w http.ResponseWriter, r *http.Request, held func(string) bool) {
 	from, _, err := net.SplitHostPort(r.RemoteAddr)
-	if ip := net.ParseIP(from); err != nil || ip == nil || !ip.IsLoopback() {
+	passedOn := r.Header.Get("X-Forwarded-For") != "" || r.Header.Get("X-Forwarded-Host") != "" || r.Header.Get("Forwarded") != ""
+	if ip := net.ParseIP(from); err != nil || ip == nil || !ip.IsLoopback() || passedOn {
 		page(w, http.StatusNotFound, "There is no such site here.")
 		return
 	}

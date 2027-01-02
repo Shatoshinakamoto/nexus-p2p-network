@@ -51950,11 +51950,15 @@ drop in sealed answers; these too count as the owner's bytes and are capped. Req
 3. The site answers under the name within a minute. Removing the record stops it within five minutes. Two records with different
    site ids, or a wrong one, show nothing.
 
+Pick a `web.domain` whose registered domain you use for nothing else: a person's name beside it under the same registered
+domain (`a.example.org` beside `sites.example.org`) could set cookies for `example.org`. A name above `web.domain` is
+refused.
+
 **Certificates** come from the provider's own HTTPS proxy in front of `web.listen`; `p2phost` does not accept a certificate
 authority's terms for anyone. Caddy, for example, can get one on the first visit and asks `p2phost` first, so that only proved
 names get one (`ask http://127.0.0.1:PORT/nexus/domain` in its
-[on-demand TLS](https://caddyserver.com/docs/automatic-https#on-demand-tls) settings). The question is answered only on the
-provider's own computer. Controls: CWE-346, CWE-350, CWE-400, CWE-295.
+[on-demand TLS](https://caddyserver.com/docs/automatic-https#on-demand-tls) settings). The question is answered only to a
+caller on the provider's own computer whose request no proxy passed on. Controls: CWE-346, CWE-350, CWE-400, CWE-295.
 
 ### 5. Dependencies
 
@@ -87910,7 +87914,7 @@ What a person lends, and to whom. Read by `P2P-AI-Nodes/Go/internal/peerhost/ser
 | `refused_sites` | list of site ids | | no | Never kept or shown, whoever asks | Your choice comes before an owner's. `p2phost refuse` does the same without a restart |
 | `prices` | `gib_day_micro_usd`, `gib_sent_micro_usd`; 0 = free | 0 to 1000000000 | no | What you ask for a GiB kept for a day and a GiB sent to its owner, in millionths of a US dollar | Signed for each owner, for 31 days. No money moves through this program ([peer-hosting.md](docs/features/peer-hosting.md#prices)) |
 | `web.listen` | text, off | `address:port` | no | Shows the sites you keep to browsers | Off by default |
-| `web.domains` | list of host names, empty | at most 64, small letters, not below `web.domain` | no | People's own names that may show a site here, each after a DNS proof ([peer hosting](docs/features/peer-hosting.md#own-domain-names)) | List a name only for someone you agreed with; their site then answers under it |
+| `web.domains` | list of host names, empty | at most 64, small letters, not equal to, below or above `web.domain` | no | People's own names that may show a site here, each after a DNS proof ([peer hosting](docs/features/peer-hosting.md#own-domain-names)) | List a name only for someone you agreed with; their site then answers under it |
 | `web.domain` | text, `localhost` | host name | no | Sites are at `SITE-ID.domain` | Use a domain only for this. Sites below a domain you use elsewhere could set cookies for it |
 | `web.cert_file`, `web.key_file` | paths | PEM, for `*.domain` | together | HTTPS (TLS 1.2 or newer) | Required when `web.listen` is open to others (NIST SC-8) |
 | `web.plain_http_ok` | true or false, `false` | | no | Allow plain HTTP on an open address | **Only behind your own HTTPS proxy** (CWE-319) |

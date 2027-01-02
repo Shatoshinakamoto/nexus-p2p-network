@@ -14,8 +14,8 @@ import (
 
 func TestOwnDomainNames(t *testing.T) {
 	for _, bad := range [][]string{{"Example.org"}, {"localhost"}, {"127.0.0.1"}, {"a.sites.example"}, {"sites.example"},
-		{"a.example", "a.example"}, {"x.example/y"}, make([]string, maxDomains+1)} {
-		if validDomains(bad, "sites.example") {
+		{"a.example", "a.example"}, {"example.org"}, {"x.example/y"}, make([]string, maxDomains+1)} {
+		if validDomains(bad, "sites.example") && validDomains(bad, "sites.example.org") {
 			t.Errorf("accepted %q", bad)
 		}
 	}
@@ -43,7 +43,7 @@ func TestOwnDomainProof(t *testing.T) {
 	if get("www.example.org") != "" {
 		t.Fatal("proved without a record")
 	}
-	records["_nexus-site.www.example.org"] = []string{"v=spf1 -all", "nexus-site=" + one}
+	records["_nexus-site.www.example.org."] = []string{"v=spf1 -all", "nexus-site=" + one}
 	if get("www.example.org") != "" || asked != 1 {
 		t.Fatal("a missing record is not kept for a minute")
 	}
@@ -51,7 +51,7 @@ func TestOwnDomainProof(t *testing.T) {
 	if get("www.example.org") != one {
 		t.Fatal("the record was not read")
 	}
-	records["_nexus-site.www.example.org"] = []string{"nexus-site=" + one, "nexus-site=" + two}
+	records["_nexus-site.www.example.org."] = []string{"nexus-site=" + one, "nexus-site=" + two}
 	if get("www.example.org") != one {
 		t.Fatal("a proof is believed for five minutes")
 	}
@@ -60,7 +60,7 @@ func TestOwnDomainProof(t *testing.T) {
 		t.Fatal("two site ids prove nothing")
 	}
 
-	records["_nexus-site.www.example.org"] = []string{"nexus-site=" + one}
+	records["_nexus-site.www.example.org."] = []string{"nexus-site=" + one}
 	now = now.Add(domainBad)
 	ask := func(from, domain string, held bool) int {
 		r := httptest.NewRequest(http.MethodGet, domainPath+"?domain="+domain, nil)
@@ -71,6 +71,14 @@ func TestOwnDomainProof(t *testing.T) {
 	}
 	if ask("127.0.0.1:5000", "www.example.org", true) != http.StatusOK {
 		t.Fatal("the proxy on this computer was refused")
+	}
+	r := httptest.NewRequest(http.MethodGet, domainPath+"?domain=www.example.org", nil)
+	r.RemoteAddr = "127.0.0.1:5000"
+	r.Header.Set("X-Forwarded-For", "192.0.2.7")
+	w := httptest.NewRecorder()
+	d.ask(w, r, func(string) bool { return true })
+	if w.Code != http.StatusNotFound {
+		t.Fatal("answered a request that a proxy passed on")
 	}
 	for _, code := range []int{ask("192.0.2.7:5000", "www.example.org", true), ask("127.0.0.1:5000", "www.example.org", false),
 		ask("127.0.0.1:5000", "other.example.org", true)} {

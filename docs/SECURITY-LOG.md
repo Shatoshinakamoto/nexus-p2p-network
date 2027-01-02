@@ -16,6 +16,17 @@
 - **Dependencies:** none added.
 - **Verification:** `go vet` and the gateway tests of the receipts, payment and mesh routes; 147 library tests of the desktop core.
 
+## 2027-01-02 — Own domain names: three tighter limits before release
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-1275, CWE-350, CWE-346)
+- **Severity:** low (found in review before the feature was merged)
+- **Affected:** `P2P-AI-Nodes/Go/internal/peerhost` (DSV-14, not yet on `main`)
+- **What changed:** a name above `web.domain` is refused; the DNS proof is asked for as a rooted name; `/nexus/domain`
+  refuses a request that a proxy passed on
+- **Why it is secure now:** no listed name can set cookies for all sites, the resolver adds no search suffix, and an outsider
+  cannot ask through a proxy on the same computer (NIST SC-7)
+- **Verification:** `go test ./...` of the Go nodes; run folder in `HistoryTest/`
+
 ## 2026-12-26 — Repairs after a security review of peer hosting, buckets, web research and the canvas
 - **Type:** patch and hardening, before the first release of these parts (DSV batches 1 to 5)
 - **CVE / CWE / advisory:** none; CWE-400, CWE-407, CWE-441, CWE-613, CWE-639, CWE-770, CWE-772
