@@ -27,7 +27,7 @@ sequenceDiagram
   Note over B: member of the fleet log? line in the access file? switches on?
   B->>A: ready: what A may do, names of the folders
   A->>B: one question: ls, get, put, chats, chat or terminal
-  Note over B: the session is in the list; checked again twice a second
+  Note over B: the session is in the list, checked again twice a second
   B->>A: answer
 ```
 

@@ -318,7 +318,10 @@ function sidebarFor(page) {
 
 /* ------------------------------------------------------------------ facts and generators */
 
-const commit = git('rev-parse', '--short', 'HEAD') || 'unknown';
+// At publish time Vercel may give no usable git history; it names the commit in VERCEL_GIT_COMMIT_SHA.
+// SECURITY: only a hexadecimal object name is accepted from the environment before it is written into pages (CWE-79).
+const publishedSha = /^[0-9a-f]{40}$/.test(process.env.VERCEL_GIT_COMMIT_SHA || '') ? process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 9) : '';
+const commit = git('rev-parse', '--short', 'HEAD') || publishedSha || 'unknown';
 const commitDate = git('show', '-s', '--format=%cs', 'HEAD') || '';
 const labPages = pages.filter((p) => p.section === 'lab' && !p.isIndex);
 
@@ -597,9 +600,19 @@ for (const page of pages) {
 /* ------------------------------------------------------------------ diagrams */
 
 if (!args.has('--no-diagrams')) {
-  const res = await renderDiagrams(allDiagrams, join(SITE, 'diagrams'));
+  // The publishing machine has no browser. A diagram that has no committed picture is shown there as its source
+  // text instead of stopping the publish. Everywhere else a missing browser still fails the build.
+  let res; const undrawn = new Set();
+  try {
+    res = await renderDiagrams(allDiagrams, join(SITE, 'diagrams'));
+  } catch (err) {
+    if (process.env.VERCEL !== '1') throw err;
+    for (const hash of allDiagrams.keys()) if (!existsSync(join(SITE, 'diagrams', `${hash}-dark.svg`))) undrawn.add(hash);
+    res = { rendered: 0, cached: allDiagrams.size - undrawn.size, failed: [] };
+    warn(`no browser: ${undrawn.size} new diagram(s) are shown as their source`);
+  }
   log(`diagrams: ${allDiagrams.size} total, ${res.rendered} rendered now, ${res.cached} from cache, ${res.failed.length} failed`);
-  const nowFailed = failedDiagrams(join(SITE, 'diagrams'));
+  const nowFailed = new Set([...failedDiagrams(join(SITE, 'diagrams')), ...undrawn]);
   const changed = [...nowFailed].some((h) => !failed.has(h)) || [...failed].some((h) => !nowFailed.has(h));
   failed = nowFailed;
   for (const f of res.failed) warn(`diagram ${f.hash} could not be rendered: ${f.error}`);
