@@ -1,0 +1,11 @@
+id: 2027-01-02_174550Z_dsv14-35-main_4248db6
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 171
+failed: 0
+skipped: 10
+count_unit: packages
+exit_code: 0
+duration_s: 365.9
+commit: 4248db644b1f7c30a43e9f4505081322be4f204a
+machine: cloud

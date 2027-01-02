@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -euo pipefail; (cd P2P-AI-Nodes/Go && go vet ./... && go test ./...); (cd P2P-AI-Desktop/app && npm ci --ignore-scripts --no-audit --no-fund && npx tsc --noEmit && npm test && npm run build && node tests/ui-smoke.mjs); (cd P2P-AI-Desktop/core && cargo fmt -- --check && cargo test); (cd P2P-AI-Desktop/app/src-tauri && cargo fmt -- --check && cargo check); python3 scripts/check_api_docs.py

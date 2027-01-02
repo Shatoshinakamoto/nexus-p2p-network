@@ -119,6 +119,24 @@ enter nothing: its bytes count as the owner's, and when you take the owner off y
 money takes no guests. The same owner may have up to 64 [inboxes for forms](shared-tables.md#2-how-it-works), where people you do not know
 drop in sealed answers; these too count as the owner's bytes and are capped. Requests: [shared-page-formats.md](../files/shared-page-formats.md#guests-of-an-owner-stateguestsjson).
 
+### Own domain names
+
+1. The provider adds the name to `web.domains` and starts `p2phost serve` again.
+2. The holder of the name points it at the provider (an `A`, `AAAA` or `CNAME` record) and adds a `TXT` record
+   `_nexus-site.www.example.org` with the text `nexus-site=SITE-ID`.
+3. The site answers under the name within a minute. Removing the record stops it within five minutes. Two records with different
+   site ids, or a wrong one, show nothing.
+
+Pick a `web.domain` whose registered domain you use for nothing else: a person's name beside it under the same registered
+domain (`a.example.org` beside `sites.example.org`) could set cookies for `example.org`. A name above `web.domain` is
+refused.
+
+**Certificates** come from the provider's own HTTPS proxy in front of `web.listen`; `p2phost` does not accept a certificate
+authority's terms for anyone. Caddy, for example, can get one on the first visit and asks `p2phost` first, so that only proved
+names get one (`ask http://127.0.0.1:PORT/nexus/domain` in its
+[on-demand TLS](https://caddyserver.com/docs/automatic-https#on-demand-tls) settings). The question is answered only to a
+caller on the provider's own computer whose request no proxy passed on. Controls: CWE-346, CWE-350, CWE-400, CWE-295.
+
 ## 5. Dependencies
 
 No new one. Go standard library, `sharestore`, `internal/reach` (relay and hole punching) and `internal/teleport` (the scan),
@@ -138,7 +156,7 @@ all of this module. CVE status of the module: see the security log of 2026-12-26
 - **A new follower cannot know the newest number.** It takes the highest among the providers it asks.
 - **Deleting is a request.** A provider we wrote removes blocks an hour after the last claim; a changed program may keep them.
 - The desktop page sets storage and network limits, and the [limits file](../configuration/lend-limits.md) for all programs. Lending from the app ends when the app closes; use `p2phost serve` as a service to lend all the time.
-- Own domain names (DSV-14) are not built. A provider sees a bill only when the owner sends it, and paying it is up to both.
+- Own domain names work per provider: each one lists the name. A provider sees a bill only when the owner sends it, and paying it is up to both.
 - The owner measures and the provider has to trust that measure; it can stop serving an owner who does not pay.
 - X25519 is combined with ML-KEM in the TLS sessions, so recorded traffic stays closed to a later quantum computer; the
   signatures are Ed25519 and are not.

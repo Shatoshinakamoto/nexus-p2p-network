@@ -20,6 +20,7 @@ import { Badge, Button, Checkbox, Field, Panel, Select, TextInput, cx } from "..
 import { useConfirm } from "../components/ui/confirm.tsx";
 import { FillForm, SharedTable, type Run } from "./SharedTable.tsx";
 import { SharedCanvas } from "./SharedCanvas.tsx";
+import { toPng } from "../canvasPng.ts";
 
 const AREA = "box-border w-full rounded-lg border border-line bg-panel px-2.5 py-2 font-mono text-xs text-fg";
 const SYNC_EVERY = 30_000;
@@ -428,6 +429,16 @@ function Outside({ page, run, close, flush }: { page: ipc.SharedPage; run: Run; 
     const r = await run({ do: "save", page: page.id, folder: folder.value, title: page.title, format, part: which });
     if (r) app.say(`Written: ${String((r.data as { written: string }).written)}`);
   };
+  const picture = async () => {
+    await flush();
+    const folder = await ipc.pickFolder("Folder for the file");
+    if (!folder.ok) { app.fail(folder.error); return; }
+    if (!folder.value) return;
+    const data = toPng(page.parts ?? [], which);
+    if (!data) { app.fail("The picture could not be made."); return; }
+    const r = await ipc.canvasPng(folder.value, page.title, data);
+    if (r.ok) app.say(`Written: ${r.value}`); else app.fail(r.error);
+  };
   const publish = async () => {
     await flush();
     const r = await run({ do: "publish", page: page.id, site: site.trim(), part: which });
@@ -446,6 +457,7 @@ function Outside({ page, run, close, flush }: { page: ipc.SharedPage; run: Run; 
           <option value="">Everything</option>{choices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </Select></Field>}
         {exportsOf(page.kind).map((x) => <Button key={x.format} onClick={() => void file(x.format)}>{x.label}</Button>)}
+        {page.kind === "canvas" && <Button onClick={() => void picture()}>Save as PNG picture</Button>}
         {page.kind === "page" && <Button onClick={() => void markdown()}>Copy as Markdown</Button>}
         <Field label="Name of a site" hint="Small letters, digits and hyphens. The page becomes a public website; later changes stay private until you publish again."><TextInput value={site} maxLength={63} onChange={(e) => setSite(e.target.value)} /></Field>
         <Button disabled={!site.trim()} onClick={() => void publish()}>Make a website of it</Button>

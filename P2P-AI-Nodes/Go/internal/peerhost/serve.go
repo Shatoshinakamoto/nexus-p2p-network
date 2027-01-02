@@ -36,12 +36,14 @@ import (
 
 // WebSettings are the settings of the public web side; no listen address means there is none.
 type WebSettings struct {
-	Listen      string `json:"listen"`
-	Domain      string `json:"domain"`
-	CertFile    string `json:"cert_file"`
-	KeyFile     string `json:"key_file"`
-	PlainHTTPOK bool   `json:"plain_http_ok"`
-	MaxOpen     int    `json:"max_open"`
+	Listen string `json:"listen"`
+	Domain string `json:"domain"`
+	// Domains are people's own names that may show a site here, each after a DNS proof (domains.go).
+	Domains     []string `json:"domains"`
+	CertFile    string   `json:"cert_file"`
+	KeyFile     string   `json:"key_file"`
+	PlainHTTPOK bool     `json:"plain_http_ok"`
+	MaxOpen     int      `json:"max_open"`
 }
 
 // Settings is the provider's file.
@@ -103,6 +105,8 @@ func ReadSettings(path string) (*Settings, error) {
 		return nil, errors.New("web.max_open must be 1-4096")
 	case !reach.ValidHostName(s.Web.Domain) && s.Web.Domain != "localhost":
 		return nil, errors.New("web.domain must be a host name")
+	case !validDomains(s.Web.Domains, s.Web.Domain):
+		return nil, errors.New("web.domains: at most 64 host names in small letters, none twice and none equal to, below or above web.domain")
 	case (s.Web.CertFile == "") != (s.Web.KeyFile == ""):
 		return nil, errors.New("web.cert_file and web.key_file belong together")
 	case s.Web.Listen != "" && s.Web.CertFile == "" && !loopback(s.Web.Listen) && !s.Web.PlainHTTPOK:
@@ -270,7 +274,7 @@ func Serve(ctx context.Context, s *Settings, logf func(string, ...any), started 
 			return errors.New("web.listen cannot be used")
 		}
 		run.Web = wl.Addr().String()
-		webSrv := &http.Server{Handler: p.WebHandler(s.Web.Domain, s.Web.MaxOpen), ErrorLog: quiet, ReadHeaderTimeout: 10 * time.Second,
+		webSrv := &http.Server{Handler: p.WebHandler(s.Web.Domain, s.Web.MaxOpen, s.Web.Domains...), ErrorLog: quiet, ReadHeaderTimeout: 10 * time.Second,
 			ReadTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10,
 			TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12}}
 		defer webSrv.Close()

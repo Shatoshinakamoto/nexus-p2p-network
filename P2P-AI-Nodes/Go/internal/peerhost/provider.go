@@ -96,6 +96,8 @@ type waiting struct {
 
 // Provider keeps blocks for others.
 type Provider struct {
+	lookupTXT func(context.Context, string) ([]string, error) // nil: the system's resolver; tests set it
+
 	opt     ProviderOptions
 	owners  map[string]int64
 	refused *refusals
