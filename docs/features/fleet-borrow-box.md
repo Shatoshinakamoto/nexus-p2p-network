@@ -124,5 +124,6 @@ this repository's `p2p-nativebox`. No dependency was added or updated, so no new
 
 ## 8. Test evidence
 
-See the end of this page's entry in [../SECURITY-LOG.md](../SECURITY-LOG.md); run folders:
-EVIDENCE
+[2027-01-02_121952Z_fleet_9871470](../../HistoryTest/runs/2027-01-02_121952Z_fleet_9871470/RUN.md): 432 tests passed, 0 failed, 7 skipped (they need other helpers or a non-root user), race
+detector on, with the real `p2p-nativebox`, a borrowed box through a real relay with the real programs, `go vet` for Linux,
+Windows and macOS, SAST gate passed. One machine: both ends ran on it.

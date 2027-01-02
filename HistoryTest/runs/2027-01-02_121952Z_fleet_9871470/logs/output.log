@@ -1,0 +1,1124 @@
+== go test -race
+=== RUN   TestBoxRules
+--- PASS: TestBoxRules (0.00s)
+=== RUN   TestBoxHere
+--- PASS: TestBoxHere (5.10s)
+=== RUN   TestBoxLimits
+--- PASS: TestBoxLimits (8.99s)
+=== RUN   TestBoxBorrow
+--- PASS: TestBoxBorrow (7.64s)
+=== RUN   TestBoxHostileRequests
+--- PASS: TestBoxHostileRequests (0.11s)
+=== RUN   TestBoxNative
+--- PASS: TestBoxNative (2.37s)
+=== RUN   TestConfigWithByteOrderMark
+--- PASS: TestConfigWithByteOrderMark (0.00s)
+=== RUN   TestConfig
+--- PASS: TestConfig (0.03s)
+=== RUN   TestStoreTwoProcesses
+--- PASS: TestStoreTwoProcesses (1.43s)
+=== RUN   TestStoreKeepsItsSize
+--- PASS: TestStoreKeepsItsSize (0.10s)
+=== RUN   TestPrograms
+--- PASS: TestPrograms (0.00s)
+=== RUN   TestOnlyMembers
+--- PASS: TestOnlyMembers (6.17s)
+=== RUN   TestMemberIsAskedRightBeforeTheStart
+--- PASS: TestMemberIsAskedRightBeforeTheStart (0.63s)
+=== RUN   TestOnlyTheOwnersChecks
+--- PASS: TestOnlyTheOwnersChecks (0.86s)
+=== RUN   TestPackMustBeTheJob
+--- PASS: TestPackMustBeTheJob (4.18s)
+=== RUN   TestTwoAskersAtOnce
+--- PASS: TestTwoAskersAtOnce (8.16s)
+=== RUN   TestQueue
+--- PASS: TestQueue (8.55s)
+=== RUN   TestTooLittleDisk
+--- PASS: TestTooLittleDisk (0.62s)
+=== RUN   TestCutConnection
+--- PASS: TestCutConnection (4.23s)
+=== RUN   TestResultIsForOneAskOnly
+--- PASS: TestResultIsForOneAskOnly (4.46s)
+=== RUN   TestLyingRunner
+--- PASS: TestLyingRunner (4.83s)
+=== RUN   TestJobIsRunAndSigned
+--- PASS: TestJobIsRunAndSigned (6.65s)
+=== RUN   TestJobEnvironment
+--- PASS: TestJobEnvironment (2.30s)
+=== RUN   TestLimits
+--- PASS: TestLimits (22.12s)
+=== RUN   TestNothingSurvivesAJob
+--- PASS: TestNothingSurvivesAJob (9.09s)
+=== RUN   TestLogTailHasNoKeys
+--- PASS: TestLogTailHasNoKeys (16.24s)
+=== RUN   TestSandboxWrites
+--- PASS: TestSandboxWrites (2.29s)
+=== RUN   TestSandboxNative
+--- PASS: TestSandboxNative (4.81s)
+=== RUN   TestStopAndRecover
+--- PASS: TestStopAndRecover (5.92s)
+=== RUN   TestPrepareFailsClosed
+--- PASS: TestPrepareFailsClosed (0.01s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetci	138.982s
+=== RUN   TestTargetsOnlyWhileOffered
+--- PASS: TestTargetsOnlyWhileOffered (3.09s)
+=== RUN   TestOfferRefuses
+--- PASS: TestOfferRefuses (0.09s)
+=== RUN   TestMembersNeverComeBack
+--- PASS: TestMembersNeverComeBack (0.04s)
+=== RUN   TestDialRefuses
+--- PASS: TestDialRefuses (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetway	4.233s
+=== RUN   TestBoxArguments
+--- PASS: TestBoxArguments (0.06s)
+=== RUN   TestBoxThroughARelay
+--- PASS: TestBoxThroughARelay (16.97s)
+=== RUN   TestCICommands
+--- PASS: TestCICommands (11.15s)
+=== RUN   TestCIBest
+--- PASS: TestCIBest (2.25s)
+=== RUN   TestCIArguments
+--- PASS: TestCIArguments (0.05s)
+=== RUN   TestCIThroughARelay
+--- PASS: TestCIThroughARelay (10.07s)
+=== RUN   TestDispatchClient
+--- PASS: TestDispatchClient (0.27s)
+=== RUN   TestDispatchArguments
+--- PASS: TestDispatchArguments (0.03s)
+=== RUN   TestFleetDevicesReadsTheVerifiedList
+--- PASS: TestFleetDevicesReadsTheVerifiedList (0.10s)
+=== RUN   TestFleetSyncAndKeepAgainstACarrier
+--- PASS: TestFleetSyncAndKeepAgainstACarrier (0.19s)
+=== RUN   TestFleetServeBetweenTwoMachines
+--- PASS: TestFleetServeBetweenTwoMachines (0.10s)
+=== RUN   TestFleetOpWithGateway
+--- PASS: TestFleetOpWithGateway (0.10s)
+=== RUN   TestFleetOpRefusesABadCarrierLog
+--- PASS: TestFleetOpRefusesABadCarrierLog (0.05s)
+=== RUN   TestFleetOpArgumentsAndKeySources
+--- PASS: TestFleetOpArgumentsAndKeySources (0.02s)
+=== RUN   TestFleetOpOffline
+--- PASS: TestFleetOpOffline (0.03s)
+=== RUN   TestHostKeepsTheRunnersFiles
+--- PASS: TestHostKeepsTheRunnersFiles (0.04s)
+=== RUN   TestHostArguments
+--- PASS: TestHostArguments (0.04s)
+=== RUN   TestHostBetweenTwoMachines
+--- PASS: TestHostBetweenTwoMachines (1.48s)
+=== RUN   TestWayOverTheRelays
+--- PASS: TestWayOverTheRelays (31.39s)
+=== RUN   TestWayWithoutARelay
+--- PASS: TestWayWithoutARelay (0.03s)
+=== RUN   TestJSONLogsOneRecordPerCall
+--- PASS: TestJSONLogsOneRecordPerCall (0.00s)
+=== RUN   TestJSONLogsWanted
+--- PASS: TestJSONLogsWanted (0.00s)
+=== RUN   TestStrayWords
+--- PASS: TestStrayWords (0.00s)
+=== RUN   TestShareArguments
+--- PASS: TestShareArguments (0.00s)
+=== RUN   TestShareForAGuest
+--- PASS: TestShareForAGuest (0.03s)
+=== RUN   TestShareLiveAsks
+--- PASS: TestShareLiveAsks (12.05s)
+=== RUN   TestTeleportThroughARelay
+--- PASS: TestTeleportThroughARelay (10.37s)
+=== RUN   TestTeleportThroughFiles
+--- PASS: TestTeleportThroughFiles (5.48s)
+=== RUN   TestTeleportChangedMeanwhile
+--- PASS: TestTeleportChangedMeanwhile (1.45s)
+=== RUN   TestTeleportSendAndAccept
+--- PASS: TestTeleportSendAndAccept (2.12s)
+=== RUN   TestTeleportOnlyMembers
+--- PASS: TestTeleportOnlyMembers (0.76s)
+=== RUN   TestTeleportListsSecrets
+--- PASS: TestTeleportListsSecrets (3.14s)
+=== RUN   TestTeleportOwnFilesStayOutside
+--- PASS: TestTeleportOwnFilesStayOutside (0.15s)
+=== RUN   TestTeleportArguments
+--- PASS: TestTeleportArguments (0.07s)
+=== RUN   TestTeleportListenerIsLoopback
+--- PASS: TestTeleportListenerIsLoopback (0.02s)
+=== RUN   TestViewArguments
+--- PASS: TestViewArguments (0.03s)
+=== RUN   TestViewLayoutHere
+--- PASS: TestViewLayoutHere (2.04s)
+=== RUN   TestViewBetweenTwoMachines
+--- PASS: TestViewBetweenTwoMachines (0.18s)
+=== RUN   TestViewsThroughARelay
+--- PASS: TestViewsThroughARelay (9.25s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	122.673s
+=== RUN   TestAWriterCannotChangeWhatTheRunnerRuns
+--- PASS: TestAWriterCannotChangeWhatTheRunnerRuns (0.15s)
+=== RUN   TestFoldersThatHoldControlFiles
+--- PASS: TestFoldersThatHoldControlFiles (0.05s)
+=== RUN   TestDecidesLooksPastByteOrderMark
+--- PASS: TestDecidesLooksPastByteOrderMark (0.00s)
+=== RUN   TestFiles
+--- PASS: TestFiles (0.22s)
+=== RUN   TestOnlyWhatIsAllowed
+--- PASS: TestOnlyWhatIsAllowed (0.31s)
+=== RUN   TestTrapsInFolders
+--- PASS: TestTrapsInFolders (1.43s)
+=== RUN   TestHostileSender
+--- PASS: TestHostileSender (0.24s)
+=== RUN   TestUploadsAtTheSameMoment
+--- PASS: TestUploadsAtTheSameMoment (0.13s)
+=== RUN   TestChats
+--- PASS: TestChats (0.08s)
+=== RUN   TestStrangersAndRemovedDevices
+--- PASS: TestStrangersAndRemovedDevices (0.57s)
+=== RUN   TestSeeAndEndSessions
+--- PASS: TestSeeAndEndSessions (3.14s)
+=== RUN   TestAccessFile
+--- PASS: TestAccessFile (0.01s)
+=== RUN   TestServerThatLies
+--- PASS: TestServerThatLies (0.15s)
+=== RUN   TestTerminal
+--- PASS: TestTerminal (2.00s)
+=== RUN   TestTerminalEnds
+--- PASS: TestTerminalEnds (10.02s)
+=== RUN   TestTerminalIsASwitchOfItsOwn
+--- PASS: TestTerminalIsASwitchOfItsOwn (0.04s)
+=== RUN   FuzzSplitPath
+=== RUN   FuzzSplitPath/seed#0
+=== RUN   FuzzSplitPath/seed#1
+=== RUN   FuzzSplitPath/seed#2
+=== RUN   FuzzSplitPath/seed#3
+=== RUN   FuzzSplitPath/seed#4
+=== RUN   FuzzSplitPath/seed#5
+=== RUN   FuzzSplitPath/seed#6
+=== RUN   FuzzSplitPath/seed#7
+=== RUN   FuzzSplitPath/seed#8
+--- PASS: FuzzSplitPath (0.00s)
+    --- PASS: FuzzSplitPath/seed#0 (0.00s)
+    --- PASS: FuzzSplitPath/seed#1 (0.00s)
+    --- PASS: FuzzSplitPath/seed#2 (0.00s)
+    --- PASS: FuzzSplitPath/seed#3 (0.00s)
+    --- PASS: FuzzSplitPath/seed#4 (0.00s)
+    --- PASS: FuzzSplitPath/seed#5 (0.00s)
+    --- PASS: FuzzSplitPath/seed#6 (0.00s)
+    --- PASS: FuzzSplitPath/seed#7 (0.00s)
+    --- PASS: FuzzSplitPath/seed#8 (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi	19.576s
+=== RUN   TestCodexLinuxProbePasses
+    codex_linux_run_test.go:31: needs P2P_SANDBOX_TEST_CODEXBOX and a non-root user
+--- SKIP: TestCodexLinuxProbePasses (0.00s)
+=== RUN   TestCodexLinuxProbeRefusesOldBwrapWithoutOptIn
+    codex_linux_run_test.go:43: needs P2P_SANDBOX_TEST_CODEXBOX and a non-root user
+--- SKIP: TestCodexLinuxProbeRefusesOldBwrapWithoutOptIn (0.00s)
+=== RUN   TestCodexLinuxJobIsConfined
+    codex_linux_run_test.go:56: needs P2P_SANDBOX_TEST_CODEXBOX and a non-root user
+--- SKIP: TestCodexLinuxJobIsConfined (0.00s)
+=== RUN   TestCodexLinuxArgv
+--- PASS: TestCodexLinuxArgv (0.00s)
+=== RUN   TestCheckHelperPath
+--- PASS: TestCheckHelperPath (0.00s)
+=== RUN   TestBuildCodexRequestNarrowsToTheJob
+--- PASS: TestBuildCodexRequestNarrowsToTheJob (0.00s)
+=== RUN   TestBuildCodexRequestCapsReadRoots
+--- PASS: TestBuildCodexRequestCapsReadRoots (0.00s)
+=== RUN   TestInfoReportsBackendOnlyWhenSet
+--- PASS: TestInfoReportsBackendOnlyWhenSet (0.00s)
+=== RUN   TestHelperBackendByFileName
+--- PASS: TestHelperBackendByFileName (0.00s)
+=== RUN   TestConfinementNamesTheHelperBackend
+--- PASS: TestConfinementNamesTheHelperBackend (0.00s)
+=== RUN   TestConfinedJobWritesOnlyItsWorkspace
+--- PASS: TestConfinedJobWritesOnlyItsWorkspace (1.54s)
+=== RUN   TestConfinedJobCannotTouchTheWorkRoot
+--- PASS: TestConfinedJobCannotTouchTheWorkRoot (1.24s)
+=== RUN   TestConfinedSessionProcess
+2027/01/02 12:23:04 sandbox: session ses-confine opened (wall 600 s, idle 300 s)
+2027/01/02 12:23:04 sandbox: session ses-confine started p1
+2027/01/02 12:23:04 sandbox: session ses-confine started p2
+2027/01/02 12:23:04 sandbox: session ses-confine started p3
+2027/01/02 12:23:04 sandbox: session ses-confine closed (closed, 3 processes)
+--- PASS: TestConfinedSessionProcess (1.32s)
+=== RUN   TestConfinedCommandGetsTheRunnersEnvironment
+--- PASS: TestConfinedCommandGetsTheRunnersEnvironment (1.18s)
+=== RUN   TestConfineHelperFailsClosed
+p2psandbox: confinement helper: bad arguments
+p2psandbox: confinement helper: bad arguments
+p2psandbox: confinement helper: bad arguments
+p2psandbox: confinement helper: bad arguments
+--- PASS: TestConfineHelperFailsClosed (1.12s)
+=== RUN   TestShmIsEmptiedAfterEachJob
+--- PASS: TestShmIsEmptiedAfterEachJob (1.24s)
+=== RUN   TestHelperModesNeverSeeAJobsNames
+--- PASS: TestHelperModesNeverSeeAJobsNames (0.00s)
+=== RUN   TestUnpackDropsWhatTheRunnerNeverSends
+--- PASS: TestUnpackDropsWhatTheRunnerNeverSends (0.00s)
+=== RUN   TestRunnerNamesAreTheOnesTheRunnerSets
+--- PASS: TestRunnerNamesAreTheOnesTheRunnerSets (0.00s)
+=== RUN   TestHelperEnvIsAnAllowList
+--- PASS: TestHelperEnvIsAnAllowList (0.00s)
+=== RUN   TestNativeEnvLeavesOutLibcTuning
+--- PASS: TestNativeEnvLeavesOutLibcTuning (0.00s)
+=== RUN   TestSandboxSettingFollowsTheSharedList
+--- PASS: TestSandboxSettingFollowsTheSharedList (0.00s)
+=== RUN   TestHelperDetailGoesToTheLogFileOnly
+--- PASS: TestHelperDetailGoesToTheLogFileOnly (0.00s)
+=== RUN   TestHelperDetailLeavesOutTheCommand
+--- PASS: TestHelperDetailLeavesOutTheCommand (0.00s)
+=== RUN   TestParseLabSpecApprovals
+--- PASS: TestParseLabSpecApprovals (0.00s)
+=== RUN   TestRunLabApprovalsAttested
+--- PASS: TestRunLabApprovalsAttested (0.01s)
+=== RUN   TestParseLabSpecRequireApproval
+--- PASS: TestParseLabSpecRequireApproval (0.00s)
+=== RUN   TestRunLabRequireApprovalAttested
+--- PASS: TestRunLabRequireApprovalAttested (0.00s)
+=== RUN   TestRunCanariesDetectsListener
+--- PASS: TestRunCanariesDetectsListener (0.04s)
+=== RUN   TestParseLabSpec
+--- PASS: TestParseLabSpec (0.00s)
+=== RUN   TestCheckLabJob
+--- PASS: TestCheckLabJob (0.00s)
+=== RUN   TestRunLabAttestation
+--- PASS: TestRunLabAttestation (0.00s)
+=== RUN   TestRunLabCanaryFailure
+--- PASS: TestRunLabCanaryFailure (0.00s)
+=== RUN   TestLabInfoArtexMode
+--- PASS: TestLabInfoArtexMode (0.00s)
+=== RUN   TestRunLabSetsArtexModeFromRunner
+--- PASS: TestRunLabSetsArtexModeFromRunner (0.00s)
+=== RUN   TestParseCanaryPorts
+--- PASS: TestParseCanaryPorts (0.00s)
+=== RUN   TestNativeProbePasses
+    native_linux_test.go:46: needs P2P_SANDBOX_TEST_NATIVEBOX and a non-root user
+--- SKIP: TestNativeProbePasses (0.00s)
+=== RUN   TestNativeJobIsConfinedAndReaped
+    native_linux_test.go:63: P2P_SANDBOX_TEST_NATIVEBOX not set
+--- SKIP: TestNativeJobIsConfinedAndReaped (0.00s)
+=== RUN   TestParseReadRoots
+--- PASS: TestParseReadRoots (0.00s)
+=== RUN   TestNativeArgvKeepsJobAfterDoubleDash
+--- PASS: TestNativeArgvKeepsJobAfterDoubleDash (0.00s)
+=== RUN   TestParseJobArgumentSizeLimit
+--- PASS: TestParseJobArgumentSizeLimit (0.00s)
+=== RUN   TestParseJobRefusesHostileSpecs
+--- PASS: TestParseJobRefusesHostileSpecs (0.10s)
+=== RUN   TestRunnerEvidenceAndArtifact
+--- PASS: TestRunnerEvidenceAndArtifact (0.02s)
+=== RUN   TestRunnerFailureStopsAndEnvironmentIsClean
+--- PASS: TestRunnerFailureStopsAndEnvironmentIsClean (0.01s)
+=== RUN   TestRunnerTimeoutKillsProcessGroupAndCapsOutput
+--- PASS: TestRunnerTimeoutKillsProcessGroupAndCapsOutput (5.01s)
+=== RUN   TestCollectNeverFollowsSymlinks
+--- PASS: TestCollectNeverFollowsSymlinks (0.02s)
+=== RUN   TestArtifactLimits
+--- PASS: TestArtifactLimits (0.01s)
+=== RUN   TestServerVerifiesEnvelopes
+2027/01/02 12:23:13 sandbox: job run-api succeeded in 16 ms (1 steps)
+--- PASS: TestServerVerifiesEnvelopes (0.04s)
+=== RUN   TestCopyKind
+--- PASS: TestCopyKind (0.00s)
+=== RUN   TestServerAfterJobTamperStops
+2027/01/02 12:23:13 sandbox: job run-t succeeded in 1 ms (1 steps)
+--- PASS: TestServerAfterJobTamperStops (0.01s)
+=== RUN   TestServerCancel
+2027/01/02 12:23:13 sandbox: job run-long cancelled by the gateway
+2027/01/02 12:23:13 sandbox: job run-long cancelled in 22 ms (1 steps)
+2027/01/02 12:23:13 sandbox: job run-early cancelled in 0 ms (0 steps)
+2027/01/02 12:23:13 sandbox: job run-after succeeded in 1 ms (1 steps)
+--- PASS: TestServerCancel (0.04s)
+=== RUN   TestEarlyCancelBounds
+--- PASS: TestEarlyCancelBounds (0.00s)
+=== RUN   TestCheckNoNetworkSeesInterfaces
+--- PASS: TestCheckNoNetworkSeesInterfaces (0.00s)
+=== RUN   TestInputsByReference
+--- PASS: TestInputsByReference (0.06s)
+=== RUN   TestServerSuppliesInputs
+2027/01/02 12:23:13 sandbox: job run-s1 succeeded in 1 ms (1 steps)
+--- PASS: TestServerSuppliesInputs (0.02s)
+=== RUN   TestWorkspaceSnapshot
+--- PASS: TestWorkspaceSnapshot (0.03s)
+=== RUN   TestServerWorkspaceSnapshot
+2027/01/02 12:23:13 sandbox: job run-w1 succeeded in 2 ms (1 steps)
+2027/01/02 12:23:13 sandbox: job run-w4 failed in 1 ms (1 steps)
+--- PASS: TestServerWorkspaceSnapshot (0.02s)
+=== RUN   TestParseSession
+--- PASS: TestParseSession (0.00s)
+=== RUN   TestRingKeepsNewestOutput
+--- PASS: TestRingKeepsNewestOutput (0.00s)
+=== RUN   TestServerSession
+2027/01/02 12:23:13 sandbox: session ses-api opened (wall 600 s, idle 300 s)
+2027/01/02 12:23:13 sandbox: session ses-api started p1
+2027/01/02 12:23:14 sandbox: session ses-api started p2
+2027/01/02 12:23:14 sandbox: session ses-api started p3
+2027/01/02 12:23:14 sandbox: session ses-api started p4
+2027/01/02 12:23:16 sandbox: session ses-api started p5
+2027/01/02 12:23:16 sandbox: session ses-api started p6
+2027/01/02 12:23:16 sandbox: session ses-api started p7
+2027/01/02 12:23:18 sandbox: session ses-api closed (closed, 7 processes)
+2027/01/02 12:23:18 sandbox: job run-y succeeded in 1 ms (1 steps)
+--- PASS: TestServerSession (4.21s)
+=== RUN   TestSessionTimersAndCancel
+2027/01/02 12:23:18 sandbox: session ses-idle opened (wall 60 s, idle 1 s)
+2027/01/02 12:23:18 sandbox: session ses-idle started p1
+2027/01/02 12:23:19 sandbox: session ses-idle closed (idle, 1 processes)
+2027/01/02 12:23:19 sandbox: session ses-wall opened (wall 1 s, idle 60 s)
+2027/01/02 12:23:20 sandbox: session ses-wall closed (wall, 0 processes)
+2027/01/02 12:23:20 sandbox: session ses-cancel opened (wall 60 s, idle 60 s)
+2027/01/02 12:23:20 sandbox: session ses-cancel closed (cancelled, 0 processes)
+2027/01/02 12:23:20 sandbox: session ses-timeout opened (wall 60 s, idle 60 s)
+2027/01/02 12:23:20 sandbox: session ses-timeout started p1
+2027/01/02 12:23:21 sandbox: session ses-timeout closed (closed, 1 processes)
+--- PASS: TestSessionTimersAndCancel (3.02s)
+=== RUN   TestServerSessionAfterCheckStops
+2027/01/02 12:23:21 sandbox: session ses-t opened (wall 600 s, idle 300 s)
+2027/01/02 12:23:21 sandbox: session ses-t closed (closed, 0 processes)
+--- PASS: TestServerSessionAfterCheckStops (0.01s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	21.422s
+=== RUN   TestDeviceSessionProvesBothKeys
+--- PASS: TestDeviceSessionProvesBothKeys (0.02s)
+=== RUN   TestDeviceSessionRefusals
+=== RUN   TestDeviceSessionRefusals/another_device_answers
+=== RUN   TestDeviceSessionRefusals/another_kind_of_key_answers
+=== RUN   TestDeviceSessionRefusals/the_right_certificate_without_its_private_key
+=== RUN   TestDeviceSessionRefusals/the_server_speaks_another_protocol
+=== RUN   TestDeviceSessionRefusals/the_server_names_no_protocol
+=== RUN   TestDeviceSessionRefusals/a_server_without_the_hybrid
+=== RUN   TestDeviceSessionRefusals/a_server_without_TLS_1.3
+=== RUN   TestDeviceSessionRefusals/the_caller_shows_no_certificate
+=== RUN   TestDeviceSessionRefusals/the_caller_has_another_kind_of_key
+=== RUN   TestDeviceSessionRefusals/the_caller_shows_a_certificate_it_has_no_key_for
+=== RUN   TestDeviceSessionRefusals/the_caller_speaks_another_protocol
+=== RUN   TestDeviceSessionRefusals/the_caller_names_no_protocol
+=== RUN   TestDeviceSessionRefusals/a_caller_without_the_hybrid
+=== RUN   TestDeviceSessionRefusals/a_caller_without_TLS_1.3
+--- PASS: TestDeviceSessionRefusals (0.13s)
+    --- PASS: TestDeviceSessionRefusals/another_device_answers (0.01s)
+    --- PASS: TestDeviceSessionRefusals/another_kind_of_key_answers (0.01s)
+    --- PASS: TestDeviceSessionRefusals/the_right_certificate_without_its_private_key (0.01s)
+    --- PASS: TestDeviceSessionRefusals/the_server_speaks_another_protocol (0.01s)
+    --- PASS: TestDeviceSessionRefusals/the_server_names_no_protocol (0.01s)
+    --- PASS: TestDeviceSessionRefusals/a_server_without_the_hybrid (0.01s)
+    --- PASS: TestDeviceSessionRefusals/a_server_without_TLS_1.3 (0.01s)
+    --- PASS: TestDeviceSessionRefusals/the_caller_shows_no_certificate (0.01s)
+    --- PASS: TestDeviceSessionRefusals/the_caller_has_another_kind_of_key (0.01s)
+    --- PASS: TestDeviceSessionRefusals/the_caller_shows_a_certificate_it_has_no_key_for (0.01s)
+    --- PASS: TestDeviceSessionRefusals/the_caller_speaks_another_protocol (0.01s)
+    --- PASS: TestDeviceSessionRefusals/the_caller_names_no_protocol (0.01s)
+    --- PASS: TestDeviceSessionRefusals/a_caller_without_the_hybrid (0.01s)
+    --- PASS: TestDeviceSessionRefusals/a_caller_without_TLS_1.3 (0.01s)
+=== RUN   TestDeviceSessionNeedsItsArguments
+--- PASS: TestDeviceSessionNeedsItsArguments (0.00s)
+=== RUN   TestServerControl
+--- PASS: TestServerControl (0.00s)
+=== RUN   TestDialerPublicOnly
+--- PASS: TestDialerPublicOnly (0.06s)
+=== RUN   TestSessionTLSPrefersHybrid
+=== RUN   TestSessionTLSPrefersHybrid/both_ends
+=== RUN   TestSessionTLSPrefersHybrid/Go_default_client
+=== RUN   TestSessionTLSPrefersHybrid/Go_default_server
+=== RUN   TestSessionTLSPrefersHybrid/client_lists_X25519_first
+=== RUN   TestSessionTLSPrefersHybrid/client_without_the_hybrid
+=== RUN   TestSessionTLSPrefersHybrid/client_with_P-256_only
+=== RUN   TestSessionTLSPrefersHybrid/client_with_P-384_only
+=== RUN   TestSessionTLSPrefersHybrid/server_without_the_hybrid
+=== RUN   TestSessionTLSPrefersHybrid/server_with_P-256_only_(one_more_round_trip)
+--- PASS: TestSessionTLSPrefersHybrid (0.08s)
+    --- PASS: TestSessionTLSPrefersHybrid/both_ends (0.01s)
+    --- PASS: TestSessionTLSPrefersHybrid/Go_default_client (0.01s)
+    --- PASS: TestSessionTLSPrefersHybrid/Go_default_server (0.01s)
+    --- PASS: TestSessionTLSPrefersHybrid/client_lists_X25519_first (0.01s)
+    --- PASS: TestSessionTLSPrefersHybrid/client_without_the_hybrid (0.01s)
+    --- PASS: TestSessionTLSPrefersHybrid/client_with_P-256_only (0.00s)
+    --- PASS: TestSessionTLSPrefersHybrid/client_with_P-384_only (0.02s)
+    --- PASS: TestSessionTLSPrefersHybrid/server_without_the_hybrid (0.01s)
+    --- PASS: TestSessionTLSPrefersHybrid/server_with_P-256_only_(one_more_round_trip) (0.00s)
+=== RUN   TestSessionTLSRefusesOldTLS
+--- PASS: TestSessionTLSRefusesOldTLS (0.00s)
+=== RUN   TestSessionTLSLeavesCertificateChecksAlone
+--- PASS: TestSessionTLSLeavesCertificateChecksAlone (0.10s)
+=== RUN   TestSessionTLSIgnoresGODEBUG
+--- PASS: TestSessionTLSIgnoresGODEBUG (0.02s)
+=== RUN   TestKeyExchangeWord
+--- PASS: TestKeyExchangeWord (0.00s)
+=== RUN   TestHandshakeRefusal
+--- PASS: TestHandshakeRefusal (0.01s)
+=== RUN   TestParseRequirePostQuantum
+--- PASS: TestParseRequirePostQuantum (0.00s)
+=== RUN   TestConnHelpersOnOtherConnections
+--- PASS: TestConnHelpersOnOtherConnections (0.00s)
+=== RUN   TestOnePlaceSetsTheGroups
+--- PASS: TestOnePlaceSetsTheGroups (0.02s)
+=== RUN   TestAddrScope
+--- PASS: TestAddrScope (0.00s)
+=== RUN   TestPortForwardFetchListAndClose
+--- PASS: TestPortForwardFetchListAndClose (0.04s)
+=== RUN   TestPortForwardRefusals
+--- PASS: TestPortForwardRefusals (0.26s)
+=== RUN   TestPortForwardLoopbackOnly
+--- PASS: TestPortForwardLoopbackOnly (0.00s)
+=== RUN   TestPortForwardConfigFailsClosed
+--- PASS: TestPortForwardConfigFailsClosed (0.01s)
+=== RUN   TestPortForwardRevocationAndIdle
+--- PASS: TestPortForwardRevocationAndIdle (0.50s)
+=== RUN   TestPortForwardDeviceStopAndServerShutdown
+--- PASS: TestPortForwardDeviceStopAndServerShutdown (0.03s)
+=== RUN   TestPortForwardThroughRelay
+=== RUN   TestPortForwardThroughRelay/allow_list_relay=false
+=== RUN   TestPortForwardThroughRelay/allow_list_relay=true
+--- PASS: TestPortForwardThroughRelay (0.31s)
+    --- PASS: TestPortForwardThroughRelay/allow_list_relay=false (0.15s)
+    --- PASS: TestPortForwardThroughRelay/allow_list_relay=true (0.16s)
+=== RUN   TestPortForwardAdminSocket
+--- PASS: TestPortForwardAdminSocket (0.03s)
+=== RUN   TestPortForwardPerDevice
+=== RUN   TestPortForwardPerDevice/automatic,_one_device
+=== RUN   TestPortForwardPerDevice/set
+=== RUN   TestPortForwardPerDevice/automatic,_two_devices
+--- PASS: TestPortForwardPerDevice (0.11s)
+    --- PASS: TestPortForwardPerDevice/automatic,_one_device (0.04s)
+    --- PASS: TestPortForwardPerDevice/set (0.03s)
+    --- PASS: TestPortForwardPerDevice/automatic,_two_devices (0.04s)
+=== RUN   TestPortMapTCP
+    portmap.go:189: reach portmap kind=map transport=tcp outcome=ok proto=pcp lifetime=600s
+    portmap.go:227: reach portmap kind=delete transport=tcp outcome=ok
+    portmap.go:189: reach portmap kind=map transport=tcp outcome=ok proto=natpmp lifetime=600s
+    portmap.go:227: reach portmap kind=delete transport=tcp outcome=ok
+--- PASS: TestPortMapTCP (1.80s)
+=== RUN   TestPortMapPCPMapsAndDeletes
+    portmap.go:189: reach portmap kind=map transport=udp outcome=ok proto=pcp lifetime=600s
+    portmap.go:227: reach portmap kind=delete transport=udp outcome=ok
+--- PASS: TestPortMapPCPMapsAndDeletes (0.02s)
+=== RUN   TestPortMapNATPMPFallback
+    portmap.go:189: reach portmap kind=map transport=udp outcome=ok proto=natpmp lifetime=600s
+    portmap.go:227: reach portmap kind=delete transport=udp outcome=ok
+--- PASS: TestPortMapNATPMPFallback (0.02s)
+=== RUN   TestPortMapClampsLongGrantAndRefusesShort
+--- PASS: TestPortMapClampsLongGrantAndRefusesShort (0.00s)
+=== RUN   TestPortMapNoRouterFailsClosed
+--- PASS: TestPortMapNoRouterFailsClosed (0.00s)
+=== RUN   TestPortMapCheckExt
+--- PASS: TestPortMapCheckExt (0.00s)
+=== RUN   TestParsePortMap
+--- PASS: TestParsePortMap (0.00s)
+=== RUN   TestDefaultRouter
+--- PASS: TestDefaultRouter (0.00s)
+=== RUN   TestPortMapCandidateFirst
+    portmap.go:189: reach portmap kind=map transport=udp outcome=ok proto=pcp lifetime=600s
+    portmap.go:227: reach portmap kind=delete transport=udp outcome=ok
+--- PASS: TestPortMapCandidateFirst (0.02s)
+=== RUN   TestDirectPathsNameTheKeyExchange
+=== RUN   TestDirectPathsNameTheKeyExchange/QUIC/hybrid
+=== RUN   TestDirectPathsNameTheKeyExchange/QUIC/hybrid,_required_on_both_ends
+=== RUN   TestDirectPathsNameTheKeyExchange/QUIC/dialer_without_it
+=== RUN   TestDirectPathsNameTheKeyExchange/QUIC/agent_without_it
+=== RUN   TestDirectPathsNameTheKeyExchange/TCP/hybrid
+=== RUN   TestDirectPathsNameTheKeyExchange/TCP/hybrid,_required_on_both_ends
+=== RUN   TestDirectPathsNameTheKeyExchange/TCP/dialer_without_it
+=== RUN   TestDirectPathsNameTheKeyExchange/TCP/agent_without_it
+=== RUN   TestDirectPathsNameTheKeyExchange/TURN/hybrid
+2027/01/02 12:23:22 connection doesn't allow setting of receive buffer size. Not a *net.UDPConn?. See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details.
+=== RUN   TestDirectPathsNameTheKeyExchange/TURN/hybrid,_required_on_both_ends
+=== RUN   TestDirectPathsNameTheKeyExchange/TURN/dialer_without_it
+=== RUN   TestDirectPathsNameTheKeyExchange/TURN/agent_without_it
+--- PASS: TestDirectPathsNameTheKeyExchange (1.69s)
+    --- PASS: TestDirectPathsNameTheKeyExchange/QUIC/hybrid (0.14s)
+    --- PASS: TestDirectPathsNameTheKeyExchange/QUIC/hybrid,_required_on_both_ends (0.14s)
+    --- PASS: TestDirectPathsNameTheKeyExchange/QUIC/dialer_without_it (0.14s)
+    --- PASS: TestDirectPathsNameTheKeyExchange/QUIC/agent_without_it (0.14s)
+    --- PASS: TestDirectPathsNameTheKeyExchange/TCP/hybrid (0.14s)
+    --- PASS: TestDirectPathsNameTheKeyExchange/TCP/hybrid,_required_on_both_ends (0.14s)
+    --- PASS: TestDirectPathsNameTheKeyExchange/TCP/dialer_without_it (0.14s)
+    --- PASS: TestDirectPathsNameTheKeyExchange/TCP/agent_without_it (0.14s)
+    --- PASS: TestDirectPathsNameTheKeyExchange/TURN/hybrid (0.14s)
+    --- PASS: TestDirectPathsNameTheKeyExchange/TURN/hybrid,_required_on_both_ends (0.14s)
+    --- PASS: TestDirectPathsNameTheKeyExchange/TURN/dialer_without_it (0.14s)
+    --- PASS: TestDirectPathsNameTheKeyExchange/TURN/agent_without_it (0.14s)
+=== RUN   TestDirectPathsRefuseClassical
+=== RUN   TestDirectPathsRefuseClassical/QUIC/agent_requires
+=== RUN   TestDirectPathsRefuseClassical/QUIC/dialer_requires
+=== RUN   TestDirectPathsRefuseClassical/TCP/agent_requires
+=== RUN   TestDirectPathsRefuseClassical/TCP/dialer_requires
+=== RUN   TestDirectPathsRefuseClassical/TURN/agent_requires
+=== RUN   TestDirectPathsRefuseClassical/TURN/dialer_requires
+--- PASS: TestDirectPathsRefuseClassical (2.51s)
+    --- PASS: TestDirectPathsRefuseClassical/QUIC/agent_requires (0.08s)
+    --- PASS: TestDirectPathsRefuseClassical/QUIC/dialer_requires (0.08s)
+    --- PASS: TestDirectPathsRefuseClassical/TCP/agent_requires (0.08s)
+    --- PASS: TestDirectPathsRefuseClassical/TCP/dialer_requires (2.10s)
+    --- PASS: TestDirectPathsRefuseClassical/TURN/agent_requires (0.09s)
+    --- PASS: TestDirectPathsRefuseClassical/TURN/dialer_requires (0.08s)
+=== RUN   TestPortForwardNamesTheKeyExchange
+=== RUN   TestPortForwardNamesTheKeyExchange/hybrid
+=== RUN   TestPortForwardNamesTheKeyExchange/device_without_it
+--- PASS: TestPortForwardNamesTheKeyExchange (0.05s)
+    --- PASS: TestPortForwardNamesTheKeyExchange/hybrid (0.02s)
+    --- PASS: TestPortForwardNamesTheKeyExchange/device_without_it (0.02s)
+=== RUN   TestPortForwardListShowsTheWeakestStream
+--- PASS: TestPortForwardListShowsTheWeakestStream (0.03s)
+=== RUN   TestPortForwardRefusesClassical
+=== RUN   TestPortForwardRefusesClassical/serving_side
+=== RUN   TestPortForwardRefusesClassical/serving_side,_unlisted_device
+=== RUN   TestPortForwardRefusesClassical/device
+=== RUN   TestPortForwardRefusesClassical/a_device's_word_is_not_trusted_further
+--- PASS: TestPortForwardRefusesClassical (0.09s)
+    --- PASS: TestPortForwardRefusesClassical/serving_side (0.04s)
+    --- PASS: TestPortForwardRefusesClassical/serving_side,_unlisted_device (0.01s)
+    --- PASS: TestPortForwardRefusesClassical/device (0.01s)
+    --- PASS: TestPortForwardRefusesClassical/a_device's_word_is_not_trusted_further (0.02s)
+=== RUN   TestInterfaceCandsIPv6
+--- PASS: TestInterfaceCandsIPv6 (0.00s)
+=== RUN   TestSocketTakesIPv6
+    punch_ipv6_test.go:62: default bind 0.0.0.0:45884 takes IPv6: false
+--- PASS: TestSocketTakesIPv6 (0.00s)
+=== RUN   TestPunchTargetsIPv6
+--- PASS: TestPunchTargetsIPv6 (0.00s)
+=== RUN   TestPunchAnswerOnePublicPerFamily
+--- PASS: TestPunchAnswerOnePublicPerFamily (0.00s)
+=== RUN   TestPunchTCPPathWhenUDPBlocked
+--- PASS: TestPunchTCPPathWhenUDPBlocked (0.31s)
+=== RUN   TestPunchTCPOffStaysQUIC
+--- PASS: TestPunchTCPOffStaysQUIC (0.09s)
+=== RUN   TestTCPHelpersTakeAnotherNumber
+--- PASS: TestTCPHelpersTakeAnotherNumber (0.03s)
+=== RUN   TestPunchTCPRefusesWrongKeyAndALPN
+--- PASS: TestPunchTCPRefusesWrongKeyAndALPN (5.03s)
+=== RUN   TestPunchTCPConfigNeedsPunch
+--- PASS: TestPunchTCPConfigNeedsPunch (0.00s)
+=== RUN   TestPunchTCPMappedCandidate
+--- PASS: TestPunchTCPMappedCandidate (0.03s)
+=== RUN   TestTCPFirstErrorNamesNoAddress
+--- PASS: TestTCPFirstErrorNamesNoAddress (0.00s)
+=== RUN   TestPunchUpgradesToQUIC
+--- PASS: TestPunchUpgradesToQUIC (0.30s)
+=== RUN   TestPunchOffKeepsRelay
+--- PASS: TestPunchOffKeepsRelay (7.09s)
+=== RUN   TestCheckAnswer
+--- PASS: TestCheckAnswer (0.01s)
+=== RUN   TestCandidatesAndTargets
+--- PASS: TestCandidatesAndTargets (0.00s)
+=== RUN   TestPunchRefusals
+--- PASS: TestPunchRefusals (0.03s)
+=== RUN   TestPythonDialerInterop
+    pyinterop_test.go:33: set P2P_PY_DIALER to a Python with the node requirements and aioquic
+--- SKIP: TestPythonDialerInterop (0.00s)
+=== RUN   TestPythonSSLKeyExchange
+    pyinterop_test.go:107: set P2P_PY_DIALER to a Python with the node requirements and aioquic
+--- SKIP: TestPythonSSLKeyExchange (0.00s)
+=== RUN   TestParseRFC5769Vectors
+--- PASS: TestParseRFC5769Vectors (0.00s)
+=== RUN   TestBuildAndParseRoundTrip
+--- PASS: TestBuildAndParseRoundTrip (0.00s)
+=== RUN   TestParseRejectsHostileInput
+--- PASS: TestParseRejectsHostileInput (0.00s)
+=== RUN   TestParseServers
+--- PASS: TestParseServers (0.00s)
+=== RUN   TestAddrAllowed
+--- PASS: TestAddrAllowed (0.00s)
+=== RUN   TestCheckClassifies
+--- PASS: TestCheckClassifies (4.51s)
+=== RUN   TestCheckRefusesPrivateServerByDefault
+--- PASS: TestCheckRefusesPrivateServerByDefault (0.00s)
+=== RUN   TestCheckIgnoresAnswerFromWrongSource
+--- PASS: TestCheckIgnoresAnswerFromWrongSource (1.50s)
+=== RUN   TestResponderAnswersAndLimits
+--- PASS: TestResponderAnswersAndLimits (1.00s)
+=== RUN   TestRelayEndToEnd
+--- PASS: TestRelayEndToEnd (0.09s)
+=== RUN   TestRelayRefusals
+--- PASS: TestRelayRefusals (0.81s)
+=== RUN   TestRegistrationForgeryAndReplay
+--- PASS: TestRegistrationForgeryAndReplay (0.00s)
+=== RUN   TestRelayAllowListAndNewestWins
+--- PASS: TestRelayAllowListAndNewestWins (0.05s)
+=== RUN   TestRelayDialRateLimit
+--- PASS: TestRelayDialRateLimit (0.03s)
+=== RUN   TestStrictControlMessages
+--- PASS: TestStrictControlMessages (0.00s)
+=== RUN   TestParseRelayURLAndNames
+--- PASS: TestParseRelayURLAndNames (0.00s)
+=== RUN   TestTunnelConfigValidation
+--- PASS: TestTunnelConfigValidation (0.00s)
+=== RUN   TestRelayAnswersTimeoutCleanly
+--- PASS: TestRelayAnswersTimeoutCleanly (0.93s)
+=== RUN   TestDialAllowAllowDenyAndNoOracle
+--- PASS: TestDialAllowAllowDenyAndNoOracle (0.10s)
+=== RUN   TestDialAllowPunchRefusedInAllowMode
+--- PASS: TestDialAllowPunchRefusedInAllowMode (0.02s)
+=== RUN   TestDialAllowRevocationClosesLiveSession
+--- PASS: TestDialAllowRevocationClosesLiveSession (0.07s)
+=== RUN   TestDialAllowBadProofs
+--- PASS: TestDialAllowBadProofs (0.15s)
+=== RUN   TestDialAllowCaps
+=== RUN   TestDialAllowCaps/per_source
+=== RUN   TestDialAllowCaps/per_route
+=== RUN   TestDialAllowCaps/dials_per_minute
+=== RUN   TestDialAllowCaps/bandwidth
+=== RUN   TestDialAllowCaps/idle
+--- PASS: TestDialAllowCaps (2.51s)
+    --- PASS: TestDialAllowCaps/per_source (0.04s)
+    --- PASS: TestDialAllowCaps/per_route (0.05s)
+    --- PASS: TestDialAllowCaps/dials_per_minute (0.03s)
+    --- PASS: TestDialAllowCaps/bandwidth (2.04s)
+    --- PASS: TestDialAllowCaps/idle (0.34s)
+=== RUN   TestDialAllowMemoryOnly
+--- PASS: TestDialAllowMemoryOnly (0.09s)
+=== RUN   TestDialAllowGatewayRefusesOpenRelay
+--- PASS: TestDialAllowGatewayRefusesOpenRelay (0.01s)
+=== RUN   TestDialAllowStrictLists
+--- PASS: TestDialAllowStrictLists (0.03s)
+=== RUN   TestDialAllowBadListEndsRegistration
+--- PASS: TestDialAllowBadListEndsRegistration (0.02s)
+=== RUN   TestParsePinnedRelayURL
+--- PASS: TestParsePinnedRelayURL (0.00s)
+=== RUN   TestRelayCertPersistsAndChecksName
+--- PASS: TestRelayCertPersistsAndChecksName (0.00s)
+=== RUN   TestPinnedRelayEndToEnd
+--- PASS: TestPinnedRelayEndToEnd (0.05s)
+=== RUN   TestRelaySeesOnlyCiphertext
+=== RUN   TestRelaySeesOnlyCiphertext/allow_list_relay=false,required=false
+=== RUN   TestRelaySeesOnlyCiphertext/allow_list_relay=false,required=true
+=== RUN   TestRelaySeesOnlyCiphertext/allow_list_relay=true,required=false
+=== RUN   TestRelaySeesOnlyCiphertext/allow_list_relay=true,required=true
+--- PASS: TestRelaySeesOnlyCiphertext (2.00s)
+    --- PASS: TestRelaySeesOnlyCiphertext/allow_list_relay=false,required=false (0.48s)
+    --- PASS: TestRelaySeesOnlyCiphertext/allow_list_relay=false,required=true (0.52s)
+    --- PASS: TestRelaySeesOnlyCiphertext/allow_list_relay=true,required=false (0.51s)
+    --- PASS: TestRelaySeesOnlyCiphertext/allow_list_relay=true,required=true (0.49s)
+=== RUN   TestRelaySeesOnlyCiphertextOfAPortForward
+=== RUN   TestRelaySeesOnlyCiphertextOfAPortForward/required=false
+=== RUN   TestRelaySeesOnlyCiphertextOfAPortForward/required=true
+--- PASS: TestRelaySeesOnlyCiphertextOfAPortForward (0.25s)
+    --- PASS: TestRelaySeesOnlyCiphertextOfAPortForward/required=false (0.13s)
+    --- PASS: TestRelaySeesOnlyCiphertextOfAPortForward/required=true (0.13s)
+=== RUN   TestRelayEyesAreOpen
+=== RUN   TestRelayEyesAreOpen/dial=false,serve=false
+=== RUN   TestRelayEyesAreOpen/dial=true,serve=false
+=== RUN   TestRelayEyesAreOpen/dial=false,serve=true
+--- PASS: TestRelayEyesAreOpen (2.23s)
+    --- PASS: TestRelayEyesAreOpen/dial=false,serve=false (0.06s)
+    --- PASS: TestRelayEyesAreOpen/dial=true,serve=false (2.11s)
+    --- PASS: TestRelayEyesAreOpen/dial=false,serve=true (0.06s)
+=== RUN   TestRelayedPeerWithoutHybrid
+=== RUN   TestRelayedPeerWithoutHybrid/off
+=== RUN   TestRelayedPeerWithoutHybrid/off,_gateway
+=== RUN   TestRelayedPeerWithoutHybrid/dial_side_requires
+=== RUN   TestRelayedPeerWithoutHybrid/dial_side_requires,_gateway
+=== RUN   TestRelayedPeerWithoutHybrid/serving_side_requires
+=== RUN   TestRelayedPeerWithoutHybrid/serving_side_requires,_gateway
+--- PASS: TestRelayedPeerWithoutHybrid (0.49s)
+    --- PASS: TestRelayedPeerWithoutHybrid/off (0.07s)
+    --- PASS: TestRelayedPeerWithoutHybrid/off,_gateway (0.07s)
+    --- PASS: TestRelayedPeerWithoutHybrid/dial_side_requires (0.06s)
+    --- PASS: TestRelayedPeerWithoutHybrid/dial_side_requires,_gateway (0.07s)
+    --- PASS: TestRelayedPeerWithoutHybrid/serving_side_requires (0.11s)
+    --- PASS: TestRelayedPeerWithoutHybrid/serving_side_requires,_gateway (0.11s)
+=== RUN   TestRelayCannotWeakenTheKeyExchange
+=== RUN   TestRelayCannotWeakenTheKeyExchange/dial=false,serve=false
+=== RUN   TestRelayCannotWeakenTheKeyExchange/dial=true,serve=false
+=== RUN   TestRelayCannotWeakenTheKeyExchange/dial=false,serve=true
+--- PASS: TestRelayCannotWeakenTheKeyExchange (0.19s)
+    --- PASS: TestRelayCannotWeakenTheKeyExchange/dial=false,serve=false (0.07s)
+    --- PASS: TestRelayCannotWeakenTheKeyExchange/dial=true,serve=false (0.06s)
+    --- PASS: TestRelayCannotWeakenTheKeyExchange/dial=false,serve=true (0.06s)
+=== RUN   TestWhatARelayStillLearns
+--- PASS: TestWhatARelayStillLearns (0.08s)
+=== RUN   TestRelayListSignatureCoversEveryField
+--- PASS: TestRelayListSignatureCoversEveryField (0.02s)
+=== RUN   TestRelayListEntriesAreStrict
+--- PASS: TestRelayListEntriesAreStrict (0.00s)
+=== RUN   TestRelayBookRollbackAndSeenFile
+--- PASS: TestRelayBookRollbackAndSeenFile (0.02s)
+=== RUN   TestTunnelsOnEveryListedRelay
+--- PASS: TestTunnelsOnEveryListedRelay (1.21s)
+=== RUN   TestListedRelaysNeverForwardToEachOther
+--- PASS: TestListedRelaysNeverForwardToEachOther (0.02s)
+=== RUN   TestListedRelayTLSAndAddressRules
+--- PASS: TestListedRelayTLSAndAddressRules (0.04s)
+=== RUN   TestRunTunnelsRefusesOtherPaths
+--- PASS: TestRunTunnelsRefusesOtherPaths (0.00s)
+=== RUN   TestRendezvousOnlyGatewayIsReachedOverQUIC
+--- PASS: TestRendezvousOnlyGatewayIsReachedOverQUIC (0.06s)
+=== RUN   TestRendezvousCarriesThePunchWhenTheRelayCannot
+--- PASS: TestRendezvousCarriesThePunchWhenTheRelayCannot (0.11s)
+=== RUN   TestRendezvousRefusals
+--- PASS: TestRendezvousRefusals (0.21s)
+=== RUN   TestParseRendezvousURL
+--- PASS: TestParseRendezvousURL (0.00s)
+=== RUN   TestRendezvousVectors
+--- PASS: TestRendezvousVectors (0.00s)
+=== RUN   TestRendezvousConnectBudgetSurvivesFloodADR053
+--- PASS: TestRendezvousConnectBudgetSurvivesFloodADR053 (0.02s)
+=== RUN   TestHelloScanReadsRealHellos
+=== RUN   TestHelloScanReadsRealHellos/defaults
+=== RUN   TestHelloScanReadsRealHellos/device_session
+=== RUN   TestHelloScanReadsRealHellos/P-384_hybrid
+=== RUN   TestHelloScanReadsRealHellos/X25519_client
+=== RUN   TestHelloScanReadsRealHellos/P-256_server,_asks_for_a_new_hello
+=== RUN   TestHelloScanReadsRealHellos/X25519_server
+=== RUN   TestHelloScanReadsRealHellos/TLS_1.2_client
+=== RUN   TestHelloScanReadsRealHellos/TLS_1.2_server
+--- PASS: TestHelloScanReadsRealHellos (0.17s)
+    --- PASS: TestHelloScanReadsRealHellos/defaults (0.02s)
+    --- PASS: TestHelloScanReadsRealHellos/device_session (0.01s)
+    --- PASS: TestHelloScanReadsRealHellos/P-384_hybrid (0.03s)
+    --- PASS: TestHelloScanReadsRealHellos/X25519_client (0.01s)
+    --- PASS: TestHelloScanReadsRealHellos/P-256_server,_asks_for_a_new_hello (0.01s)
+    --- PASS: TestHelloScanReadsRealHellos/X25519_server (0.01s)
+    --- PASS: TestHelloScanReadsRealHellos/TLS_1.2_client (0.03s)
+    --- PASS: TestHelloScanReadsRealHellos/TLS_1.2_server (0.04s)
+=== RUN   TestHelloScanHandMadeHellos
+=== RUN   TestHelloScanHandMadeHellos/client
+=== RUN   TestHelloScanHandMadeHellos/client,_classical
+=== RUN   TestHelloScanHandMadeHellos/client,_early_data
+=== RUN   TestHelloScanHandMadeHellos/client,_no_extensions
+=== RUN   TestHelloScanHandMadeHellos/client,_hybrid_but_TLS_1.2
+=== RUN   TestHelloScanHandMadeHellos/client,_hybrid_but_no_versions
+=== RUN   TestHelloScanHandMadeHellos/server
+=== RUN   TestHelloScanHandMadeHellos/server,_classical
+=== RUN   TestHelloScanHandMadeHellos/server,_new_hello_wanted,_hybrid
+=== RUN   TestHelloScanHandMadeHellos/server,_new_hello_wanted,_classical
+=== RUN   TestHelloScanHandMadeHellos/server,_hybrid_share_but_TLS_1.2
+=== RUN   TestHelloScanHandMadeHellos/server,_no_share_(resumed_without_a_key_exchange)
+--- PASS: TestHelloScanHandMadeHellos (0.01s)
+    --- PASS: TestHelloScanHandMadeHellos/client (0.00s)
+    --- PASS: TestHelloScanHandMadeHellos/client,_classical (0.00s)
+    --- PASS: TestHelloScanHandMadeHellos/client,_early_data (0.00s)
+    --- PASS: TestHelloScanHandMadeHellos/client,_no_extensions (0.00s)
+    --- PASS: TestHelloScanHandMadeHellos/client,_hybrid_but_TLS_1.2 (0.00s)
+    --- PASS: TestHelloScanHandMadeHellos/client,_hybrid_but_no_versions (0.00s)
+    --- PASS: TestHelloScanHandMadeHellos/server (0.00s)
+    --- PASS: TestHelloScanHandMadeHellos/server,_classical (0.00s)
+    --- PASS: TestHelloScanHandMadeHellos/server,_new_hello_wanted,_hybrid (0.00s)
+    --- PASS: TestHelloScanHandMadeHellos/server,_new_hello_wanted,_classical (0.00s)
+    --- PASS: TestHelloScanHandMadeHellos/server,_hybrid_share_but_TLS_1.2 (0.00s)
+    --- PASS: TestHelloScanHandMadeHellos/server,_no_share_(resumed_without_a_key_exchange) (0.00s)
+=== RUN   TestHelloScanHostileInput
+--- PASS: TestHelloScanHostileInput (0.00s)
+=== RUN   TestHelloScanAgreesWithGo
+--- PASS: TestHelloScanAgreesWithGo (0.00s)
+=== RUN   TestTURNGatewayRelayedCandidate
+--- PASS: TestTURNGatewayRelayedCandidate (0.09s)
+=== RUN   TestTURNLendingOverTCP
+--- PASS: TestTURNLendingOverTCP (0.09s)
+=== RUN   TestTURNNodeOwnServer
+--- PASS: TestTURNNodeOwnServer (2.10s)
+=== RUN   TestTURNLendRefused
+--- PASS: TestTURNLendRefused (0.03s)
+=== RUN   TestTURNWrongSecret
+--- PASS: TestTURNWrongSecret (0.01s)
+=== RUN   TestTURNLendSignature
+--- PASS: TestTURNLendSignature (0.01s)
+=== RUN   TestTURNAnswerTurnCands
+--- PASS: TestTURNAnswerTurnCands (0.01s)
+=== RUN   TestParseTURNURL
+--- PASS: TestParseTURNURL (0.00s)
+=== RUN   TestResolveTURNRefusesNonPublic
+--- PASS: TestResolveTURNRefusesNonPublic (0.00s)
+=== RUN   TestMintTURNCredentialsWorkWithServer
+--- PASS: TestMintTURNCredentialsWorkWithServer (0.00s)
+=== RUN   TestReadTURNSecret
+--- PASS: TestReadTURNSecret (0.00s)
+=== RUN   TestTURNConfigChecks
+--- PASS: TestTURNConfigChecks (0.00s)
+=== RUN   TestWatchedConnNamesTheKeyExchange
+=== RUN   TestWatchedConnNamesTheKeyExchange/both_have_the_hybrid,_watching
+=== RUN   TestWatchedConnNamesTheKeyExchange/both_have_the_hybrid,_required
+=== RUN   TestWatchedConnNamesTheKeyExchange/program_without_it,_watching
+=== RUN   TestWatchedConnNamesTheKeyExchange/gateway_without_it,_watching
+=== RUN   TestWatchedConnNamesTheKeyExchange/gateway_asks_for_a_new_hello,_watching
+=== RUN   TestWatchedConnNamesTheKeyExchange/TLS_1.2_program,_watching
+=== RUN   TestWatchedConnNamesTheKeyExchange/TLS_1.2_gateway,_watching
+--- PASS: TestWatchedConnNamesTheKeyExchange (0.38s)
+    --- PASS: TestWatchedConnNamesTheKeyExchange/both_have_the_hybrid,_watching (0.05s)
+    --- PASS: TestWatchedConnNamesTheKeyExchange/both_have_the_hybrid,_required (0.06s)
+    --- PASS: TestWatchedConnNamesTheKeyExchange/program_without_it,_watching (0.04s)
+    --- PASS: TestWatchedConnNamesTheKeyExchange/gateway_without_it,_watching (0.06s)
+    --- PASS: TestWatchedConnNamesTheKeyExchange/gateway_asks_for_a_new_hello,_watching (0.04s)
+    --- PASS: TestWatchedConnNamesTheKeyExchange/TLS_1.2_program,_watching (0.05s)
+    --- PASS: TestWatchedConnNamesTheKeyExchange/TLS_1.2_gateway,_watching (0.07s)
+=== RUN   TestWatchedConnRefuses
+=== RUN   TestWatchedConnRefuses/dial_side_requires,_program_without_it
+=== RUN   TestWatchedConnRefuses/dial_side_requires,_gateway_without_it
+=== RUN   TestWatchedConnRefuses/dial_side_requires,_gateway_asks_for_a_classical_hello
+=== RUN   TestWatchedConnRefuses/dial_side_requires,_TLS_1.2_program
+=== RUN   TestWatchedConnRefuses/dial_side_requires,_TLS_1.2_gateway
+=== RUN   TestWatchedConnRefuses/serving_side_requires,_program_without_it
+=== RUN   TestWatchedConnRefuses/serving_side_requires,_gateway_without_it
+=== RUN   TestWatchedConnRefuses/serving_side_requires,_TLS_1.2_program
+=== RUN   TestWatchedConnRefuses/both_require,_program_without_it
+=== RUN   TestWatchedConnRefuses/both_require,_gateway_without_it
+--- PASS: TestWatchedConnRefuses (0.05s)
+    --- PASS: TestWatchedConnRefuses/dial_side_requires,_program_without_it (0.00s)
+    --- PASS: TestWatchedConnRefuses/dial_side_requires,_gateway_without_it (0.01s)
+    --- PASS: TestWatchedConnRefuses/dial_side_requires,_gateway_asks_for_a_classical_hello (0.01s)
+    --- PASS: TestWatchedConnRefuses/dial_side_requires,_TLS_1.2_program (0.00s)
+    --- PASS: TestWatchedConnRefuses/dial_side_requires,_TLS_1.2_gateway (0.01s)
+    --- PASS: TestWatchedConnRefuses/serving_side_requires,_program_without_it (0.00s)
+    --- PASS: TestWatchedConnRefuses/serving_side_requires,_gateway_without_it (0.01s)
+    --- PASS: TestWatchedConnRefuses/serving_side_requires,_TLS_1.2_program (0.00s)
+    --- PASS: TestWatchedConnRefuses/both_require,_program_without_it (0.00s)
+    --- PASS: TestWatchedConnRefuses/both_require,_gateway_without_it (0.00s)
+=== RUN   TestWatchedConnPlainText
+--- PASS: TestWatchedConnPlainText (2.01s)
+=== RUN   TestWatchedConnAlertCannotSmuggleAHello
+--- PASS: TestWatchedConnAlertCannotSmuggleAHello (0.03s)
+=== RUN   TestWatchedConnRefusesEarlyData
+--- PASS: TestWatchedConnRefusesEarlyData (0.00s)
+=== RUN   TestWatchedConnWordNeedsBothHellos
+--- PASS: TestWatchedConnWordNeedsBothHellos (0.06s)
+=== RUN   TestWatchedConnHearsTheOtherEnd
+--- PASS: TestWatchedConnHearsTheOtherEnd (0.40s)
+=== RUN   TestWatchedConnWatchingDelaysNothing
+--- PASS: TestWatchedConnWatchingDelaysNothing (0.00s)
+=== RUN   TestWatchedConnCloseIsBounded
+--- PASS: TestWatchedConnCloseIsBounded (2.00s)
+=== RUN   FuzzReadFwdMsg
+=== RUN   FuzzReadFwdMsg/seed#0
+=== RUN   FuzzReadFwdMsg/seed#1
+=== RUN   FuzzReadFwdMsg/seed#2
+=== RUN   FuzzReadFwdMsg/seed#3
+=== RUN   FuzzReadFwdMsg/seed#4
+=== RUN   FuzzReadFwdMsg/seed#5
+=== RUN   FuzzReadFwdMsg/seed#6
+=== RUN   FuzzReadFwdMsg/seed#7
+=== RUN   FuzzReadFwdMsg/seed#8
+=== RUN   FuzzReadFwdMsg/seed#9
+--- PASS: FuzzReadFwdMsg (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#0 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#1 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#2 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#3 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#4 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#5 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#6 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#7 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#8 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#9 (0.00s)
+=== RUN   FuzzParse
+=== RUN   FuzzParse/seed#0
+=== RUN   FuzzParse/seed#1
+=== RUN   FuzzParse/seed#2
+--- PASS: FuzzParse (0.00s)
+    --- PASS: FuzzParse/seed#0 (0.00s)
+    --- PASS: FuzzParse/seed#1 (0.00s)
+    --- PASS: FuzzParse/seed#2 (0.00s)
+=== RUN   FuzzHelloScan
+=== RUN   FuzzHelloScan/seed#0
+=== RUN   FuzzHelloScan/seed#1
+=== RUN   FuzzHelloScan/seed#2
+=== RUN   FuzzHelloScan/seed#3
+=== RUN   FuzzHelloScan/seed#4
+=== RUN   FuzzHelloScan/seed#5
+=== RUN   FuzzHelloScan/seed#6
+=== RUN   FuzzHelloScan/seed#7
+=== RUN   FuzzHelloScan/seed#8
+=== RUN   FuzzHelloScan/seed#9
+=== RUN   FuzzHelloScan/seed#10
+=== RUN   FuzzHelloScan/seed#11
+=== RUN   FuzzHelloScan/seed#12
+=== RUN   FuzzHelloScan/seed#13
+=== RUN   FuzzHelloScan/seed#14
+=== RUN   FuzzHelloScan/seed#15
+=== RUN   FuzzHelloScan/seed#16
+=== RUN   FuzzHelloScan/seed#17
+=== RUN   FuzzHelloScan/seed#18
+=== RUN   FuzzHelloScan/seed#19
+--- PASS: FuzzHelloScan (0.01s)
+    --- PASS: FuzzHelloScan/seed#0 (0.00s)
+    --- PASS: FuzzHelloScan/seed#1 (0.00s)
+    --- PASS: FuzzHelloScan/seed#2 (0.00s)
+    --- PASS: FuzzHelloScan/seed#3 (0.00s)
+    --- PASS: FuzzHelloScan/seed#4 (0.00s)
+    --- PASS: FuzzHelloScan/seed#5 (0.00s)
+    --- PASS: FuzzHelloScan/seed#6 (0.00s)
+    --- PASS: FuzzHelloScan/seed#7 (0.00s)
+    --- PASS: FuzzHelloScan/seed#8 (0.00s)
+    --- PASS: FuzzHelloScan/seed#9 (0.00s)
+    --- PASS: FuzzHelloScan/seed#10 (0.00s)
+    --- PASS: FuzzHelloScan/seed#11 (0.00s)
+    --- PASS: FuzzHelloScan/seed#12 (0.00s)
+    --- PASS: FuzzHelloScan/seed#13 (0.00s)
+    --- PASS: FuzzHelloScan/seed#14 (0.00s)
+    --- PASS: FuzzHelloScan/seed#15 (0.00s)
+    --- PASS: FuzzHelloScan/seed#16 (0.00s)
+    --- PASS: FuzzHelloScan/seed#17 (0.00s)
+    --- PASS: FuzzHelloScan/seed#18 (0.00s)
+    --- PASS: FuzzHelloScan/seed#19 (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	48.367s
+== go vet linux
+== go vet windows
+== go vet darwin
+== gosec + sast gate
+high-severity findings: 0  in baseline: 0  new: 0  baseline entries no longer found: 167
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/contextpool/index.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/contextpool/index.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/contextpool/vectors.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/contextpool/vectors.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/uploads/clamd.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/cmd/p2psandbox/main.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/cmd/p2psandbox/main.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/egress/bridge.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/egress/proxy.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/egress/relay.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/egress/relay.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/crypto.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/crypto.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/crypto.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/media_mark.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/nexus_backend.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/reach/portmap.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/reach/portmap.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/reach/punch.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/reach/punch.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/reach/punch.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/reach/punch.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/reach/turn.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/splitlocal/gguf.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/splitlocal/gguf.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/lanfind/lanfind.go
+FIXED or moved (remove from the baseline): gosec G122 P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
+FIXED or moved (remove from the baseline): gosec G122 P2P-AI-Nodes/Go/internal/node/workspace.go
+FIXED or moved (remove from the baseline): gosec G122 P2P-AI-Nodes/Go/internal/node/workspace.go
+FIXED or moved (remove from the baseline): gosec G123 P2P-AI-Nodes/Go/internal/node/httpc.go
+FIXED or moved (remove from the baseline): gosec G123 P2P-AI-Nodes/Go/internal/node/httpc.go
+FIXED or moved (remove from the baseline): gosec G402 P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.go
+FIXED or moved (remove from the baseline): gosec G402 P2P-AI-Nodes/Go/internal/node/discovery_lan.go
+FIXED or moved (remove from the baseline): gosec G402 P2P-AI-Nodes/Go/internal/node/httpc.go
+FIXED or moved (remove from the baseline): gosec G402 P2P-AI-Nodes/Go/internal/reach/tunnel.go
+FIXED or moved (remove from the baseline): gosec G404 P2P-AI-Gateways/Go/internal/gateway/shared_files.go
+FIXED or moved (remove from the baseline): gosec G702 P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
+FIXED or moved (remove from the baseline): gosec G702 P2P-AI-Nodes/Go/internal/lab/external.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pcompose/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2phands/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2phands/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2psandbox/config.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2psandbox/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2psandbox/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2psandbox/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2psandbox/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pweb/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pweb/native.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pweb/native.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/lab/lab.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/lab/profile.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/lab/report.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/lab/report.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/lab/scan.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/lab/select.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/lab/select.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/lab/testhelpers/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/lab/testhelpers/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/node/config.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/node/upstreams.go
+FIXED or moved (remove from the baseline): gosec G704 P2P-AI-Nodes/Go/internal/egress/proxy.go
+FIXED or moved (remove from the baseline): gosec G704 P2P-AI-Nodes/Go/internal/lab/testhelpers/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pbench/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pbench/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pbench/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pbench/main.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/sharestore/sharestore.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/sharestore/sharestore.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/reach/relayallow.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/sharestore/sharestore.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/sharestore/sharestore.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/sharestore/sharestore.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/sharestore/sharestore.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/sharestore/sharestore.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pshare/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pshare/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pbench/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pbench/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pshare/main.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2pbench/main.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/sharestore/sharestore.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/a2a.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/a2a.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/agent_guardrail.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/artifacts_api.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/attachments.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/attachments.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/attachments.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/attachments.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/attachments_api.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/commit_patch.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/community_hub.go
+FIXED or moved (remove from the baseline): gosec G704 P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go
+FIXED or moved (remove from the baseline): gosec G704 P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go
+FIXED or moved (remove from the baseline): gosec G704 P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go
+FIXED or moved (remove from the baseline): gosec G704 P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/context_pool.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/core.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go
+FIXED or moved (remove from the baseline): gosec G123 P2P-AI-Gateways/Go/internal/gateway/federation_member.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/federation_member.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/flow_api.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/media_mark.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/attach/wire.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/attach/wire.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/node_workspace.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/nxm_plans.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/plan_sign.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/plan_sign.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/plan_sign.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/plan_sign.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/plan_sign.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/projects.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/projects.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/projects.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/routing_decider.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/gateway/runs.go
+FIXED or moved (remove from the baseline): gosec G704 P2P-AI-Gateways/Go/internal/gateway/server.go
+FIXED or moved (remove from the baseline): gosec G704 P2P-AI-Gateways/Go/internal/gateway/server.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/settings_shares.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/settings_shares.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/cmd/p2phands/idle_windows.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/idle_windows.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/keyfile_windows.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/toolhost_windows.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/toolhost_windows.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/toolhost_windows.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/sandbox/sys_windows.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/splitlocal/proc_windows.go
+FIXED or moved (remove from the baseline): gosec G702 P2P-AI-Nodes/Go/internal/sandbox/codex_windows.go
+FIXED or moved (remove from the baseline): gosec G702 P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go
+FIXED or moved (remove from the baseline): gosec G702 P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/sandbox/codex.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/lab/lab.go
+FIXED or moved (remove from the baseline): gosec G704 P2P-AI-Gateways/Go/internal/gateway/bench_hf.go
+FIXED or moved (remove from the baseline): gosec G704 P2P-AI-Gateways/Go/internal/gateway/bench_hf.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go
+FIXED or moved (remove from the baseline): gosec G702 P2P-AI-Nodes/Go/internal/hostapi/pty_linux.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/paydual/paydual.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/wanaware/wanaware.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/mapred/mapred.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/mapred/mapred.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/loopcouncil/loopcouncil.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/protohello/protohello.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/peerdrift/peerdrift.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/peerdrift/peerdrift.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/paydual/paydual.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/loopcouncil/loopcouncil.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/embodiedpack/embodiedpack.go
+SAST gate: PASS
+setup_bundle: list is current

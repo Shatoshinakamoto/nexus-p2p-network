@@ -9,7 +9,8 @@
   read, a working sandbox required, limits on places, time, output, disk, processes and input (NIST AC-3, AC-6, IA-3, SC-5).
 - **Accepted risks:** listed programs can run any code inside the sandbox; with `writes` that code can read the account's
   files and keys (needs a second explicit key); disk is measured, not reserved.
-- **Verification:** EVIDENCE
+- **Verification:** `go test -race`, `go vet` (3 systems), gosec with `sast_gate.py` (pass), gitleaks:
+  [2027-01-02_121952Z_fleet_9871470](../HistoryTest/runs/2027-01-02_121952Z_fleet_9871470/RUN.md), 432 passed, 0 failed, 7 skipped.
 
 ## 2026-12-30 — Lockfile patch bumps for `zbus` and `zvariant` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`)
 - **Type:** CVE remediation
