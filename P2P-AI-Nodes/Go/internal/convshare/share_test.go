@@ -387,6 +387,24 @@ func TestRefusedAndLostAnswers(t *testing.T) {
 	}
 }
 
+// TestRemoveSurvivesImmediateClosedKeepAlive verifies DELETE retries once on a
+// keep-alive socket closed immediately before End (NXH-W8-13).
+func TestRemoveSurvivesImmediateClosedKeepAlive(t *testing.T) {
+	r := newRelay(t)
+	s := sender(t, r)
+	for i := range 50 {
+		m, err := s.Start(context.Background(), draft("x"), Guest{Name: "a"})
+		must(t, err)
+		r.srv.CloseClientConnections()
+		if err := s.List.End(context.Background(), s.Carrier, m.Share.ID, time.Now); err != nil {
+			t.Fatalf("iteration %d: End failed after immediate CloseClientConnections: %v", i, err)
+		}
+		if r.count() != 0 {
+			t.Fatalf("iteration %d: %d parts remained after End", i, r.count())
+		}
+	}
+}
+
 // lines writes messages in the form of a coding agent's file.
 func lines(t *testing.T, path string, texts ...string) {
 	t.Helper()
