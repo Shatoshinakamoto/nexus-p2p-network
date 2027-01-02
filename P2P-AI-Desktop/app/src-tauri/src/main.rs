@@ -2818,6 +2818,111 @@ async fn wait_dag_export(
     .await
 }
 
+/// Opens the operating system's native Save/Open file dialog for a `nexus.wait_state.v1` checkpoint.
+///
+/// Security: run on the main thread via `rfd` with no webview dialog/fs plugin (`capabilities/default.json`,
+/// `NIST AC-6`). Zero raw filesystem path strings are accepted from or returned to the webview (`CCR-3`, `CWE-22`,
+/// `CWE-73`, `CWE-209`).
+async fn pick_checkpoint_path(
+    app: tauri::AppHandle,
+    save: bool,
+    suggested_name: Option<String>,
+) -> Result<Option<PathBuf>, String> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    // GTK on Linux needs its dialogs on the main thread; Windows and macOS accept that too.
+    app.run_on_main_thread(move || {
+        let mut dialog = rfd::FileDialog::new().add_filter("WaitDAG checkpoint", &["json"]);
+        let picked = if save {
+            dialog = dialog.set_title("Export WaitDAG checkpoint");
+            if let Some(name) = suggested_name {
+                dialog = dialog.set_file_name(&name);
+            }
+            dialog.save_file()
+        } else {
+            dialog.set_title("Restore WaitDAG checkpoint").pick_file()
+        };
+        let _ = tx.send(picked);
+    })
+    .map_err(|_| "the checkpoint file picker could not open".to_string())?;
+    let picked = tauri::async_runtime::spawn_blocking(move || rx.recv().ok().flatten())
+        .await
+        .map_err(|_| "the checkpoint file picker stopped unexpectedly".to_string())?;
+    Ok(picked.map(|p| PathBuf::from(plain_path(&p.to_string_lossy()))))
+}
+
+/// Exports a validated `nexus.wait_state.v1` session snapshot through the existing `wait_dag_export` path and writes
+/// it atomically to a file chosen via the native OS Save dialog (`CCR-3`, `CWE-22`, `CWE-59`, `CWE-73`).
+#[tauri::command]
+async fn wait_dag_export_checkpoint_file(
+    app: tauri::AppHandle,
+    dir: String,
+    session_id: String,
+) -> Result<wait_dag::WaitDagCheckpointFileReply, String> {
+    wait_dag::validate_session_id(&session_id).map_err(|e| e.to_string())?;
+    let session_for_call = session_id.clone();
+    let reply = wait_dag_call(dir, "the wait dag export stopped unexpectedly", move |a| {
+        a.wait_dag_export(&session_for_call)
+    })
+    .await?;
+    if reply.status != 200 {
+        return Ok(wait_dag::WaitDagCheckpointFileReply {
+            cancelled: false,
+            reply: Some(reply),
+        });
+    }
+    let checkpoint = wait_dag::parse_wait_state_value(&reply.body).map_err(|e| e.to_string())?;
+    wait_dag::validate_checkpoint_for_session(&checkpoint, &session_id)
+        .map_err(|e| e.to_string())?;
+    let suggested_name = format!("{session_id}.wait-state.json");
+    let Some(path) = pick_checkpoint_path(app, true, Some(suggested_name)).await? else {
+        return Ok(wait_dag::WaitDagCheckpointFileReply {
+            cancelled: true,
+            reply: None,
+        });
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        wait_dag::write_checkpoint_atomic(&path, &checkpoint).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "writing the checkpoint file stopped unexpectedly".to_string())??;
+    Ok(wait_dag::WaitDagCheckpointFileReply {
+        cancelled: false,
+        reply: Some(reply),
+    })
+}
+
+/// Restores a `nexus.wait_state.v1` checkpoint chosen via the native OS Open dialog, validating symlink refusal,
+/// `<= 64 KiB` size cap, and schema bounds before forwarding through the existing `wait_dag_import` path
+/// (`CCR-3`, `CWE-22`, `CWE-59`, `CWE-73`, `CWE-400`).
+#[tauri::command]
+async fn wait_dag_restore_checkpoint_file(
+    app: tauri::AppHandle,
+    dir: String,
+) -> Result<wait_dag::WaitDagCheckpointFileReply, String> {
+    let _ = setup_dir(&dir)?;
+    let Some(path) = pick_checkpoint_path(app, false, None).await? else {
+        return Ok(wait_dag::WaitDagCheckpointFileReply {
+            cancelled: true,
+            reply: None,
+        });
+    };
+    let checkpoint = tauri::async_runtime::spawn_blocking(move || {
+        wait_dag::read_checkpoint_file(&path).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "reading the checkpoint file stopped unexpectedly".to_string())??;
+    let snapshot = serde_json::to_value(&checkpoint)
+        .map_err(|_| "checkpoint serialization failed".to_string())?;
+    let reply = wait_dag_call(dir, "the wait dag import stopped unexpectedly", move |a| {
+        a.wait_dag_import(&snapshot)
+    })
+    .await?;
+    Ok(wait_dag::WaitDagCheckpointFileReply {
+        cancelled: false,
+        reply: Some(reply),
+    })
+}
+
 /// Evaluates OpenLife autonomous guardrails via `POST /v1/governance/openlife-eval`.
 #[tauri::command]
 async fn openlife_eval(dir: String, request: Value) -> Result<wait_dag::GatewayHttpReply, String> {
@@ -2983,6 +3088,8 @@ fn main() {
             builtin_install_packs,
             wait_dag_import,
             wait_dag_export,
+            wait_dag_export_checkpoint_file,
+            wait_dag_restore_checkpoint_file,
             openlife_eval,
             canary_probe,
             residency_hhi

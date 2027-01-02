@@ -25,6 +25,7 @@ import {
   buildSnapshotFromPreview,
   buildWaitDagExportRequest,
   buildWaitDagImportRequest,
+  invokeCheckpointFileRoute,
   invokeGatewayRoute,
   parseWaitDagExportResponse,
   parseWaitDagImportResponse,
@@ -267,6 +268,80 @@ export function WaitDagPhysicsCard() {
     );
   }
 
+  async function handleExportCheckpointFile() {
+    const req = buildWaitDagExportRequest(selectedSessionId);
+    if (!req.ok) {
+      applyGatewayError(req.error);
+      return;
+    }
+    if (!dir) {
+      setSyncState("preview");
+      setSyncError(null);
+      setSyncMessage("Open a gateway setup folder on the Setup page to export a checkpoint file; showing local preview only.");
+      return;
+    }
+    setSyncBusy(true);
+    const res = await invokeCheckpointFileRoute(
+      () => ipc.waitDagExportCheckpointFile(dir, req.sessionId),
+      parseWaitDagExportResponse,
+    );
+    setSyncBusy(false);
+    if (!res.ok) {
+      applyGatewayError(res.error);
+      return;
+    }
+    if (res.cancelled) {
+      setSyncError(null);
+      setSyncMessage("Checkpoint export cancelled.");
+      return;
+    }
+    const next = snapshotToPreviewState(res.value);
+    setTimers(next.timers);
+    setSubtasks(next.subtasks);
+    setLastSyncedSession(res.value.session_id);
+    setSyncState("synced");
+    setSyncError(null);
+    setSyncMessage(
+      `Exported checkpoint for ${res.value.session_id} (${res.value.schema}): ${res.value.timers.length} timer(s), ${res.value.subtasks.length} subtask(s).`,
+    );
+  }
+
+  async function handleRestoreCheckpointFile() {
+    if (!dir) {
+      setSyncState("preview");
+      setSyncError(null);
+      setSyncMessage("Open a gateway setup folder on the Setup page to restore a checkpoint file; showing local preview only.");
+      return;
+    }
+    setSyncBusy(true);
+    const res = await invokeCheckpointFileRoute(
+      () => ipc.waitDagRestoreCheckpointFile(dir),
+      parseWaitDagImportResponse,
+    );
+    setSyncBusy(false);
+    if (!res.ok) {
+      applyGatewayError(res.error);
+      return;
+    }
+    if (res.cancelled) {
+      setSyncError(null);
+      setSyncMessage("Checkpoint restore cancelled.");
+      return;
+    }
+    const next = snapshotToPreviewState(res.value.snapshot);
+    setTimers(next.timers);
+    setSubtasks(next.subtasks);
+    setLastSyncedSession(res.value.session_id);
+    if (WAIT_DAG_SESSION_PRESETS.some((p) => p.id === res.value.session_id)) {
+      setSelectedSessionId(res.value.session_id);
+    }
+    setSyncState("synced");
+    setSyncError(null);
+    setSyncMessage(
+      `Restored checkpoint for ${res.value.session_id} (${res.value.schema}): ${res.value.schedule.active_timer_count} active timer(s), skipped interrupting ${res.value.schedule.skipped_interrupting}.`,
+    );
+  }
+
   function handleResetPreview() {
     setTimers(initialPreviewTimers());
     setSubtasks(initialPreviewSubtasks());
@@ -338,6 +413,20 @@ export function WaitDagPhysicsCard() {
               onClick={() => void handleImportCurrentPreview()}
             >
               Import preview
+            </Button>
+            <Button
+              className="min-h-8 px-2.5 text-xs"
+              disabled={syncBusy}
+              onClick={() => void handleExportCheckpointFile()}
+            >
+              Export checkpoint
+            </Button>
+            <Button
+              className="min-h-8 px-2.5 text-xs"
+              disabled={syncBusy}
+              onClick={() => void handleRestoreCheckpointFile()}
+            >
+              Restore checkpoint
             </Button>
           </div>
         </Field>
