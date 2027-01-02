@@ -1,0 +1,19 @@
+✔ matches exact 13 chains and 12 public exchanges from gateway/core (1.4871ms)
+✔ free and internal_credits pair without a wallet; auto-pay stays opt-in (0.4602ms)
+✔ rate card calculation, consumer filter, and exact BigInt payout splits (0.6017ms)
+✔ receipt shape validator, plain substring filter, and dual-ledger summary (0.9288ms)
+✔ dual_ledger command + card pipeline reports real count, offline error, and 429 load-shed (1.8473ms)
+✔ admits GPU-resident download with honest 4-bucket BigInt sum and measured ETA (3.1823ms)
+✔ blocks downloads breaching 16 GiB NVMe floor or FLM-05 1 GiB RAM floor (0.3668ms)
+✔ fails closed on invalid negative or non-finite inputs (3.7101ms)
+✔ PreDownloadPhysicsCard is mounted in Models.tsx and calls evaluatePreDownloadPhysics (1.6704ms)
+✔ normalizeTransportLadder orders by priority and marks failed transports degraded (1.7775ms)
+✔ normalizeTransportLadder reports empty input as degraded (0.5948ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 230.6818

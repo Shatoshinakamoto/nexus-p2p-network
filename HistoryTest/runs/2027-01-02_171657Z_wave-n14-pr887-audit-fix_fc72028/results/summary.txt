@@ -1,0 +1,11 @@
+id: 2027-01-02_171657Z_wave-n14-pr887-audit-fix_fc72028
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.3
+commit: fc72028
+machine: cloud

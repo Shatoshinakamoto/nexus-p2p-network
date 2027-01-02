@@ -391,7 +391,24 @@ impl Admin {
         route_path: &str,
         body: Option<String>,
     ) -> Result<crate::wait_dag::GatewayHttpReply, crate::wait_dag::WaitDagError> {
-        crate::wait_dag::send_with_agent(
+        self.call_wait_dag_with_limit(
+            method,
+            route_path,
+            body,
+            crate::wait_dag::MAX_BODY_BYTES,
+        )
+    }
+
+    /// Dispatches an allowlisted gateway request with an explicit response byte ceiling while keeping `self.key` private.
+    /// Security: hardcodes `allow_http_loopback = false` so production calls strictly require HTTPS loopback (`CWE-918`).
+    pub(crate) fn call_wait_dag_with_limit(
+        &self,
+        method: &str,
+        route_path: &str,
+        body: Option<String>,
+        max_resp_bytes: usize,
+    ) -> Result<crate::wait_dag::GatewayHttpReply, crate::wait_dag::WaitDagError> {
+        crate::wait_dag::send_with_agent_with_limit(
             &self.agent,
             &self.base,
             &self.key,
@@ -399,6 +416,7 @@ impl Admin {
             route_path,
             body,
             false,
+            max_resp_bytes,
         )
     }
 }

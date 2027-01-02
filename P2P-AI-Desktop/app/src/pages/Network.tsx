@@ -26,6 +26,7 @@ import { Controls, useRead } from "./Gateway.tsx";
 import { ProviderCapacityCard } from "../components/ProviderCapacityCard.tsx";
 import { MarketplaceCard } from "../components/MarketplaceCard.tsx";
 import { SandboxTimelineCard } from "../components/SandboxTimelineCard.tsx";
+import { TransportLadderCard } from "../components/TransportLadderCard.tsx";
 
 const NO_SETUP = "Open this computer's setup folder on the Setup page first; this page reads that setup.";
 
@@ -50,6 +51,7 @@ export function NetworkPage({ go }: { go: (p: PageId) => void }) {
       <ProviderCapacityCard />
       <MarketplaceCard />
       <SandboxTimelineCard />
+      <TransportLadderCard />
     </>
   );
 }

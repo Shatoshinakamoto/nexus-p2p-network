@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"crypto/ed25519"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
@@ -9,6 +10,9 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/paydual"
 )
 
 // DualLedgerMode selects between the original internal credit ledger ("credits, no money")
@@ -151,9 +155,33 @@ type DualLedgerReceipt struct {
 }
 
 type dualLedgerState struct {
-	mu       sync.RWMutex
-	receipts []DualLedgerReceipt
-	seen     map[string]bool // receipt ids held, so a replayed receipt is refused
+	mu             sync.RWMutex
+	receipts       []DualLedgerReceipt
+	creditReceipts []DualLedgerReceipt
+	seen           map[string]bool // receipt ids held, so a replayed receipt is refused
+	servedByReq    map[string]bool // job/request ids already emitted idempotently (PAY-01)
+	chainReg       *paydual.ChainRegistry
+	receiptIdx     *paydual.ReceiptIndex
+	wallets        map[string]*paydual.WalletPolicy
+}
+
+func (s *dualLedgerState) ensureInitLocked() {
+	if s.seen == nil {
+		s.seen = map[string]bool{}
+	}
+	if s.servedByReq == nil {
+		s.servedByReq = map[string]bool{}
+	}
+	if s.chainReg == nil {
+		s.chainReg = paydual.DefaultChainRegistry()
+	}
+	if s.receiptIdx == nil {
+		idx, _ := paydual.NewReceiptIndex(paydual.DefaultReceiptIndexCapacity)
+		s.receiptIdx = idx
+	}
+	if s.wallets == nil {
+		s.wallets = map[string]*paydual.WalletPolicy{}
+	}
 }
 
 // receiptCanonicalPrefix domain-separates dual-receipt signatures from every other Ed25519
@@ -226,12 +254,12 @@ var globalDualLedger = &dualLedgerState{}
 
 func isSupportedChain(chain string) bool {
 	c := strings.ToLower(strings.TrimSpace(chain))
-	for _, s := range supportedCryptoChains {
-		if s == c {
-			return true
-		}
-	}
-	return false
+	globalDualLedger.mu.Lock()
+	globalDualLedger.ensureInitLocked()
+	reg := globalDualLedger.chainReg
+	globalDualLedger.mu.Unlock()
+	spec, ok := reg.Lookup(c)
+	return ok && spec.Enabled
 }
 
 func isSupportedExchange(ex string) bool {
@@ -321,6 +349,71 @@ func matchPaymentPreferences(consumer, provider PaymentPreferences) PaymentMatch
 	}
 }
 
+func (g *Gateway) recordServedDualReceipt(reqID string, n *Node, body, res Map, isCheck bool) {
+	if isCheck || strings.TrimSpace(reqID) == "" || n == nil {
+		return
+	}
+	toks := creditTokens(body, res)
+	var pt, ct uint64
+	if rawPt, ok := res["prompt_eval_count"].(float64); ok && rawPt > 0 {
+		pt = uint64(rawPt)
+	}
+	if rawCt, ok := res["eval_count"].(float64); ok && rawCt > 0 {
+		ct = uint64(rawCt)
+	}
+	if pt == 0 && ct == 0 && toks > 0 {
+		ct = uint64(toks)
+	}
+	receiptID := "served:" + reqID
+	if len(receiptID) > paydual.MaxIDBytes {
+		receiptID = receiptID[:paydual.MaxIDBytes]
+	}
+	modelName, _ := body["model"].(string)
+	modelDigest := sha256Hex([]byte(modelName))
+	payerID := "gateway"
+	providerID := n.Name
+	if providerID == "" || strings.EqualFold(providerID, payerID) {
+		providerID = "node-worker"
+	}
+	rec := DualLedgerReceipt{
+		ReceiptID:         receiptID,
+		Mode:              DualLedgerCredits,
+		ProviderPubkeyHex: "",
+		ConsumerPubkeyHex: "",
+		PromptTokens:      pt,
+		CompletionTokens:  ct,
+		CreditsDelta:      toks,
+		Chain:             "base",
+	}
+	canonSum := sha256.Sum256(receiptCanonical(rec))
+
+	globalDualLedger.mu.Lock()
+	defer globalDualLedger.mu.Unlock()
+	globalDualLedger.ensureInitLocked()
+	// SECURITY: emit exactly once per served job ID; retries add none (PAY-01, CWE-294).
+	if globalDualLedger.servedByReq[reqID] {
+		return
+	}
+	if len(globalDualLedger.servedByReq) >= 4096 {
+		return
+	}
+	globalDualLedger.servedByReq[reqID] = true
+	if len(globalDualLedger.creditReceipts) < 2000 {
+		globalDualLedger.creditReceipts = append(globalDualLedger.creditReceipts, rec)
+	}
+	_ = globalDualLedger.receiptIdx.Add(paydual.ValidatedReceipt{
+		ReceiptID:    receiptID,
+		RequestID:    reqID,
+		ChainID:      "base",
+		PayerID:      payerID,
+		ProviderID:   providerID,
+		ModelDigest:  modelDigest,
+		DigestSHA256: hex.EncodeToString(canonSum[:]),
+		TotalUnits:   pt + ct,
+		IssuedAtUnix: time.Now().Unix(),
+	})
+}
+
 func (g *Gateway) dualLedgerRoute(w http.ResponseWriter, r *http.Request, ip string) (bool, *apiErr) {
 	switch r.URL.Path {
 	case "/v1/p2p/ledger/dual":
@@ -331,18 +424,30 @@ func (g *Gateway) dualLedgerRoute(w http.ResponseWriter, r *http.Request, ip str
 		if r.Method != http.MethodGet {
 			return true, newErr(405, "method not allowed", "method_not_allowed")
 		}
-		globalDualLedger.mu.RLock()
-		defer globalDualLedger.mu.RUnlock()
+		globalDualLedger.mu.Lock()
+		globalDualLedger.ensureInitLocked()
+		chains := globalDualLedger.chainReg.List()
+		chainIDs := make([]string, 0, len(chains))
+		for _, c := range chains {
+			chainIDs = append(chainIDs, c.ID)
+		}
+		// SECURITY: GET /v1/p2p/ledger/dual exposes only DUAL_LEDGER_KEYS (strict parity with
+		// waitDagGateway.ts). Extended credit/index diagnostics stay on GET /v1/p2p/receipts.
 		out := map[string]any{
-			"supported_chains":    supportedCryptoChains,
-			"supported_exchanges": publicCryptoExchanges,
-			"receipt_count":       len(globalDualLedger.receipts),
+			"supported_chains":    chainIDs,
+			"supported_exchanges": paydual.DefaultExchangeIDs(),
+			"receipt_count":       len(globalDualLedger.receipts) + len(globalDualLedger.creditReceipts),
 		}
 		// SECURITY: receipts name both parties' keys, token counts and amounts; only an admin key
 		// sees the list. Others get counts and the chain/exchange registry (CWE-200, NIST AC-6).
 		if k != nil && k.Role == "admin" {
-			out["receipts"] = globalDualLedger.receipts
+			recs := globalDualLedger.receipts
+			if recs == nil {
+				recs = []DualLedgerReceipt{}
+			}
+			out["receipts"] = recs
 		}
+		globalDualLedger.mu.Unlock()
 		return true, ok(w, out)
 
 	case "/v1/p2p/payment/match":
@@ -372,9 +477,103 @@ func (g *Gateway) dualLedgerRoute(w http.ResponseWriter, r *http.Request, ip str
 		}
 		return true, ok(w, matchPaymentPreferences(req.Consumer, req.Provider))
 
-	case "/v1/p2p/receipts":
-		if _, e := g.auth(ip, r, false); e != nil {
+	case "/v1/p2p/payment/settle":
+		k, e := g.auth(ip, r, false)
+		if e != nil {
 			return true, e
+		}
+		if r.Method != http.MethodPost {
+			return true, newErr(405, "method not allowed", "method_not_allowed")
+		}
+		body, e := g.readBodyLimit(w, r, 64*1024)
+		if e != nil {
+			return true, e
+		}
+		raw, err := json.Marshal(body)
+		if err != nil {
+			return true, newErr(400, "invalid settle json", "bad_request")
+		}
+		var req struct {
+			WalletAddr        string `json:"wallet_addr"`
+			AmountUnits       uint64 `json:"amount_units"`
+			AutoPayRequested  bool   `json:"auto_pay_requested"`
+			AllowAutoPayOptIn bool   `json:"allow_auto_pay_opt_in"`
+			PerTxCapUnits     uint64 `json:"per_tx_cap_units"`
+			SessionCapUnits   uint64 `json:"session_cap_units"`
+			Contributors      []struct {
+				ContributorID string `json:"contributor_id"`
+				Weight        uint64 `json:"weight"`
+			} `json:"contributors"`
+		}
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return true, newErr(400, "invalid settle request", "bad_request")
+		}
+		contribs := make([]paydual.ContributorWeight, len(req.Contributors))
+		for i, c := range req.Contributors {
+			contribs[i] = paydual.ContributorWeight{
+				ContributorID: c.ContributorID,
+				Weight:        c.Weight,
+			}
+		}
+		globalDualLedger.mu.Lock()
+		globalDualLedger.ensureInitLocked()
+		pol, exists := globalDualLedger.wallets[k.ID]
+		if !exists {
+			def := paydual.DefaultWalletPolicy()
+			pol = &def
+			globalDualLedger.wallets[k.ID] = pol
+		}
+		// SECURITY: auto-pay stays off by default; only an explicit opt-in with bounded caps enables it (PAY-02).
+		checkPol := *pol
+		if req.AllowAutoPayOptIn {
+			checkPol.AutoPayEnabled = true
+			checkPol.PerTxCapUnits = req.PerTxCapUnits
+			checkPol.SessionCapUnits = req.SessionCapUnits
+		}
+		decision, err := paydual.ReservePayment(&checkPol, req.WalletAddr, req.AmountUnits, req.AutoPayRequested)
+		if err != nil {
+			globalDualLedger.mu.Unlock()
+			return true, newErr(403, err.Error(), "payment_refused")
+		}
+		splits, err := paydual.SettleBatch(req.AmountUnits, contribs)
+		if err != nil {
+			globalDualLedger.mu.Unlock()
+			return true, newErr(400, err.Error(), "bad_settlement")
+		}
+		pol.SpentUnits = checkPol.SpentUnits
+		globalDualLedger.mu.Unlock()
+		return true, ok(w, map[string]any{
+			"allowed":          decision.Allowed,
+			"mode":             decision.Mode,
+			"charged_units":    decision.ChargedUnits,
+			"remaining_budget": decision.RemainingBudget,
+			"splits":           splits,
+		})
+
+	case "/v1/p2p/receipts":
+		k, e := g.auth(ip, r, false)
+		if e != nil {
+			return true, e
+		}
+		if r.Method == http.MethodGet {
+			globalDualLedger.mu.Lock()
+			globalDualLedger.ensureInitLocked()
+			out := map[string]any{
+				"receipt_count":        len(globalDualLedger.receipts),
+				"credit_receipt_count": len(globalDualLedger.creditReceipts),
+				"index_len":            globalDualLedger.receiptIdx.Len(),
+			}
+			if k != nil && k.Role == "admin" {
+				out["receipts"] = globalDualLedger.receipts
+				out["credit_receipts"] = globalDualLedger.creditReceipts
+				if qid := strings.TrimSpace(r.URL.Query().Get("receipt_id")); qid != "" {
+					if hit, okHit := globalDualLedger.receiptIdx.Get(qid); okHit {
+						out["lookup"] = hit
+					}
+				}
+			}
+			globalDualLedger.mu.Unlock()
+			return true, ok(w, out)
 		}
 		if r.Method != http.MethodPost {
 			return true, newErr(405, "method not allowed", "method_not_allowed")
@@ -394,10 +593,13 @@ func (g *Gateway) dualLedgerRoute(w http.ResponseWriter, r *http.Request, ip str
 		if msg := verifyDualReceipt(rec); msg != "" {
 			return true, newErr(400, msg, "bad_request")
 		}
-		globalDualLedger.mu.Lock()
-		if globalDualLedger.seen == nil {
-			globalDualLedger.seen = map[string]bool{}
+		canonSum := sha256.Sum256(receiptCanonical(rec))
+		chainID := strings.ToLower(strings.TrimSpace(rec.Chain))
+		if chainID == "" {
+			chainID = "base"
 		}
+		globalDualLedger.mu.Lock()
+		globalDualLedger.ensureInitLocked()
 		// SECURITY: a receipt id is recorded once; a replay would double-count usage (CWE-294).
 		if globalDualLedger.seen[rec.ReceiptID] {
 			globalDualLedger.mu.Unlock()
@@ -409,12 +611,25 @@ func (g *Gateway) dualLedgerRoute(w http.ResponseWriter, r *http.Request, ip str
 		}
 		globalDualLedger.seen[rec.ReceiptID] = true
 		globalDualLedger.receipts = append(globalDualLedger.receipts, rec)
+		_ = globalDualLedger.receiptIdx.Add(paydual.ValidatedReceipt{
+			ReceiptID:    rec.ReceiptID,
+			RequestID:    rec.ReceiptID,
+			ChainID:      chainID,
+			PayerID:      rec.ConsumerPubkeyHex,
+			ProviderID:   rec.ProviderPubkeyHex,
+			ModelDigest:  hex.EncodeToString(canonSum[:]),
+			DigestSHA256: hex.EncodeToString(canonSum[:]),
+			TotalUnits:   rec.PromptTokens + rec.CompletionTokens,
+			IssuedAtUnix: time.Now().Unix(),
+		})
 		count := len(globalDualLedger.receipts)
+		idxLen := globalDualLedger.receiptIdx.Len()
 		globalDualLedger.mu.Unlock()
 		return true, ok(w, map[string]any{
 			"recorded":      true,
 			"receipt_id":    rec.ReceiptID,
 			"receipt_count": count,
+			"index_len":     idxLen,
 		})
 	default:
 		return false, nil

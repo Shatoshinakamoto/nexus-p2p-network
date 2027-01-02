@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "bff0a3eb56b0b2ffa8111cacd33d1a30ede6413c184fcfd0ca8cb4067313dd48",
+   "size": 1632
+  },
+  "command.txt": {
+   "sha256": "85ae0774c350b678009d25015205594cfecf3919de2c8394141c19f046e3c967",
+   "size": 224
+  },
+  "environment.md": {
+   "sha256": "31baeb2c2ecaba463dc65d8d0d9d4e124038c595512ea9b808831f6ebdf00721",
+   "size": 183
+  },
+  "logs/output.log": {
+   "sha256": "453602b2d4b4147d6c9a45c2cb9468b3462bb4a27bb7770f5821106dfcf4f8b9",
+   "size": 1076
+  },
+  "results/summary.txt": {
+   "sha256": "9b86a81edb3a83027bd1d5071f16d57ec7270aec7bd27e29c37312f7f6a17dbe",
+   "size": 271
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7b1a0cf00e5aec7033194f054b263f59452fa3b81143ca9fbfdd468989320a1c",
+  "run_id": "2027-01-02_125439Z_release_c48336a"
+ },
+ "run": {
+  "area": "wave-n14-pr887-audit-fix",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "fc72028",
+  "count_unit": "",
+  "date_utc": "2027-01-02T17:16:57Z",
+  "dirty": false,
+  "duration_s": 0.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_171657Z_wave-n14-pr887-audit-fix_fc72028",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PR 887 audit fixes and Wave N14 callers",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

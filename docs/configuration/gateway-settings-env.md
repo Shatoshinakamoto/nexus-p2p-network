@@ -72,3 +72,12 @@ GATEWAY_MAX_CONCURRENT_PER_KEY=4
   `true`, Remove worked: [run](../../HistoryTest/runs/2026-11-17_022200Z_desktop_d7f1d7f/RUN.md).
 * Page: saved list, refused save, good save, Remove, hostile text as text:
   [run](../../HistoryTest/runs/2026-11-17_020224Z_desktop_c226d6f/RUN.md).
+
+## Wave N11 / N14 opt-in feature flags
+
+These environment variables are **off by default** (fail-closed `404` after authentication):
+
+| Setting | Accepted values | Default | Purpose |
+|---|---|---|---|
+| `NEXUS_ENABLE_DIAGNOSTICS_CALLERS` | `1`, `true`, `on` | off | Enables admin-only sample diagnostic routes under `/v1/admin/diagnostics/*` for 15 internal Go packages (see [feature page](../features/gateway-orchestrator-paydual-and-diagnostics.md)). Does not substitute for production callers. |
+| `GATEWAY_ORCHESTRATOR_BOARD` | `1`, `true`, `on` | off | Enables tenant-isolated `/v1/p2p/orchestrator/board/*` and `/v1/p2p/orchestrator/deltas/verify` routes (`subthread_routes.go`). |

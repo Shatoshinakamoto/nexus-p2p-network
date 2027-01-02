@@ -28,6 +28,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/loopguard"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 )
 
@@ -280,11 +281,12 @@ func LoadUACLPolicyFromFile(path string) (*UACLPolicy, error) {
 }
 
 type uaclMeshState struct {
-	mu         sync.RWMutex
-	policy     *UACLPolicy
-	policyFile string
-	mutual     MutualDiscoveryPolicy
-	debugRing  []string
+	mu              sync.RWMutex
+	policy          *UACLPolicy
+	policyFile      string
+	mutual          MutualDiscoveryPolicy
+	debugRing       []string
+	transportProbes []loopguard.TransportProbe
 }
 
 func (g *Gateway) getUACLMeshState() *uaclMeshState {
@@ -314,6 +316,14 @@ func (g *Gateway) getUACLMeshState() *uaclMeshState {
 			},
 			debugRing: []string{
 				"gateway startup complete; uacl deny-by-default active",
+			},
+			transportProbes: []loopguard.TransportProbe{
+				{Name: string(TransportLanMdnsDevMesh), Priority: 1, Healthy: true, LatencyMs: 1.0},
+				{Name: string(TransportNexusQuicStun), Priority: 2, Healthy: true, LatencyMs: 15.0},
+				{Name: string(TransportWebRtcIceStun), Priority: 3, Healthy: true, LatencyMs: 22.0},
+				{Name: string(TransportLibp2pAutoNatDcutr), Priority: 4, Healthy: true, LatencyMs: 30.0},
+				{Name: string(TransportIrohDerpMagic), Priority: 5, Healthy: true, LatencyMs: 35.0},
+				{Name: string(TransportCentralOptInDir), Priority: 8, Healthy: false, LastError: "central opt-in off"},
 			},
 		}
 	})
@@ -612,6 +622,15 @@ func (g *Gateway) uaclAndMeshRoute(w http.ResponseWriter, r *http.Request, ip st
 			if v, okB := body["mesh_discovers_central"].(bool); okB {
 				st.mutual.MeshDiscoversCentral = v
 			}
+			if rawProbes, okP := body["transport_probes"]; okP {
+				b, err := json.Marshal(rawProbes)
+				if err == nil {
+					var parsed []loopguard.TransportProbe
+					if err := json.Unmarshal(b, &parsed); err == nil && len(parsed) <= 32 {
+						st.transportProbes = parsed
+					}
+				}
+			}
 			st.mu.Unlock()
 		} else if r.Method != http.MethodGet {
 			return true, newErr(405, "method not allowed", "method_not_allowed")
@@ -619,6 +638,7 @@ func (g *Gateway) uaclAndMeshRoute(w http.ResponseWriter, r *http.Request, ip st
 
 		st.mu.RLock()
 		mut := st.mutual
+		probes := append([]loopguard.TransportProbe(nil), st.transportProbes...)
 		st.mu.RUnlock()
 
 		availTiers := map[DiscoveryTier]bool{
@@ -647,6 +667,7 @@ func (g *Gateway) uaclAndMeshRoute(w http.ResponseWriter, r *http.Request, ip st
 			"mutual_policy":            mut,
 			"failsafe_discovery_tiers": failsafeChain,
 			"zero_port_forward_chain":  zeroPortChain,
+			"transport_ladder":         loopguard.SummarizeTransportLadder(probes),
 			// A worked example of the order, from a fixed list: nothing was probed, and no connection of this gateway uses
 			// the stored choice. Said in the answer, so nobody takes it for a live state or a switch.
 			"informational": true,

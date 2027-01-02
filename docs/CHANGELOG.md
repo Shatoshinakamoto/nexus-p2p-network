@@ -1,3 +1,28 @@
+## 2027-01-02 - PR #887 audit repairs & Wave N14 gateway/desktop callers (`NXH-W8-02`, `NXH-W12-03`, `P2P-ORCH-01..07`, `PAY-01..03`, `NET-03`, `NXH-W9-04/10`)
+
+### Fixed
+- `P2P-AI-Desktop`: replaced the hardcoded local `dual_ledger` stub (`receipt_count: 0`, `network_sockets_opened: false`) in
+  `app/src-tauri/src/main.rs` with an async `wait_dag_call` forwarding to `Admin::dual_ledger()` (`GET /v1/p2p/ledger/dual`,
+  `2 MiB` bounded cap, TLS-pinned loopback), and tested real `receipt_count`, `429`, and offline errors through
+  `core/src/wait_dag.rs` and `app/tests/dual-ledger.test.ts` (`NXH-W8-02`).
+- `dual_ledger.go`: restricted `GET /v1/p2p/ledger/dual` to strict `DUAL_LEDGER_KEYS` parity (`supported_chains`,
+  `supported_exchanges`, `receipt_count = len(receipts) + len(creditReceipts)`, admin `receipts`), keeping
+  `credit_receipt_count`, `index_len`, and `credit_receipts` on `GET /v1/p2p/receipts`.
+
+### Added
+- `P2P-AI-Desktop`: created picker-first `PreDownloadPhysicsCard.tsx` calling `evaluatePreDownloadPhysics`
+  (`src/preDownloadPhysics.ts`) and mounted it on `pages/Models.tsx` (`NXH-W12-03`).
+- `subthread_routes.go`: opt-in (`GATEWAY_ORCHESTRATOR_BOARD=on`, default off `404`), tenant-isolated HTTP endpoints for
+  `SubthreadBoard`, `SelectSubthreadPeer`, `ReconcileSubthreads`, and Ed25519 `.nxu` delta verification.
+- `dual_ledger.go`: wired `internal/paydual` (`ChainRegistry`, `ReceiptIndex`), idempotent `recordServedDualReceipt`
+  on served completions (`GET /v1/p2p/receipts`), and `POST /v1/p2p/payment/settle` (`AutoPayEnabled: false` default).
+- `fullstack_uacl_and_mesh_api.go` & `P2P-AI-Desktop`: added `transport_ladder` (`loopguard.SummarizeTransportLadder`)
+  to admin-only `/v1/admin/mesh/discovery` (with optional `transport_probes` update) and `TransportLadderCard` on `Network.tsx`.
+- `peer_advcap_routes.go`: wired `internal/peeradvcap` HTTP routes (`/v1/p2p/peers/capabilities`,
+  `/v1/p2p/peers/capabilities/select`, `/v1/p2p/models/umfs-looped-check`) and `filterNodesByAdvCap` header helper.
+- Docs: added `docs/features/gateway-orchestrator-paydual-and-diagnostics.md` and documented
+  `NEXUS_ENABLE_DIAGNOSTICS_CALLERS` & `GATEWAY_ORCHESTRATOR_BOARD` in `docs/configuration/gateway-settings-env.md`.
+
 ## 2026-12-27 - Two node tests that failed on Windows under load, and a message that guessed
 
 ### Fixed
