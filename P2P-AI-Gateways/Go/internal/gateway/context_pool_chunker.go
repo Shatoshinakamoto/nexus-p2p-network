@@ -71,7 +71,8 @@ func (g *Gateway) contextPoolChunker(ctx context.Context, c *Canon, pre []*Node,
 			{"role": "system", "content": "You are a lower-tier context-pool helper. Summarise the attached file chunk below in concise notes (facts, steps, caveats). Do not address the user."},
 			{"role": "user", "content": chunk},
 		}
-		r, err := g.callNonStream(ctx, []*Node{n}, c.nodeBody(prompt, false, nil, Map{"num_predict": 128, "temperature": 0.2}), j, nil)
+		body := c.nodeBody(prompt, false, nil, Map{"num_predict": 128, "temperature": 0.2})
+		r, err := g.callNonStream(ctx, []*Node{n}, body, j, nil)
 		if err != nil {
 			// SECURITY: fail closed for this chunk; do not retry on a lower tier (CWE-636).
 			log.Printf("context pool chunker: job %s chunk %d tier %s failed: %v", j.ID, i, n.Cluster, err.code)
@@ -82,13 +83,7 @@ func (g *Gateway) contextPoolChunker(ctx context.Context, c *Canon, pre []*Node,
 		if txt != "" {
 			parts = append(parts, "["+n.Cluster+"|chunk "+fmt.Sprint(i)+"] "+txt)
 		}
-		p, k := asInt(r["prompt_eval_count"]), asInt(r["eval_count"])
-		if p == 0 {
-			p = EstimateTokens(chunk)
-		}
-		if k == 0 {
-			k = EstimateTokens(txt)
-		}
+		p, k := g.answerTokens(r, body, txt)
 		pt, ct = pt+p, ct+k
 	}
 	return strings.Join(parts, "\n"), pt, ct

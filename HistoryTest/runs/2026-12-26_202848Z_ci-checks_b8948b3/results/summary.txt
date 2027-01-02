@@ -1,0 +1,11 @@
+id: 2026-12-26_202848Z_ci-checks_b8948b3
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 69
+failed: 0
+skipped: 1
+count_unit: tests
+exit_code: 0
+duration_s: 3.3
+commit: b8948b3fbdc2fa8edd6438827cdb6f6365eedc58
+machine: cloud

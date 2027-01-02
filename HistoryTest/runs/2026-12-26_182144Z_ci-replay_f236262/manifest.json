@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "dd987162a45dbc29ba5f6a7a6a4f1caca22177fc79a45d2b54e09283d4c8eb5f",
+   "size": 2030
+  },
+  "artifacts/replay.sh": {
+   "sha256": "ded81d0b3f5020749b826844b93287e0a6e2bed01857bccfd08facceb56cc8fc",
+   "size": 2671
+  },
+  "artifacts/replay_ci.py": {
+   "sha256": "7495d726a987473ddda4ca5f60d1034f7faad185068f3b5a32bad865294a8c40",
+   "size": 3477
+  },
+  "command.txt": {
+   "sha256": "315e084f2196528d96bc4e5515d408265804b024e971f4f430ded77dcb960632",
+   "size": 95
+  },
+  "environment.md": {
+   "sha256": "5db0a6670292c973de4f5bba83ab947436e0caf83f9f2d032ba30a219425e86a",
+   "size": 279
+  },
+  "logs/output.log": {
+   "sha256": "65bbe87872390cbdabe70ae3a0d903c6044f832c0057222044c0a6df7c8a954d",
+   "size": 4220
+  },
+  "results/summary.txt": {
+   "sha256": "cd1121809eddfc2bd59b198f223ec534f769697c1d162dfc8d40a9738cfedd01",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "298bf0e97dc16000c7187d1785fb83c3a18fc151f2d2ea39d5f6bf24cd1734b4",
+  "run_id": "2026-12-26_164502Z_release-workflow_9b3d917"
+ },
+ "run": {
+  "area": "ci-replay",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "f236262d15d5963bb98e20c436cd63376bc8d71a",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T18:21:44Z",
+  "dirty": false,
+  "duration_s": 885.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_182144Z_ci-replay_f236262",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The affected CI steps with the screen map check of the pack commons",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

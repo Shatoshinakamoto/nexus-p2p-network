@@ -1,0 +1,151 @@
+vet: ok for linux and windows
+--- PASS: TestNodeCopyIsIdentical (0.00s)
+--- PASS: TestSharedVector (0.03s)
+--- PASS: TestParseRefusesWhatDoesNotVerify (0.01s)
+--- PASS: TestFileRoundTripAndNoRollback (0.02s)
+--- PASS: TestLoadNearlyFullLog (2.49s)
+--- PASS: TestKeeperCatchUpAfterOffline (0.02s)
+--- PASS: TestKeeperRemovedDeviceCutOffWhenLaterOpsWithheld (0.02s)
+--- PASS: TestKeeperRemovalsFirstEvenWhenTheRestIsForged (0.01s)
+--- PASS: TestKeeperRefusesForgedReorderedTruncatedOversized (0.14s)
+--- PASS: TestKeeperNeverRollsBack (0.03s)
+--- PASS: TestKeeperFollowRefusesAnOlderCopy (0.03s)
+--- PASS: TestKeeperForkRule (0.11s)
+--- PASS: TestKeeperTwoFleetsNeverMix (0.03s)
+--- PASS: TestKeeperConcurrentWriters (0.39s)
+--- PASS: TestKeeperFileRules (0.13s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	4.464s
+--- PASS: TestOwnMachinesFlags (0.03s)
+--- PASS: TestOwnMachinesFollowTheList (0.06s)
+--- PASS: TestServeOfferRange (0.00s)
+--- PASS: TestDryExecWaits (0.30s)
+--- PASS: TestPresenceFrom (0.00s)
+--- PASS: TestMinScoreFrom (0.01s)
+--- PASS: TestProgExecResync (1.05s)
+--- PASS: TestSignalAndListen (0.09s)
+--- PASS: TestSignalsRefuseABadList (0.03s)
+--- PASS: TestSignalFlags (0.02s)
+--- PASS: TestListenLoop (0.19s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	2.803s
+--- PASS: TestFleetDevicesReadsTheVerifiedList (0.04s)
+--- PASS: TestFleetSyncAndKeepAgainstACarrier (0.11s)
+--- PASS: TestFleetServeBetweenTwoMachines (0.05s)
+--- PASS: TestFleetOpWithGateway (0.06s)
+--- PASS: TestFleetOpRefusesABadCarrierLog (0.04s)
+--- PASS: TestFleetOpArgumentsAndKeySources (0.01s)
+--- PASS: TestFleetOpOffline (0.02s)
+--- PASS: TestJSONLogsOneRecordPerCall (0.00s)
+--- PASS: TestJSONLogsWanted (0.00s)
+--- PASS: TestStrayWords (0.00s)
+--- PASS: TestTeleportThroughARelay (8.97s)
+--- PASS: TestTeleportThroughFiles (4.46s)
+--- PASS: TestTeleportChangedMeanwhile (1.19s)
+--- PASS: TestTeleportSendAndAccept (1.79s)
+--- PASS: TestTeleportOnlyMembers (0.64s)
+--- PASS: TestTeleportListsSecrets (2.73s)
+--- PASS: TestTeleportOwnFilesStayOutside (0.12s)
+--- PASS: TestTeleportArguments (0.06s)
+--- PASS: TestTeleportListenerIsLoopback (0.02s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	21.360s
+Wine, not Windows:
+=== RUN   TestNodeCopyIsIdentical
+--- PASS: TestNodeCopyIsIdentical (0.00s)
+=== RUN   TestSharedVector
+--- PASS: TestSharedVector (0.01s)
+=== RUN   TestParseRefusesWhatDoesNotVerify
+--- PASS: TestParseRefusesWhatDoesNotVerify (0.01s)
+=== RUN   TestFileRoundTripAndNoRollback
+--- PASS: TestFileRoundTripAndNoRollback (0.01s)
+=== RUN   TestLoadNearlyFullLog
+--- PASS: TestLoadNearlyFullLog (0.76s)
+=== RUN   TestKeeperCatchUpAfterOffline
+--- PASS: TestKeeperCatchUpAfterOffline (0.01s)
+=== RUN   TestKeeperRemovedDeviceCutOffWhenLaterOpsWithheld
+--- PASS: TestKeeperRemovedDeviceCutOffWhenLaterOpsWithheld (0.01s)
+=== RUN   TestKeeperRemovalsFirstEvenWhenTheRestIsForged
+--- PASS: TestKeeperRemovalsFirstEvenWhenTheRestIsForged (0.01s)
+=== RUN   TestKeeperRefusesForgedReorderedTruncatedOversized
+--- PASS: TestKeeperRefusesForgedReorderedTruncatedOversized (0.05s)
+=== RUN   TestKeeperNeverRollsBack
+--- PASS: TestKeeperNeverRollsBack (0.01s)
+=== RUN   TestKeeperFollowRefusesAnOlderCopy
+--- PASS: TestKeeperFollowRefusesAnOlderCopy (0.01s)
+=== RUN   TestKeeperForkRule
+--- PASS: TestKeeperForkRule (0.03s)
+=== RUN   TestKeeperTwoFleetsNeverMix
+--- PASS: TestKeeperTwoFleetsNeverMix (0.01s)
+=== RUN   TestKeeperConcurrentWriters
+--- PASS: TestKeeperConcurrentWriters (0.15s)
+=== RUN   TestKeeperFileRules
+    keeper_test.go:483: POSIX modes and links
+--- SKIP: TestKeeperFileRules (0.00s)
+=== RUN   TestClosedToOthers
+--- PASS: TestClosedToOthers (0.00s)
+=== RUN   TestLogFileMustBeARegularFile
+--- PASS: TestLogFileMustBeARegularFile (0.00s)
+PASS
+=== RUN   TestOwnMachinesFlags
+--- PASS: TestOwnMachinesFlags (0.02s)
+=== RUN   TestOwnMachinesFollowTheList
+--- PASS: TestOwnMachinesFollowTheList (0.03s)
+=== RUN   TestServeOfferRange
+--- PASS: TestServeOfferRange (0.00s)
+=== RUN   TestDryExecWaits
+task ht_0000000000000001: step 1 click in notepad allowed (dry run, nothing done)
+task ht_0000000000000001: step 2 click in notepad allowed (dry run, nothing done)
+task ht_0000000000000001: step 1 click in notepad allowed (dry run, nothing done)
+--- PASS: TestDryExecWaits (0.30s)
+=== RUN   TestPresenceFrom
+--- PASS: TestPresenceFrom (0.02s)
+=== RUN   TestMinScoreFrom
+--- PASS: TestMinScoreFrom (0.00s)
+=== RUN   TestProgExecResync
+--- PASS: TestProgExecResync (0.12s)
+=== RUN   TestSignalAndListen
+build.finished sent to 2 machine(s); the gateway keeps it for 10 minutes
+battery.low sent to 2 machine(s); the gateway keeps it for 10 minutes
+to.home sent to 1 machine(s); the gateway keeps it for 10 minutes
+from.phone sent to 2 machine(s); the gateway keeps it for 10 minutes
+all.quiet sent to 2 machine(s); the gateway keeps it for 10 minutes
+--- PASS: TestSignalAndListen (0.07s)
+=== RUN   TestSignalsRefuseABadList
+--- PASS: TestSignalsRefuseABadList (0.03s)
+=== RUN   TestSignalFlags
+--- PASS: TestSignalFlags (0.02s)
+=== RUN   TestListenLoop
+build.finished sent to 2 machine(s); the gateway keeps it for 10 minutes
+--- PASS: TestListenLoop (0.19s)
+PASS
+== 1. one device list for three machines, made with p2pnode
+ok: laptop synced: '3'
+ok: phone synced: '3'
+== 2. the phone listens, the laptop looks once, the PC signals
+build.finished sent to 2 machine(s); the gateway keeps it for 10 minutes
+ok: the laptop heard: 'build.finished/home'
+ok: the laptop heard again: ''
+ok: the phone heard: 'build.finished/home'
+== 3. a stranger with a list of its own that names the phone
+door.unlocked sent to 1 machine(s); the gateway keeps it for 10 minutes
+== 4. remote hands only for the machines on the list (ENW-37): a task of the laptop runs, a stranger's is refused
+ok: a task of the laptop: 'status=done steps=1 error=<nil>'
+ok: a task of a stranger: 'status=refused steps=0 error=requester_not_allowed'
+== 5. the laptop is removed; the phone syncs, the thief does not
+ok: the phone knows of removed machines: '1'
+all.quiet sent to 2 machine(s); the gateway keeps it for 10 minutes
+alarm.armed sent to 1 machine(s); the gateway keeps it for 10 minutes
+ok: the laptop heard after its removal: ''
+ok: a task of the removed laptop: 'status=refused steps=0 error=requester_not_allowed'
+ok: what serve said about the list: 'p2phands: tasks only from machines on the device list: 3 now, this one included'
+ok: the phone heard in all: 'build.finished/home alarm.armed/home'
+ok: listen ended by Ctrl-C with exit code 0
+ok: listen reported trouble: ''
+a line of listen, without the id: {"event": "build.finished", "from": "94bea6950ccc68635e629bb7e084876e1ad02d16", "label": "home", "sent": "2026-12-26T14:37:05Z", "age_s": 3}
+what the gateway wrote about signals:
+  embodied body: key ... sent a signal to 2 nodes, 2 kept
+  embodied body: key ... sent a signal to 1 nodes, 0 kept
+  embodied body: key ... sent a signal to 2 nodes, 2 kept
+  embodied body: key ... sent a signal to 1 nodes, 1 kept
+== smoke passed

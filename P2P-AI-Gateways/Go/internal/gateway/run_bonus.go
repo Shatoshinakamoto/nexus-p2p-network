@@ -18,7 +18,8 @@ package gateway
 //   - Then pool = GATEWAY_CREDITS_SOLVED_BONUS_PCT % of the run's credited model tokens. The roles present split it
 //     in the ratio 21 : 63 : 16 (absent roles drop out and the rest is renormalised). "Top tier" is the highest
 //     configured tier that served the run; every lower tier counts as "small". Inside a role the share follows
-//     tokens (models) or successful calls (tools). Integer tokens, rounded down.
+//     tokens (models) or successful calls (tools). The split is exact (OMS-N1): fractions, no float, whole tokens
+//     by the largest remainder, so the grants always add up to the pool.
 //   - Each grant goes into the ledger as pending credit (creditLedger.bonus): same holding period, voided by a
 //     strike against that node, spendable only on this gateway, no money.
 //
@@ -35,17 +36,18 @@ package gateway
 
 import (
 	"context"
-	"math"
+	"math/big"
 	"sort"
+	"strconv"
 	"sync"
 	"time"
 )
 
 const (
-	// Shapley shares from pass 11 (small model, top-tier model, tools node).
-	bonusShareSmall = 0.213
-	bonusShareApex  = 0.625
-	bonusShareTools = 0.162
+	// Shapley shares from pass 11 (small model, top-tier model, tools node), in thousandths.
+	bonusShareSmall = int64(213)
+	bonusShareApex  = int64(625)
+	bonusShareTools = int64(162)
 	maxBonusParties = 64
 	maxBonusTokens  = int64(1) << 40
 )
@@ -165,12 +167,27 @@ type bonusGrant struct {
 	tokens    int64
 }
 
+// bonusPool is pct % of tokens in whole tokens, rounded down. pct is read as the decimal the operator typed (0.1 is
+// one tenth, not the nearest binary fraction), so no float takes part in the amount (CWE-681).
+func bonusPool(tokens int64, pct float64) int64 {
+	r, ok := new(big.Rat).SetString(strconv.FormatFloat(pct, 'f', -1, 64))
+	if !ok || r.Sign() <= 0 || tokens <= 0 {
+		return 0
+	}
+	r.Mul(r, new(big.Rat).SetFrac64(tokens, 100))
+	return new(big.Int).Quo(r.Num(), r.Denom()).Int64() // at most half of maxBonusTokens: fits (CWE-190)
+}
+
 // splitBonus divides pct % of the run's credited tokens over its parties (21:63:16, see the file header).
+//
+// Exact by construction (OMS-N1): each share is a fraction, rounded down, and the tokens lost to rounding go one by one
+// to the largest remainders (ties by key, then node, then role). The grants therefore sum to the pool, never above it
+// and never below it.
 func splitBonus(t *runTally, pct float64) []bonusGrant {
 	if t == nil || t.tokens <= 0 || !(pct > 0 && pct <= 50) || len(t.parties) == 0 {
 		return nil
 	}
-	pool := math.Floor(float64(t.tokens) * pct / 100)
+	pool := bonusPool(t.tokens, pct)
 	top := -1
 	for _, p := range t.parties {
 		if p.tier > top {
@@ -186,34 +203,64 @@ func splitBonus(t *runTally, pct float64) []bonusGrant {
 		}
 		return 0
 	}
-	shares := [3]float64{bonusShareSmall, bonusShareApex, bonusShareTools}
+	shares := [3]int64{bonusShareSmall, bonusShareApex, bonusShareTools}
 	var weight [3]int64
 	for _, p := range t.parties {
-		weight[role(p)] += p.weight
+		weight[role(p)] += p.weight // at most maxBonusParties * maxBonusTokens = 2^46 (CWE-190)
 	}
-	present := 0.0
+	var present int64
 	for r, w := range weight {
 		if w > 0 {
 			present += shares[r]
 		}
 	}
-	if present <= 0 {
+	if present == 0 || pool == 0 {
 		return nil
 	}
-	var out []bonusGrant
+	type part struct {
+		bonusGrant
+		role int
+		rest *big.Rat // what rounding down left behind, 0 <= rest < 1
+	}
+	parts, left := make([]part, 0, len(t.parties)), pool
 	for _, p := range t.parties {
 		r := role(p)
-		amount := pool * (shares[r] / present) * (float64(p.weight) / float64(weight[r]))
-		if v := int64(math.Floor(amount)); v > 0 {
-			out = append(out, bonusGrant{key: p.key, node: p.node, tokens: v})
+		if weight[r] == 0 {
+			continue
+		}
+		// pool * share/present * weight/roleWeight, as one fraction of big integers (no overflow, no rounding).
+		num := new(big.Int).Mul(big.NewInt(pool), big.NewInt(shares[r]))
+		num.Mul(num, big.NewInt(p.weight))
+		den := new(big.Int).Mul(big.NewInt(present), big.NewInt(weight[r]))
+		q, m := new(big.Int).QuoRem(num, den, new(big.Int))
+		parts = append(parts, part{bonusGrant{key: p.key, node: p.node, tokens: q.Int64()}, r, new(big.Rat).SetFrac(m, den)})
+		left -= q.Int64()
+	}
+	sort.Slice(parts, func(i, j int) bool { // deterministic order for the remainder, logs and tests
+		a, b := parts[i], parts[j]
+		if a.key != b.key {
+			return a.key < b.key
+		}
+		if a.node != b.node {
+			return a.node < b.node
+		}
+		return a.role < b.role
+	})
+	order := make([]int, len(parts))
+	for i := range order {
+		order[i] = i
+	}
+	sort.SliceStable(order, func(i, j int) bool { return parts[order[i]].rest.Cmp(parts[order[j]].rest) > 0 })
+	for i := 0; left > 0 && i < len(order); i++ { // the remainders sum to `left`, each < 1, so one round is enough
+		parts[order[i]].tokens++
+		left--
+	}
+	var out []bonusGrant
+	for _, p := range parts {
+		if p.tokens > 0 {
+			out = append(out, p.bonusGrant)
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { // deterministic order for logs and tests
-		if out[i].key != out[j].key {
-			return out[i].key < out[j].key
-		}
-		return out[i].node < out[j].node
-	})
 	return out
 }
 

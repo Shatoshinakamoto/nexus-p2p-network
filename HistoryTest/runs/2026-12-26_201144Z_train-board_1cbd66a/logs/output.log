@@ -1,0 +1,7 @@
+without its switch the gateway has no board
+two providers signed their offers; another account cannot post one of them
+both claimed the job, the requester's program chose one; 500 credits are held
+a second job finds the same two providers with the same data keys; taken back, its credits are free again
+the sealed data is there for the chosen provider only, and no row is readable on the board
+TRAIN_SKIP=1: stopped before the training, the verdict and the ledger
+PASS: train_board_e2e (only the part before the training)

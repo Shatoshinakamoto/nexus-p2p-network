@@ -1,0 +1,11 @@
+id: 2026-12-26_143748Z_ci-replay_a71dfdb
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 277.1
+commit: a71dfdbfa4c0143b0944411967f2af3bd19496c8
+machine: cloud

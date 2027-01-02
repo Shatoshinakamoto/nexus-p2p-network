@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b9d6c1f2ff7fd5f8145f8551963a0e906202cab0e1080eedb716b6a7e0ca3d9f",
+   "size": 1340
+  },
+  "command.txt": {
+   "sha256": "68a0c0eee48814f74beeffbc4823330b8ccb76d6455d936b81aa311ae8a71251",
+   "size": 43
+  },
+  "environment.md": {
+   "sha256": "4c6e7e5d60c7d2c5595b805aa34bfd2a2b1052f51a25d3a6ca015d562f4f3517",
+   "size": 126
+  },
+  "results/sum.txt": {
+   "sha256": "b5814f2b49ea50ecc4dd23dc937c1d671decb08dec3605a4fb16df0d54d27f80",
+   "size": 229
+  },
+  "results/summary.txt": {
+   "sha256": "de0cc917449c40c8b091d8694bd3a826a4023eed80a40d1c0fd6581362b67555",
+   "size": 230
+  }
+ },
+ "previous": {
+  "manifest_sha256": "cc11856a2ddde3b3ea1f47ed9e61d1bc0c1e3fae50c5b9eac942f2c00e413fe3",
+  "run_id": "2026-12-26_212025Z_gateway_e6fca78"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "third fault branch",
+  "collected_utc": "2026-12-26T21:25:59Z",
+  "commit": "413c012bd",
+  "count_unit": "",
+  "date_utc": "2026-12-26T21:25:59Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_212559Z_gateway_413c012",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 4650,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": 39,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Third fault branch on main 2d880ac4c",
+  "verdict": "pass",
+  "verdict_reason": "All pass on Linux."
+ },
+ "schema": 1
+}

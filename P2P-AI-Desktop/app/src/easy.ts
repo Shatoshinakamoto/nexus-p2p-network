@@ -31,7 +31,7 @@ export interface PageGroup { label: string; pages: PageDef[] }
 const GROUPS: readonly [string, readonly PageId[]][] = [
   ["This computer", ["home", "models", "activity", "files", "coding"]],
   ["Your gateway", ["overview", "nodes", "keys", "usage", "jobs", "tools", "catalog", "explain", "audit", "federation", "gwsettings"]],
-  ["Automation", ["agents", "missions", "experimental"]],
+  ["Automation", ["agents", "waits", "missions", "experimental"]],
   ["Connection and safety", ["network", "connectivity", "security", "containers"]],
 ];
 

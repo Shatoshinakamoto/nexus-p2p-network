@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6b7db1ee175ae9e7ce2dd8edca5d8e1178d62dfedb95eafb5e39c60b460d4d1f",
+   "size": 2173
+  },
+  "command.txt": {
+   "sha256": "be4f53cfb03ce4c5d2bf6d38cac0f248b051c2398622e101a69a42760806d573",
+   "size": 68
+  },
+  "environment.md": {
+   "sha256": "3fb0a88994e4bfa723c8df06559ad3bf9f7d874a0eddae27de890773cd0251f8",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "logs/p2p-gw-test.log": {
+   "sha256": "23430affe6c8cb245cffacc999eb6397e4a47eeabe02bb0ca74a798bf5fcf2d1",
+   "size": 73
+  },
+  "results/summary.txt": {
+   "sha256": "60138e8095aa0394872d7d94244386bdf82962d08153b97a09e385bd6e7f09e9",
+   "size": 277
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5b81f764c6d38b6ffbffa4021e5ca48e8a7af0914995c627f8fd21db66aa8d39",
+  "run_id": "2026-12-22_184731Z_sast_be37089"
+ },
+ "run": {
+  "area": "gateway-embodied",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "4092e21159e0bb6d1839acbf60c15ea7fa85ab7c",
+  "count_unit": "",
+  "date_utc": "2026-12-26T15:47:29Z",
+  "dirty": false,
+  "duration_s": 0.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_154729Z_gateway-embodied_4092e21",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1803,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NXDB-68: the gap board and NXDB's own server agree, from a vector nexus-database writes",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

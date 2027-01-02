@@ -12,6 +12,7 @@ Source: `P2P-AI-Nodes/Go/cmd/p2phands/main.go`, `signals.go`.
 p2phands keygen  --out FILE
 p2phands node-id --node-key FILE
 p2phands serve   --node-key FILE --apps LIST [--capability C] [--sandboxes LIST] [--os LABEL] [--requesters LIST]
+                 [--fleet-log FILE --fleet-id ID [--fleet-label L]]
                  [--executor dry --steps FILE [--dry-step-s N] | --executor exec --exec PROGRAM [--exec-arg A]...]
                  [--once] [--offer-s N] [--allow-http]
                  [--yield-idle-s N] [--presence-file PATH] [--yield-wait-s N] [--executor-score FILE]
@@ -51,6 +52,9 @@ Privileges: an ordinary user. Never run it as root or Administrator: the executo
 | `--sandboxes` | list | `vm` | sandbox kinds this machine provides (`vm`, `overlay`, `container`, `device_envelope`) |
 | `--os` | label | `windows` | OS label for the directory, e.g. `windows:11` |
 | `--requesters` | list | empty | when set, only these requester public keys are admitted |
+| `--fleet-log` | path | none | take tasks only from the machines on this device list (ENW-37): this machine's own copy, kept by `p2pnode --fleet-op keep --fleet-log`. Needs `--fleet-id`. Security: recommended when only your own machines should use this one. Read again for every task and every step, so a removed machine is refused or stopped; an unusable list allows nobody. `--node-key` must be this machine's identity key |
+| `--fleet-id` | 64 hex | none | the fleet the list must belong to. Security: required with `--fleet-log`, so a swapped or deleted file never becomes another list |
+| `--fleet-label` | word | none | with `--fleet-log`: only machines with this label (`work`, `personal`, `home`, `lab`, `server`, `mobile`, `shared`) |
 | `--executor` | word | `dry` | `dry`: gate the steps in `--steps` and do nothing else; `exec`: run `--exec` per task |
 | `--steps` | path | empty | dry: JSON list of `{intent, app, reversibility, handles}` |
 | `--dry-step-s` | whole number | 1 | dry: seconds to wait after each allowed step, 0 to 600. Nothing is done in that time; a long wait makes a slow task for tests (one that can be interrupted by hand, or that outlasts a lease). The wait ends when `serve` is stopped. No security effect: the dry executor never touches the machine |
@@ -62,7 +66,7 @@ Privileges: an ordinary user. Never run it as root or Administrator: the executo
 | `--yield-wait-s` | whole number | 0 (off) | yield and resume (ENW-31): 5 to 600. A running task pauses up to this many seconds in total while the person is there, then resumes after the executor re-reads the screen; 0 stops at once. Needs `--yield-idle-s` or `--presence-file`. Security: after a pause every gate check runs again, so a pause never extends the requester's lease or scope |
 | `--executor-score` | path | empty (off) | ENW-22: a benchmark host bundle (`p2pbench host-card --node-id $(p2phands node-id ...)`) for the model the executor falls back to. Verified for this node before it is sent; refused at start if it was made for another node id. Holds signed public records only. The gateway needs `GATEWAY_BENCH_HOSTS=on` |
 | `--presence-file` | absolute path | empty (off) | people first: while this file exists, refuse and stop remote tasks. Only its existence is tested; it is never read. Any OS. Either switch being true is enough |
-| `--revocations` | https URL or absolute file path | empty (off) | the master's signed list of withdrawn scopes and requester keys (`GET /v1/embodied/revocations`). With it every task needs a fresh list: `serve` does not start without a first one, reads it again twelve times per `--revocations-max-age-s`, refuses an older list than the one it has (CWE-294) and answers `revocations_stale` when no fresh one can be had (fail closed, CWE-636). Without it a note on stderr says that a withdrawn key or scope stays valid until it expires. **Recommended** |
+| `--revocations` | https URL or absolute file path | empty (off) | the master's signed list of withdrawn scopes and requester keys. The private master gateway serves it at `/v1/embodied/revocations` when its operator turns that on. No program in this repository writes or serves such a list, so ask your master's operator for the address and the key, or build your own with [`embodiedscope.SignRevocations`](../features/embodied-remote-hands-scope.md). With it every task needs a fresh list: `serve` does not start without a first one, reads it again twelve times per `--revocations-max-age-s`, refuses an older list than the one it has (CWE-294) and answers `revocations_stale` when no fresh one can be had (fail closed, CWE-636). Without it a note on stderr says that a withdrawn key or scope stays valid until it expires. **Recommended** |
 | `--revocations-key` | hex list | required with `--revocations` | the master's Ed25519 public keys; a list signed by any other key is refused (CWE-347) |
 | `--revocations-max-age-s` | whole number | 3600 | 60 to 86400: how old the newest list may be |
 | `--allow-http` | bool | false | **INSECURE, DEV ONLY**: allow a plain-http gateway (loopback tests) |
@@ -196,6 +200,13 @@ P2P_HANDS_GATEWAY=https://gw.example.org P2P_HANDS_KEY_FILE=~/.p2p/gw.key \
     --offer-s 28800 --yield-idle-s 30 --yield-wait-s 300
 ```
 
+Offer the desktop only to your own machines (ENW-37), and ask from another one of them:
+
+```sh
+p2phands serve --node-key ~/.p2p/identity.key --apps notepad --os linux --fleet-log ~/.p2p/fleet.json --fleet-id "$FLEET"
+p2phands request --requester-key ~/.p2p/identity.key ...     # the key this machine has on the list, not a new one
+```
+
 Signals between your own machines. Each machine uses its own key file and its own copy of the list:
 
 ```sh
@@ -232,6 +243,6 @@ The gateway is reached over plain HTTP on the loopback address only (**INSECURE,
 |---|---|---|---|
 | `bash scripts/embodied_hands_smoke.sh` | a dry run to `done`; an exec run stopped by the dead-man lease | about 20 s | `EMBODIED_SMOKE_PORT` (default 18931) |
 | `bash scripts/embodied_hands_long_smoke.sh` | ENW-PC-5: a 100 s task with steps 20 s apart and a 10 s lease ends `done`; a 25 s pause for the person resumes; a silent requester ends a paused task with `lease_lapsed`; after a gateway restart the provider registers again and runs a task; a 60 s offer ends by itself | about 4 min | `EMBODIED_SMOKE_PORT` (default 18932) |
-| `bash scripts/embodied_signals_smoke.sh` | ENW-26: three machines on one device list. `listen` and `signal` between them; each signal once; a stranger with a list of its own that names one of them is not heard; another fleet's id is refused; a removed machine is neither heard nor hears; Ctrl-C ends `listen` with exit code 0 | about 15 s | `EMBODIED_SIGNALS_PORT` (default 18933) |
+| `bash scripts/embodied_signals_smoke.sh` | ENW-26: three machines on one device list. `listen` and `signal` between them; each signal once; a stranger with a list of its own that names one of them is not heard; another fleet's id is refused; a removed machine is neither heard nor hears; Ctrl-C ends `listen` with exit code 0. ENW-37: `serve` with the device list runs a task of the laptop and refuses a stranger's, and the laptop's after its removal | about 15 s | `EMBODIED_SIGNALS_PORT` (default 18933) |
 
 Exit code 0 when every case behaved as expected, 1 when one did not (the transcript says which).

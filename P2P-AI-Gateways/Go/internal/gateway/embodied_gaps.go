@@ -290,6 +290,17 @@ func (g *Gateway) gapsList(w http.ResponseWriter, r *http.Request) *apiErr {
 		out = append(out, v)
 	}
 	s.mu.Unlock()
+	sortGapRows(out)
+	if len(out) > commonsListMax {
+		out = out[:commonsListMax]
+	}
+	return ok(w, Map{"object": "list", "data": out, "min_reporters": s.k})
+}
+
+// sortGapRows puts the most reported rows first, then by kind, app and version as one text, then by intent. App "a" with
+// version "b1" and app "ab" with version "1" are the same text, so the app decides last: every gateway (and nxdb serve)
+// then lists the same rows in the same order, also when the list is cut at commonsListMax.
+func sortGapRows(out []Map) {
 	sort.Slice(out, func(i, j int) bool {
 		if a, b := out[i]["reporters"].(int), out[j]["reporters"].(int); a != b {
 			return a > b
@@ -301,10 +312,9 @@ func (g *Gateway) gapsList(w http.ResponseWriter, r *http.Request) *apiErr {
 		}
 		x, _ := out[i]["intent"].(string)
 		y, _ := out[j]["intent"].(string)
-		return x < y
+		if x != y {
+			return x < y
+		}
+		return out[i]["app"].(string) < out[j]["app"].(string)
 	})
-	if len(out) > commonsListMax {
-		out = out[:commonsListMax]
-	}
-	return ok(w, Map{"object": "list", "data": out, "min_reporters": s.k})
 }

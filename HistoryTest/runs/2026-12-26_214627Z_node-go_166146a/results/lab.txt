@@ -1,0 +1,2 @@
+go test -race -count=1 ./internal/lab on linux: 42 pass, 0 fail; go vet for linux and windows ok
+The fault shows on Windows only (TestPassedOverFoldersAreReported in the PC run of 43f552af6); Linux cannot reproduce it.

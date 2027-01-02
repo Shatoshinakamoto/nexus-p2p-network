@@ -31,6 +31,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -39,6 +40,7 @@ import (
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/ownfile"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport"
 )
@@ -115,7 +117,7 @@ func LoadConfig(name string) (*Config, error) {
 		return nil, errors.New("the checks file cannot be read or is too large")
 	}
 	c := &Config{}
-	dec := json.NewDecoder(bytes.NewReader(b))
+	dec := json.NewDecoder(bytes.NewReader(ownfile.NoBOM(b)))
 	dec.DisallowUnknownFields() // SECURITY: a misspelled limit must not be a missing limit (CWE-20)
 	if err := dec.Decode(c); err != nil {
 		return nil, fmt.Errorf("the checks file is not valid: %w", err)
@@ -227,6 +229,36 @@ func (k *Check) check(box string) error {
 	}
 	return errors.Join(bound(`"timeout_s"`, &k.TimeoutS, 1800, 1, 6*3600), bound(`"max_output_mb"`, &k.MaxOutputMB, 16, 1, 1024),
 		bound(`"max_disk_mb"`, &k.MaxDiskMB, 4096, 1, 1<<20), bound(`"max_procs"`, &k.MaxProcs, 512, 1, 65536), bound(`"memory_mb"`, &k.MemoryMB, 0, 0, 1<<20))
+}
+
+// Programs lists what the checks start or read as a program: the folders of "path", the sandbox helper, every full path in a
+// step that starts it or names a file there is (the script after an interpreter), and clones without a checkout, whose settings git reads. Whoever can write there
+// decides what a job runs.
+func (c *Config) Programs() []string {
+	out := slices.Clone(c.Path)
+	if c.SandboxHelper != "" {
+		out = append(out, c.SandboxHelper)
+	}
+	for _, n := range c.Names() {
+		for _, s := range c.Checks[n].Steps {
+			for i, a := range s {
+				if !filepath.IsAbs(a) {
+					continue
+				}
+				// A folder as an argument, such as "/", is data and not a program.
+				if st, err := os.Stat(a); i == 0 || err == nil && !st.IsDir() {
+					out = append(out, a)
+				}
+			}
+		}
+	}
+	for _, p := range c.Clones {
+		if _, err := os.Stat(filepath.Join(p, "HEAD")); err == nil {
+			out = append(out, p)
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
 }
 
 // Names lists the checks in order.

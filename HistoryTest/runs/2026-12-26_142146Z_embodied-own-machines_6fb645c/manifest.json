@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ee638377e4ef61d5f5791398fafba6f234136ea819c9d0ca7ddd2608112bf4d3",
+   "size": 1705
+  },
+  "artifacts/enw37.sh": {
+   "sha256": "f58dd4694b84a08a4b1c4adf1d4cf0e87eae19be17d28e1a11e476a17164e479",
+   "size": 538
+  },
+  "command.txt": {
+   "sha256": "c405d698bbee40e59786986aa913125d0a05116efcf0893920c60ae8440b4e24",
+   "size": 86
+  },
+  "environment.md": {
+   "sha256": "c0a55c3502d0c8bbcf48c2f825833492f2e7eae1d07da1a9fb5fe9a489cf05af",
+   "size": 211
+  },
+  "logs/output.log": {
+   "sha256": "606255144cdf4f86aa8d3a47ba739994e02536fa6667f4daf2d5cb5eac090f83",
+   "size": 3632
+  },
+  "results/summary.txt": {
+   "sha256": "183bc043f7c72ba5c291853316a6c6b90d727cf90d954139d4e10173ef12f06e",
+   "size": 263
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7489a0b74ab02d2e2fad32909c46954dd4d204a9198458a826405b1eff24e072",
+  "run_id": "2026-12-26_142133Z_sandbox-windows_ad3b94a"
+ },
+ "run": {
+  "area": "embodied-own-machines",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "6fb645cb0c1b51013fff0c545219c1ac678fed59",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T14:21:46Z",
+  "dirty": false,
+  "duration_s": 75.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_142146Z_embodied-own-machines_6fb645c",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 36,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Remote hands only for the owner's own machines (ENW-37)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

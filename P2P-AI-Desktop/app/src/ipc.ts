@@ -12,6 +12,14 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import type { Facts, RequestDto, Value } from "./model.ts";
 import type { RunResult } from "./view.ts";
+import type {
+  CanaryProbeRequestWire,
+  GatewayHttpReply,
+  OpenLifeEvalRequestWire,
+  ResidencyHhiRequestWire,
+  WaitDagCheckpointFileReply,
+  WaitDagSnapshotWire,
+} from "./waitDagGateway.ts";
 
 /** The outcome of one command: its value, or the error text from Rust. */
 export type Outcome<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -675,3 +683,30 @@ export const builtinStart = (dir: string) => call<null>("builtin_start", { dir }
 export const builtinInstallPacks = (dir: string) => call<string[]>("builtin_install_packs", { dir });
 /** Stops the built-in node and runner. */
 export const builtinStop = () => call<null>("builtin_stop", {});
+
+// ---- Wave N4/N7 WaitDAG & governance gateway routes (NXH-W7-02, P2P-AI-Gateways/Go/internal/gateway/wave4_api.go)
+// All calls go through Rust Tauri IPC so the webview CSP (connect-src ipc:) holds and no API/admin key ever reaches
+// the webview (CWE-522). Until the matching Rust commands are registered in src-tauri/src/main.rs, call<T> returns
+// an Outcome error which waitDagGateway.mapIpcOutcomeError surfaces cleanly as "unavailable" (preview mode).
+
+/** Imports a validated nexus.wait_state.v1 snapshot via POST /v1/agent/waits/dag/import. */
+export const waitDagImport = (dir: string, snapshot: WaitDagSnapshotWire) =>
+  call<GatewayHttpReply>("wait_dag_import", { dir, snapshot });
+/** Exports a tenant-owned nexus.wait_state.v1 snapshot via GET /v1/agent/waits/dag/export?session_id=. */
+export const waitDagExport = (dir: string, sessionId: string) =>
+  call<GatewayHttpReply>("wait_dag_export", { dir, sessionId });
+/** Exports a validated checkpoint file via the OS save picker (zero path strings cross IPC; CCR-3, CWE-22). */
+export const waitDagExportCheckpointFile = (dir: string, sessionId: string) =>
+  call<WaitDagCheckpointFileReply>("wait_dag_export_checkpoint_file", { dir, sessionId });
+/** Restores a validated checkpoint file via the OS open picker (zero path strings cross IPC; CCR-3, CWE-22). */
+export const waitDagRestoreCheckpointFile = (dir: string) =>
+  call<WaitDagCheckpointFileReply>("wait_dag_restore_checkpoint_file", { dir });
+/** Evaluates OpenLife autonomous guardrails via POST /v1/governance/openlife-eval. */
+export const openLifeEval = (dir: string, request: OpenLifeEvalRequestWire) =>
+  call<GatewayHttpReply>("openlife_eval", { dir, request });
+/** Records one canary health probe via POST /v1/governance/canary-probe. */
+export const canaryProbe = (dir: string, request: CanaryProbeRequestWire) =>
+  call<GatewayHttpReply>("canary_probe", { dir, request });
+/** Evaluates residency pinning and HHI concentration via POST /v1/governance/residency-hhi. */
+export const residencyHhi = (dir: string, request: ResidencyHhiRequestWire) =>
+  call<GatewayHttpReply>("residency_hhi", { dir, request });
