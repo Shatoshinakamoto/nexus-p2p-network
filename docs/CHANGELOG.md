@@ -21,6 +21,8 @@
 - Update all gateway replicas in one go when `GATEWAY_REPLICA_RELAY` is on: an older replica refuses the new node adverts.
 
 ### Fixed
+- **p2pshard:** when a resident head died at start, the error could name no cause, because its error text had not been
+  read yet. The node now waits for the process to end first (at most 1 s).
 - **Gateway:** after a refused request on a busy computer, later requests on the same connection could end with "the call was
   abandoned" (503), or a search could miss its semantic part, although the client was still there.
 - `TestContextPoolEmbeddings` no longer fails when the computer is slow: its node counted as offline after one second.

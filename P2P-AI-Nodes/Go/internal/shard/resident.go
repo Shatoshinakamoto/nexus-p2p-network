@@ -137,6 +137,14 @@ func (r *ResidentRunner) startLocked(ctx context.Context) error {
 
 	line, err := r.readLine(ctx)
 	if err != nil {
+		// A head that died can close its output before its error text has been copied. Wait (bounded, CWE-400)
+		// for the process to be reaped, which completes the copy, so the reported cause is not empty.
+		if ctx.Err() == nil {
+			select {
+			case <-r.exited:
+			case <-time.After(time.Second):
+			}
+		}
 		detail := lastErrorLine(r.errBuf.bytes())
 		r.stopLocked()
 		if ctx.Err() != nil {
