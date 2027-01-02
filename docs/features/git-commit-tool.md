@@ -143,4 +143,4 @@ module, so no new CVE check was needed; `govulncheck` covers the module as befor
 |---|---|
 | Checkpoint | built 2026-11-23 (`commit` 0.1.0) |
 | Patch | built 2026-11-23 (`commit` 0.2.0) |
-| Local commit (IDE, desktop app) | next; gateway routes plus IDE and desktop changes |
+| Local commit (IDE, desktop app) | partial (gateway routes built & unit-tested in `P2P-AI-Gateways/Go/internal/gateway/commit_local.go`, `projects_api.go`, `TestGitCommitLocal`; safety guard library + unit tests in `P2P-AI-Gateways/Go/internal/gitcommitguard`: author/DCO trailer check, file/diff byte caps, secret/binary refusal, CWE-22 path checks, argv-only plan with zero execution; IDE/desktop approval UI pending) |

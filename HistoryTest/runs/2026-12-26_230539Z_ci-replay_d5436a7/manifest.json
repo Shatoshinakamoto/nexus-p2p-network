@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8ffc2964bae9e47516a445d7d5303fab11db9512d55bced0018ba34eaeaf6095",
+   "size": 1965
+  },
+  "artifacts/replay.sh": {
+   "sha256": "a6665bad19b5e3b2278e14c99eebe0b047059d4fdcaffd5eba7f0874a59cca2a",
+   "size": 3761
+  },
+  "artifacts/replay_ci.py": {
+   "sha256": "7495d726a987473ddda4ca5f60d1034f7faad185068f3b5a32bad865294a8c40",
+   "size": 3477
+  },
+  "command.txt": {
+   "sha256": "edd298e854895f743a10b4455851c90cde47edd5a82cde8bef6397918dddcef7",
+   "size": 95
+  },
+  "environment.md": {
+   "sha256": "876556a26d7f6dc36b431498924d2fc7de391c4e117f28db976209e6fc77b8ca",
+   "size": 279
+  },
+  "logs/output.log": {
+   "sha256": "5a997c7ba9a94a7911a44c636208b2e92ad36a43bc74651d01313204456d4d5e",
+   "size": 6353
+  },
+  "results/summary.txt": {
+   "sha256": "1265297962cc103551e14e407b4b5ff44cd68cdec64938f6827f1d94c80f29c1",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "83b9decb30a903076334b11c3b7c4107009acaa5795401797592eebc5a8962e6",
+  "run_id": "2026-12-26_223022Z_site_243805f"
+ },
+ "run": {
+  "area": "ci-replay",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d5436a7af8287552e59e7b5105a2f8d752b4645b",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T23:05:39Z",
+  "dirty": false,
+  "duration_s": 1177.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_230539Z_ci-replay_d5436a7",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The workflow on the merged tree before the merge of pull request 819",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -101,8 +101,8 @@ func TestSettleRunBonusOnlyWhenSolved(t *testing.T) {
 	if g.settleRunBonus("r-fail", true) != 0 || g.settleRunBonus("r-none", true) != 0 || g.settleRunBonus("r-cancel", false) != 0 {
 		t.Fatal("unsolved runs must earn no bonus")
 	}
-	total := g.settleRunBonus("r-ok", true) // pool 100: models 0.625/0.787, tools 0.162/0.787
-	if total != 79+20 {
+	total := g.settleRunBonus("r-ok", true) // pool 100: models 0.625/0.787 = 79.4, tools 0.162/0.787 = 20.6
+	if total != 79+21 {                     // OMS-N1: the token lost to rounding goes to the largest remainder, so the pool is paid in full
 		t.Fatalf("total %d", total)
 	}
 	runTalliesMu.Lock()
@@ -112,7 +112,7 @@ func TestSettleRunBonusOnlyWhenSolved(t *testing.T) {
 		t.Fatalf("%d tallies left after settling", left)
 	}
 	v := g.credits.view("ktools")
-	if v["bonus"] != int64(20) || v["pending"] != int64(20) || v["balance"] != int64(0) {
+	if v["bonus"] != int64(21) || v["pending"] != int64(21) || v["balance"] != int64(0) {
 		t.Fatalf("tools contributor view %v", v)
 	}
 	if s := v["served_this_month"].(Map); len(s) != 0 {

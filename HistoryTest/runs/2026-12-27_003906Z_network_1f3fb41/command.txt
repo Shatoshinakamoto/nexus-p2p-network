@@ -1,0 +1,1 @@
+bash scripts/test-all.sh; the commands of .github/workflows/ci-cd.yml

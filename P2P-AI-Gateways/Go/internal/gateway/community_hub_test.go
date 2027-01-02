@@ -105,7 +105,8 @@ func TestHubListSearchAndServeRustManifest(t *testing.T) {
 	if r := e.call("POST", "/v1/hub/listings", k, Map{"manifest": m}); r.status != 200 {
 		t.Fatalf("again: %d", r.status)
 	}
-	// Hybrid-signed vector from another key.
+	// Hybrid-signed vector from another key (sleep > 15.625 ms Windows tick so pagination page 1 vs page 2 never ties).
+	time.Sleep(25 * time.Millisecond)
 	if r := e.call("POST", "/v1/hub/listings", other, Map{"manifest": shareVector(t, "manifest-hybrid.json")}); r.status != 201 || r.json["pq"] != true {
 		t.Fatalf("hybrid: %d %s", r.status, r.text)
 	}

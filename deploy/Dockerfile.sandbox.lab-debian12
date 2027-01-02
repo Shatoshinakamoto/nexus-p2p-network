@@ -17,7 +17,7 @@
 #   built-in native scanner   always present, zero dependencies (internal/lab/scan.go pattern rules:
 #                             eval/exec, shell=True, yaml.load, pickle, SQL string-building, weak
 #                             hashes, TLS verification off, hard-coded secrets; CWE-78/89/94/327/...)
-#   gosec v2.30.0             Go source-code security scanner, built from source and verified against
+#   gosec v2.31.0             Go source-code security scanner, built from source and verified against
 #                             the public Go checksum database (GOSUMDB; CWE-494, SLSA)
 # The lab engine auto-detects and also runs semgrep, bandit and trivy when they are on PATH, but they
 # are NOT baked into this default image: semgrep ships a platform-specific compiled core and a large
@@ -54,7 +54,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/p2psandbox ./cmd/p
 FROM docker.io/library/golang:1.27.5-bookworm@sha256:c86144cee9ad7147914f483dad1b52a6442f6330eb5f092b9647d1719822990c AS gosectool
 ENV CGO_ENABLED=0 GOFLAGS=-trimpath GOBIN=/out
 RUN set -eu; \
-    go install -ldflags=-X=main.Version=v2.30.0 github.com/securego/gosec/v2/cmd/gosec@v2.30.0; \
+    go install -ldflags=-X=main.Version=v2.31.0 github.com/securego/gosec/v2/cmd/gosec@v2.31.0; \
     /out/gosec --version; ls -l /out; rm -rf /root/go /root/.cache
 
 # Runtime: the same pinned Debian slim Python base as Dockerfile.sandbox. Python 3.13 and coreutils

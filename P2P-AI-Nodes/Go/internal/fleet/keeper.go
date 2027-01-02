@@ -42,6 +42,7 @@ import (
 	"io"
 	"os"
 	"sort"
+	"sync"
 	"time"
 )
 
@@ -94,6 +95,9 @@ type Keeper struct {
 	// FirstUse lets an empty, unpinned file take the first fleet it is offered (trust on first use). Only a caller
 	// acting for a person at the keyboard sets it; unattended keepers leave it false (fail closed).
 	FirstUse bool
+
+	mu   sync.Mutex
+	seen map[string]bool // hashes of the ops that Follow has returned
 }
 
 // NewKeeper returns the keeper of the log file at path. pin is "" or the fleet id (64 lowercase hex) the file must
@@ -139,6 +143,33 @@ func (k *Keeper) Load(now time.Time) (*Log, error) {
 	// SECURITY: CWE-345; the pin also guards the file (a swapped file of another fleet is refused).
 	if k.pin != "" && l.ID() != "" && l.ID() != k.pin {
 		return nil, errors.New("the fleet log file belongs to another fleet than the pinned fleet id")
+	}
+	return l, nil
+}
+
+// Follow is Load for a program that reads the file again and again and decides by it who may do something: it refuses a
+// file that lacks an op an earlier Follow of this Keeper returned. A log only ever gains ops, so such a file is an older
+// copy that somebody put back, or it was deleted. Safe for several goroutines.
+//
+// SECURITY: every op of an older copy verifies, so Load alone would accept it, and a removed device would be a member
+// again (CWE-294, CWE-613). The memory ends with the program; between runs the owner and the rights of the file count.
+func (k *Keeper) Follow(now time.Time) (*Log, error) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	l, err := k.Load(now)
+	if err != nil {
+		return nil, err
+	}
+	for h := range k.seen {
+		if !l.Has(h) {
+			return nil, errors.New("the fleet log file lost entries that it had before (an older copy, or deleted): sync it again")
+		}
+	}
+	if k.seen == nil {
+		k.seen = map[string]bool{}
+	}
+	for h := range l.ops {
+		k.seen[h] = true
 	}
 	return l, nil
 }

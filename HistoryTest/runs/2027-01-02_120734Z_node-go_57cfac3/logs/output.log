@@ -1,0 +1,307 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	1.216s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.279s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.486s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	3.349s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	3.057s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab-artex	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	125.913s
+2027/01/02 12:09:32 reach relay kind=dialk outcome=offline
+2027/01/02 12:09:32 reach relay kind=register gateway=3b04b869a708e6793038ac65c1c44601aaa9f678 outcome=ok
+2027/01/02 12:09:32 reach relay kind=dialk outcome=ok bytes_up=2 bytes_down=2 ms=26
+2027/01/02 12:09:32 reach relay kind=dialk outcome=offline
+2027/01/02 12:09:32 reach relay kind=unregister gateway=3b04b869a708e6793038ac65c1c44601aaa9f678
+==================
+WARNING: DATA RACE
+Write at 0x00c0002b81a0 by goroutine 139:
+  bytes.(*Buffer).Write()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:194 +0x3a
+  fmt.Fprintln()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/fmt/print.go:298 +0x84
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.(*portForwardFlags).start()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds.go:155 +0x13ed
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.serveCmd()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go:458 +0x23ce
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.run()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/main.go:79 +0x1ea
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runArgs()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/main_test.go:26 +0xf4
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runArgsBounded.func1()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds_test.go:85 +0x4f
+
+Previous write at 0x00c0002b81a0 by goroutine 77:
+  bytes.(*Buffer).Write()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:194 +0x3a
+  log.(*Logger).output()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/log/log.go:244 +0x655
+  log.Printf()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/log/log.go:408 +0xcd
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.forwardOne()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:500 +0xc46
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.tunnelOnce.func5()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:457 +0x1ca
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.tunnelOnce.gowrap2()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:458 +0x57
+
+Goroutine 139 (running) created at:
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runArgsBounded()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds_test.go:85 +0x13c
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.TestPortForwardArgumentsFailClosed()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds_test.go:273 +0x874e
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2195 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2260 +0x38
+
+Goroutine 77 (finished) created at:
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.tunnelOnce()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:455 +0x22dd
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.RunTunnel()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:289 +0x5ec
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.serveCmd()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go:485 +0x303b
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.run()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/main.go:79 +0x1ea
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runLocked()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds_test.go:49 +0xf4
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.TestPortForwardCommandsEndToEnd.gowrap4()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds_test.go:102 +0x464
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0002b8180 by goroutine 139:
+  bytes.(*Buffer).tryGrowByReslice()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:134 +0x48
+  bytes.(*Buffer).Write()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:195 +0xb9
+  fmt.Fprintln()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/fmt/print.go:298 +0x84
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.(*portForwardFlags).start()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds.go:155 +0x13ed
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.serveCmd()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go:458 +0x23ce
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.run()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/main.go:79 +0x1ea
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runArgs()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/main_test.go:26 +0xf4
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runArgsBounded.func1()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds_test.go:85 +0x4f
+
+Previous write at 0x00c0002b8180 by goroutine 77:
+  bytes.(*Buffer).grow()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:169 +0x2cc
+  bytes.(*Buffer).Write()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:197 +0xc4
+  log.(*Logger).output()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/log/log.go:244 +0x655
+  log.Printf()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/log/log.go:408 +0xcd
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.forwardOne()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:500 +0xc46
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.tunnelOnce.func5()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:457 +0x1ca
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.tunnelOnce.gowrap2()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:458 +0x57
+
+Goroutine 139 (running) created at:
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runArgsBounded()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds_test.go:85 +0x13c
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.TestPortForwardArgumentsFailClosed()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds_test.go:273 +0x874e
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2195 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2260 +0x38
+
+Goroutine 77 (finished) created at:
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.tunnelOnce()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:455 +0x22dd
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.RunTunnel()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:289 +0x5ec
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.serveCmd()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go:485 +0x303b
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.run()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/main.go:79 +0x1ea
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runLocked()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds_test.go:49 +0xf4
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.TestPortForwardCommandsEndToEnd.gowrap4()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds_test.go:102 +0x464
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0002b8198 by goroutine 139:
+  bytes.(*Buffer).Len()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:97 +0x64
+  bytes.(*Buffer).grow()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:145 +0x3f
+  bytes.(*Buffer).Write()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:197 +0xc4
+  fmt.Fprintln()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/fmt/print.go:298 +0x84
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.(*portForwardFlags).start()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds.go:155 +0x13ed
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.serveCmd()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go:458 +0x23ce
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.run()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/main.go:79 +0x1ea
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runArgs()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/main_test.go:26 +0xf4
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runArgsBounded.func1()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds_test.go:85 +0x4f
+
+Previous write at 0x00c0002b8198 by goroutine 77:
+  bytes.(*Buffer).grow()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:172 +0x3b1
+  bytes.(*Buffer).Write()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:197 +0xc4
+  log.(*Logger).output()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/log/log.go:244 +0x655
+  log.Printf()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/log/log.go:408 +0xcd
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.forwardOne()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:500 +0xc46
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.tunnelOnce.func5()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:457 +0x1ca
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.tunnelOnce.gowrap2()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:458 +0x57
+
+Goroutine 139 (running) created at:
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runArgsBounded()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds_test.go:85 +0x13c
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.TestPortForwardArgumentsFailClosed()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds_test.go:273 +0x874e
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2195 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2260 +0x38
+
+Goroutine 77 (finished) created at:
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.tunnelOnce()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:455 +0x22dd
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.RunTunnel()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:289 +0x5ec
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.serveCmd()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go:485 +0x303b
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.run()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/main.go:79 +0x1ea
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runLocked()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds_test.go:49 +0xf4
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.TestPortForwardCommandsEndToEnd.gowrap4()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds_test.go:102 +0x464
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c000206990 by goroutine 139:
+  runtime.slicecopy()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/runtime/slice.go:392 +0x0
+  bytes.growSlice()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:268 +0x16b
+  bytes.(*Buffer).grow()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:169 +0x2b0
+  bytes.(*Buffer).Write()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:197 +0xc4
+  fmt.Fprintln()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/fmt/print.go:298 +0x84
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.(*portForwardFlags).start()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds.go:155 +0x13ed
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.serveCmd()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go:458 +0x23ce
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.run()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/main.go:79 +0x1ea
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runArgs()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/main_test.go:26 +0xf4
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runArgsBounded.func1()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds_test.go:85 +0x4f
+
+Previous write at 0x00c000206990 by goroutine 77:
+  runtime.slicecopy()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/runtime/slice.go:392 +0x0
+  bytes.(*Buffer).Write()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/bytes/buffer.go:199 +0x118
+  log.(*Logger).output()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/log/log.go:244 +0x655
+  log.Printf()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/log/log.go:408 +0xcd
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.forwardOne()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:500 +0xc46
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.tunnelOnce.func5()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:457 +0x1ca
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.tunnelOnce.gowrap2()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:458 +0x57
+
+Goroutine 139 (running) created at:
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runArgsBounded()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds_test.go:85 +0x13c
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.TestPortForwardArgumentsFailClosed()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds_test.go:273 +0x874e
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2195 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/[REDACTED:email]-amd64/src/testing/testing.go:2260 +0x38
+
+Goroutine 77 (finished) created at:
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.tunnelOnce()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:455 +0x22dd
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.RunTunnel()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/internal/reach/tunnel.go:289 +0x5ec
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.serveCmd()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/relaycmds.go:485 +0x303b
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.run()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/main.go:79 +0x1ea
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.runLocked()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds_test.go:49 +0xf4
+  github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.TestPortForwardCommandsEndToEnd.gowrap4()
+      /home/user/nexus-p2p-network/P2P-AI-Nodes/Go/cmd/p2preach/forwardcmds_test.go:102 +0x464
+==================
+--- FAIL: TestPortForwardArgumentsFailClosed (0.03s)
+    testing.go:1867: race detected during execution of test
+FAIL
+FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	13.692s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.166s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	1.060s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	1.190s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	1.539s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	6.215s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	9.656s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	1.118s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	1.042s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	8.232s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	1.273s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/convo	1.285s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/convshare	4.194s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	1.998s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	7.445s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetci	131.038s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetview	8.334s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetway	4.210s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	1.016s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi	20.494s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	36.115s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab/testhelpers	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	2.527s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	1.072s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	73.432s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/ownfile	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	1.092s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	45.557s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	21.989s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	17.617s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	1.187s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport	109.053s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	1.044s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	6.999s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	1.018s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	1.917s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard	1.021s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/quantity	1.016s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	1.032s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	18.364s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	2.950s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/workflowcontract	1.038s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	6.546s
+FAIL
