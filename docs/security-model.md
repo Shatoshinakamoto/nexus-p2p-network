@@ -10,12 +10,12 @@ Standards followed as design targets (not a compliance claim): NIST SP 800-218 S
 
 | Threat | Control | Status |
 |---|---|---|
-| Fake gateway | TLS + node-side TLS pin | spec |
-| Rogue/forged plan | Ed25519-signed plans, expiry, nonce; node re-checks policy (ADR-006) | C++ verifier exists |
+| Fake gateway | TLS + node-side TLS pin | spec; Go TLS 1.3 + SPIFFE SAN/CRL/rotation/no-plaintext policy library done in `P2P-AI-Gateways/Go/internal/mtlsplan` (live gateway-to-node wiring/WAN run pending) |
+| Rogue/forged plan | Ed25519-signed plans, expiry, nonce; node re-checks policy (ADR-006) | C++ verifier exists; Go signed-plan/expiry/skew/O(1) LRU replay-cache library done in `P2P-AI-Gateways/Go/internal/mtlsplan` |
 | Replay | nonce cache + sequence numbers | done in C++ |
 | Model swap | identify by SHA-256 digest (ADR-005), node allow-list | done in Go policy |
 | Arbitrary code on nodes | typed operations only, no tool execution on nodes (ADR-004) | done (node policy denies any operation outside a closed set, `unknown_op`; code runs only in the opt-in no-network sandbox runner on a signed `run_job`); closed 2026-12-12, remaining work: none |
-| Eavesdropping on activations | mTLS TLS 1.3 | C++ code, untested |
+| Eavesdropping on activations | mTLS TLS 1.3 | C++ code (`test_mtls` loopback); Go TLS 1.3/SPIFFE/no-plaintext policy library done in `P2P-AI-Gateways/Go/internal/mtlsplan`; two-machine WAN run pending |
 | Decompression bomb | size limits before inflate | done |
 | Flooding / abuse | gateway-only entry, rate limits, caps, body limit | done; closed 2026-12-12, remaining work: PRC-F-35, PRC-F-36 |
 | Malicious node output | canary and duplicate checks of public nodes' output (`output_checks.go`); prompt/response drift check and redundant sampling (future) | done for public nodes; closed 2026-12-12, remaining work: PRC-F-37 |

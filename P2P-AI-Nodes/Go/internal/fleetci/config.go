@@ -40,6 +40,7 @@ import (
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/ownfile"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport"
 )
@@ -116,7 +117,7 @@ func LoadConfig(name string) (*Config, error) {
 		return nil, errors.New("the checks file cannot be read or is too large")
 	}
 	c := &Config{}
-	dec := json.NewDecoder(bytes.NewReader(b))
+	dec := json.NewDecoder(bytes.NewReader(ownfile.NoBOM(b)))
 	dec.DisallowUnknownFields() // SECURITY: a misspelled limit must not be a missing limit (CWE-20)
 	if err := dec.Decode(c); err != nil {
 		return nil, fmt.Errorf("the checks file is not valid: %w", err)

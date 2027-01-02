@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "48480a21f5354825fdb8723085fdbe0109408ffd4b4ff3d5cc49122be7413759",
+   "size": 1353
+  },
+  "command.txt": {
+   "sha256": "10525cd38feca84fd4933951833495074f49a247492cfe4e860fe2c63d2920dd",
+   "size": 213
+  },
+  "environment.md": {
+   "sha256": "7fc277c5306bde299ed577abcafed1d51065c3ef2d9ee7b8dfb7c1a782ab3374",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "e8acbf894ca06d31a3a34201034209d6b70e022833dc2872fbc1dd540e33b880",
+   "size": 143
+  },
+  "results/summary.txt": {
+   "sha256": "a96b94ce43612cc5d48e9445ab6f988ad4925e5a56a2a4269835f705227cfe27",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d8af021eeb2c170c4680a9b84ab5c01c6040e4756634b41637bbfe42b51e32a4",
+  "run_id": "2026-12-26_231153Z_ci_c169228"
+ },
+ "run": {
+  "area": "reach",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c1692288d27a3dfc8b02044be76cefb9c9155def",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T23:37:16Z",
+  "dirty": false,
+  "duration_s": 56.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_233716Z_reach_c169228",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The reach tests again after one timing failure in the workflow replay",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

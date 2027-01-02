@@ -1,0 +1,11 @@
+id: 2026-12-26_233922Z_gateway_d3b6157
+verdict: pass
+verdict_reason: Cause reproduced; repeats pass on Linux.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: d3b6157a5
+machine: cloud

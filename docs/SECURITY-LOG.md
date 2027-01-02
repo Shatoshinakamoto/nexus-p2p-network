@@ -1,3 +1,38 @@
+## 2026-12-30 — Lockfile patch bumps for `zbus` and `zvariant` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`)
+- **Type:** CVE remediation
+- **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)
+- **Affected:** `P2P-AI-Desktop/app/src-tauri/Cargo.lock` (`zbus` `5.19.1 -> 5.19.2`, `zvariant` `5.15.1 -> 5.15.2`, `zvariant_utils` `4.2.0 -> 4.2.1`).
+- **What changed:** Patched lockfile via `cargo update -p zbus --precise 5.19.2` and `cargo update -p zvariant --precise 5.15.2` with zero manifest changes or new ignores.
+- **Why it is secure now:** Removes both vulnerabilities reported by live `cargo audit` (NIST SI-2, RA-5, SSDF RV.1.1).
+- **Verification:** `cargo audit` returned 0 vulnerabilities (only pre-existing unmaintained/yanked/ignored warnings remain).
+
+## 2026-12-29 — Lockfile patch bumps for `tiny_http` and `zbus` (RustSec advisories)
+- **Type:** CVE remediation
+- **CVE / CWE / advisory:** `RUSTSEC-2026-0729` (HTTP header injection, CR/LF), `RUSTSEC-2026-0730` (HTTP request smuggling, `Transfer-Encoding`), `RUSTSEC-2026-0724` (D-Bus unknown header field disconnect)
+- **Severity:** Medium — `tiny_http` 6.3, `zbus` 5.5 (RustSec advisory scores; live `cargo audit` run 2026-12-29)
+- **Affected:** `P2P-AI-Nodes/Rust/Cargo.lock` (`tiny_http` dev-dependency `0.12.0 -> 0.12.2`); `P2P-AI-Desktop/app/src-tauri/Cargo.lock` (`zbus` `5.19.0 -> 5.19.1`, `zbus_macros` `5.19.0 -> 5.19.2`).
+- **What changed:** Patched both lockfiles to the minimal fixed versions via `cargo update -p ... --precise ...` with zero manifest changes or new ignores.
+- **Why it is secure now:** Removes all reported vulnerabilities from `cargo audit` in both crates (NIST SI-2, RA-5, SSDF RV.1.1).
+- **Verification:** `cargo audit` exited `0` in `P2P-AI-Nodes/Rust`, `P2P-AI-Desktop/core`, and `P2P-AI-Desktop/app/src-tauri` (with existing accepted `--ignore RUSTSEC-2024-0429 --ignore RUSTSEC-2024-0370`).
+
+## 2026-12-26 — Money without floating point, and node numbers that carry their unit
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-681, CWE-682, CWE-1284, CWE-367, CWE-345, CWE-1236
+- **Severity:** not scored; no way to gain credits or pay less was found in the old code. A split lost at most one token per
+  contributor. No new dependency (Go and Python standard library only).
+- **Affected:** gateway `credits.go`, `run_bonus.go`, `pay_prices.go`, `pay_quotes.go`, `bench_hf.go`, `bench_hf_store.go`,
+  `node_attach.go`, `node_approval.go`; Go node `config.go`, `node.go`.
+- **What changed:** credit amounts are whole numbers from the moment a node's count is read; a quote converts every option
+  from one dated copy of the rates; a node's `quantities` with a wrong or missing unit refuse the whole message; the
+  benchmark API states the standard error of a score; a report program reads the test index.
+- **Why it is secure now:** a test reads the source of the money files and fails when a new function uses a float
+  (CWE-681). A price refresh cannot mix two rates in one quote (CWE-367). A unit mistake can't reach routing, and the new
+  numbers can only lower what a node claims (CWE-1284, CWE-345, NIST SI-10, AC-6). Text from the test index can't become
+  a formula (CWE-1236).
+- **Residual risk:** `ratesAsOf` is information beside the signed amount, like `usdPrice`; it is not signed. Hardware numbers
+  are still the node's own word.
+- **Verification:** `HistoryTest/runs/2026-12-26_143459Z_gateway_1251931`.
+
 ## 2026-12-26 — More source types may be uploaded; audit plans that start nothing
 - **Type:** hardening (new feature with its controls) and a wider upload allow-list
 - **CVE / CWE / advisory:** none; CWE-434, CWE-79 (uploads); CWE-639, CWE-918, CWE-20, CWE-400 (plan route); CWE-532 (reports)

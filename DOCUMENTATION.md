@@ -1362,10 +1362,10 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/cluster-architecture.md](docs/features/cluster-architecture.md), [features/latency-optimization.md](docs/features/latency-optimization.md) | Feature notes |
 | [features/node-gateway-tls.md](docs/features/node-gateway-tls.md) | C++ and Rust node https/mTLS/pin to the gateway |
 | [features/gateway-metrics.md](docs/features/gateway-metrics.md) | All four gateways: Prometheus `/metrics` behind its own token; every metric and label |
-| [features/request-and-project-caps.md](docs/features/request-and-project-caps.md) | Go gateway: opt-in monthly request caps, per-project caps and the pre-dispatch token-estimate check |
+| [features/request-and-project-caps.md](docs/features/request-and-project-caps.md) | Monthly caps of a key: token cap with an estimate before dispatch, limits for the token counts a node reports (both gateways), opt-in request and per-project caps (Go gateway) |
 | [features/tier-prompt-check.md](docs/features/tier-prompt-check.md) | Go gateway tiered mode: lower-tier notes checked against the original prompt (Jidoka), `GATEWAY_TIER_PROMPT_CHECK` |
 | [features/gateway-shared-state.md](docs/features/gateway-shared-state.md) | Go gateway: Redis-shared rate limits, usage caps and API keys across replicas |
-| [features/gateway-conformance.md](docs/features/gateway-conformance.md) | Conformance suite: the same requests against the Go, Python, TypeScript and Rust gateways with a mock node; what it covers and how it is secure |
+| [features/gateway-conformance.md](docs/features/gateway-conformance.md) | Conformance suite: the same requests against the Go and the TypeScript gateway with a mock node; what it covers and how it is secure |
 | [features/gateway-trust-levels.md](docs/features/gateway-trust-levels.md) | All four gateways: `private`/`trusted`/`public` node levels, key `min_trust`, `X-P2P-Trust`, no fallback to lower levels; in Go also approval levels, Redis and workspace copies |
 | [features/node-endpoint-guard.md](docs/features/node-endpoint-guard.md) | Go and TypeScript gateway: where the gateway may call when a node registered an address. The rule at connect time, `GATEWAY_NODE_PRIVATE_HOSTS`, refusals and limits |
 | [features/gateway-plan-signing.md](docs/features/gateway-plan-signing.md) | Go gateway: signed execution plans for the distributed runtime, the plan key, and the shared Go/C++ test vector |
@@ -7819,11 +7819,11 @@ Tracks that run beside the phases (details and sources in [MASTER-TODO.md](docs/
 
 Passing tests is not the same as a deployable public service. Current state: **not production ready**. The gaps that block a public launch are listed under [Known blockers](docs/production-readiness.md#known-blockers).
 
-Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the maintainer (2026-11-21) until every feature is finished and tested. Since 2026-11-02 **GitHub Actions has been off** (minutes used up): every test listed here ran by hand in a cloud container or on the maintainer's Windows PC, and each run is archived in [HistoryTest](HistoryTest/README.md).
+Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the maintainer (2026-11-21) until every feature is finished and tested; the pre-releases `v0.1.0-alpha.N` (since 2026-12-17) are for testing and change nothing in this list. From 2026-11-02 to 2026-12-16 **GitHub Actions was off** (minutes used up): every test listed here ran by hand in a cloud container or on the maintainer's Windows PC, and each run is archived in [HistoryTest](HistoryTest/README.md). Since 2026-12-17 CI runs on GitHub again.
 
 ### Evidence
 
-- **CI on GitHub** (`.github/workflows/ci-cd.yml`): last fully green on 2026-11-02 (after PR #22). It has not run since. The jobs are:
+- **CI on GitHub** (`.github/workflows/ci-cd.yml`): runs for every push to `main` and every pull request again since 2026-12-17; `main` was fully green at f66277201 on 2026-12-26. The jobs are:
   - one per language: `go`, `rust`, `cpp`, `typescript`, `python`, `web`, plus `protocol`;
   - `test-all` on Windows and Ubuntu;
   - scanning: `security-scans`, `secret-scan` and, from 2026-11-12, `sast` (Bandit, gosec, Semgrep with a reviewed baseline, [commands/sast-gate.md](docs/commands/sast-gate.md));
@@ -7831,10 +7831,10 @@ Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the
   - stacks: `component-stack` and `compose-smoke`;
   - `build-images` (publishes to GHCR from `main`).
 
-  While it is off, [manual-test-procedure.md](docs/manual-test-procedure.md) maps every job to the command that replaces it.
+  [manual-test-procedure.md](docs/manual-test-procedure.md) maps every job to the command that replaces it when GitHub cannot run it.
 - **Test history:** 1,219 runs archived up to 2026-11-18 (995 pass, 64 partial, 125 fail, 35 invalid); 373 of them on the maintainer's Windows PC, the rest in cloud Linux containers.
 - **Local CI on the PC** (since 2026-11-18, [features/local-ci.md](docs/features/local-ci.md)): `scripts/local_ci.py` runs the old CI checks for all three repositories on the maintainer's PC and posts commit statuses; all three were green on 2026-11-18.
-- **Unit and integration tests:** all 4 gateways, all 5 nodes, the C++ runtime, the web app. Reproduce with `scripts/test-all.sh` or `scripts\test-all.ps1`.
+- **Unit and integration tests:** both gateways, all 5 nodes, the C++ runtime, the web app. Reproduce with `scripts/test-all.sh` or `scripts\test-all.ps1`.
 - **Load test** (2026-11-12, Windows PC, Docker Desktop, [commands/load-test.md](docs/commands/load-test.md)): the first run found that full nodes were quarantined under load (90 % errors). After the fix the same load passes with 0 errors and clean 503 load shedding. A one-hour soak at 1.5 requests a second answered 5,400 of 5,400 with p95 under 1 s in every 5-minute window and no memory growth.
 - **Windows node setup** (2026-11-12, [commands/setup-ps1-pc-check.md](docs/commands/setup-ps1-pc-check.md)): `setup.ps1` in PowerShell 5.1 and 7 against a TLS gateway on the same PC, 65 of 65, single node and three OSes with the host Ollama. It found and fixed two faults (a node advertising the owner's own host models; multi-OS with the host Ollama refused by Compose).
 - **Docker runs on the PC:** all five node images against real Ollama (2026-11-07, 189/0 each); the negative and restart suites with all five images (2026-11-09).
@@ -7844,7 +7844,7 @@ Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the
 
 | Area | Required before public launch | State |
 |---|---|---|
-| Build | All components compile in CI on clean machines | 🟡 they did on 2026-11-02, the last CI run. Since then builds are checked by hand (cloud container and Windows PC). |
+| Build | All components compile in CI on clean machines | ✅ all 22 jobs of `ci-cd.yml` passed on GitHub's machines for f66277201 on 2026-12-26: gateways, nodes, clients, C++ runtime, web app, the desktop app on Linux, `test-all` on Windows and Ubuntu, and the images. Installers of the desktop app are built by hand. |
 | Tests | Unit, integration, e2e, load, soak, 2-machine distributed test | 🟡 unit and integration tests for every component; Docker stack suites; a load test and a one-hour soak on one PC (2026-11-12); chaos runs (node crash, backend crash, gateway restart) with Go nodes, each recovered (2026-11-14); backend-crash runs with every node language after the backend breaker, worst request 3.4 to 4.4 s, and 1.4 to 2.4 s with the integration stack's DNS bound; a network partition of a node, given up on in about 6 s, and a slow, lossy link to a node (2026-11-15). Real-model load runs found busy nodes taken for gone (fixed by PR #592; the follow-up for slow model lists is PR #605). The 24 h soak of 2026-11-17 stopped at 14 h 43 min on a Windows Update restart and is recorded `invalid` (PR #602). Missing: a full 24 h soak, any test across two machines or a WAN. |
 | AuthN/Z | Strong password hashing, server-side sessions, API keys, real roles, MFA | 🟡 **Web:** Argon2id (PBKDF2 for FIPS, scrypt fallback), opaque HttpOnly sessions, CSRF, roles in the database, TOTP two-factor with recovery codes and `MFA_REQUIRE_ADMIN`, per-user gateway keys (2026-11-08). **Gateways:** hash-only API keys, owner-only atomic key store. **Universal accounts** (ADR-030): account service with PBKDF2, TOTP, passkeys, PKCE and 5-minute per-gateway tokens; gateways and hubs accept them when opted in (PRs #565, #570, #582, #595). Missing: the apps signing in through it (A3). |
 | Limits | Fail-closed rate limits, caps, per-IP flood control, graceful overload | ✅ per-key and per-IP rate limits, lockout, monthly and concurrency caps in every gateway; the Go gateway shares them across replicas through Redis. Since 2026-11-12 a full node is failed over, not quarantined, and an overloaded model answers 503 with `Retry-After`. Since 2026-12-12 the gateway also learns a node's own job limits (register, heartbeat and attach; NODE-SPEC 7.1), and since 2026-12-25 carries them across Redis replicas for HTTP-registered nodes (`PRC-F-30`). |
@@ -7859,7 +7859,6 @@ Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the
 
 ### Known blockers
 
-- **CI on GitHub is off** (no Actions minutes since 2026-11-02). Local CI on the maintainer's PC replaces it for now; it is not a clean, independent machine.
 - **Secrets in git history:** the dev secrets committed in the root `.env` (commit 3a6d2fd) were rotated on 2026-11-17; the old values stay in git history and must never be used again.
 - **No multi-machine evidence:** no two-host run over a LAN or WAN (stages 2 and 3 of [testing/two-host-tls-test-plan.md](docs/testing/two-host-tls-test-plan.md)), no live discovery with public gateways, no two-machine sharded inference.
 - **No Linux host run:** the stacks have not run on a dedicated Linux Docker Engine host, nor with GPU passthrough (AMD ROCm or NVIDIA) on Linux.
@@ -7873,6 +7872,7 @@ Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the
 Full prioritized plan: [MASTER-TODO.md](docs/MASTER-TODO.md) and [../NEXT_TODO.md](NEXT_TODO.md) (release gates G0 to G9).
 
 ### History
+- **2026-12-26:** Build closed and the blocker "CI on GitHub is off" removed: CI runs on GitHub again since 2026-12-17.
 - **2026-12-12 (third pass):** Limits, Enrolment and Ops closed; Build, Tests, AuthN/Z, Transport and Inference stay 🟡 ([PARTIAL-ROW-CLOSURE-2026-12-12-H](docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md)).
 - **2026-12-12:** API, Supply chain and Containers closed; Limits, Enrolment and Ops text brought up to date; the other rows stay 🟡 ([PARTIAL-ROW-CLOSURE-2026-12-12-F](docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md)).
 - **2026-11-21:** page refreshed for `main` 29eced74: local CI on the PC, secrets rotated, Go-only gateway, universal accounts, tracing, GPU backends, the invalid 24 h soak and the release pause.
@@ -7930,8 +7930,8 @@ Normative spec shared by all languages. Legend: **[impl]** exists in code, **[pa
 | Auth | `Authorization: Bearer <api-key>` (keys hashed at rest, shown once, scoped, revocable); web users use signed, HttpOnly, SameSite session cookies. | [impl] gateways: hash-only keys; web: opaque server-side sessions + CSRF (R-032, R-054). |
 | Roles | `admin` unrestricted; `user` restricted; `disabled`. | [impl] web and gateways |
 | Rate limits | Per key and per IP: requests/min and tokens/min, token-bucket; reply `429` with `Retry-After`. Fail **closed**. | [impl] gateways (per-key/IP, lockout) and web `lib/ratelimit.ts`; in-memory, single process |
-| Caps | Monthly tokens/requests per user/project. | [impl] per-key monthly token caps in the Go gateway (`DEFAULT_MONTHLY_TOKENS`) and web `api/usage`; closed 2026-12-12, remaining work: PRC-F-35 (monthly request and per-project caps) |
-| Metering | Tokens as reported by the model tokenizer (`prompt_eval_count`, `eval_count` in Ollama; `usage` in OpenAI). Pre-check with estimate, reconcile after completion. | [impl] reported counts with an estimate fallback (`EstimateTokens`); closed 2026-12-12, remaining work: PRC-F-38 (pre-check with an estimate) |
+| Caps | Monthly tokens/requests per user/project. | [impl] per-key monthly token caps in both gateways (`DEFAULT_MONTHLY_TOKENS`) and web `api/usage`; monthly request and per-project caps in the Go gateway (PRC-F-35, [request-and-project-caps.md](docs/features/request-and-project-caps.md)) |
+| Metering | Tokens as reported by the model tokenizer (`prompt_eval_count`, `eval_count` in Ollama; `usage` in OpenAI). Pre-check with estimate, reconcile after completion. | [impl] reported counts, limited to what the request can have, with an estimate fallback (`EstimateTokens`); check with an estimate before a node works on the request (PRC-F-38), in both gateways since 2026-12-26 |
 
 ### 5. Status codes
 
@@ -11227,10 +11227,14 @@ opt into the insecure flag. The values in section 2 are examples; never reuse th
 **Audience:** someone who wants to *use* P2P-AI as a service, not change it. No compiler is needed, only Docker (or, for
 the plain programs, nothing but the download).
 
-> **Status (2026-11-09):** the release pipeline, signing key and every product are built and tested, but the first
+> **Status (2026-12-26):** the release pipeline, signing key and every product are built and tested, but the first
 > signed release (`v1.0.0` or a `-rc`) has not been published yet; it waits for the maintainer's key passphrase and registry
 > token ([../features/release-process.md](docs/features/release-process.md)). Everything below is written for the release
 > files as they will appear. Until then, use the [everything bundle from source](docs/tutorials/docker-environments.md) section 7.
+>
+> What exists already are pre-releases, `v0.1.0-alpha.1` and later, which GitHub builds from a tag: container images and the
+> gateway as a program, with a list of checksums that is **not** signed. This page does not describe those; see
+> [section 4.5d of the release process](docs/features/release-process.md).
 
 ### 1. What you can download
 
@@ -17826,6 +17830,18 @@ cargo build --locked --release --bins
 rem target\release\ now holds p2p-winbox-codex.exe, codex-command-runner.exe, codex-windows-sandbox-setup.exe
 ```
 
+**Long paths (found on Windows 2026-12-26).** cargo checks out the whole Codex repository, and its longest file name needs 239
+characters below cargo's own folder. Windows stops at 260, so the build fails before it compiles anything when that folder's
+path is longer than 20 characters, which `C:\Users\<name>\.cargo` nearly always is. Before the first build, do one of these:
+
+- `git config --global core.longpaths true`. cargo's own git library reads it, and it needs no administrator. It holds for
+  every repository of your account; `git config --global --unset core.longpaths` takes it back. Recommended by a Cargo
+  maintainer ([rust-lang/cargo#7986](https://github.com/rust-lang/cargo/issues/7986)); checked on Windows with
+  this build on 2026-12-26: `cargo fetch` succeeds with a longer cargo folder.
+- Set `CARGO_HOME` to a folder with a path of at most 20 characters, for this window only. SECURITY: other accounts of the
+  computer can often write to a new folder directly under `C:\`, and cargo builds what lies there. Use one that only your
+  account can change (CWE-732).
+
 One-time setup for `codex-elevated` (shows a UAC prompt), then check:
 
 ```bat
@@ -17950,6 +17966,7 @@ CDLA-Permissive-2.0 (webpki-roots) and one MPL-2.0 (option-ext, used unmodified)
 
 | Result | Meaning and fix |
 |---|---|
+| The build stops with a path or file name that is too long | See "Long paths" in section 4 |
 | `setup_required` | Run `p2p-winbox-codex --setup` once and accept the UAC prompt. Also the answer when the setup was changed since: other settings stored with it than this version uses, or an account that is missing, disabled or has an expired password |
 | `backend_refused` | `codex-restricted` was asked for model work; use `codex-elevated` |
 | `bad_program` | Give the absolute path of an `.exe`; run `npm` as `node.exe npm-cli.js` |
@@ -17961,6 +17978,7 @@ CDLA-Permissive-2.0 (webpki-roots) and one MPL-2.0 (option-ext, used unmodified)
 | Run probe "mismatch", PowerShell "8009001d" in the runner log | An older helper without the system variables; rebuild `p2p-winbox-codex.exe` |
 | `p2p-node-windows-host` reports no sandbox | Start the runner on the host first and check `P2P_WINDOWS_HOST_RUNNER_PORT`; on Podman the bridge cannot reach the host (section 6) |
 | p2psandbox: "a codex-elevated job reached a loopback port" | P2P-AI's WFP block is missing (helper older than 2026-11-30, or `--setup` prompt declined): run `p2p-winbox-codex --setup` again and accept both prompts |
+| p2psandbox: "this account needs full control of the runner's work folder" | Usual on a second drive: see the same row in [sandbox-runner.md](docs/features/sandbox-runner.md), section 7 |
 | p2psandbox: "the work folder lets Everyone write" | Move the runner's work root to a folder with user-only permissions, for example under `%LOCALAPPDATA%` |
 
 ### 8. Test evidence
@@ -17993,7 +18011,12 @@ CDLA-Permissive-2.0 (webpki-roots) and one MPL-2.0 (option-ext, used unmodified)
 - Cloud, 2026-12-22: a job's variables stay with its command. 22 tests on Linux; 27 in the Windows program under Wine;
   the real runner and the real helper together under Wine; 16 deliberate changes in the crate, each noticed by a test
   ([HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089](HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089/RUN.md)).
-  Wine is not Windows and nothing ran after an elevated set-up: the check on a PC is still to come.
+  Wine is not Windows and nothing ran after an elevated set-up: the check on a PC followed on 2026-12-26 (next entry).
+- PC, 2026-12-26, Windows build 26300, normal user, commit `ad3b94ace`: Go packages 53 passed with the three allowed skips, the
+  helper's 27 tests passed and its release build succeeded. Without a finished set-up only `codex-restricted` is offered, the
+  elevated kind is refused without a prompt (exit 2), and variables that a request may not set are left out. A job inside a
+  finished elevated set-up was not run again. Record:
+  [2026-12-26_142133Z_sandbox-windows_ad3b94a](HistoryTest/runs/2026-12-26_142133Z_sandbox-windows_ad3b94a/RUN.md).
 
 
 <!-- source: docs/features/coding-agents.md -->
@@ -20794,7 +20817,7 @@ Reputation signals (`first_seen_unix`, `reliability`, `reliability_recent`) are 
 
 The answer carries `X-P2P-Route: hub-pool`.
 
-Before the call, the same checks as a local request apply: rate limit, monthly cap (charged with the hub's token counts), model allow-list, output cap and concurrency limits. Some requests always stay on this gateway: those that need `private` (members are never private), requests with tools, and chats without a project.
+Before the call, the same checks as a local request apply: rate limit, monthly cap (the request must fit into it), model allow-list, output cap and concurrency limits. The key is charged with the hub's token counts, which are limited to what the request can have, like a node's ([request-and-project-caps.md](docs/features/request-and-project-caps.md)). Some requests always stay on this gateway: those that need `private` (members are never private), requests with tools, and chats without a project.
 
 Only text messages and a few generation options go out. The answer is rebuilt from its text, finish reason and whole token counts; a `stream: true` request gets it as a short SSE stream. Hub failures become fixed texts.
 
@@ -20847,7 +20870,7 @@ Add the discovery settings to advertise:
 | `DGW_ACCOUNTS_FILE` | none | Absolute path of the accounts file (required when on). Holds password hashes and TOTP secrets: keep it `0600` on a volume only the gateway user can read; a damaged or group-readable file stops start-up. |
 | `DGW_ACCOUNTS_SIGNUP` | `closed` | `closed`: the operator creates accounts (Admin > Accounts). `open`: anyone who can reach the gateway may register (5 per IP per hour). |
 | `DGW_ACCOUNTS_MAX` | `1000` | 1-100000 accounts in total. |
-| `DGW_ACCOUNTS_MONTHLY_CAP` | `200000` | Monthly token cap of each new account's key (0-10^12, or `none`). |
+| `DGW_ACCOUNTS_MONTHLY_CAP` | `200000` | Monthly token cap of each new account's key (0-10^12). `none` gives it the gateway's cap for new keys, `DEFAULT_MONTHLY_TOKENS` (1000000), not a key without a cap. |
 | `DGW_ACCOUNTS_SESSION_HOURS` | `12` | 1-168: absolute session lifetime; sessions also end after 60 idle minutes. |
 | `DGW_ACCOUNTS_HASH` | `scrypt` | `scrypt` or `pbkdf2`: the hash for new passwords. `pbkdf2` is PBKDF2-HMAC-SHA-256 with 600000 iterations, the FIPS 140-3 approved choice (NIST SP 800-132); use it with a FIPS-validated OpenSSL provider. Both kinds always verify, and each person's hash moves to the chosen one at their next sign-in, so switching locks nobody out. Anything else stops start-up. |
 | `DGW_HUB_ADMIN_URL` | none (off) | Admin API of a federation hub (the Go `federation-hub`) whose member list the network map shows: https, or http to a loopback address. Set together with `DGW_HUB_MONITOR_KEY_FILE`. |
@@ -26218,7 +26241,7 @@ EMB-14). The commons lets a gateway hold those packs for the whole network:
   pack and app version; the score is the Wilson lower bound over the reporting keys, where each key is one voice: the
   share of the app versions it reported on where the pack worked.
 - **EMB-42 app-update early warning**: when at least *k* distinct reporters (default 5) see a pack fail on an app
-  version while it worked on another, the commons lists a warning so other nodes switch to a fallback first.
+  version while it worked on another, the commons lists a warning (for the newest such version) so other nodes switch to a fallback first.
 
 ### 2. How it works
 
@@ -26257,6 +26280,7 @@ app and intent the number of skills and what testers say (section 14).
 | Threat (STRIDE) | Control | Standard |
 |---|---|---|
 | Forged or altered pack (S, T) | Ed25519 over the exact head before parsing; canonical head (same bytes Rust writes); Merkle root and every segment's length + SHA-256; re-verified when loaded from disk; served copy re-encoded from verified values | CWE-345, CWE-347, CWE-436, NIST SI-7 |
+| A skill that sends, pays, publishes, deletes or touches credentials when somebody's agent replays it (T, E) | refused at publish, and checked again for every stored pack at each start: the whole visible name of a step's last element against a list of words (`embodiedpack.IrreversibleSkills`, same rule and shared test list as nexus-database). Text that two programs could read in two ways is refused. A second line of defence, see section 6 | OWASP LLM06, CWE-184, CWE-436, ENW-12 |
 | Consumer trusts the commons blindly (E) | the commons never decides trust: `pack-import` still needs the owner's trusted key list and checks every step on the live screen; peer counts capped in NEXUS | OWASP LLM06, plan rule ENW-R4 |
 | Privacy (I) | packs have no screen or typed text; votes are counts; reporter key ids never shown; uploader id only to that key/admin; warnings need k ≥ 3 reporters (default 5) | CWE-200, CWE-359 |
 | Vote stuffing / Sybil (T) | one vote per key per pack+version, latest replaces; one key is one voice in the score however many versions it named (ENW-36); uploaders of a publisher's packs cannot vote on them; Wilson lower bound; key issuance is the cost | CWE-294 |
@@ -26286,16 +26310,21 @@ Configuration keys are in [configuration/nexus-fabric.md](docs/configuration/nex
 
 ### 5. Dependencies
 
-Go standard library only (gateway and `embodiedpack`). No new third-party module. Go toolchain 1.27.4 as pinned in
+Go standard library only (gateway and `embodiedpack`). No new third-party module. Go toolchain 1.27.5 as pinned in
 `go.mod`.
 
 ### 6. Limitations & known risks
 
-- ENW-12 skill check: a pack whose skills segment has a step targeting an irreversible label (send, pay, purchase,
+- ENW-12 check: a pack whose skills or screen map (`atlas`) have a step targeting an irreversible label (send, pay, purchase,
   delete, publish, password, ...; list `embodiedpack.IrreversibleWords`) is refused with `irreversible_step`. It reads
-  English labels only; icon-only or translated buttons pass this check, which is why executors still classify every
-  step from the saga journal and remote hands refuse irreversible steps whatever a skill says.
-
+  the name of the last element of a target, up to 32 words. Until 2026-12-26 it read some names only in part
+  ([SECURITY-LOG](docs/SECURITY-LOG.md)). A stored pack that would be refused today is not offered any more: the start log names
+  it, the index forgets it at its next change, and its file stays in `packs/` until you delete it.
+- That check reads English labels only; icon-only or translated buttons pass it, which is why executors still classify
+  every step from the saga journal and remote hands refuse irreversible steps whatever a skill says. nexus-database leaves
+  such steps out when it exports a map; a pack with a map from an older program may be refused, so export it again.
+- App versions are free text. They are ordered as people read them (9.0 before 10.0, 2.0-beta before 2.0), by the rule of
+  nexus-database; no rule is right for every label.
 - Federation (ENW-1, section 9) shares heads only; fetching a body from another gateway needs a key there.
 - `app_version` is the uploader's label, not signed in the pack; ENW-11 moves a version fingerprint into the head
   (format change agreed with the nexus thread first).
@@ -26308,7 +26337,9 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 | Answer | Meaning |
 |---|---|
 | 404 `not_found` on every route | `GATEWAY_EMBODIED_COMMONS` is off |
-| 400 `bad_pack` | not a valid `nexus-embodb-pack-v1` (signature, head, root, segment or size) |
+| 400 `bad_pack` | not a valid `nexus-embodb-pack-v1` (signature, head, root, segment or size), or its skills or screen map are not readable: not the expected JSON, a map step that is not `kind\|target`, a field that is there twice, or one spelled with capital letters |
+| 400 `irreversible_step` | a skill or the screen map has a step that sends, pays, publishes, deletes or touches credentials; the message says which; remove it from the pack |
+| log line `stored pack=... is no longer offered` | an older gateway accepted this pack and today's check refuses it (section 6) |
 | 403 on replays | your key uploaded a pack of this publisher |
 | 400 `no_such_skill` on replays | the report names an app and intent for which this pack has no verified skill (see `intents` in its summary) |
 | 409 `limit_reached` | 32 packs for this key |
@@ -26317,6 +26348,8 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 
 ### 8. Test evidence
 
+- [HistoryTest/runs/2026-12-26_182144Z_ci-replay_f236262](HistoryTest/runs/2026-12-26_182144Z_ci-replay_f236262/RUN.md):
+  the gateway suite and the other affected CI steps with the screen map check and the order of app versions.
 - [HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae](HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae/RUN.md):
   full gateway suite pass (incl. `embodied_commons_test.go`: switch, Rust vector publish/fetch/subset, refusals,
   caps, votes, warnings at k, delete, persistence, tamper) and `embodiedpack` tests.
@@ -26325,6 +26358,11 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 - [HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874](HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874/RUN.md):
   one key is one voice (ENW-36), accessibility reports without a reachability count (ENW-30) and the gap board
   (ENW-29): the whole gateway suite, and these areas with the race detector.
+- [HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95](HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95/RUN.md):
+  five deliberate faults in the strict reading of skills, each noticed.
+- [HistoryTest/runs/2026-12-22_190052Z_embodied-irreversible_a4b1722](HistoryTest/runs/2026-12-22_190052Z_embodied-irreversible_a4b1722/RUN.md):
+  the check for steps that send, pay or delete (ENW-12): the 61 targets shared with nexus-database, the same answer as its rule
+  for 400,000 random targets, stored packs checked again, 20 deliberate changes noticed, the whole gateway suite.
 
 ### 9. Commons federation (ENW-1)
 
@@ -26692,6 +26730,7 @@ provider when it restarts. `Provider.Serve` used to go on polling the dropped id
 | Two goroutines changing one session (the executor's gate and the watch) | one lock for the session, the stop word and the step count | CWE-362 |
 | Remote hands acting while the machine's own person is using it | people first (ENW-20): with `Presence` set (`p2phands serve --yield-idle-s` / `--presence-file`) the provider checks before every step, with no network call, and stops with `owner_present`; it refuses queued tasks and the gateway answers new ones with 409 `person_present`. An unreadable idle time counts as "person here" | NIST AC-3, CWE-636 |
 | A provider claiming a benchmark score it did not earn, or copying another node's card | executor score (ENW-22): card, results and proof verified with the shared record verifier; the proof names this hands node id and the node key signs for the card; the provider's own number never counts without a matching measurement by an admitted key; refused, not ignored, when `GATEWAY_BENCH_HOSTS` is off | CWE-345, CWE-347, CWE-294, CWE-636 |
+| A lost or sold machine that can still send tasks | only your own machines (ENW-37): with `--fleet-log` and `--fleet-id` the requester key must be on the owner's signed device list, checked for every task and every step; no usable list allows nobody | NIST AC-3, CWE-613, CWE-636 |
 | Gateway unreachable mid-task | no status read = no step (`gateway_unreachable`) | CWE-636 |
 | Seeing other people's tasks or bodies' owners | tasks visible to requester and provider owner only (others 404); directory has no owner key ids | CWE-639, CWE-359 |
 | Free text in adverts or reports (PII, log injection) | menus, strict patterns, fixed error words, 64-hex digests only | CWE-20, CWE-117, CWE-209 |
@@ -26812,7 +26851,32 @@ A hands provider is any key holder, so its own number never counts alone: one ke
 record may ride in the bundle (up to 4 records, 128 KiB) or be known to the gateway from its nodes, federation
 or benchmark queue. The score says what the model can do; it does not prove the executor calls that model.
 
+#### Only your own machines (ENW-37)
+
+Off unless the owner asks for it. `p2phands serve --fleet-log FILE --fleet-id ID` takes tasks only from the machines on the
+owner's signed device list, the list that `p2pnode --fleet-op` keeps ([p2pnode-fleet.md](docs/commands/p2pnode-fleet.md)).
+Without it, `--requesters` can name keys, but that list is fixed when `serve` starts, and a lost laptop stays on it until
+somebody remembers.
+
+- A task counts by the key that signed its scope. Use the machine's identity key for `p2phands request --requester-key`: it is
+  the key the device list names. The provider's `--node-key` must be on the list too.
+- The list file is read and verified again for every task, before every step and at every watch read. A machine that is removed is
+  refused from then on. A task of it that runs is stopped before its next step, and at once while it is paused for the person.
+  The word is `requester_not_allowed`; it does not count against the provider's reputation.
+- A removal counts here when this machine's copy has it. Leave `p2pnode --fleet-op keep` running next to `serve`.
+- A copy of the list that lacks entries `serve` has already seen is refused, so an older copy that is put back never brings a
+  removed machine back. Between two starts the file's owner and rights count: only your account may change it.
+- `--fleet-label work` narrows it to the machines with that label. `--requesters` still counts when it is given as well.
+- `serve` does not start with half of the flags, with another fleet's list, with an unreadable list or when this machine is
+  not on it. When the list becomes unusable later, no task is taken and `serve` says so once.
+
+In a program: `embodiedhands.Provider.Requesters`, a function that returns the keys that are allowed now.
+
 ### 6. Limitations and known risks
+
+- Only your own machines (ENW-37): the provider knows a removal only after its copy of the list was synced. A machine that can no
+  longer reach the gateway takes no new tasks either, so the gap is the time between two syncs (5 minutes by default). A step that
+  has begun is not interrupted. The gateway still shows the body to others; their tasks are refused by the provider.
 
 - The gateway is a relay: it cannot prove a provider did what it reports. Receipts go to the transparency log
   (EMB-46) and witnesses (ENW-5, design) add a second opinion.
@@ -26820,7 +26884,10 @@ or benchmark queue. The score says what the model can do; it does not prove the 
 - Yield and resume (ENW-31): while a task is paused the gateway still shows it as `running`, so the requester
   cannot tell a pause from a slow step. The executor must really re-read the screen after `resync`; the provider
   cannot check that it did. The first run on a real Windows desktop (PC check ENW-PC-5, 2026-12-22) paused,
-  resumed and stopped as designed and found the two faults fixed above; the recheck of the fix is still to come.
+  resumed and stopped as designed and found the two faults fixed above. The recheck of the fix began the same day with
+  276a52e08: a task of twelve steps in 120 s ended `done`, the provider came back 2.6 s after a gateway restart, and
+  Ctrl-C and closing the window both removed its registration. The steps with a long pause need a person at the mouse
+  and are still to come.
 - Long tasks (ENW-PC-5): a step in flight is not interrupted when the task is cancelled or its lease lapses; the
   executor is told at its next gate call. The lease compares the gateway's heartbeat times with the provider's
   clock, so clocks that differ by more than a few seconds shorten or lengthen a lease by that much. An executor
@@ -26850,6 +26917,8 @@ or benchmark queue. The score says what the model can do; it does not prove the 
 | task `stopped` with `lease_lapsed` | the requester did not beat within the lease. With a provider built before 2026-12-22 it also happened after any gap of more than a lease between two steps (a pause, a slow step); update the provider |
 | task `stopped` with `provider_gone` | the gateway had no sign of life from the provider for 90 s, or its offer ended. With a provider or gateway built before 2026-12-22 it also happened to every task longer than 90 s; update both |
 | `p2phands serve` prints "registered again as hp_…" | the gateway had dropped the provider (sleep, network outage, gateway restart); it is offered again under the new id for the rest of `--offer-s` |
+| task `refused` or `stopped` with `requester_not_allowed` | the key that signed the scope is not in `--requesters`, or not (or no longer) on the provider's device list. Sign with the machine's identity key; sync the list on the provider (`p2pnode --fleet-op sync`) |
+| `p2phands serve` says "no task is taken: ..." | its device list cannot be used any more (damaged file, changed rights, this machine was removed); the rest of the line says which |
 | `p2phands serve` ends with "the offer has ended" | the time given with `--offer-s` (2 hours by default) is over; run it again to offer the body again |
 | `p2phands serve` fails to register with 429 right after an earlier `serve` was killed | a key may have two providers; one that was killed outright stays listed until the gateway drops it after 90 s. Stop `serve` with Ctrl-C or a stop signal, which removes the registration at once |
 | task `refused` with `capability_not_offered` | the owner's local policy does not switch that capability on |
@@ -26865,6 +26934,8 @@ or benchmark queue. The score says what the model can do; it does not prove the 
   real programs `scripts/embodied_hands_long_smoke.sh`. Evidence:
   [2026-12-22_133139Z_embodied-long-tasks_0ab6358](HistoryTest/runs/2026-12-22_133139Z_embodied-long-tasks_0ab6358/RUN.md) (tests) and
   [2026-12-22_133536Z_embodied-long-smoke_0ab6358](HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md) (real programs).
+- Only your own machines (ENW-37), 2026-12-26: [2026-12-26_142146Z_embodied-own-machines_6fb645c](HistoryTest/runs/2026-12-26_142146Z_embodied-own-machines_6fb645c/RUN.md), tests with the race detector and the
+  real programs: a listed laptop is served, a stranger and the laptop after its removal are refused. Dry executor, one computer.
 
 
 <!-- source: docs/features/embodied-remote-hands-scope.md -->
@@ -29464,6 +29535,11 @@ No new module; `go.mod` and `go.sum` are unchanged. Go standard library, `golang
 
 ### 8. Test evidence
 
+Run that checked the next paragraph: [2026-12-26_205858Z_fleet_709f06d](HistoryTest/runs/2026-12-26_205858Z_fleet_709f06d/RUN.md).
+
+What `offer` uses (checks file, jobs folder, programs) is written into `<fleet log>.control`, so that
+[the host access](docs/features/fleet-host-access.md) gives none of it to another machine. `offer` does not start when that file cannot be written.
+
 [2026-12-26_163844Z_fleet-ci_e2d27f8](HistoryTest/runs/2026-12-26_163844Z_fleet-ci_e2d27f8/RUN.md): the six changed Go packages with the race detector, 610 tests passed, 0 failed, 8
 skipped (opt-in tests that need other programs), `go vet` for Linux, Windows and macOS, gosec with 0 new findings. Among them:
 strangers and removed devices, unknown checks and commands hidden in names, packs used twice, changed, old and foreign results,
@@ -29725,7 +29801,8 @@ can do until then what its line allows.
 | Somebody is in and nobody knows | List of open sessions, `end` closes them at once; a session that cannot be listed does not start | CWE-778, NIST AC-12, AU-2 |
 | Paths out of the folder | Names are judged, then every step goes through the operating system's own confinement (`os.Root`); no link is followed | CWE-22, CWE-59 |
 | Keys and passwords | Files whose name by custom holds a secret are neither given nor taken; folders with this program's key, log or access file are refused | CWE-200, CWE-552 |
-| Writing turns into running | The home folder and the disk cannot be written to as a whole; nothing goes into a `.git` folder | CWE-94 |
+| A device decides what this machine runs | No folder that holds, or lies in, what the [CI runner](docs/features/fleet-ci-runners.md) uses (checks file, jobs folder): `offer` writes both down next to the fleet log, and the server reads that with the access file. Not found through links or second names of a folder either. Programs that the runner, the terminal or this program start lie in no folder for writing. A file with the content of a checks file, a node's config or an access file is never replaced | CWE-94, CWE-426, CWE-59, NIST CM-5 |
+| Writing turns into running | The home folder and the disk cannot be written to as a whole; nothing goes into a `.git` folder or a bare repository (`name.git`) | CWE-94 |
 | Two writers | New files never replace; replacing needs the hash of the old content; both under one lock | CWE-362, CWE-367 |
 | A shell that stays | The shell and all programs of its session end when the caller leaves, is removed, or is ended | CWE-404, NIST AC-12 |
 | Keys in the program's environment | The shell gets ten named variables, not the environment | CWE-526 |
@@ -29774,6 +29851,10 @@ vulnerabilities.
 
 * **A terminal opens on Linux only.** On Windows and macOS `serve` gives files and chats and answers `no_terminal_here` for a shell.
 * **Messages cannot be sent to an agent** this way; conversations are read. With `terminal` you can use the agent's own program.
+* The list of runners belongs to one copy of the fleet log. Start `offer` and `serve` with the same `--fleet-log`; with two copies only the look at the
+  content of a file protects the checks file.
+* Other programs that start what lies in a folder (cron, a service manager, your own scripts) are not known here. Give `"write": true` only to
+  folders from which nothing is started by itself.
 * There is no delete, rename or new folder. Use the terminal.
 * A program that is started with `setsid` goes on after the session, as after an SSH login. Look for `P2P_HOST_SESSION` in its environment.
 * "At once" is within about one second.
@@ -29781,7 +29862,10 @@ vulnerabilities.
 * What a shell prints reaches your window as it is, as with SSH.
 * Another program **on the reached machine** that writes the same file in the moment between check and rename can lose its change.
 * New files have mode 0600; a replaced file keeps its own.
-* **Windows and macOS are not tested** (PC check SHP-PC-N10 in the plan).
+* **Windows** was tested with the Go tests of the node program on a Windows 11 PC (2026-12-26, PC check SHP-PC-N10 in the plan).
+  `TestHostKeepsTheRunnersFiles` is skipped there, because its checks file names Unix programs: the protection of the runner's
+  own files has no Windows proof. Short 8.3 folder names are checked only on a drive that makes them.
+* **macOS is not tested.**
 
 ### 7. Troubleshooting
 
@@ -29790,7 +29874,8 @@ vulnerabilities.
 | `not_allowed` | No line for this device, the ability is off, the folder is read-only, or `--host-terminal` is off |
 | `not_member`, `this_device_not_member` | Run `p2pnode --fleet-op sync` on the machine whose copy of the log is old |
 | `removed_device` | That device was removed from the fleet |
-| `protected` | A link, a special file, a name for secrets, or `.git` |
+| `protected` | A link, a special file, a name for secrets, `.git`, or a file that decides what runs there |
+| `folder NAME holds ...` (at `serve`) | The folder holds the runner's files or a program that runs there. Move these, or share a folder beside them |
 | `exists_already`, `changed_meanwhile` | Get the file again and give its `sha256` as `--host-expect` |
 | `busy` | Four sessions of this device are open |
 | `ended`, `idle` | Ended there, or over `idle_minutes` or `max_minutes` |
@@ -30093,8 +30178,11 @@ are the whole library.
 * **Deleting the log file forgets everything it held**, including removals and the pin. Keep `--fleet-id` in the
   service's command line so that a deleted file cannot be replaced by another fleet; the removals come back with the
   next sync from any carrier that has them. A person with write access to the file's folder can do this.
-* **Windows**: the keeper's file lock and file checks compile for Windows but were not run there (plan check
-  SHP-PC-N1). There are no POSIX modes; keep the log in a folder only your account can read.
+* **Windows**: checked on a PC on 2026-12-26: a keeper and a listener shared one file for five minutes without an error. That
+  check also found that the file took over the rights of its folder; on a second drive every signed-in account could change it.
+  Since then the file is created for your account and SYSTEM only, a file that an older version left open is closed when it is
+  opened, and one that another account owns is refused. A drive without file rights (FAT, exFAT) is refused too. Another account
+  that may write to the folder can still hold the lock file, so that a sync gives up; it cannot change the list.
 * **A longer branch signed by a member decides add and label ops** (rule 2). A thief holding a member key can so undo
   another member's `add` or `label` until the thief is removed; it cannot undo a removal.
 * **The node port does not carry the fleet routes.** `gateway_url` in node.json usually names that port, so
@@ -31459,17 +31547,18 @@ None added. TypeScript gateway: Node.js built-ins only (`fetch`, `crypto`). Rust
 
 ## Gateway API conformance suite
 
-Status (2026-11-09): **built**. 129 cases in six profiles; the Go, Python, TypeScript and Rust gateways all pass 129
-of 129. It is the "API fixtures" part of the shared conformance suite in [language-roadmap.md](docs/language-roadmap.md)
+Status (2026-12-26): **built**. 129 cases in six profiles; both gateways, the Go one (`P2P-AI-Gateways/Go`) and the
+TypeScript one (`decentralized/gateway`), pass 129 of 129. It is the "API fixtures" part of the shared conformance suite in [language-roadmap.md](docs/language-roadmap.md)
 (MASTER-TODO section 11). Files: `P2P-AI-Gateways/conformance/` (`cases.json`, `run.py`, `mock_node.py`,
 `test_run.py`). Command reference: [commands/gateway-conformance.md](docs/commands/gateway-conformance.md). Fixture
 format: [files/gateway-conformance-cases.md](docs/files/gateway-conformance-cases.md).
 
 ### 1. Overview
 
-The four gateways implement one contract, `P2P-AI-Gateways/SPEC.md`. Each has its own tests, written in its own
-language by whoever built it, so nothing checked that the four answer the same request the same way. Differences
-creep in: a status code here, an error code there, a security control one gateway has and another does not.
+Both gateways implement one contract, `P2P-AI-Gateways/SPEC.md`. Each has its own tests, written in its own
+language by whoever built it, so nothing checked that they answer the same request the same way. Differences
+creep in: a status code here, an error code there, a security control one gateway has and another does not. (The suite
+was written for four gateways; the Python and Rust ones were removed with ADR-031.)
 
 The conformance suite sends the same requests to every gateway and checks the answers against one set of
 expectations. A gateway conforms when every case passes. The suite is also the gate for a future port: a new gateway
@@ -31481,7 +31570,7 @@ The shared conformance suite has three parts:
 |---|---|---|
 | Golden NODE-SPEC frames (peer ids, auth, envelopes, policy, catalog, compression, platform records) | `P2P-AI-Nodes/spec/vectors.json` | all five nodes (their own test suites read the file) |
 | Signed execution plans | the shared Go/C++ plan vector ([gateway-plan-signing.md](docs/features/gateway-plan-signing.md)) | the Go gateway and the C++ stage worker |
-| Gateway API fixtures | `P2P-AI-Gateways/conformance/cases.json` (this page) | all four gateways |
+| Gateway API fixtures | `P2P-AI-Gateways/conformance/cases.json` (this page) | both gateways |
 | Addresses a node may register | `P2P-AI-Gateways/conformance/node-endpoints.json` ([files/gateway-conformance-cases.md](docs/files/gateway-conformance-cases.md#node-endpointsjson)) | Go and TypeScript gateway, in their unit tests |
 
 ### 2. How it works
@@ -31534,7 +31623,7 @@ The suite is test code, but it handles secrets and starts processes, and its pur
 | A hung gateway or request | Per-request timeout (default 30 s), 60 s start-up limit, every gateway is terminated (then killed) when its profile ends | CWE-400 |
 | A check that silently never runs | The fixture format is an allow-list; unknown keys, duplicate ids, unknown profiles and a missing `status` stop the run (exit 2); the runner's own tests feed each check a wrong answer and expect a failure | CWE-20 |
 
-Security controls of the gateways that the suite checks on all four:
+Security controls of the gateways that the suite checks on both:
 
 | Control | Cases | Reference |
 |---|---|---|
@@ -31559,21 +31648,22 @@ not make any gateway compliant with a standard.
 ### 4. How to use it
 
 ```bash
-# All four gateways (builds Go, TypeScript and Rust first; Python needs aiohttp installed).
-python3 P2P-AI-Gateways/conformance/run.py
+# Both gateways (builds them first).
+python3 P2P-AI-Gateways/conformance/run.py --gateway go,dts
 
-# One or two gateways, one area, a JSON report.
-python3 P2P-AI-Gateways/conformance/run.py --gateway go,python --only trust --report conformance.json
+# The Go gateway only (the default), one area, a JSON report.
+python3 P2P-AI-Gateways/conformance/run.py --only trust --report conformance.json
 
 # The runner's own tests (no gateway needed).
 python3 -m unittest P2P-AI-Gateways/conformance/test_run.py
 ```
 
-`scripts/test-all.sh` and `scripts/test-all.ps1` run both after the gateways' own tests, so CI's `test-all` job runs
-them too. A run of all four takes about 10 seconds after the builds.
+`scripts/test-all.sh` runs the runner's tests and then both gateways, so CI's `test-all` job on Linux does too.
+`scripts/test-all.ps1` (Windows) still checks the Go gateway only: the other one has not been tried there yet. A run of
+both takes about half a minute with the builds.
 
 To add a case, edit `cases.json` ([files/gateway-conformance-cases.md](docs/files/gateway-conformance-cases.md)), run
-the suite on all four gateways, and fix the gateways that fail. A case may be limited to some gateways only with a
+the suite on both gateways, and fix the one that fails. A case may be limited to some gateways only with a
 `skip_reason`; that marks a known parity gap, and the gap belongs in `P2P-AI-Gateways/README.md`'s parity table.
 
 ### 5. Dependencies
@@ -31585,14 +31675,16 @@ the suite on all four gateways, and fix the gateways that fail. A case may be li
 
 ### 6. Limitations and known risks
 
-- Only the routes all four gateways have. Go-only features (node port, approvals, Redis, uploads, projects, workspace
+- Only the routes both gateways have. Go-only features (node port, approvals, Redis, uploads, projects, workspace
   copies and tools, plans) are tested by the Go gateway's own tests. `/api/pull` is not in the suite (it needs a
   registry digest to check against).
 - Not yet covered: the distributed cluster, rebalancing, per-key request rates, native TLS, and the compression of
   the draft context (the fixtures are too short to be trimmed). `tiered` routing is covered since 2026-11-09. Rate limits are set high so the suite measures behaviour, not its own speed.
-- **Open difference (2026-12-22):** the TypeScript gateway fails `quota.exceeded` and `usage.own`. It refuses a request only when a
-  key's monthly cap is used up; the Go gateway estimates the request first and refuses it when it does not fit. Go passes 129
-  of 129, TypeScript 127 of 129 ([run](HistoryTest/runs/2026-12-22_170912Z_gateway-conformance_6726078/RUN.md)).
+- Closed 2026-12-26: the TypeScript gateway had failed `quota.exceeded` and `usage.own`
+  ([run](HistoryTest/runs/2026-12-22_170912Z_gateway-conformance_6726078/RUN.md)), because it refused a request only when
+  a key's monthly cap was already used up. It now estimates the request first, as the Go gateway does
+  ([request-and-project-caps.md](docs/features/request-and-project-caps.md)). CI had not noticed, because its scripts called the suite
+  with its default, the Go gateway only.
 - The mock node is not a real model; the real-model runs stay `scripts/e2e-matrix.*` and the Docker runs.
 - Cases check the contract, not exact wording: error messages are checked for type, not text. One exception: the
   untrusted-notes line that `tiered` mode puts before draft text is checked word for word, because that line is the
@@ -31603,10 +31695,15 @@ the suite on all four gateways, and fix the gateways that fail. A case may be li
 | Symptom | Cause | Fix |
 |---|---|---|
 | Exit 2, `cases.json: ...` | The fixture file has an unknown key, a duplicate id or an unknown profile | Fix the file; the message names the case |
-| Exit 2, `build failed: cargo ...` without network | cargo cannot fetch crates | Set `CARGO_NET_OFFLINE=true` when the crates are already in the cargo cache |
+| Exit 2, `build failed: npm ci` without network | npm cannot fetch the packages of the lockfile | Run it once with network; after that `node_modules` is there and `npm ci` is left out |
 | `FAIL ... gateway exited at start` | The gateway refused its settings | Run with `-v` or `--keep-logs DIR` and read the log |
 | `variable x is not set (an earlier setup case failed)` | A case that saves `x` failed first | Fix the first failing case of that profile |
 | Every case of one profile fails at once | The gateway did not answer `/health` within 60 s | Check that nothing else uses loopback ports heavily; read the kept log |
+
+### 8. Test evidence
+
+- [HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95](HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95/RUN.md): 129 of 129
+  with the Go gateway and with the TypeScript gateway.
 
 
 <!-- source: docs/features/gateway-extensions.md -->
@@ -47899,7 +47996,7 @@ report to `P2P_LAB_OUT` (default `/work/out`). It makes no network calls. See [c
 | Name | Version | Purpose | CVE check |
 |---|---|---|---|
 | Go standard library (`crypto/ed25519`, `regexp` RE2) | Go 1.27.4 | attestation, broker, scanner rules (no catastrophic backtracking) | n/a (stdlib) |
-| gosec | v2.30.0 | Go source security scanner in the lab images (built from source, GOSUMDB-verified; the toolbox builds it from `deploy/lab/gotools` with go.sum pins) | OSV.dev 2026-12-09: no advisories for v2.30.0; govulncheck 2026-12-12 on the toolbox build (Go 1.27.5): none |
+| gosec | v2.31.0 | Go source security scanner in the lab images (built from source, GOSUMDB-verified; the toolbox builds it from `deploy/lab/gotools` with go.sum pins). Not older: earlier versions read a very large package only in part | 2026-12-22: OSV.dev no advisories; govulncheck on the toolbox build (Go 1.27.5): none |
 | Toolbox tools: semgrep 1.189.0, bandit 1.9.4, gitleaks v8.30.1, Go 1.27.5, flawfinder / shellcheck / checksec (Debian 13) | pinned | the catalogue's runnable static tools, in `Dockerfile.sandbox.lab-toolbox-debian13` | 2026-12-12: pip-audit (two semgrep dependencies have advisories, accepted risk: [files/lab-toolbox-requirements.md](docs/files/lab-toolbox-requirements.md)), govulncheck on gosec and gitleaks: none |
 | whatweb | Debian 13 package (0.5.5 in the snapshot) | WhatWeb fingerprinting of the loopback replica | 2026-12-12: OSV.dev (Debian and Debian:13) none; Debian security tracker lists no open issue for trixie 0.5.5-1. It is a client; its only target is the lab's own replica |
 | Hadolint | v2.16.1 (`docker.io/hadolint/hadolint:v2.16.1@sha256:e34c5043…`) | Dockerfile lint | 2026-12-12: OSV.dev (Hackage `hadolint`) none; it reads files only |
@@ -47925,7 +48022,8 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
 - Only the first HAR recording (by name) is replayed for dynamic tools; the passive checks read all of them (at
   most 4).
 - gosec type-checks with Go 1.27.5 and no network: a project whose dependencies are not vendored, or whose `go.mod`
-  needs a newer Go, gets a tool error ("could not fully load N packages") with partial results.
+  needs a newer Go, gets a tool error ("could not fully load N packages") with partial results. Since gosec v2.31.0 the same
+  goes for a Go package that `go build` refuses, for example one with a C file beside it that does not use cgo.
 - Redaction removes well-known token formats and credential findings' values; an unusual secret format inside an
   ordinary (non-credential) finding's message could still appear. The reports go to the owner only.
 
@@ -47996,7 +48094,7 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
 | no model-triage section in the report | no broker socket, or the lab node has no Ollama | set `P2P_LAB_INFER_MODEL` and give the lab node a reachable Ollama, or ignore (triage is optional) |
 | a tool you expected is "not installed in this lab image" in the tool plan | the default image has only the built-in rules and gosec | build the toolbox image (`P2P_LAB_DOCKERFILE=deploy/Dockerfile.sandbox.lab-toolbox-debian13`, `P2P_LAB_IMAGE=p2p-ai/sandbox:lab-toolbox-debian13`) |
 | gosec: "needs the go command" | the image has gosec but no Go toolchain | use the toolbox image |
-| tool error "Go could not fully load N package(s)" | dependencies not vendored, or `go.mod` needs a newer Go than 1.27.5 | run `go mod vendor` in the project before uploading it, or accept partial results |
+| tool error "Go could not fully load N package(s)" | dependencies not vendored, `go.mod` needs a newer Go than 1.27.5, or `go build` refuses the package (for example a C file beside Go files without cgo) | run `go mod vendor` in the project before uploading it, make it build, or accept partial results |
 | tool error "produced no readable output" | the tool crashed, or needed something the lab does not have | run `p2plab plan` and the tool by hand in the same image with `unshare -rn`; report it |
 | semgrep skipped: "offline data set semgrep-rules is not present" | no rule pack at `/opt/p2p-lab/semgrep-rules` or `P2P_LAB_SEMGREP_RULES` | use the toolbox image, or mount a rule folder and set the variable to its absolute path |
 
@@ -48062,6 +48160,12 @@ rate-limited the cloud container, so the image build and an in-image e2e are PC 
 
 The full gateway→node→lab-runner container path (with a real no-network container and live egress canaries) is a
 PC/cloud container run, tracked as a follow-up.
+
+gosec v2.31.0 (2026-12-26, commit `6f8a97863`):
+
+- [runs/2026-12-26_125016Z_ci-replay_6f8a978](HistoryTest/runs/2026-12-26_125016Z_ci-replay_6f8a978/RUN.md) — among the
+  steps of the CI workflow: the lab's 38 tests and the offline end-to-end script with the six real tools in the versions of
+  the lab images, `govulncheck` on the two Go tools. **pass**.
 
 ARTEX engine increment 1 (2026-12-12, commit `51d839f`):
 
@@ -52894,8 +52998,9 @@ p2preach dial --relays-file relays.json --relays-key <public key> --to <node id>
 
 ### 1. Overview
 
-How to test and release P2P-AI by hand, on the maintainer's own machine, while GitHub Actions
-minutes are used up (since 2026-11-02). It replaces the CI pipeline step for step, so a release
+How to test and release P2P-AI by hand, on the maintainer's own machine. It was written while GitHub
+Actions did not run (2026-11-02 to 2026-12-16); since 2026-12-17 a **pre-release** is built by GitHub from its
+tag, see [section 4.5d](docs/features/release-process.md#45d-a-pre-release-that-github-builds-from-its-tag-since-2026-12-17). The way by hand replaces the CI pipeline step for step, so a release
 made this way has the same gates as one made by CI, plus signatures: every image, SBOM and the
 source archive are covered by a cosign-signed `SHA256SUMS`, and published images are signed in
 the registry with their SBOM attached.
@@ -53125,6 +53230,54 @@ checks them. See [commands/release.md](docs/commands/release.md) for the limits 
 The Tauri apps have their own release folders and tags; see [desktop-installers.md](docs/features/desktop-installers.md) and
 [commands/release-app.md](docs/commands/release-app.md). Pheonix's choice of 2026-11-17: no Authenticode yet,
 cosign-signed `SHA256SUMS` only.
+
+#### 4.5d A pre-release that GitHub builds from its tag (since 2026-12-17)
+
+`.github/workflows/release.yml` starts when a version tag appears. It made the pre-releases `v0.1.0-alpha.1`, `.2`, `.3`
+and `.5`, each in 8 to 16 minutes. It publishes:
+
+| What | Where |
+|---|---|
+| Images `gateway`, `node-go`, `egress` and `web`, for amd64 and arm64, each with an SBOM and signed SLSA provenance | `ghcr.io/shatoshinakamoto/p2p-ai-<image>:<tag>` |
+| The gateway as one program for Linux (amd64, arm64), macOS (amd64, arm64) and Windows (amd64), and `SHA256SUMS-binaries.txt` | files of the GitHub Release |
+
+1. Choose a commit of `main` with a complete, passed CI run. The workflow does not look at that, so look yourself; the answer
+   must be 1 or more:
+
+   ```bash
+   gh api "repos/Shatoshinakamoto/P2P-AI/actions/workflows/ci-cd.yml/runs?head_sha=<full commit>&status=success" --jq .total_count
+   ```
+
+   On that commit `python3 -I scripts/setup_bundle.py check` must say that the list is current. The release workflow asks the
+   same first and publishes nothing otherwise, but the tag is used up by then.
+
+2. Write the notes: what is new, which versions have a fault that this one fixes, and the advice to update.
+3. Create the GitHub Release as a pre-release on that commit. This makes the tag, and the tag starts the workflow. In this order,
+   because the program files are attached to the Release:
+
+   ```bash
+   gh api repos/Shatoshinakamoto/P2P-AI/releases -f tag_name=v0.1.0-alpha.N -f target_commitish=<full commit> \
+     -f name=v0.1.0-alpha.N -F prerelease=true -F body=@notes.md
+   ```
+
+4. When the run has finished, check what was published: six files on the Release, `sha256sum --check SHA256SUMS-binaries.txt` in
+   the folder with the downloads, `go version -m <file>` (it names the commit), and for each image
+   `slsa-verifier verify-image <image>@<digest> --source-uri github.com/Shatoshinakamoto/P2P-AI --source-tag <tag>`.
+5. Say in the notes which images can be pulled without signing in. The registry keeps a new image name private until its owner
+   opens it once (package settings, "Change visibility"). On 2026-12-26 `p2p-ai-node-go` and `p2p-ai-egress` were public,
+   `p2p-ai-gateway` and `p2p-ai-web` were not.
+
+Limits: the program files are not code-signed, so Windows and macOS warn before the first start, and they have checksums but no
+signature. The images are not scanned at the tag; CI scanned the ones it built from the same commit. For a release that is not a
+pre-release use 4.5. Never move a tag that was published, and never replace its images: make the next number.
+
+Test evidence: the two jobs for the program files, run outside GitHub with their stop cases on 2026-12-22
+([run](HistoryTest/runs/2026-12-22_191030Z_release-workflow_8436541/RUN.md)).
+
+If a job fails, repair the cause on `main` and make the next number. Only when nothing in the source is wrong (a time limit, a
+registry that did not answer, a tag without a Release) run the failed jobs again. A program that does not build stops the job, and
+then none of the program files is attached (since 2026-12-26; before that, the others were attached without a word).
+`scripts/test_release_workflow.py` checks the rules of the workflow in CI, because a tag is the only thing that starts it.
 
 #### 4.6 After the release
 
@@ -53634,9 +53787,11 @@ clients only. Neither is added to the repository or shipped in an image, and nei
 
 <!-- source: docs/features/request-and-project-caps.md -->
 
-## Monthly request caps, per-project caps and the pre-dispatch cap check (Go gateway)
+## Monthly request caps, per-project caps and the pre-dispatch cap check
 
-Roadmap: PRC-F-35, PRC-F-38. Code: `P2P-AI-Gateways/Go/internal/gateway/caps.go`; tests `caps_test.go`.
+Roadmap: PRC-F-35, PRC-F-38. Code: `P2P-AI-Gateways/Go/internal/gateway/caps.go` and `node_counts.go`; tests `caps_test.go` and
+`node_counts_test.go`. The TypeScript gateway has the token cap, its check before dispatch and the limits for a node's
+counts (`decentralized/gateway-core/src/core.ts`, `server.ts`, `node_counts.ts`), but not the three opt-in caps.
 
 ### 1. Overview
 A user key already had a monthly token cap (`MonthlyCap`, `DEFAULT_MONTHLY_TOKENS`). Three opt-in caps are added to the same key record, and the token cap is now also checked **before** a request is dispatched, using a token estimate.
@@ -53661,12 +53816,23 @@ flowchart LR
 ```
 - Estimate = `EstimateTokens(prompt)` + 4 per message (chat-template role and separator tokens) + 3 (reply prime) + the output limit the client asked for (`max_tokens`/`num_predict`, lowered to `GATEWAY_MAX_OUTPUT_TOKENS`), or at least 1 output token when none is asked for. The template part was added 2026-12-12 after a PC run (182647Z_gateway_72e270e) showed a one-word request passing a 5-token cap and then measuring far above it; all additions saturate (no overflow). The check refuses when used + estimate is above a token cap, or when the request count has reached a request cap.
 - After completion the existing metering records the measured counts (estimate fallback when a node reports none); project counters are updated with the same numbers. That is the reconciliation: the estimate only gates admission, it is never billed.
+- **Limits for a node's counts** (2026-12-26). The measured counts are what the node says, and a contributor's node is not trusted. They are corrected once, where the answer enters the gateway, before metering, usage, credits or the speed estimate read them:
+
+| Count | Taken when | Lowered to |
+|---|---|---|
+| reply (`eval_count`) | a number of at least 1; a fraction is cut off | the request's output limit (`num_predict`, else `GATEWAY_MAX_OUTPUT_TOKENS`) |
+| prompt (`prompt_eval_count`) | the same | the bytes of the request sent to the node (attachments unpacked) + 1024 for what a chat template adds |
+| embeddings (`prompt_eval_count`) | the same | the bytes of all inputs + 8 for each input |
+| tokens of a swarm run | a number of at least 0 | the request's `max_tokens` |
+
+  A count that is not taken is treated as missing, so the gateway's own estimate is charged. The estimate of a reply has the same limit as its count. Chats, streams, agent runs, drafts of lower tiers and the answers of a federation hub (`DGW_HUB_POOL`) all go through it; a hub had the same rule for its members already.
 - A key that has a credits record keeps the existing credit logic for tokens (credits may cover overage); its request and project caps still apply.
 - Persistence: key caps are fields of the key record (state file / Redis, as the token cap). Project counters are stored in the key store's usage map under `<key id>|p|<project>` and saved in `GATEWAY_STATE_FILE` with the other counters. With shared state (Redis) the key-level request count is shared; **project counters are per replica**.
 
 ### 3. How it is secure
 - Admin-only configuration: `PATCH /v1/admin/keys/{id}` (user keys only; admin, monitor, issuer keys and admin-root refused) - NIST AC-6, CWE-269.
 - Values are whole numbers 0 to 1e15, or `null` for off; negative, fractional, NaN, string and huge values are 400 (CWE-20, CWE-190). A negative value read from a damaged state file blocks (cap 0), never "no cap" (fail closed, CWE-636).
+- A node's own token counts are limited to what the request can have (CWE-1284, CWE-20, CWE-770). A stored counter that is no use a cap can be compared with is set to 0 when it is read, in the state file and in Redis (CWE-636).
 - Saturating addition on every sum (CWE-190). The header is validated (exactly one 32-hex value) and never echoed (CWE-117).
 - At most 1024 distinct projects per key per month are tracked, and old months of a project are dropped (CWE-770, OWASP API4).
 - A usage-service error denies the request (503, CWE-636).
@@ -53680,10 +53846,13 @@ curl -X PATCH $GW/v1/admin/keys/$KEY_ID -H "Authorization: Bearer $ADMIN_KEY" -H
 Send `null` to switch a cap off. `GET /v1/admin/keys` and the PATCH answer show the three caps (`null` = off). A client then sends `X-P2P-Project: <32 hex>` with each request. Refusals are 429 `quota_exceeded` with `Retry-After: 3600`.
 
 ### 5. Dependencies
-None new (Go standard library). CVE check: not applicable, no dependency added (2026-12-12).
+None new (Go standard library, Node.js built-ins). CVE check: not applicable, no dependency added (2026-12-12, 2026-12-26).
 
 ### 6. Limitations and known risks
 - Estimate is ceil(bytes/4) plus template overhead plus the requested output; it can be wrong either way. The output part is an upper bound, so a request near the cap may be refused although it would have finished under it. Mitigation: raise the cap or send a smaller `max_tokens`.
+- A node's count that is too low but at least 1 is believed: the gateway has no tokenizer of the model to check it with. So a node can still charge less than it did, but never more than the request allows.
+- Agent runs, the missions and schedules that start them, and the missions of the TypeScript gateway do not estimate their steps. They stop when the cap is reached, so the last step can go over it by one answer.
+- For text that is not ASCII the two gateways estimate differently: Go counts bytes, TypeScript UTF-16 units.
 - Requests in flight at the same moment are not reserved; the count rises when they finish, so a burst can pass a request cap by up to the key's concurrency limit.
 - Project counters are per replica with Redis. Combo model tries each count as a request.
 - Changing the token-cap check from "used >= cap" to "used + estimate > cap" means a key with few tokens left can be refused earlier than before (test `TestChatWithAttachmentResolves` was changed from a 1-token cap to 1000 for this reason).
@@ -53693,6 +53862,9 @@ None new (Go standard library). CVE check: not applicable, no dependency added (
 
 ### 8. Test evidence
 [HistoryTest run 2026-12-12_141236Z_gateway-caps_9654735](HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md) (`go test ./...`: 11 packages passed, 0 failed).
+
+[HistoryTest run 2026-12-26_133427Z_ci-replay_e2a4b95](HistoryTest/runs/2026-12-26_133427Z_ci-replay_e2a4b95/RUN.md): limits of token counts and the monthly cap in both gateways
+(Go with the race detector, TypeScript 82 + 90 tests, 129 shared API cases each, 24 deliberate faults noticed).
 
 
 <!-- source: docs/features/request-tracing.md -->
@@ -54914,6 +55086,7 @@ By hand, for any other set-up:
 | 503 "the matching peers run Windows" | The only free runners are Windows runners and the run names no OS. Add `"requirements": {"os": "windows"}` (and Windows commands), or attach a Linux runner |
 | 503 "every matching sandbox peer is busy" | Each runner takes one job at a time; retry after `Retry-After` |
 | Runner exits 2 at start | Read its log line: running as root, not PID 1 (remove `init: true`), network present (use `network_mode: none`), or a missing gateway key file |
+| Windows: "this account needs full control of the runner's work folder" | The folder gives your account only "Modify", which is usual on a second drive. Windows lets an account set the label of a workspace only with full control. Use a folder below `%LOCALAPPDATA%`, or grant it for the work folder only, in a normal window: `icacls "D:\p2p-work" /grant "$($env:USERNAME):(OI)(CI)F"`. Nothing runs until then |
 | Runner exits 3 | A job replaced its socket. The container must be restarted; investigate the job that ran last |
 | Step `start_error: not_found` | `argv[0]` is not on the runner's `PATH` (`/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`) |
 | Step `exit_code: -1`, `signal: killed` | The step hit its timeout or a cgroup limit (memory, pids) |
@@ -54979,6 +55152,8 @@ docker build -f deploy/Dockerfile.sandbox -t p2p-ai/sandbox:dev . && trivy image
   (pass; Wine is not Windows, nine tests are left for a Windows computer).
 - Earlier runs of the Linux runner are in [HistoryTest/README.md](HistoryTest/README.md) (areas `sandbox`,
   `sandbox-confine` and `sandbox-sessions`).
+
+- [HistoryTest/runs/2026-12-26_135335Z_sandbox-label_303b039](HistoryTest/runs/2026-12-26_135335Z_sandbox-label_303b039/RUN.md): 2026-12-26, the message for a missing folder right (Linux, and under Wine, which is not Windows).
 
 
 <!-- source: docs/features/sandbox-sessions.md -->
@@ -66344,7 +66519,7 @@ temporary directory that it deletes at the end. It never needs root and never us
 
 | Option | Argument | Default | Allowed values | Description |
 |---|---|---|---|---|
-| `-g`, `--gateway` | comma-separated list | `go` | `go`, `dts` | Gateways to test, in this order. The Go gateway is the only gateway since ADR-031 (`python`, `ts` and `rust` were removed). `dts` (opt-in) is `decentralized/gateway`; it builds the protocol library, `decentralized/gateway-core` and itself, and follows the `ts` rules for cases limited to some gateways. |
+| `-g`, `--gateway` | comma-separated list | `go` | `go`, `dts` | Gateways to test, in this order. `go` is `P2P-AI-Gateways/Go`; `python`, `ts` and `rust` were removed with ADR-031. `dts` is the TypeScript gateway in `decentralized/gateway`; it builds the protocol library, `decentralized/gateway-core` and itself, and follows the `ts` rules for cases limited to some gateways. **The default checks the Go gateway only**; name both after a change to the API, as CI on Linux does. |
 | `--cases` | path | `cases.json` next to the script | a suite file, format in [files/gateway-conformance-cases.md](docs/files/gateway-conformance-cases.md) | Use another suite file, for example while writing new cases. It is validated before anything starts. |
 | `--only` | text | all cases | any text | Run only cases whose id contains the text. Setup cases (`setup.*`) and cases that save a value for later cases always run, so the selected cases have what they need. |
 | `--no-build` | none | off (build first) | | Use existing builds. By default the runner builds the Go gateway into its temporary directory and, for `dts`, runs `npm run build` (and `npm ci` when `node_modules` is missing) in the three decentralized packages. |
@@ -66369,8 +66544,7 @@ None of these is given a dangerous flag. The gateways run with `GATEWAY_LISTEN=1
 | Variable | Effect |
 |---|---|
 | `GATEWAY_*` | **Removed** from the gateways' environment, so local settings cannot change the result. The runner sets its own (listen address, fresh random admin key, enrollment token, signing key and metrics token, high rate limits, each profile's settings). |
-| `CARGO_NET_OFFLINE` | Passed through to cargo (`true` builds from the local cache). |
-| `PATH` | Must find `go`, `node`/`npm` and `cargo` for the gateways selected. |
+| `PATH` | Must find `go` for the Go gateway, and `node` and `npm` for `dts`. |
 
 ### Output and exit codes
 
@@ -66386,18 +66560,15 @@ failure, then a summary per gateway. Secrets are always printed as `<redacted>`.
 ### Examples
 
 ```bash
-# Basic: everything.
+# Basic: every case against the Go gateway.
 python3 P2P-AI-Gateways/conformance/run.py
 
-# Common: two gateways, already built, with a report for a pull request.
-python3 P2P-AI-Gateways/conformance/run.py -g go,python --no-build --report /tmp/conformance.json
+# Common: both gateways, with a report for a pull request.
+python3 P2P-AI-Gateways/conformance/run.py -g go,dts --report /tmp/conformance.json
 
 # Advanced: work on the trust cases in a copy of the suite, keep logs, print details.
 cp P2P-AI-Gateways/conformance/cases.json /tmp/cases.json   # edit it
 python3 P2P-AI-Gateways/conformance/run.py --cases /tmp/cases.json --only trust --keep-logs /tmp/conf-logs -v
-
-# Offline Rust build (crates already cached).
-CARGO_NET_OFFLINE=true python3 P2P-AI-Gateways/conformance/run.py -g rust
 ```
 
 ### `test_run.py`
@@ -71935,6 +72106,7 @@ Source: `P2P-AI-Nodes/Go/cmd/p2phands/main.go`, `signals.go`.
 p2phands keygen  --out FILE
 p2phands node-id --node-key FILE
 p2phands serve   --node-key FILE --apps LIST [--capability C] [--sandboxes LIST] [--os LABEL] [--requesters LIST]
+                 [--fleet-log FILE --fleet-id ID [--fleet-label L]]
                  [--executor dry --steps FILE [--dry-step-s N] | --executor exec --exec PROGRAM [--exec-arg A]...]
                  [--once] [--offer-s N] [--allow-http]
                  [--yield-idle-s N] [--presence-file PATH] [--yield-wait-s N] [--executor-score FILE]
@@ -71974,6 +72146,9 @@ Privileges: an ordinary user. Never run it as root or Administrator: the executo
 | `--sandboxes` | list | `vm` | sandbox kinds this machine provides (`vm`, `overlay`, `container`, `device_envelope`) |
 | `--os` | label | `windows` | OS label for the directory, e.g. `windows:11` |
 | `--requesters` | list | empty | when set, only these requester public keys are admitted |
+| `--fleet-log` | path | none | take tasks only from the machines on this device list (ENW-37): this machine's own copy, kept by `p2pnode --fleet-op keep --fleet-log`. Needs `--fleet-id`. Security: recommended when only your own machines should use this one. Read again for every task and every step, so a removed machine is refused or stopped; an unusable list allows nobody. `--node-key` must be this machine's identity key |
+| `--fleet-id` | 64 hex | none | the fleet the list must belong to. Security: required with `--fleet-log`, so a swapped or deleted file never becomes another list |
+| `--fleet-label` | word | none | with `--fleet-log`: only machines with this label (`work`, `personal`, `home`, `lab`, `server`, `mobile`, `shared`) |
 | `--executor` | word | `dry` | `dry`: gate the steps in `--steps` and do nothing else; `exec`: run `--exec` per task |
 | `--steps` | path | empty | dry: JSON list of `{intent, app, reversibility, handles}` |
 | `--dry-step-s` | whole number | 1 | dry: seconds to wait after each allowed step, 0 to 600. Nothing is done in that time; a long wait makes a slow task for tests (one that can be interrupted by hand, or that outlasts a lease). The wait ends when `serve` is stopped. No security effect: the dry executor never touches the machine |
@@ -72119,6 +72294,13 @@ P2P_HANDS_GATEWAY=https://gw.example.org P2P_HANDS_KEY_FILE=~/.p2p/gw.key \
     --offer-s 28800 --yield-idle-s 30 --yield-wait-s 300
 ```
 
+Offer the desktop only to your own machines (ENW-37), and ask from another one of them:
+
+```sh
+p2phands serve --node-key ~/.p2p/identity.key --apps notepad --os linux --fleet-log ~/.p2p/fleet.json --fleet-id "$FLEET"
+p2phands request --requester-key ~/.p2p/identity.key ...     # the key this machine has on the list, not a new one
+```
+
 Signals between your own machines. Each machine uses its own key file and its own copy of the list:
 
 ```sh
@@ -72155,7 +72337,7 @@ The gateway is reached over plain HTTP on the loopback address only (**INSECURE,
 |---|---|---|---|
 | `bash scripts/embodied_hands_smoke.sh` | a dry run to `done`; an exec run stopped by the dead-man lease | about 20 s | `EMBODIED_SMOKE_PORT` (default 18931) |
 | `bash scripts/embodied_hands_long_smoke.sh` | ENW-PC-5: a 100 s task with steps 20 s apart and a 10 s lease ends `done`; a 25 s pause for the person resumes; a silent requester ends a paused task with `lease_lapsed`; after a gateway restart the provider registers again and runs a task; a 60 s offer ends by itself | about 4 min | `EMBODIED_SMOKE_PORT` (default 18932) |
-| `bash scripts/embodied_signals_smoke.sh` | ENW-26: three machines on one device list. `listen` and `signal` between them; each signal once; a stranger with a list of its own that names one of them is not heard; another fleet's id is refused; a removed machine is neither heard nor hears; Ctrl-C ends `listen` with exit code 0 | about 15 s | `EMBODIED_SIGNALS_PORT` (default 18933) |
+| `bash scripts/embodied_signals_smoke.sh` | ENW-26: three machines on one device list. `listen` and `signal` between them; each signal once; a stranger with a list of its own that names one of them is not heard; another fleet's id is refused; a removed machine is neither heard nor hears; Ctrl-C ends `listen` with exit code 0. ENW-37: `serve` with the device list runs a task of the laptop and refuses a stranger's, and the laptop's after its removal | about 15 s | `EMBODIED_SIGNALS_PORT` (default 18933) |
 
 Exit code 0 when every case behaved as expected, 1 when one did not (the transcript says which).
 
@@ -72879,6 +73061,8 @@ curl -s -H "Authorization: Bearer $P2P_KEY" -H 'Content-Type: application/json' 
 | `refused` is `forged`, `truncated`, `oversized` or `malformed` | The carrier changed or cut the log. Your copy is unchanged apart from verified removals. Sync with another carrier |
 | `keep needs a pinned fleet` | Give `--fleet-id`, or run `sync` once by hand and compare the fleet id with another device |
 | `must not be accessible by group or others (chmod 600)` / `not owned by this user` / `a link is not followed` | The log file must be your own regular 0600 file |
+| `belongs to another account` / `this account may not use the fleet log file` (Windows) | Another account made the file. Delete it if you did not expect that, and `sync` again with `--fleet-id` |
+| `lost entries that it had before (an older copy, or deleted)` | From `p2phands serve`, `signal` or `listen`: the file is older than the one this program read before. `sync` again; the program goes on by itself |
 | `"no" belongs to no argument, so nothing was done` | A switch such as `--fleet-yes` takes no value, or a path with a space needs quotes |
 | `the fleet log file is locked by another program` | Another `p2pnode --fleet-op` held the file for 20 seconds; run it again |
 | `the fleet listener must be a loopback address` | `serve` listens on `127.0.0.1` or `::1` only; use a reach port forward to reach it from another machine |
@@ -76999,7 +77183,7 @@ See section 12 of the feature page for the archived runs.
 ```bash
 git add deploy/volunteer/new-overlay.yml
 python3 -I scripts/setup_bundle.py update   # setup_bundle: wrote 783 files to P2P-AI-Desktop/core/setup-bundle.list
-python3 -I scripts/setup_bundle.py check    # in local CI (desktop check)
+python3 -I scripts/setup_bundle.py check    # in local CI (desktop check) and first in release.yml
 ```
 
 After `update`, rebuild the app (`npm run release` in `P2P-AI-Desktop/app`); `build.rs` embeds the listed files.
@@ -82068,8 +82252,8 @@ Status: 2026-12-26 (SHP-N10). Read by `P2P-AI-Nodes/Go/internal/hostapi/access.g
 | `devices[].terminal` | yes/no | `false` | | no | **A login to this account.** Needs `--host-terminal on` as well (NIST AC-6, AC-17) |
 | `folders` | list | none | up to 32 | no | |
 | `folders[].name` | text | | 1 to 40 of `a-z 0-9 - _` | yes | What other machines see |
-| `folders[].path` | text | | full path of an existing folder | yes | Not the whole disk; not a folder that holds this program's key, fleet log, sessions or access file (CWE-552) |
-| `folders[].write` | yes/no | `false` | | no | Not for a folder that holds your home folder |
+| `folders[].path` | text | | full path of an existing folder | yes | Not the whole disk; not a folder that holds this program's key, config, fleet log, relay list, sessions or access file, or that holds or lies in the files of the CI runner (`--ci-checks`, `--ci-dir`) or this program's configuration folder (CWE-552, CWE-94) |
+| `folders[].write` | yes/no | `false` | | no | Not for a folder that holds your home folder, or that holds or lies in a program the CI runner or the terminal starts (also the folders of `path` in the checks file), and not inside `.git` |
 | `chats` | list | none | up to 32, `name` and `path` as above, never `write` | no | Folders with `.json` and `.jsonl` conversations |
 | `terminal.shell` | list | `$SHELL`, else `/bin/sh` | program with full path, then its arguments | no | Never chosen by the other machine (CWE-78, CWE-426) |
 | `terminal.folder` | text | home folder | full path | no | Where the shell starts. **No limit:** the shell can go anywhere |
@@ -82339,7 +82523,7 @@ these is a secret). Read once at start-up; change them by restarting the gateway
 | `GATEWAY_TOOL_SHARES` | off\|on | off | off, on | no | N6 tool shares: `/v1/tool-shares` routes and the `peer` run tool kind ([tool shares](docs/features/tool-shares.md)) | Off unless members should lend local tools; shared write tools still need approvals (NIST CM-7, AC-3) |
 | `GATEWAY_NXM_PLANS` | off\|on | off | off, on | no | `POST /v1/admin/plans/auto`: sign a layer-split plan from nodes' advertised `.nxm` slices; needs `GATEWAY_PLAN_KEY_FILE` ([nxm auto plans](docs/features/nxm-auto-plans.md)) | Admin only; claims only pick peers, workers verify the plan (CM-7, AC-6) |
 | `GATEWAY_EMBODIED_COMMONS` | off\|on | off | off, on | no | EMB-40..42 skill and atlas commons: `/v1/embodied/*` publish, fetch, replay votes, warnings ([embodied commons](docs/features/embodied-commons.md)) | Off unless the gateway should hold NEXUS packs; packs are verified, consumers still decide trust (NIST CM-7, SI-7) |
-| `GATEWAY_EMBODIED_COMMONS_DIR` | path | empty | owner-only folder | no | Keep packs and votes on disk (`packs/<id>.json`, `index.json`); empty = memory only | Owner-only; a changed file stops the start (CWE-732, CWE-636) |
+| `GATEWAY_EMBODIED_COMMONS_DIR` | path | empty | owner-only folder | no | Keep packs and votes on disk (`packs/<id>.json`, `index.json`); empty = memory only | Owner-only; a changed file stops the start (CWE-732, CWE-636); a stored pack that would be refused today is not offered any more ([embodied commons](docs/features/embodied-commons.md#6-limitations--known-risks)) |
 | `GATEWAY_HUB` | off\|on | off | off, on | no | CSH-14 community sharing hub: `/v1/hub/*` signed nexus-share listings, search, node sync and provider leases ([community hub](docs/features/community-hub.md)) | Off unless the gateway should list community packages; manifests and leases are verified, readers still decide trust (NIST CM-7, SI-7) |
 | `GATEWAY_HUB_DIR` | path | empty | owner-only folder | no | Keep manifests and leases on disk (`manifests/<cid>.json`, `index.json`); empty = memory only | Owner-only; a changed manifest stops the start (CWE-732, CWE-636) |
 | `GATEWAY_HUB_MIRROR` | off\|on | off | off, on | no | CSH-14 package mirrors: admins upload a listed package's CAR (`PUT /v1/hub/listings/{cid}/car`) and the gateway serves it. Needs `GATEWAY_HUB=on` and `GATEWAY_HUB_DIR` ([community hub](docs/features/community-hub.md) section 14) | Off by default: hosting bytes is an operator choice; every block, the signed root and completeness are checked before storing; licence rules for models and datasets (NIST CM-7, SI-7, CWE-345) |
@@ -84885,13 +85069,13 @@ See also: `docs/SECURITY-LOG.md` (2026-12-19, accepted risk).
 
 ## Dependency licences (generated)
 
-Generated by `scripts/licence_review.py` on 2026-12-14. Do not edit by hand; rerun the script. Policy and how to accept an exception: [licence-policy.md](docs/files/licence-policy.md).
+Generated by `scripts/licence_review.py` on 2026-12-26. Do not edit by hand; rerun the script. Policy and how to accept an exception: [licence-policy.md](docs/files/licence-policy.md).
 
 ### Summary
 
 | Verdict | Packages |
 |---|---|
-| allowed | 2296 |
+| allowed | 2301 |
 | conditional | 91 |
 | accepted | 8 |
 | review | 0 |
@@ -84996,7 +85180,7 @@ Shipped and dev-only packages are both counted; npm dev-only ones are marked `de
 | conditional | web | npm | lightningcss-win32-x64-msvc | 1.33.0 | MPL-2.0 | dev |  |
 | accepted | desktop-commander-image | npm | @desktop-commander/telemetry-contract | 0.1.1 | (none found) |  | vendored inside @wonderwhy-er/desktop-commander (MIT, file:vendor/telemetry-contract), covered by that package's licence; checked 2026-11-17 by the housekeeping thread |
 | accepted | gateway-go | go | github.com/shatoshinakamoto/p2p-ai-nodes/go | v0.0.0 | (none found) |  | the project's own nodes module, used by the gateway through a local replace directive (labattest, ADR-063); Apache-2.0 per the repository LICENSE; it has no licence file of its own folder, so the fing |
-| accepted | sandbox-lab-gotools | go | github.com/coder/websocket | v1.8.15 | (none found) |  | gitleaks dependency in the offline lab toolbox image (deploy/lab/gotools); LICENSE.txt is the ISC licence text (Copyright (c) 2025 Coder); checked 2026-12-12 by the tool-integrations thread; accepted  |
+| accepted | sandbox-lab-gotools | go | github.com/coder/websocket | v1.8.17 | (none found) |  | gitleaks dependency in the offline lab toolbox image (deploy/lab/gotools); LICENSE.txt is the ISC licence text (Copyright (c) 2025 Coder); checked 2026-12-12 by the tool-integrations thread; accepted  |
 | accepted | sandbox-lab-gotools | go | github.com/h2non/filetype | v1.1.3 | (none found) |  | gitleaks dependency in the offline lab toolbox image (deploy/lab/gotools); LICENSE is the MIT License (Tomas Aparicio), not recognised by the fingerprint; checked 2026-12-12 by the tool-integrations t |
 | accepted | sandbox-lab-gotools | go | github.com/sorairolake/lzip-go | v0.3.8 | (none found) |  | gitleaks dependency (via mholt/archives) in the offline lab toolbox image (deploy/lab/gotools); source files are SPDX Apache-2.0 OR MIT with LICENSE-APACHE and LICENSE-MIT; checked 2026-12-12 by the t |
 | accepted | sandbox-lab-rea | npm | commander | 2.0.0 | (none found) |  | 2.0.0 nested in lzma-purejs inside rea-agents (offline lab toolbox image, deploy/lab/rea); its package.json has no licence field, its Readme.md License section is The MIT License (Copyright (c) 2011 T |
@@ -85017,7 +85201,7 @@ Shipped and dev-only packages are both counted; npm dev-only ones are marked `de
 | desktop-app-ui | npm | 147 | MIT (94), Apache-2.0 (22), Apache-2.0 OR MIT (13), MPL-2.0 (12), 0BSD (2), ISC (2), BlueOak-1.0.0 (1), BSD-3-Clause (1) |
 | desktop-commander-image | npm | 546 | MIT (452), ISC (30), Apache-2.0 (22), LGPL-3.0-or-later (10), BSD-3-Clause (7), BlueOak-1.0.0 (6), BSD-2-Clause (4), Apache-2.0 AND LGPL-3.0-or-later (3), 0BSD (3), ( MIT AND Zlib ) (2), Apache-2.0 AND LGPL-3.0-or-later AND MIT (1), (none) (1), Python-2.0 (1), Unlicense (1), ( MIT OR GPL-3.0-or-later ) (1), ( WTFPL OR MIT ) (1), ( MIT OR GPL-3.0-only ) (1) |
 | desktop-core | cargo | 58 | MIT OR Apache-2.0 (44), MIT (3), Unlicense OR MIT (2), ISC (2), Apache-2.0 AND ISC (1), Apache-2.0 OR ISC OR MIT (1), BSD-3-Clause (1), ( MIT OR Apache-2.0 ) AND Unicode-3.0 (1), Apache-2.0-WITH-LLVM-exception OR Apache-2.0 OR MIT (1), CDLA-Permissive-2.0 (1), Apache-2.0 OR MIT (1) |
-| gateway-go | go | 19 | MIT (11), BSD-3-Clause (4), Apache-2.0 (2), BSD-2-Clause (1), (none) (1) |
+| gateway-go | go | 19 | MIT (11), BSD-3-Clause (4), Apache-2.0 (2), (none) (1), BSD-2-Clause (1) |
 | node-go | go | 13 | MIT (8), BSD-3-Clause (4), Apache-2.0 (1) |
 | node-python-image | pypi | 3 | MIT-0 (1), Apache-2.0 OR BSD-3-Clause (1), BSD-3-Clause (1) |
 | node-python-punch | pypi | 9 | BSD-3-Clause (3), MIT (2), MPL-2.0 (1), MIT-0 (1), Apache-2.0 OR BSD-3-Clause (1), Apache-2.0 (1) |
@@ -85026,10 +85210,10 @@ Shipped and dev-only packages are both counted; npm dev-only ones are marked `de
 | protocol-control | npm | 8 | Apache-2.0 (8) |
 | sandbox-dev-core | pypi | 5 | MIT (3), Apache-2.0 OR BSD-2-Clause (1), BSD-2-Clause (1) |
 | sandbox-dev-data | pypi | 5 | BSD-3-Clause (2), Apache-2.0 (2), BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (1) |
-| sandbox-lab-gotools | go | 105 | MIT (40), Apache-2.0 (29), BSD-3-Clause (24), BSD-2-Clause (5), (none) (3), MPL-2.0 (3), ISC (1) |
+| sandbox-lab-gotools | go | 105 | MIT (39), Apache-2.0 (30), BSD-3-Clause (24), BSD-2-Clause (5), (none) (3), MPL-2.0 (3), ISC (1) |
 | sandbox-lab-rea | npm | 132 | MIT (96), ISC (14), Apache-2.0 (8), BSD-3-Clause (7), ( Apache-2.0 AND BSD-3-Clause ) (1), BSD-3-Clause AND MIT (1), (none) (1), LGPL-3.0-or-later (1), ( MIT AND Zlib ) (1), BSD-2-Clause (1), ( MIT AND BSD-3-Clause ) (1) |
 | sandbox-lab-toolbox | pypi | 70 | MIT (26), Apache-2.0 (18), BSD-3-Clause (15), (none) (2), BSD-2-Clause (2), MPL-2.0 (1), MIT-0 (1), Apache-2.0 OR BSD-3-Clause (1), Apache-2.0 OR BSD-2-Clause (1), LGPL-2.1-or-later (1), MIT OR Apache-2.0 (1), PSF-2.0 (1) |
-| web | npm | 493 | MIT (384), Apache-2.0 (38), MPL-2.0 (25), ISC (18), LGPL-3.0-or-later (10), BSD-2-Clause (7), Apache-2.0 AND LGPL-3.0-or-later (3), BSD-3-Clause (2), Apache-2.0 AND LGPL-3.0-or-later AND MIT (1), BlueOak-1.0.0 (1), Python-2.0 (1), CC-BY-4.0 (1), CC0-1.0 (1), 0BSD (1) |
+| web | npm | 498 | MIT (388), Apache-2.0 (38), MPL-2.0 (25), ISC (18), LGPL-3.0-or-later (10), BSD-2-Clause (7), Apache-2.0 AND LGPL-3.0-or-later (3), BlueOak-1.0.0 (2), BSD-3-Clause (2), Apache-2.0 AND LGPL-3.0-or-later AND MIT (1), Python-2.0 (1), CC-BY-4.0 (1), CC0-1.0 (1), 0BSD (1) |
 
 
 <!-- source: docs/files/deploy-requirements.md -->
@@ -85753,13 +85937,13 @@ name. An unknown variable fails the case (it never becomes an empty string).
 
 1. Find the rule in `P2P-AI-Gateways/SPEC.md` (or add it there first: the suite tests the written contract).
 2. Add the case to the right profile with a `spec` reference. Prefer checking codes and types over message text.
-3. Run `python3 P2P-AI-Gateways/conformance/run.py` against all four gateways and `python3 -m unittest
+3. Run `python3 P2P-AI-Gateways/conformance/run.py --gateway go,dts` (both gateways) and `python3 -m unittest
    P2P-AI-Gateways/conformance/test_run.py`.
 4. If a gateway fails, fix that gateway in the same pull request. Only when the fix is too large, limit the case with
    `gateways` and `skip_reason`, and record the gap in `P2P-AI-Gateways/README.md`'s parity table.
 5. Note the change in `docs/CHANGELOG.md`.
 
-Removing or weakening a case removes a check on all four gateways. A change that does that (for example deleting a
+Removing or weakening a case removes a check on both gateways. A change that does that (for example deleting a
 `trust.*`, `auth.*` or `lockout.*` case, or turning an exact `json` check into `present`) needs a reviewer who owns
 the gateways' security, and the reason in the pull request.
 
@@ -85824,6 +86008,9 @@ Path entries are Go regular expressions matched against the repo-relative path. 
 | `.gitleaksignore`: nineteen fingerprints `5d7b7f9dc712883753728e3c1d9f102460b2be20:P2P-AI-Nodes/Go/sharepkg/testdata/bench-part-vectors.json:generic-api-key:{75,90,105,206,213,220,227,234,241,248,255,262,269,276,283,290,297,304,311}` | False positive: `key` is the public Ed25519 key of a throwaway test identity in the job-part vectors shared with nexus-bench (`benchpart_test.go` compares it with `key.Public()`); no private key is in the file. The commit is on a branch that is not merged yet. | same (the scan named it) | 2026-12-26 |
 | `.gitleaksignore`: one fingerprint `7500757cd3e7c16e0fa21ac5731bb9aa8c87f94f:P2P-AI-Nodes/Go/internal/peerhost/testdata/vectors.json:generic-api-key:2` | False positive: a public key made from the bytes 00 to 1f. Also on a branch that is not merged yet. | same | 2026-12-26 |
 | `.gitleaksignore`: two fingerprints `28f292c8981bfe86564508ca4f02e05ec29f6709:P2P-AI-Nodes/Go/sharepkg/testdata/bench-queue-vectors.json:generic-api-key:{7,29}` | False positive: `key` is the signer's public Ed25519 key in the benchmark queue vector shared with nexus-bench (`benchqueue_test.go` compares it with `key.Public()`); the file holds signed records and public keys only. | same (found while re-running the scan after NBS-35 landed) | 2026-12-22 |
+| `.gitleaksignore`: two fingerprints `a37cd7023ef9540fcb39a6afc68db3d8f908fe63:scripts/test_history_test.py:generic-api-key:{93,94}` | False positive: two made-up hex strings in the recorder's own test, the sample values it must blank. They exist only in the first push of this change, on the unmerged branch `claude/history-keylike-gate-17979390999245`; the merged test builds them from short pieces. The scan reads every branch (`fetch-depth: 0`), and the branch could not be deleted from the cloud session. Remove this row and the two lines once the branch is deleted. | roadmap-audit thread | 2026-12-22 |
+| `.gitleaksignore`: 21 entries without a commit: `P2P-AI-Nodes/Go/sharepkg/testdata/bench-part-vectors.json` (nineteen lines), `P2P-AI-Nodes/Go/sharepkg/testdata/distil-claim.json:1`, `P2P-AI-Nodes/Go/internal/peerhost/testdata/vectors.json:2`, rule `generic-api-key` | False positive: shared test vectors for programs in other languages. The benchmark lines are public Ed25519 keys of the test seeds 02 to 07 (each byte repeated 32 times), recomputed on 2026-12-26; `device_key_hex` is the public key made from the bytes 00 to 1f; `data_key` is a content id. No commit is named, because a squash merge writes the lines again under a new one. A line added above them moves the numbers, and the scan then reports them again. | Thread "Build embodied AI network in P2P-AI": the secret scan reads every branch and was red on `main` | 2026-12-26 |
+
 | `.gitleaksignore`: two fingerprints `a37cd7023ef9540fcb39a6afc68db3d8f908fe63:scripts/test_history_test.py:generic-api-key:{93,94}` | False positive: two made-up hex strings in the recorder's own test, the sample values it must blank. They exist only in the first push of this change, on the unmerged branch `claude/history-keylike-gate-17979390999245`; the merged test builds them from short pieces. Until 2026-12-26 the scan judged every branch, and the branch could not be deleted from the cloud session. Now the two lines only keep the warning about other branches quiet. Remove this row and the two lines once the branch is deleted. | roadmap-audit thread | 2026-12-22 |
 | `.gitleaksignore`: four fingerprints in `HistoryTest/runs/2026-12-22_110013Z_gateway_8f152d6/logs/output.log` (commit `2ab247a4bd`, lines 114 to 117), rule `generic-api-key` | False positive, same as the next row: the `key=` key id in port-forward audit lines of a run recorded before the recorder change. | same (found when main was merged in) | 2026-12-22 |
 | `.gitleaksignore`: twelve fingerprints, four in each of `HistoryTest/runs/2026-12-22_100151Z_reach_11c69fb/logs/output.log` (commit `466f467505`, lines 109 to 112), `2026-12-22_101544Z_reach_164e880/logs/output.log` (commit `48fdce256b`, lines 109 to 112) and `2026-12-22_102502Z_reach_5f03266/logs/output.log` (commit `6784193346`, lines 192 to 195), rule `generic-api-key` | False positive: the `key=` field of the port-forward audit lines (SHP-N15) is `reach.GatewayIDOf(pub)`, the first 20 bytes of SHA-256 of a public Ed25519 key that the test created for itself. It is a key id that the feature shows on purpose, not a credential, and the logs hold no private key. Runs are append-only, so the lines stay; the recorder now blanks such values at pack time and refuses a run gitleaks would flag (see [commands/history-test.md](docs/commands/history-test.md)). | Coordinator relay to the roadmap-audit thread (secret scan red on main again) | 2026-12-22 |
@@ -86332,7 +86519,7 @@ The reviewed, hash-pinned sources of the third-party tools in the offline lab to
 |---|---|---|
 | `deploy/requirements/sandbox-lab-toolbox.in` | maintainers | `semgrep==1.189.0`, `bandit==1.9.4` |
 | `deploy/requirements/sandbox-lab-toolbox.txt` | the image's `pytools` stage (`pip install --no-deps --require-hashes --only-binary=:all:`), `scripts/licence_review.py`, `pip-audit` | the full lock: 70 packages, every file's SHA-256, wheels for Linux x86_64 and aarch64 |
-| `deploy/lab/gotools/go.mod`, `go.sum` | the image's `build` stage (`go build` with `-mod=readonly`, GOSUMDB on), `scripts/licence_review.py` | a tools-only Go module: `tool` directives for gosec v2.30.0 and gitleaks v8.30.1, with raised dependency versions |
+| `deploy/lab/gotools/go.mod`, `go.sum` | the image's `build` stage (`go build` with `-mod=readonly`, GOSUMDB on), `scripts/licence_review.py` | a tools-only Go module: `tool` directives for gosec v2.31.0 and gitleaks v8.30.1, with raised dependency versions |
 | `deploy/lab/NOTICE.md` | people; copied to `/usr/share/doc/p2p-lab-toolbox/NOTICE.md` in the image | every third-party program in the image, its licence and where its source is |
 
 The Debian tools of the image (flawfinder, shellcheck, checksec) are pinned by the Dockerfile's `APT_SNAPSHOT`
@@ -86340,23 +86527,25 @@ date instead ([os-package-pinning.md](docs/files/os-package-pinning.md)).
 
 ### Entries
 
-All added on 2026-12-12 by the tool-integrations thread for Pheonix's tool-catalogue request (ADR-063 lab).
+All added on 2026-12-12 by the tool-integrations thread for Pheonix's tool-catalogue request (ADR-063 lab). The Go rows
+were moved to gosec v2.31.0 on 2026-12-26 by the embodied-network thread, because older versions read a very large package
+only in part ([SECURITY-LOG](docs/SECURITY-LOG.md), 2026-12-26).
 
-| Entry | Version | Why it is there | CVE / advisory check (2026-12-12) |
+| Entry | Version | Why it is there | CVE / advisory check (2026-12-12; Go rows 2026-12-22) |
 |---|---|---|---|
 | semgrep | 1.189.0 (latest) | AST-aware SAST for Python, JavaScript/TypeScript and Go with the project's own rule pack | pip-audit: none for semgrep |
 | bandit | 1.9.4 (latest) | Python security lint | pip-audit: none |
 | mcp (semgrep dependency) | 1.29.0 | semgrep pins it exactly and imports it at start-up (removing it breaks the CLI, tested) | pip-audit: GHSA-84m7-p3x7-pcfv, GHSA-5h93-6whr-6q8j, GHSA-w4fh-qvv9-3v23, GHSA-rwrf-2pqf-9j8j, GHSA-qx49-fqc8-xw99, fixed in 1.30.0. Accepted risk: all are in MCP HTTP/SSE transports, bearer auth and OAuth, used only by `semgrep mcp`, which the lab never runs, and the lab has no network |
 | wcmatch (semgrep dependency) | 8.5.2 | semgrep needs `wcmatch~=8.3` for file globs | pip-audit: GHSA-53pm-wgxf-c6qf (polynomial-time glob match on crafted file names), fixed in 11.2, which semgrep does not allow. Accepted risk: CPU only, bounded by the 10-minute tool timeout and the lab's wall clock; the file names are the person's own |
 | 66 other Python packages | see the lock | semgrep's and bandit's dependencies | pip-audit: none |
-| gosec | v2.30.0 (latest) | Go security lint (type-checks with the Go toolchain in the image) | govulncheck -mode=binary, built with Go 1.27.5 and golang.org/x/net v0.64.0: no vulnerabilities |
+| gosec | v2.31.0 (latest; not older) | Go security lint (type-checks with the Go toolchain in the image) | govulncheck -mode=binary, built with Go 1.27.5: no vulnerabilities. OSV.dev: no entry for any of the 105 modules in this `go.sum` build list |
 | gitleaks | v8.30.1 (latest) | secrets in source | govulncheck, built with Go 1.27.5 and the raised dependencies below: no vulnerabilities |
 | github.com/andybalholm/brotli | v1.2.7 | raised from the version gitleaks pins | GO-2026-6888 (reachable in gitleaks v8.30.1 as pinned) fixed here |
 | github.com/klauspost/compress | v1.20.2 | raised | GO-2026-6865 fixed here |
 | github.com/ulikunitz/xz | v0.5.15 | raised | GO-2025-3922 fixed here |
 | github.com/nwaples/rardecode/v2 | v2.2.0 | raised | GO-2025-4020 (reachable in a stripped build of gitleaks, found by the recorded scan run) fixed here |
 | github.com/mholt/archives | v0.1.5 | raised so it builds with rardecode v2.2.0 (v0.1.2 does not compile against it) | none |
-| golang.org/x/net | v0.64.0 | raised from the version gosec pins | GO-2026-7051 fixed here |
+| golang.org/x/net | v0.65.0 | the version gosec v2.31.0 asks for; no longer raised by hand | GO-2026-7051 is fixed since v0.64.0 |
 | Go toolchain (image `golang:1.27.5-trixie`) | 1.27.5 | builds everything in the image and is gosec's type-checker | Go 1.27.4 builds of both tools had reachable standard-library advisories (GO-2026-7037, -7038, -7039, -7051, -7052), fixed in 1.27.5 |
 
 Licences: [dependency-licences.md](docs/files/dependency-licences.md) (components `sandbox-lab-toolbox` and
@@ -87727,7 +87916,7 @@ JSON (UTF-8), at most 1 MiB, one object, no comments (this page documents it). U
       "detects": ["CWE-78", "CWE-89", "OWASP-A03"],
       "cost": "medium", "targets": "workspace", "needs_network": false,
       "approval": "none", "destructive": false,
-      "licence": "Apache-2.0", "source": "go:github.com/securego/gosec/v2@v2.30.0 (deploy/lab/gotools)",
+      "licence": "Apache-2.0", "source": "go:github.com/securego/gosec/v2@v2.31.0 (deploy/lab/gotools)",
       "argv": ["-fmt=json", "{target}/..."], "output": "stdout", "parser": "gosec", "data": [],
       "requires": ["go"], "env": "go-offline",
       "status": "runnable", "use_cases": ["Go security lint"], "hints": "Runs only when Go files are present."
@@ -89665,9 +89854,9 @@ the last commit that has them is 56e497b. The TypeScript gateway's code lives on
 decentralized gateway, in [`decentralized/gateway-core`](decentralized/gateway-core/README.md). Nodes still come in five
 languages (`P2P-AI-Nodes/`) and all attach to the Go gateway.
 
-The Go gateway must also pass the **conformance suite** in [`conformance/`](P2P-AI-Gateways/conformance/): 129 requests on loopback with a
-mock node (`python3 conformance/run.py`; add `--gateway go,dts` to check the decentralized gateway too; see
-[docs/features/gateway-conformance.md](docs/features/gateway-conformance.md)).
+The Go gateway and the decentralized gateway must also pass the **conformance suite** in [`conformance/`](P2P-AI-Gateways/conformance/): 129
+requests on loopback with a mock node (`python3 conformance/run.py --gateway go,dts`; without the option it checks the Go
+gateway only; see [docs/features/gateway-conformance.md](docs/features/gateway-conformance.md)). CI on Linux runs both.
 
 ### Docs
 - [`.env.example`](P2P-AI-Gateways/.env.example): all configuration keys.
@@ -89912,9 +90101,16 @@ Prompt compression (collapse whitespace, drop consecutive duplicate messages, tr
 token budget) and gzip of node request bodies. Raw/sent byte counts are reported on the job.
 
 ### 6. Metering and limits
-Tokens come from node usage (`prompt_eval_count`/`eval_count`), else `ceil(chars/4)`. User keys have monthly
-token caps (UTC month), per-key token bucket and concurrency cap. Admin is unrestricted. Pre-auth per-IP bucket
-and failed-auth lockout protect against floods.
+Tokens come from node usage (`prompt_eval_count`/`eval_count`), else `ceil(chars/4)` (the Go gateway counts bytes, the
+TypeScript gateway UTF-16 units). A node's counts are its own claim, so a gateway takes them only within what the request
+can have: a whole number of at least 1, lowered to the output limit (`num_predict`, else `GATEWAY_MAX_OUTPUT_TOKENS`) for
+the reply, to the bytes of the request (attachments unpacked) plus 1024 for the prompt, and to the bytes of the inputs plus
+8 for each for embeddings. Anything else counts as missing. The estimate of a reply has the same limit.
+
+User keys have monthly token caps (UTC month), per-key token bucket and concurrency cap. A chat is refused before a node
+works on it (429 `quota_exceeded`) when the key's use of this month plus an estimate is above the cap: `ceil(chars/4)` of the
+messages, 4 for each message, 3, and the output limit that the client asked for (lowered to `GATEWAY_MAX_OUTPUT_TOKENS`;
+1 without one). Admin is unrestricted. Pre-auth per-IP bucket and failed-auth lockout protect against floods.
 
 ### 7. Agentic safety
 Tool *definitions* are validated (≤128 tools, name `^[A-Za-z0-9_.-]{1,64}$`, size-bounded) and forwarded to the model.
@@ -91449,7 +91645,7 @@ public https endpoints, replay by sequence number) and caps records per source. 
 
 This was the standalone TypeScript gateway (`P2P-AI-Gateways/TypeScript`). Since ADR-031 (2026-11-17) the Go gateway is
 the only standalone gateway, and this code is kept only as the base library the decentralized gateway imports
-(package name `p2p-gateway`, exports `.`, `./core`, `./options`, `./config`). Change it only for the decentralized
+(package name `p2p-gateway`, exports `.`, `./core`, `./node_counts`, `./options`, `./config`). Change it only for the decentralized
 gateway; do not ship it on its own. It follows the gateway contract [`P2P-AI-Gateways/SPEC.md`](P2P-AI-Gateways/SPEC.md).
 Zero runtime dependencies: `node:http(s)`, `fetch`, `node:crypto`, `node:zlib`.
 
@@ -91495,7 +91691,9 @@ curl -s localhost:8080/api/show -H "Authorization: Bearer $KEY" -d '{"model":"gr
 # admin: pull into the gateway's own Ollama (GATEWAY_OLLAMA_URL), digest checked
 curl -s -X POST localhost:8080/api/pull -H "Authorization: Bearer $ADMIN" -d '{"model":"nomic-embed-text","digest":"sha256:<64 hex>","local":true}'
 ```
-Generation options are range-checked and the output is capped by `GATEWAY_MAX_OUTPUT_TOKENS` (default 4096).
+Generation options are range-checked and the output is capped by `GATEWAY_MAX_OUTPUT_TOKENS` (default 4096). A chat that cannot fit into its
+key's monthly cap is refused before a node works on it, and a node's token counts are limited before the key is charged
+([docs/features/request-and-project-caps.md](docs/features/request-and-project-caps.md)).
 
 ### Security notes
 CWE-306/307/770/918/208/639/494; per-key model allow-lists (one check, refused = 404); output length capped; keys hashed (SHA-256); HMAC-signed node requests over the uncompressed body; streaming body cap;
@@ -95121,7 +95319,7 @@ bash scripts/lint-all.sh
 Build compiles each discovered Go module, Rust manifest, and the C++ runtime,
 syntax-checks the Python node/gateway code, and builds the web frontend. Test
 runs Go/Rust/C++ tests, Python tests if present, the gateway conformance suite
-(the same requests against all four gateways on loopback,
+(the same requests against the Go gateway and, on Linux, the TypeScript gateway on loopback,
 [docs/commands/gateway-conformance.md](docs/commands/gateway-conformance.md)), and web typechecking. Lint runs
 gofmt/go vet, cargo fmt/clippy, the C++ warning-as-error build, Python syntax
 checks, and frontend ESLint/typechecking. Python test files require pytest and
@@ -95195,6 +95393,14 @@ Background:
 
 ```bash
 python3 -I scripts/test_ci_concurrency.py     # exit 1 names the rule that no longer holds
+```
+
+`scripts/test_release_workflow.py` does the same for the release workflow, which only a version tag starts: pinned actions, no
+hidden failures, time limits, least rights per job, and the Go line that CI tests with. How a pre-release is made:
+[docs/features/release-process.md](docs/features/release-process.md), section 4.5d.
+
+```bash
+python3 -I scripts/test_release_workflow.py   # exit 1 names the rule that no longer holds
 ```
 
 `scripts/check_api_docs.py` checks that every HTTP route the source serves is named in the developer API
@@ -96441,7 +96647,7 @@ output; no project code links to it.
 | semgrep (engine and CLI) | 1.189.0 | LGPL-2.1-or-later | PyPI `semgrep==1.189.0`; licence in `/opt/p2p-lab/venv/lib/python3.13/site-packages/semgrep-1.189.0.dist-info/` |
 | bandit | 1.9.4 | Apache-2.0 | PyPI `bandit==1.9.4`; licence in the venv's `bandit-1.9.4.dist-info/` |
 | Python packages semgrep and bandit need | see `deploy/requirements/sandbox-lab-toolbox.txt` | each in its `*.dist-info/` folder in the venv | PyPI, the exact versions and hashes in that lock |
-| gosec | v2.30.0 | Apache-2.0 | `github.com/securego/gosec/v2`, built from source (`deploy/lab/gotools`) |
+| gosec | v2.31.0 | Apache-2.0 | `github.com/securego/gosec/v2`, built from source (`deploy/lab/gotools`) |
 | gitleaks | v8.30.1 | MIT | `github.com/zricethezav/gitleaks/v8`, built from source (`deploy/lab/gotools`) |
 | Go modules built into gosec and gitleaks | see `deploy/lab/gotools/go.sum` | see `docs/files/dependency-licences.md` | the Go module proxy, the exact versions and hashes in that go.sum |
 | Go toolchain | 1.27.5 | BSD-3-Clause | `/usr/local/go/LICENSE`; https://go.dev/dl/ |
@@ -117429,7 +117635,7 @@ breaking things before you hit it, lend a body you don't have, and prove afterwa
 | ENW-9 | **One owner, one body**: the same person's nodes (PC, laptop, phone, home server) form a private body: triggers on one fire actions on another ("when the build finishes on the PC, tell me on the phone"). Owner-scoped, never public. | node `embodiedbody` (owner-signed cert, node-signed signals, pull proofs) + `embodiedhands` `Body`/`SendSignal`/`PullSignals`; gateway `embodied_body.go` relay, queues per node and owner, owner rules stay local | done 2026-12-12 |
 | ENW-10 | **Small models, big hands**: a 1-3 B local model with commons skills vs. the same model exploring alone; measure success rate and seconds per task. Decides how much the commons is worth. | measured 2026-12-12 ([enw10-small-model-study.md](docs/research/enw10-small-model-study.md)): 3B alone 58 %, skills pasted in the prompt 46 %, replay plus model only on drift 88 % at 1.8 s/task; decision: executors replay skills with a per-step screen check and call the model only for missing controls | done 2026-12-12 |
 | ENW-11 | **Pack provenance**: pack heads name an app version fingerprint (hash of the app's main binary or package id) so "Excel 16.89" means the same thing everywhere. Format change, agreed with the nexus thread first. | pack v2 head `app_fps` (sha256-main-binary or package-id per app); Go reader checks them; commons lists them and filters with `?fp=` | done 2026-12-12 |
-| ENW-12 | **Irreversible never remote**: a network-wide denylist of intent classes (pay, send, publish, delete-without-trash, change credentials) that no scope can grant and no commons skill may contain as an automatic step. | enforced by prompt text, not by grammar | done 2026-12-12 (scope grammar has no such class; commons refuses skills whose steps target send/pay/delete/credential labels, `embodiedpack.IrreversibleSkills`, error `irreversible_step`; English labels only, executors still classify every step) |
+| ENW-12 | **Irreversible never remote**: a network-wide denylist of intent classes (pay, send, publish, delete-without-trash, change credentials) that no scope can grant and no commons skill may contain as an automatic step. | enforced by prompt text, not by grammar | done 2026-12-12 (scope grammar has no such class; commons refuses skills whose steps target send/pay/delete/credential labels, `embodiedpack.IrreversibleSkills`, error `irreversible_step`; English labels only, executors still classify every step; since 2026-12-22 the whole visible name is read, by the same rule as nexus-database, and stored packs are checked again at start) |
 | ENW-13 | **Receipt-backed reputation**: a node's remote-hands score counts only tasks whose receipts are in the transparency log (EMB-46) and that the requester did not dispute. | gateway `embodied_trust.go`: log inclusion proofs against `GATEWAY_EMBODIED_RECEIPT_LOG_KEYS`, requester disputes, `GET /v1/embodied/reputation/{node}`; score counts logged, undisputed, unrejected tasks only | done 2026-12-12 |
 | ENW-14 | **Vocal and sound commons**: non-speech vocal gestures (EMB-28) and labelled sound events (EMB-8) shared as packs; any voice-derived item needs a signed consent (EMB-47). | pack v2 segments `sounds` and `vocal`; voice-derived items need the speaker's signed `share` consent, checked at publish and again at download (expired consent = segment not served) | done 2026-12-12 |
 | ENW-15 | **Physical rehearsal**: robot/IoT nodes rehearse in a simulator twin before the real device moves; the receipt names the simulator run. | gateway refuses a `robot.move` done without a passing rehearsal record; node `embodiedhands.Rehearser` runs the simulator twin first and refuses without one; the simulator itself is the owner's (nexus EMB-27 atlas over devices) | done 2026-12-12 (network side) |
@@ -117482,9 +117688,9 @@ flowchart LR
 | ENW-PC-3 | Remote hands across two machines: gateway with `GATEWAY_EMBODIED_HANDS=on` reachable from both; on the PC `p2phands serve` (first `--executor dry`, then `--executor exec` with NEXUS's UI Automation executor speaking the line protocol, after EMB-PC-1) offering `desktop.app` for `notepad`; from a cloud box `p2phands request` to done; then `--stop-beats-after` and check the executor stops within one step after the lease. Steps in docs/commands/p2phands.md. 2026-12-12: dry part and dead-man stop passed on Windows (8/8 at 4c6370cd, PC pass zip 12e; logs held by the PC pass); exec part waits on nexus EMB-PC-1. 2026-12-20 on adb7893f3: exec part PASSED, UIA executor drove the real Notepad; after the lease lapsed the requester stopped with lease_lapsed and no Notepad action followed. | done 2026-12-20 |
 | ENW-PC-2 | Run the Private master with `MASTER_RECEIPT_LOG=on` on the owner's Linux server behind the Cloudflare tunnel; append receipts from the PC and verify inclusion from a cloud box. | pc |
 | ENW-PC-4 | People first on Windows (ENW-20): `p2phands serve --yield-idle-s 30 --executor dry` with a steps file of three steps and a slow requester; submit a task, move the mouse after the first step and check the task ends `stopped` / `owner_present` with one step, `GET /v1/embodied/bodies` shows `person_present: true`, a new submit gets 409, and after 30 s without input a new task runs to `done`. Repeat with `--presence-file`. 2026-12-22 on 792321b53 (Windows 11): PASSED, presence file and 30 s idle switch both ways, reputation counted only the 3 done tasks. Finding: the gateway flag was up to 24 s stale after the person arrived (25 s poll); the provider now polls every 5 s at most when a presence switch is on. Not covered on the PC: the mid-task stop (cloud test only). | done 2026-12-22 |
-| ENW-PC-5 | Yield and resume on Windows (ENW-31): `p2phands serve --yield-idle-s 10 --yield-wait-s 120 --executor dry`; use the mouse during the task, then leave it alone: the task must pause, print the resume line and end `done`; keep using the mouse past 120 s on another task: `stopped` / `owner_present`. First run 2026-12-22 (Windows 11): PARTIAL. Pausing worked, but two faults showed: a task that did all its steps in 171 s ended `stopped` / `provider_gone`, and a pause longer than the 60 s lease ended `lease_lapsed` although heartbeats arrived. Both fixed 2026-12-22 in 0ab635818: the provider reads its running task between the steps, which is its sign of life and renews the lease ([embodied-hands](docs/features/embodied-hands.md), "Long tasks and long pauses"); cloud runs `2026-12-22_133139Z_embodied-long-tasks_0ab6358` and `2026-12-22_133536Z_embodied-long-smoke_0ab6358` pass. The recheck is queued: twelve steps with `--dry-step-s 10`, then a long task, a long pause, a silent requester, a cancel, staying past the budget, a gateway restart and a stop. Steps in the project file `pc-pass/embodied-network-pc-steps.md`. | pc |
+| ENW-PC-5 | Yield and resume on Windows (ENW-31): `p2phands serve --yield-idle-s 10 --yield-wait-s 120 --executor dry`; use the mouse during the task, then leave it alone: the task must pause, print the resume line and end `done`; keep using the mouse past 120 s on another task: `stopped` / `owner_present`. First run 2026-12-22 (Windows 11): PARTIAL. Pausing worked, but two faults showed: a task that did all its steps in 171 s ended `stopped` / `provider_gone`, and a pause longer than the 60 s lease ended `lease_lapsed` although heartbeats arrived. Both fixed 2026-12-22 in 0ab635818: the provider reads its running task between the steps, which is its sign of life and renews the lease ([embodied-hands](docs/features/embodied-hands.md), "Long tasks and long pauses"); cloud runs `2026-12-22_133139Z_embodied-long-tasks_0ab6358` and `2026-12-22_133536Z_embodied-long-smoke_0ab6358` pass. Recheck 2026-12-22 at 276a52e08: twelve steps with `--dry-step-s 10` ended `done` after 120 s under one provider id and counted once in the reputation; after a gateway restart the provider registered again 2.6 s later and finished a request; Ctrl-C and closing the console window removed the registration (exit code 0). Still to come, with a person at the mouse: a long pause, a silent requester, a cancel, and staying past the budget. Steps in the project file `pc-pass/embodied-network-pc-steps.md`. | pc |
 | ENW-PC-6 | "I'm here" switch in NEXUS Desktop on Windows (ENW-33): the card creates and removes the presence file, "here" is instant, "away" asks first, the folder is owner-only, and a `p2phands serve --presence-file` provider obeys it. Steps in the project file `pc-pass/embodied-network-pc-steps.md`. | pc |
-| ENW-PC-7 | Signals between own machines on Windows (ENW-26): `p2phands listen` on the PC with a real device list hears `p2phands signal` of a cloud box and the other way round, while `p2pnode --fleet-op keep` writes the same list file; a removed machine is neither heard nor hears; Ctrl-C and a closed console window end `listen`; the lines read well in PowerShell. Steps in the project file `pc-pass/embodied-network-pc-steps.md`. | pc |
+| ENW-PC-7 | Signals between own machines on Windows (ENW-26): `p2phands listen` on the PC with a real device list hears `p2phands signal` of a cloud box and the other way round, while `p2pnode --fleet-op keep` writes the same list file; a removed machine is neither heard nor hears; Ctrl-C and a closed console window end `listen`; the lines read well in PowerShell. PC run 2026-12-26: everything passed but the rights of the list file, which were repaired the same day ([2026-12-26_143732Z_embodied-signals-windows_ad3b94a](HistoryTest/runs/2026-12-26_143732Z_embodied-signals-windows_ad3b94a/RUN.md)); that step is to be repeated. Steps in the project file `pc-pass/embodied-network-pc-steps.md`. | pc |
 
 ### 5a. Part 2 (2026-12-22): what the newer network features make possible
 
@@ -117512,6 +117718,7 @@ with it first. Rows that depend on a measurement say so and are measured before 
 | ENW-34 | **Closest name first**: when a replayed skill step's control is missing, the executor tries the control with the most similar name before asking a model. | ENW-23 measurement | Measured gain on 217 simulated items: 88 % solved with no model call against 42 % (3B model) and 32 % (1.5B). Belongs in the executor that replays skills (NEXUS pack import and replay); the network side only records the finding. Built 2026-12-22 in nexus-database 1493c12: `skill_resolve` (MCP + `Body::skill_resolve`) picks only at similarity >= 0.6 with a 0.15 lead over the runner-up, same role, and stops on irreversible steps or candidates; on the 217 items 156 picked, 0 wrong, 1 stopped, 60 to the model. | done |
 | ENW-35 | **Credits for the first answer**: the publisher of the pack that closes a gap first earns contributor credits. | ENW-29 board; contributor credits (PRC-B-31..33) | Not yet. A reward pays for made-up gaps and made-up reports: k keys of one person can ask, answer and confirm. Recommended only once there is real demand and only for reports from accounts with MFA. The moment of closing would have to be recorded, because the board is worked out again from live reports. | deferred: minting credits needs the project owner's decision |
 | ENW-36 | **One key, one voice**: a key cannot gain weight, or shut out others, by naming many app versions. | EMB-41 votes; found while building ENW-29 | Yes, a fault in our own votes. Every version label counted as a vote: one key with 32 made-up versions lifted a pack from 0.21 to 0.89, and filled the list of 32 so that reports about a real new version were refused and no update warning could come. | done 2026-12-22 (gateway): the score counts keys, a 33rd version replaces the weakest one. NXDB's signed votes (`serve_votes.rs`) follow the same old rule; its thread is told |
+| ENW-37 | **Only your own machines**: remote hands that take tasks only from the machines on the owner's signed device list. | ENW-26; Sheprd fleet log (SHP-N1) | Yes. The list exists already, so nothing is enrolled twice, and removing a lost laptop once also ends what it can do with the other machines' screens, in the middle of a task. | done 2026-12-26 (node: `embodiedhands` `Provider.Requesters`, `p2phands serve --fleet-log --fleet-id [--fleet-label]`) |
 
 Order: ENW-20 (done), then ENW-27 and ENW-22 (own files only), ENW-21 and ENW-26 once the owning threads agree,
 ENW-23 and ENW-28 as measurements, the rest as listed. On 2026-12-22 all of these but ENW-28 were built, measured or
@@ -117566,6 +117773,7 @@ against all three readers and archive the results before closing NXDB-100/101.
 - [HistoryTest/runs/2026-12-12_184416Z_embodied-network_71f013d](HistoryTest/runs/2026-12-12_184416Z_embodied-network_71f013d/RUN.md): final clean run, full gateway suite + embodied tests (ENW-1/2/6/7/8/12, EMB-43/47) + node packages (pass).
 - [HistoryTest/runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501](HistoryTest/runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501/RUN.md): real processes on one box: gateway + `p2phands` dry run to done; exec executor stopped by the dead-man lease after 4 steps (pass).
 - The private master repository, HistoryTest/runs/2026-12-12_184055Z_web-embodied_edae2aa: ENW-16 page, tsc ok, vitest 322/322, default build carries no Embodied code (pass).
+- [2026-12-26_142146Z_embodied-own-machines_6fb645c](HistoryTest/runs/2026-12-26_142146Z_embodied-own-machines_6fb645c/RUN.md): ENW-37, remote hands only for the machines on the device list (pass).
 - The private master repository, `HistoryTest/runs/2026-12-12_120615Z_registry_dd6c67b`: registry 91/91 incl. the receipt log (pass).
 
 Feature pages: [embodied-commons](docs/features/embodied-commons.md), [remote-hands scope](docs/features/embodied-remote-hands-scope.md),

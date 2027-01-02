@@ -1,3 +1,41 @@
+## 2026-12-26 - Teleport and hand-edited files on Windows
+
+### Fixed
+- `p2pnode --teleport-op` no longer fails with "an object of the repository ends early" or "git cat-file: no message" for a
+  checkout with a changed file and much new content (about 90 MiB or more on the PC that found it).
+- A run that is stopped right at its start says "stopped", not "git could not be started".
+- A changed `.bat` or `.cmd` file keeps its Windows line ends. On Windows the receiving side now says that the other files
+  have the line ends of the last commit ([features/teleport-workspace.md](features/teleport-workspace.md), section 6).
+- A share draft, a checks file, an access file, an upstreams file and a shard config saved with a UTF-8 byte-order mark
+  (Notepad, Windows PowerShell 5.1) are read.
+- A teleport pack that was stopped, or whose git ended on its own, while the files of the last commit were counted no
+  longer hangs.
+- The terminal test of host access waits for the session's end line instead of expecting it at once.
+- A link piped into `p2pnode --share-op view` with a byte-order mark before it works; a teleport pack or unpack that is
+  stopped at any step says that it was stopped; the page on teleport now says that batch files always arrive byte for byte.
+
+## 2026-12-26 - Exact money, numbers with units, scores with their uncertainty, a calculated status report (OMS-N1 to N4)
+
+### Added
+- Payment options priced from exchanges say when their rate was read: `extra.ratesAsOf`. Page:
+  [features/pay-quotes.md](features/pay-quotes.md).
+- A node can send its memory, line speed and latency with their units (`quantities`); the gateway refuses a wrong unit.
+  New node settings `link_bandwidth` and `link_latency`. Page: [features/node-quantities.md](features/node-quantities.md).
+- The benchmark API shows how sure a score is: `se_micro`, `text` such as `0.510(50)`, and `repeats` when a second provider
+  ran the same shard. Page: [files/nexus-bench-api-v1.md](files/nexus-bench-api-v1.md).
+- `scripts/network_status.py` makes the [network status report](features/network-status-report.md) from a sheet. Page:
+  [commands/network-status.md](commands/network-status.md).
+
+### Changed
+- All options of one quote use the same dated copy of the exchange rates.
+- Credits are counted in whole numbers from the first step on.
+
+### Fixed
+- The bonus for a solved run could pay out a few tokens less than its pool, because each share was rounded down. The
+  shares now always add up to the pool.
+
+Tests: [`2026-12-26_143459Z_gateway_1251931`](../HistoryTest/runs/2026-12-26_143459Z_gateway_1251931/RUN.md).
+
 ## 2026-12-26 - Audit any project: a plan for 51 kinds of project, and a wider first result from the offline lab
 
 ### Added
@@ -16,6 +54,12 @@
 ### Fixed
 - `.github/workflows/ci-cd.yml`: the C++ job tries the step that downloads its pinned sources up to three times. A single
   "503" had failed a whole run. The SHA-256 of every file is checked on each attempt, as before.
+
+## 2026-12-26 - An unsteady test of search by meaning
+
+### Fixed
+- `TestContextPoolEmbeddings` failed now and then on slow Windows runners: its embedding node sends no heartbeat and
+  the test settings took it offline after 1 s. The test now keeps it online. The gateway itself is unchanged.
 
 ## 2026-12-26 - Gap reports: one order in every gateway
 
