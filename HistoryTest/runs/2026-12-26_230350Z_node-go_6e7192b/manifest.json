@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b3c655af151a7683cd6e9f7f7e859dbe6851cba8892ced79b302abc5c04dee8f",
+   "size": 1338
+  },
+  "command.txt": {
+   "sha256": "59373131d6d6ac9ec470ac8f9e583378299504babc9c07be9e461787eac37d78",
+   "size": 159
+  },
+  "environment.md": {
+   "sha256": "8151ba41cdbc44498d87fc5594d17fe8668a43cca0dacfffe8bb9ef39889fe3a",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "620e22a3353952f4ed398b9d698265d8b9b63d83ac41f91d58b6d487939db216",
+   "size": 4045
+  },
+  "results/summary.txt": {
+   "sha256": "8a985d49e57c3713416915889a09f5f7c5a60e3be140aae32da9011534d6b9c4",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f1b8946d86d794d5b6a6af71e4b4d4eea8e7d90492281ec79135aec9f2781789",
+  "run_id": "2026-12-26_223552Z_ci-checks_8ee7290"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "6e7192b0d6541c0036d0e9ab7f6dfd4844c03695",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T23:03:50Z",
+  "dirty": false,
+  "duration_s": 239.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_230350Z_node-go_6e7192b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 46,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community-hub",
+  "shortened_logs": [],
+  "skipped": 9,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Node: vet, build, all tests with race detection after the merge with #840",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

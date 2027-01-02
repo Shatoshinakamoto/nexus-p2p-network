@@ -12,7 +12,8 @@ package gateway
 //
 //	sender   (member, GATEWAY_BENCH_FEDERATION=share|both, needs GATEWAY_BENCH=on and GATEWAY_BENCH_RESULTS_DIR)
 //	         POST /v1/member/bench {accept, records[]}   at most every 10 min, 8 records a call (rotating)
-//	hub      (GATEWAY_BENCH_FEDERATION_HUB=on, announces hello feature bench_v1)   verifies, stamps the origin, relays
+//	hub      (GATEWAY_BENCH_FEDERATION_HUB=on|queue, announces hello feature bench_v1)   verifies, stamps the origin,
+//	         relays; queue also keeps the queue that the members share (bench_fed_queue.go)
 //	receiver (member, GATEWAY_BENCH_FEDERATION=accept|both, needs GATEWAY_BENCH=on)   signed command
 //	         fed_bench_records {from, records[]}; readable at GET /v1/bench/federated and /v1/bench/federated/{sha256}
 //
@@ -107,7 +108,9 @@ func (f FabricConfig) benchFedShare() bool {
 func (f FabricConfig) benchFedAccept() bool {
 	return f.BenchFederation == "accept" || f.BenchFederation == "both"
 }
-func (f FabricConfig) benchFedHubOn() bool { return f.BenchFederationHub == "on" }
+func (f FabricConfig) benchFedHubOn() bool {
+	return f.BenchFederationHub == "on" || f.BenchFederationHub == "queue" // queue: the shared queue too (bench_fed_queue.go)
+}
 
 // validateBenchFed checks the NBS-27 switches at start (fail closed on unknown words, CWE-20).
 func (f FabricConfig) validateBenchFed() error {
@@ -117,9 +120,9 @@ func (f FabricConfig) validateBenchFed() error {
 		return errors.New("GATEWAY_BENCH_FEDERATION must be off, share, accept or both")
 	}
 	switch f.BenchFederationHub {
-	case "", "off", "on":
+	case "", "off", "on", "queue":
 	default:
-		return errors.New("GATEWAY_BENCH_FEDERATION_HUB must be off or on")
+		return errors.New("GATEWAY_BENCH_FEDERATION_HUB must be off, on or queue")
 	}
 	if (f.benchFedShare() || f.benchFedAccept()) && f.Bench != "on" {
 		return errors.New("GATEWAY_BENCH_FEDERATION needs GATEWAY_BENCH=on")
@@ -261,29 +264,45 @@ func (h *fedHub) benchRecords(w http.ResponseWriter, r *http.Request, ip string)
 
 // ---- member: sending
 
+// finished says whether every shard of j has its result and, where one was asked for, its check. Caller holds b.mu.
+func (j *benchJob) finished() bool {
+	s := j.state()
+	return s == "submitted" || s == "done"
+}
+
+// standing returns the run whose record stands for primary shard i of j, or nil when the queue doesn't stand by one
+// (yet). Caller holds b.mu.
+func (j *benchJob) standing(i int) *benchShard {
+	s := j.Shards[i]
+	switch s.Verdict {
+	case "":
+		if j.Verify {
+			return nil // the decision whether to check it is still to be made
+		}
+	case "pending", "disputed", "needs_attention", "calibration_failed":
+		return nil // SECURITY: share only results the queue stands by (NBS-18)
+	case "corrected":
+		if s.Use >= 0 && s.Use < len(j.Shards) {
+			s = j.Shards[s.Use]
+		}
+	}
+	if s.State != "submitted" || !benchTokenRe.MatchString(s.Result) {
+		return nil
+	}
+	return s
+}
+
 // benchShareable lists the digests of this gateway's own shareable records (see the file header), sorted.
 func (b *benchBook) benchShareable() []string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	set := map[string]bool{}
 	for _, j := range b.order {
-		if j.Cancelled || j.Reference != "" {
+		if j.Cancelled || j.Reference != "" || !j.finished() {
 			continue // calibration jobs re-run a reference record; they are not new results
 		}
-		if st := j.state(); st != "submitted" && st != "done" {
-			continue
-		}
-		for i := 0; i < j.Primary && i < len(j.Shards); i++ {
-			s := j.Shards[i]
-			switch s.Verdict {
-			case "pending", "disputed", "needs_attention", "calibration_failed":
-				continue // SECURITY: share only results the queue stands by (NBS-18)
-			case "corrected":
-				if s.Use >= 0 && s.Use < len(j.Shards) {
-					s = j.Shards[s.Use]
-				}
-			}
-			if s.State == "submitted" && benchTokenRe.MatchString(s.Result) {
+		for i := range j.Primary {
+			if s := j.standing(i); s != nil {
 				set[s.Result] = true
 			}
 		}
@@ -315,21 +334,27 @@ func (g *Gateway) ownBenchRecords(after string, n int) ([]string, string) {
 	if start >= len(ids) {
 		start = 0
 	}
-	pol := sharepkg.PolicyFromEnv()
 	for i := 0; i < len(ids) && len(out) < n; i++ {
-		d := ids[(start+i)%len(ids)]
-		last = d
-		// SECURITY: the file name is a digest from the signed queue log, 64 hex (CWE-22); re-hashed (CWE-345).
-		raw, err := os.ReadFile(filepath.Join(b.resultsDir, d+".json"))
-		if err != nil || len(raw) > benchFedMaxRecord || sha256Hex(raw) != d {
-			continue
+		last = ids[(start+i)%len(ids)]
+		if raw := b.ownRecord(last); raw != nil {
+			out = append(out, string(raw))
 		}
-		if _, err := sharepkg.VerifyBenchResult(raw, pol); err != nil {
-			continue // a digest-only or malformed upload is never sent on
-		}
-		out = append(out, string(raw))
 	}
 	return out, last
+}
+
+// ownRecord reads the result record with this digest from GATEWAY_BENCH_RESULTS_DIR. nil when it is not there or does
+// not verify, so a digest-only or malformed upload is never sent on.
+func (b *benchBook) ownRecord(digest string) []byte {
+	// SECURITY: the file name is a digest from the signed queue log, 64 hex (CWE-22); re-hashed (CWE-345).
+	raw, err := os.ReadFile(filepath.Join(b.resultsDir, digest+".json"))
+	if err != nil || len(raw) > benchFedMaxRecord || sha256Hex(raw) != digest {
+		return nil
+	}
+	if _, err := sharepkg.VerifyBenchResult(raw, sharepkg.PolicyFromEnv()); err != nil {
+		return nil
+	}
+	return raw
 }
 
 // shareBenchRecords runs after a successful heartbeat, at most every ten minutes, and only when the hub announced

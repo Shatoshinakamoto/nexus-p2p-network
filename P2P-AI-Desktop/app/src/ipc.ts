@@ -7,9 +7,10 @@
  * Trust boundary: the webview and the Rust core (Tauri IPC, limited by capabilities/default.json to these commands).
  * Security: no secret ever comes back through these calls. The join file's token and new API keys stay in Rust and in
  * owner-only files (CWE-522, CWE-532); errors from Rust name the problem, never a secret.
- * Dependencies: @tauri-apps/api (pinned in package.json) for invoke and Channel.
+ * The host that runs the commands is set in host.ts: Tauri in the desktop app, the caller's own in the page package.
+ * Dependencies: none (host-tauri.ts has the Tauri ones).
  */
-import { Channel, invoke } from "@tauri-apps/api/core";
+import { hostCall } from "./host.ts";
 import type { Facts, RequestDto, Value } from "./model.ts";
 import type { RunResult } from "./view.ts";
 import type {
@@ -25,9 +26,9 @@ import type {
 export type Outcome<T> = { ok: true; value: T } | { ok: false; error: string };
 
 /** Runs one command and turns a thrown error into an Outcome, so views never see an unhandled rejection. */
-async function call<T>(cmd: string, args: Record<string, unknown>): Promise<Outcome<T>> {
+async function call<T>(cmd: string, args: Record<string, unknown>, onLine?: (line: string) => void): Promise<Outcome<T>> {
   try {
-    return { ok: true, value: await invoke<T>(cmd, args) };
+    return { ok: true, value: (await hostCall(cmd, args, onLine)) as T };
   } catch (e) {
     return { ok: false, error: String(e) };
   }
@@ -186,9 +187,7 @@ export const status = (dir: string) => call<RunResult>("status", { dir });
  * Security: lines are shown as React text only (CWE-79); the caller keeps a bounded number (CWE-400).
  */
 export function compose(dir: string, action: "start" | "stop", onLine: (line: string) => void): Promise<Outcome<RunResult>> {
-  const lines = new Channel<string>();
-  lines.onmessage = onLine;
-  return call<RunResult>("compose", { dir, action, onLine: lines });
+  return call<RunResult>("compose", { dir, action }, onLine);
 }
 
 /** One container of this setup (`docker compose ps`), names allow-listed in Rust. */
@@ -255,9 +254,7 @@ export const containerLogs = (dir: string, service: string, lines: number) =>
  * Rust). One stream at a time; it stops on `stopLogs`, a new `followLogs`, the container's end or after 30 minutes.
  */
 export function followLogs(dir: string, service: string, onLine: (line: string) => void): Promise<Outcome<number>> {
-  const lines = new Channel<string>();
-  lines.onmessage = onLine;
-  return call<number>("follow_logs", { dir, service, onLine: lines });
+  return call<number>("follow_logs", { dir, service }, onLine);
 }
 /** Stops the running log stream, if any. */
 export const stopLogs = () => call<null>("stop_logs", {});
@@ -528,9 +525,7 @@ export const saveGatewaySettings = (dir: string, pairs: [string, string][]) =>
  * Security: the lines are shown as React text only (CWE-79); the view keeps a bounded number (CWE-400).
  */
 export function runSetup(dir: string, request: RequestDto, onLine: (line: string) => void): Promise<Outcome<RunResult>> {
-  const lines = new Channel<string>();
-  lines.onmessage = onLine;
-  return call<RunResult>("run_setup", { dir, request, onLine: lines });
+  return call<RunResult>("run_setup", { dir, request }, onLine);
 }
 /** One line of "Sign-ins and keys": a plain value, or a secret named by `secret` (never its value). */
 export interface InfoItem { label: string; value: string; note: string; secret: string; present: boolean; showable: boolean }
@@ -800,6 +795,32 @@ export const pagesAction = (dir: string, action: PageAction) => call<HostingDone
 /** Saves the picture of a canvas that canvasPng.ts drew, as a new file in a folder that the person picked. */
 export const canvasPng = (folder: string, title: string, data: string) => call<string>("canvas_png", { folder, title, data });
 export const hostingPreviewStop = () => call<null>("hosting_preview_stop", {});
+
+/** The benchmark provider of the Network page (bench_cmds.rs and the core's bench_kit.rs). */
+export interface BenchSettings { gateway_url: string; floor_gb: number; work_dir: string }
+export interface BenchStatus {
+  /** null when this app has no benchmark programs, or none that can be used (`kit_error` says why). */
+  kit: { questions: Record<string, number>; test_build: boolean } | null;
+  kit_error: string;
+  settings: BenchSettings;
+  key_saved: boolean;
+  /** This setup's own gateway, or "". */
+  local_gateway: string;
+  state: "stopped" | "running" | "busy";
+  /** Public key that the provider of the last start signs with, or "". */
+  signer: string;
+  log: string[];
+}
+export const benchStatus = (dir: string) => call<BenchStatus>("bench_status", { dir });
+/** Saves the settings; `key` null keeps the saved key. The key goes to Rust only and never comes back. */
+export const benchSave = (dir: string, settings: BenchSettings, key: string | null) => call<null>("bench_save", { dir, settings, key });
+export const benchForgetKey = (dir: string) => call<null>("bench_forget_key", { dir });
+/** Makes a key on this setup's own gateway and saves it with that gateway's address. */
+export const benchMakeKey = (dir: string) => call<null>("bench_make_key", { dir });
+export const benchStart = (dir: string) => call<null>("bench_start", { dir });
+/** Returns when the provider has cleaned up, which can take some seconds. */
+export const benchStop = () => call<null>("bench_stop", {});
+
 // ---- Wave N4/N7 WaitDAG & governance gateway routes (NXH-W7-02, P2P-AI-Gateways/Go/internal/gateway/wave4_api.go)
 // All calls go through Rust Tauri IPC so the webview CSP (connect-src ipc:) holds and no API/admin key ever reaches
 // the webview (CWE-522). Until the matching Rust commands are registered in src-tauri/src/main.rs, call<T> returns

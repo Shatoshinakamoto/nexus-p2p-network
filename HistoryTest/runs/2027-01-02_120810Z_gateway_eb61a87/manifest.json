@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "138d25e1280687d5b185a17eb61128f8561aaed8b88d25a52efead37952484b3",
+   "size": 1445
+  },
+  "command.txt": {
+   "sha256": "d25cfd8bce223646842aabe867af147cac8d798da3ec800a455a076feed2f66b",
+   "size": 85
+  },
+  "environment.md": {
+   "sha256": "dff1b7903b815ded8cd6b3505bd35f485a4f3db44c02537f4e5f8ca86710c3d5",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "671477078fb4251b5759b24bbe0ea4f4e666c1a83238f5b1194ad3c3548239e2",
+   "size": 558
+  },
+  "results/summary.txt": {
+   "sha256": "bd0cab95490666738033cee95326691fcd4f339f831f0b7c07dcc0761cd11dcd",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1009243028ea1739a8b40c314b8c2331826b7fbaa489fefb2af7af37679f579a",
+  "run_id": "2026-12-27_013453Z_release_ac22e79"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "eb61a874c814355418c97f32e0f6f67d9092563a",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T12:08:10Z",
+  "dirty": false,
+  "duration_s": 177.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_120810Z_gateway_eb61a87",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Pull request 842 on today's main: shared cases and the two node packages",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

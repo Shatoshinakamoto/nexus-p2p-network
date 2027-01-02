@@ -1,0 +1,11 @@
+id: 2026-12-26_223550Z_gateway-go_8ee7290
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 28
+failed: 0
+skipped: 5
+count_unit: packages
+exit_code: 0
+duration_s: 330.6
+commit: 8ee7290945e1357008eba8e7ebdc263106782c34
+machine: cloud

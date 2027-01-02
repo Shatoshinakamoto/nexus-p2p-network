@@ -1,0 +1,5 @@
+high-severity findings: 246  in baseline: 246  new: 0  baseline entries no longer found: 2
+note: Semgrep could not parse a part of 4 file(s) and read the rest: P2P-AI-Clients/TypeScript/src/index.ts, P2P-AI-Desktop/app/src/components/OpenLifeCanaryCard.tsx, deploy/volunteer/setup.sh, scripts/volunteer_stack_e2e.sh
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/paydual/paydual.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/paydual/paydual.go
+SAST gate: PASS

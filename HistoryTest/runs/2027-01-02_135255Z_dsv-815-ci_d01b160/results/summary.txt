@@ -1,0 +1,11 @@
+id: 2027-01-02_135255Z_dsv-815-ci_d01b160
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 2
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 143.9
+commit: d01b160bc16636b6e78c80287e90c2f0e7132d34
+machine: cloud

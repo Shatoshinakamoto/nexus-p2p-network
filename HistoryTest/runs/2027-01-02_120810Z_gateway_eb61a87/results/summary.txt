@@ -1,0 +1,11 @@
+id: 2027-01-02_120810Z_gateway_eb61a87
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 11
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 177.1
+commit: eb61a874c814355418c97f32e0f6f67d9092563a
+machine: cloud

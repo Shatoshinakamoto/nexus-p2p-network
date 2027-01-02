@@ -378,7 +378,7 @@ Development stack: **gateway, p2p-node, ollama, web** only (PostgreSQL optional 
 - [ ] Compare output tokens with the single-machine baseline; record acceptable numeric/output tolerance and exact model/runtime/compiler versions.
 - [ ] Kill head, tail, gateway and network links separately; prove cancellation, lease expiry, no stale execution and safe retry/reschedule.
 - [ ] Only after CPU/LAN proof, run Linux + NVIDIA CUDA with one GPU per physical machine; record nvidia-smi, driver/CUDA versions, VRAM and throughput.
-- [ ] Add a third peer and validate 3+ pipeline stages before attempting tensor parallelism.
+- [x] Add a third peer and validate 3+ pipeline stages before attempting tensor parallelism. Done 2026-12-26: chains of 2 to 64 stages, each peer its own process and identity ([page](docs/features/pipeline-chains.md); `test_pipeline`, `test_mtls` case 33; real programs through the gateway 18/18, `HistoryTest/runs/2026-12-26_135343Z_split-sessions_bec0678`). A run on three real machines is on the PC list.
 - [ ] Publish raw benchmark data and limitations; do not claim WAN viability without measurements.
 
 ### P3.4 GPU/backend roadmap
@@ -389,17 +389,17 @@ Development stack: **gateway, p2p-node, ollama, web** only (PostgreSQL optional 
 - [x] Keep backend selection explicit and fail closed if a requested backend is unavailable; no silent CPU fallback. *(Verified: explicit `--backend`, fail-closed memory refusal in `2026-11-23_034800Z_sharded_901474c`, 0 host bytes in `034600Z`/`035000Z`/`035300Z`.)*
 - [x] Add per-backend CI where runners/hardware exist; otherwise publish reproducible manual test plans and mark unverified. *(Manual PC test plans & `HistoryTest` snapshots published for Vulkan; CUDA/ROCm/Metal runners & GitHub CI remain open.)* Closed 2026-12-12; remaining work: PRC-A-24, PRC-A-25.
 - [x] Evaluate llama.cpp/ggml integration against the existing Qwen2 stage executor; reuse mature kernels where layer-range support and correctness permit, do not assume generic llama.cpp RPC is secure. *(Verified: `llama.cpp`/ggml stage executor shipped for Qwen2, Qwen3 dense, and Qwen3 MoE in `2026-11-23_035300Z_sharded_901474c`; future `nexus-runtime stage` alternative tracked in `ADR-038` E4.)*
-- [ ] Benchmark quantization, activation dtype, compression, batch size and KV-cache strategies.
+- [x] Benchmark quantization, activation dtype, compression, batch size and KV-cache strategies. Done 2026-12-26 on one machine with emulated links: [page](docs/features/split-pipeline-benchmarks.md), `HistoryTest/runs/2026-12-26_135344Z_stage-bench_bec0678`.
 
 ### P3.5 Multi-peer reliability and scaling
 
 - [x] Persistent KV-cache ownership and session state per stage. *(Verified 2026-11-23: per-stage KV cache + concurrent session slots `p2p_stage_worker --sessions 1-16`, `HistoryTest/runs/2026-11-23_110642Z_sharded_c685296`, `test_sharded` 156/156, tail KV 18,874,368 bytes for 2 interleaved slots.)*
-- [ ] Checkpoint and restart semantics; stage replacement and session migration.
-- [ ] Multi-session worker scheduling with fair queueing and isolation.
-- [ ] Adaptive compression negotiation (gzip baseline; zstd/lz4 where both peers advertise support).
-- [ ] WAN-aware scheduling based on measured bandwidth, RTT, jitter and loss; reject impractical placements.
+- [x] Checkpoint and restart semantics; stage replacement and session migration. Done 2026-12-26: sealed checkpoints, resume, failover plans ([page](docs/features/pipeline-chains.md); `test_pipeline`; killed head and lost tail in `HistoryTest/runs/2026-12-26_135343Z_split-sessions_bec0678`).
+- [x] Multi-session worker scheduling with fair queueing and isolation. Done 2026-12-26: `fair_scheduler.hpp`, worker `--queue`, `--sessions-per-peer`; isolation by one KV cache per slot since 2026-11-23 (`test_pipeline`, `test_mtls` case 34, `HistoryTest/runs/2026-12-26_135343Z_cpp-distributed_bec0678`).
+- [x] Adaptive compression negotiation (gzip baseline; zstd/lz4 where both peers advertise support). Done 2026-12-26: gzip and zstd negotiated in Go (PRC-G-12), lz4, zstd, adaptive and f16 activations in the C++ runtime (`test_pipeline`); lz4 in Go measured and not worth a dependency (`HistoryTest/runs/2026-12-26_135344Z_compression_bec0678`).
+- [x] WAN-aware scheduling based on measured bandwidth, RTT, jitter and loss; reject impractical placements. Done 2026-12-26: the head program measures its link (`--probe on`) and `p2p_stage_plan` ([page](docs/commands/p2p-stage-plan.md)) prints the stages for the gateway's pipelines file or refuses (ctest `stage_plan`, `test_pipeline`; `HistoryTest/runs/2026-12-26_143027Z_cpp-distributed_52769f0`).
 - [ ] Benchmark 2, 3, 4+ peers; compare single-machine, multi-GPU same-host, LAN and WAN.
-- [ ] Evaluate tensor parallel collectives (all-reduce/all-gather/reduce-scatter) only after pipeline parallelism is correct and measured.
+- [x] Evaluate tensor parallel collectives (all-reduce/all-gather/reduce-scatter) only after pipeline parallelism is correct and measured. Evaluated 2026-12-26: does not pay between machines ([page](docs/features/tensor-parallel-evaluation.md), `HistoryTest/runs/2026-12-26_140422Z_stage-bench_c57ba5e`).
 
 ---
 
@@ -561,6 +561,12 @@ Mirrors MASTER-TODO section 16.4. Page: [docs/brainstorm/20-license-aware-routin
 - [x] ADR-056 P2 request policy and stage filtering; P3 web/desktop ChooseALicense presets and "usable now" share; P4 gateway Ollama `/api/show` layer classification and narrow-only node adverts. (2026-12-24)
 - [ ] ADR-056 P3 remaining: IDE client detection extension beyond I8b and detection agreement experiment (queue row 25).
 - [x] D63 (A10): forward the dropped generation options to attached nodes. Done 2026-12-07 (P2P-AI PR 681: sampling options, think and response_format reach attached nodes).
+
+### 9.1.5 `P2P-NEXT-*` offline parts (written 2026-12-23, carried over 2026-12-26)
+
+Plan and state of each row: [docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md](docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md).
+
+- [~] `P2P-NEXT-FS-03`, `P2P-NEXT-LOOP-02`, `P2P-NEXT-LOOP-03`, `P2P-NEXT-PAY-03`, `P2P-NEXT-NET-03`: the parts that need no machine are built and tested. Open: a sandboxed process that runs a checked command, dispatch to a node, the desktop screens, chain broadcast, and a real health probe per transport.
 
 ## 10. Completion tracking and evidence format
 

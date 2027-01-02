@@ -36,6 +36,7 @@ var allowedRunBodyKeys = map[string]bool{
 	"max_connector_calls": true,
 	"parent_run":          true,
 	"tool_shares":         true,
+	"tools_run_on":        true,
 }
 
 // AllowedRunBodyKey reports whether key is accepted in an agent run request body.

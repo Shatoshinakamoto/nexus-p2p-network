@@ -1,4 +1,4 @@
-// stage_test_rig.hpp -- shared fixtures for the two-stage (head/tail) protocol tests.
+// stage_test_rig.hpp -- shared fixtures for the stage protocol tests (two stages and longer chains).
 //
 // Purpose: one definition of the deterministic mock stages, the reference generator and
 // the key/plan rig, used by test_sharded.cpp (plaintext loopback, DEV ONLY transport)
@@ -38,6 +38,11 @@ struct MockStage : StageCompute {
       o.hidden.resize(static_cast<size_t>(nt) * 8);
       for (uint32_t i = 0; i < nt; ++i)
         for (uint32_t j = 0; j < 8; ++j) o.hidden[i * 8 + j] = static_cast<float>(in.tokens[i]) * 0.5f + static_cast<float>(j) + static_cast<float>(pos + i);
+    } else if (is_middle()) {
+      // A middle stage changes every value, so a chain that skipped it would give other tokens than the reference.
+      if (nt == 0 || in.hidden.size() != static_cast<size_t>(nt) * 8) return Err(ErrorCode::InvalidArgument, "mock middle");
+      o.hidden = in.hidden;
+      for (float& v : o.hidden) v = v * 0.75f + static_cast<float>(lb);
     } else {
       // SECURITY: bounds check before reading the last token's hidden row (CWE-125). With n_tokens == 0
       // the index below would wrap to ~4 billion; with a short `hidden` it would read past the end.
@@ -74,17 +79,43 @@ inline std::vector<int32_t> local_reference(const std::vector<int32_t>& prompt, 
   return out;
 }
 
+// The same generation computed in one process over any split, e.g. {0, 1, 3, 4} = three stages.
+inline std::vector<int32_t> chain_reference(const std::vector<int32_t>& prompt, uint32_t max_new, const std::vector<uint32_t>& cuts) {
+  std::vector<MockStage> st;
+  for (size_t i = 0; i + 1 < cuts.size(); ++i) st.emplace_back(cuts[i], cuts[i + 1]);
+  std::vector<int32_t> in = prompt, out;
+  uint32_t pos = 0;
+  while (out.size() < max_new) {
+    StageInput x; x.n_past = pos; x.tokens = in; x.n_tokens = static_cast<uint32_t>(in.size());
+    int32_t tok = -1;
+    for (auto& s : st) {
+      auto o = s.run(x);
+      if (!o.ok()) return {};
+      x.hidden = o.value().hidden;
+      tok = o.value().token;
+    }
+    pos += x.n_tokens;
+    out.push_back(tok);
+    in = {tok};
+  }
+  return out;
+}
+
 // ---- rig -----------------------------------------------------------------------------------------------------
 struct Rig {
   NodeIdentity gw = NodeIdentity::generate().value();
   NodeIdentity a = NodeIdentity::generate().value();
   NodeIdentity b = NodeIdentity::generate().value();
+  NodeIdentity c = NodeIdentity::generate().value();  // node-c, a third stage
+  NodeIdentity d = NodeIdentity::generate().value();  // node-d, a fourth stage or a replacement
   NodeIdentity rogue = NodeIdentity::generate().value();
   Ed25519Verifier ver;
   Rig() {
     ver.set_trusted_key("gateway-1", gw.public_key_hex());
     ver.set_trusted_key("node-a", a.public_key_hex());
     ver.set_trusted_key("node-b", b.public_key_hex());
+    ver.set_trusted_key("node-c", c.public_key_hex());
+    ver.set_trusted_key("node-d", d.public_key_hex());
   }
   static int64_t now() { return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count(); }
   ExecutionPlan plan(uint64_t id, uint64_t sid, uint32_t layers, uint32_t split, const std::string& digest,
@@ -99,6 +130,19 @@ struct Rig {
     const auto sig = (signer ? *signer : gw).sign(canonical_bytes(p));
     p.signature.assign(sig.begin(), sig.end());
     return p;
+  }
+  // A plan over `peers`, peer i holding layers [cuts[i], cuts[i+1]).
+  ExecutionPlan chain_plan(uint64_t id, uint64_t sid, const std::vector<std::string>& peers, const std::vector<uint32_t>& cuts,
+                           const std::string& digest_hex = digest()) const {
+    ExecutionPlan p = plan(id, sid, cuts.back(), 1, digest_hex);
+    p.stages.clear();
+    for (size_t i = 0; i < peers.size(); ++i) p.stages.push_back({static_cast<uint16_t>(i), peers[i], 0, cuts[i], cuts[i + 1]});
+    const auto sig = gw.sign(canonical_bytes(p));
+    p.signature.assign(sig.begin(), sig.end());
+    return p;
+  }
+  const NodeIdentity& key_of(const std::string& peer) const {
+    return peer == "node-a" ? a : peer == "node-b" ? b : peer == "node-c" ? c : d;
   }
   static std::string digest() { return std::string(64, 'a'); }
   StageServerConfig server_cfg(StageCompute* c, uint64_t sid, const std::string& ledger = {}) const {

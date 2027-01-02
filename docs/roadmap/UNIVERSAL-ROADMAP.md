@@ -37,6 +37,7 @@ is left out on purpose, because it repeats every page.
 | [production-readiness.md](../production-readiness.md) | Release | Release checklist |
 | [release-variants.md](../release-variants.md) | Release | Release packages and their status |
 | [OWNER-GOALS-2026-12-05.md](OWNER-GOALS-2026-12-05.md) | Owner goals 2026-12-05 | One row per goal of the 2026-12-05 request |
+| [POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md](POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md) | Next-gen roadmap (`P2P-NEXT-*`) | RustyFiles MCP, Loop Engineering, Dual-Ledger Crypto & Polyglot Zero-Trust Fallbacks |
 | [PARTIAL-ROW-CLOSURE-2026-12-12-A.md](PARTIAL-ROW-CLOSURE-2026-12-12-A.md) | Partial-row closure | Residual items (PRC-A-nn) split out when partial rows were closed 2026-12-12 |
 | [PARTIAL-ROW-CLOSURE-2026-12-12-B.md](PARTIAL-ROW-CLOSURE-2026-12-12-B.md) | Partial-row closure | Residual items (PRC-B-nn) split out when partial rows were closed 2026-12-12 |
 | [PARTIAL-ROW-CLOSURE-2026-12-12-C.md](PARTIAL-ROW-CLOSURE-2026-12-12-C.md) | Partial-row closure | Residual items (PRC-C-nn) split out when partial rows were closed 2026-12-12 |
@@ -46,6 +47,7 @@ is left out on purpose, because it repeats every page.
 | [PARTIAL-ROW-CLOSURE-2026-12-12-G.md](PARTIAL-ROW-CLOSURE-2026-12-12-G.md) | Partial-row closure | Residual items (PRC-G-nn) from the second closure pass 2026-12-12 |
 | [PARTIAL-ROW-CLOSURE-2026-12-12-H.md](PARTIAL-ROW-CLOSURE-2026-12-12-H.md) | Partial-row closure | Residual items (PRC-H-nn) from the third closure pass 2026-12-12 |
 | [EMBODIED-NETWORK-PLAN.md](EMBODIED-NETWORK-PLAN.md) | Embodied network | EMB-40..47 and ENW-1..16: commons, remote hands, receipt log, decentralised embodied agents |
+| [PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md](PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md) | Peer sandboxes | PSB-1..19 workspaces on providers' machines, TRC-1..9 where tools run (added 2026-12-26) |
 | [brainstorm/Brainstormed.md](../brainstorm/Brainstormed.md) | Brainstorm and experiments | D1-D31 ideas and the experiment queue |
 | [brainstorm/01-runtime-math-and-throughput.md](../brainstorm/01-runtime-math-and-throughput.md) | Brainstorm and experiments | Runtime maths and throughput |
 | [brainstorm/04-nexus-integration-and-engine-routing.md](../brainstorm/04-nexus-integration-and-engine-routing.md) | Brainstorm and experiments | NEXUS lanes and engine routing |
@@ -90,6 +92,7 @@ three pages below describe a feature and have no status rows. Their open work is
 | [pay-quotes.md](../features/pay-quotes.md) | Signed price quotes for paid jobs | Quote/pricing surface only; does not itself settle payment. |
 | [paid-jobs.md](../features/paid-jobs.md) | x402 payment verification, settlement and receipts | Partial/opt-in; verify every chain/facilitator path and replay/refund behavior before production claims. |
 | [nexus-agent-workflow-integration.md](../features/nexus-agent-workflow-integration.md) | NEXUS workflow contract at the P2P gateway/node boundary | Partial: shared strict Go validator now lives in `P2P-AI-Nodes/Go/workflowcontract` and the gateway delegates to it; common positive/negative fixtures are consumed by Rust and Go. Dispatch, signed leases and worker-local policy enforcement remain open. |
+| [ANY-PROJECT-AUDIT-ROADMAP.md](ANY-PROJECT-AUDIT-ROADMAP.md) | Audit plans for any kind of project, from web apps to kernel patches (`AUDIT-SEC-10` to `22`) | Planner, route and lab are built and tested; scanner images and the web page are open. |
 
 ## Related repositories
 

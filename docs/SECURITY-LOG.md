@@ -1,3 +1,21 @@
+## 2026-12-26 — Receipt lookup for admins only; command requests checked against allow-lists
+- **Type:** hardening (new code, before its first use)
+- **CVE / CWE / advisory:** none; CWE-200, CWE-294, CWE-347, CWE-426, CWE-526, CWE-770; NIST AC-6, SI-10
+- **Severity:** not scored; the reviewed draft was never on `main`.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/dual_ledger.go`, `fullstack_uacl_and_mesh_api.go`,
+  `P2P-AI-Desktop/core/src/{crypto_ledger,rustyfiles,loop_engine,polyglot_mesh}.rs`
+- **What changed against the draft of 2026-12-23:** the draft let every key read all receipts, took receipts without checking the
+  signatures and replaced one with the same id; it now needs an admin key, verifies both signatures and refuses the id. The
+  variables of a command were filtered by a deny-list that let `NODE_OPTIONS`, `PYTHONPATH` or `RUSTC_WRAPPER` through; now
+  only eleven display, language and log variables pass. The mesh answer called every transport healthy and stated a
+  zero-trust proof, both constants; these fields are gone.
+- **Why it is secure now:** who may read is decided on the server for each request (NIST AC-6), the index holds at most 2,000
+  receipts, and nothing unverified enters it.
+- **Residual risk:** `validate_exec` checks text only. An allowed interpreter or build tool runs the code it is pointed to, and links
+  in the folder path are not resolved, so whatever starts the command needs a sandbox. Nothing calls it yet.
+- **Dependencies:** none added.
+- **Verification:** `go vet` and the gateway tests of the receipts, payment and mesh routes; 147 library tests of the desktop core.
+
 ## 2026-12-26 — Repairs after a security review of peer hosting, buckets, web research and the canvas
 - **Type:** patch and hardening, before the first release of these parts (DSV batches 1 to 5)
 - **CVE / CWE / advisory:** none; CWE-400, CWE-407, CWE-441, CWE-613, CWE-639, CWE-770, CWE-772
@@ -169,6 +187,281 @@
   post-quantum; a changed provider program may keep blocks it was asked to delete.
 - **Verification:** hostile records, a hostile provider, strangers and other owners, restart, a relay in between
   ([run](../HistoryTest/runs/2026-12-26_130944Z_node-go_7500757/RUN.md)).
+
+## 2026-12-26 — Confined compose reader, checks of split answers, lz4 null pointer arithmetic
+- **Type:** hardening and patch
+- **CVE / CWE / advisory:** none; CWE-693, CWE-250, CWE-345, CWE-476, CWE-770, CWE-918
+- **Severity:** not scored. No known way to use the lz4 fault: it was undefined behaviour with no wrong read or write seen.
+- **Affected:** `P2P-AI-Gateways/Go/internal/toolexec`, `internal/gateway/{tool_executor,shard_checks,shared_embed}.go`,
+  `P2P-AI-Distributed/CPP/runtime`
+- **What changed:** (1) `GATEWAY_EXEC_GATEWAY=readonly` reads compose files in a process without files, network or programs.
+  (2) Split-model answers are scanned, and a share can be repeated on other machines. (3) The C++ runtime passed a null
+  pointer to lz4 for an empty input and for a frame that declares size 0, which a peer could send where compressed frames
+  are accepted. (4) New stage options take addresses only from the operator's list, never from a plan.
+  (5) On Windows the temporary checkpoint file is created with `CREATE_NEW` and without following links. The exclusive
+  mode of `fopen` did this job before, but MinGW builds with msvcrt.dll refuse it, so no checkpoint was saved at all
+  there (it failed closed: nothing was written in the clear).
+- **Why it is secure now:** least privilege and process separation (NIST SC-39, AC-6); output integrity (NIST SI-7); no
+  undefined arithmetic on values from a peer (NIST SI-10, SSDF PW.8). Start-up fails when the confinement does not work.
+- **Accepted risk:** checkpoints use XChaCha20-Poly1305, which is not FIPS-approved. They are off by default; do not use them
+  where FIPS is required. A sample on `check_stages` shows the prompt to those machines, which the operator chooses.
+- **Dependencies:** none added.
+- **Verification:** `HistoryTest/runs/2026-12-26_164047Z_cpp-distributed-windows_65abad2` (19 of 19, Windows build under Wine);
+  `HistoryTest/runs/2026-12-26_140049Z_cpp-distributed-sanitizers_c57ba5e` (24 of 24 with ASan and UBSan; the
+  two runs before it show the lz4 fault), `HistoryTest/runs/2026-12-26_135844Z_gateway_2b10267`,
+  `HistoryTest/runs/2026-12-26_135343Z_split-sessions_bec0678`
+
+## 2026-12-26 — Community hub: votes cannot give a pack a second score (CSH-37)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-345; OWASP API6
+- **Severity:** not scored; a vote was never a trust signal.
+- **Affected:** `internal/gateway/hub_votes.go`, `embodied_hub_bridge.go`
+- **What changed:** votes for `embodied-pack` and `nxdb-pack` listings are refused, and dropped when `votes.json` is loaded.
+- **Why it is secure now:** a pack's only score is the one that replays in the embodied commons give it, so many made-up
+  voter keys cannot show a good score beside a bad measured one. The kind is read from the signed manifest of the listing.
+- **Dependencies:** none added.
+- **Verification:** `TestHubPacksTakeNoVotes` and the gateway's whole test suite ([run](../HistoryTest/runs/2026-12-26_132846Z_hub_69cf454/RUN.md)).
+
+## 2027-01-02 — p2preach: standard error is no longer written by two goroutines at once
+- **Type:** patch
+- **CVE / CWE / advisory:** CWE-362 (race condition); no CVE
+- **Severity:** low, not scored (garbled or lost log lines; found by `go test -race`); KEV no
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2preach` (the global logger and `fmt` writes to the same standard error)
+- **What changed:** `run` wraps standard error in one locked writer, and drops writes that arrive after it returned.
+- **Why it is secure now:** every write to the caller's writer holds the same lock (CWE-362).
+- **Verification:** `go test -race -count=5 ./cmd/p2preach` and the node suite; see `HistoryTest/`.
+
+## 2026-12-26 — A benchmark queue shared by the gateways of a federation (NBS-27)
+
+- **Type:** hardening (new feature with its controls), off by default
+- **CVE / CWE / advisory:** none; CWE-285, CWE-345, CWE-347, CWE-400, CWE-613, CWE-770, CWE-807
+- **Severity:** not applicable
+- **Affected:** `internal/gateway/bench_fed_queue.go`, `bench_swarm_*.go`, `benchnet/store.go`
+- **What changed:** trusted members exchange signed job, claim, part and result records through the hub. A run that waits
+  for a check is shown as a statement of its digest first, so a second provider can't copy it. Trust taken away at the hub
+  removes that gateway's records and pauses its jobs elsewhere. Accepted jobs end after 30 days.
+- **Why it is secure now:** records are verified at the hub and at each gateway, the hub's answer is signed and bound to
+  the request, the origin comes from the member's session, and records, calls and jobs are capped (NIST AC-3, SC-5, SI-7).
+- **Accepted risks:** a trusted gateway vouches for its providers and its clock; a shared job can't be taken back.
+- **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md); real hub and two gateways [225415Z](../HistoryTest/runs/2026-12-26_225415Z_bench_fdd7d95/RUN.md) (one earlier run failed without a found cause [225416Z](../HistoryTest/runs/2026-12-26_225416Z_bench_fdd7d95/RUN.md)).
+
+## 2026-12-26 — Compaction of the benchmark queue on Windows: the archive is a copy
+
+- **Type:** patch (reliability of an audit log)
+- **CVE / CWE / advisory:** none; CWE-362
+- **Severity:** low; no data is lost, the queue file may only never shrink
+- **Affected:** `internal/gateway/bench_compact.go`
+- **What changed:** on Windows a file with a second name (hard link) was seen to refuse, now and then, to be replaced.
+  That was seen in another program on the owner's PC and was not reproduced for the gateway. The archive is now a copy
+  there, written under a temporary name, synced and then renamed; a disk without hard links gets the same.
+- **Why it is secure now:** the old lines are kept complete and owner-only before anything is replaced (NIST AU-9, AU-11);
+  a file under the archive name that is not the same content is never touched.
+- **Verification:** unit tests of the compaction on Linux [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md); the Windows path is compiled and vetted but has not run on Windows.
+
+## 2026-12-26 — Desktop app: a benchmark provider with its own programs and an API key (NBS-40, NBS-42)
+- **Type:** hardening (controls of a new feature)
+- **CVE / CWE / advisory:** none. CWE-494, CWE-426, CWE-78, CWE-526, CWE-522, CWE-295, CWE-404.
+- **Severity:** not scored; new code that was never in a release.
+- **Affected:** the desktop app, when its installer or the setup folder has a benchmark kit.
+- **What changed:** the app can start `p2pbench` with the programs of the kit. It downloads public models from Hugging Face,
+  runs them with `nexus-runtime` and sends signed scores to a gateway that the person names.
+- **Why it is secure:**
+  - Nothing runs before the person presses Start (NIST AC-3), and nothing here can start a program on the graphics card.
+  - Each start compares every file of the kit with its list (NIST SI-7). Programs start by absolute path, without a shell, with
+    a fixed argument list and a short list of environment variables.
+  - The API key is in an owner-only file and never goes back to the page. It is sent to the gateway that it was saved for and to
+    no other. A gateway's own CA is trusted for that gateway alone.
+  - The programs end with the app, also when the app crashes.
+- **Accepted risk:** the kit's digests show damage and mix-ups, not who made it. Whoever can write into the app's or the setup
+  folder could change the app as well; the signature of the installer covers the origin. The runner is not in a sandbox, and
+  the kit's Python on Windows gets fixes only with a new kit.
+- **Dependencies:** none added to the app. The kit's own are in
+  [commands/bench-kit.md](commands/bench-kit.md#dependencies) with the result of the last check.
+- **Verification:** desktop checks [225402Z](../HistoryTest/runs/2026-12-26_225402Z_desktop_83854f9/RUN.md) and the real kit on Linux [225412Z](../HistoryTest/runs/2026-12-26_225412Z_bench_83854f9/RUN.md). Not run in the packaged Windows app yet.
+
+## 2026-12-26 — Benchmarks of Hugging Face models: shared results, published scores, more download servers (NBS-39, NBS-41)
+- **Type:** hardening (security review of opt-in functions)
+- **CVE / CWE / advisory:** none. Weaknesses addressed: CWE-345 and CWE-347 (whose result answers whom), CWE-20, CWE-150 and CWE-1007
+  (texts of strangers in the answer), CWE-770 and CWE-400 (Hugging Face's request limit, jobs that hold others back), CWE-918 and
+  CWE-601 (redirects).
+- **Severity:** not scored; KEV n/a. Only gateways with `GATEWAY_BENCH_HF=on` (off by default) and providers that serve them.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/bench_hf*.go`, `bench_queue.go`; `P2P-AI-Nodes/Go/internal/benchprov/hf.go`;
+  `scripts/bench/p2pbench-nexus-hf-runner.sh`.
+- **What is new and how it is controlled:**
+  1. A result can finish the job of another key. Only a run that the queue stands by is taken, read and verified again before
+     use; an unchecked one never by a gateway that checks results now; never a run of the key that asks. It earns nobody a
+     second credit or strike. An equal job holds others back for at most 6 hours.
+  2. Published scores are text from strangers. Benchmark names come from a reviewed list, each entry is decoded by itself, texts
+     lose invisible characters, links are https to a plain host name and never opened. They are signed with the queue key when
+     kept, labelled in the answer, and never part of a score of the network.
+  3. A provider accepts redirects to 14 more hosts. All end with `.hf.co` and are in the list that Hugging Face publishes. The
+     two Amazon S3 hosts of that list are left out, because any customer of Amazon can store files under these names. Weights
+     are still checked by SHA-256, so a host can fail a download but not change a model.
+  4. A provider accepts one GGUF model of a repo instead of all weight files. It must be complete, and each file must have the
+     digest and size in Hugging Face's own list, so a gateway still can't leave out a part or swap a file.
+- **What was wrong:** when Hugging Face refused lookups because of too many requests, the gateway went on asking, so one
+  developer could keep the limit used up for everybody. Now no lookup goes out until the time that Hugging Face names.
+- **Accepted risk:** who asks for a model and gets the answer at once can tell that somebody asked before. Neither the key nor the
+  job of the other is shown.
+- **Dependencies:** none added or changed, so no CVE lookup was needed.
+- **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md); real downloads [225410Z](../HistoryTest/runs/2026-12-26_225410Z_bench_fdd7d95/RUN.md) and [225411Z](../HistoryTest/runs/2026-12-26_225411Z_bench_83854f9/RUN.md).
+
+## 2026-12-26 — Benchmark queue: who may score a model, and what a check may count against a provider (NBS-16, NBS-18)
+- **Type:** patch
+- **CVE / CWE / advisory:** none. CWE-285 and CWE-345 (1), CWE-345 (2), CWE-347 and CWE-20 (3), CWE-390 (4).
+- **Severity:** not scored; KEV n/a. Only gateways with `GATEWAY_BENCH=on` (off by default).
+- **Affected:** gateway builds of `main` from 2026-12-21 to this change: `community_hub.go`, `bench_queue.go`, `bench_sched.go`,
+  `bench_verify.go`, `bench_swarm_jobs.go`.
+- **What was wrong:**
+  1. The automatic benchmarks of a listed model belonged to the key that signed the listing. The queue compares owners with
+     API key ids, so the account that listed a model could be given its own model to score, and could not see or cancel the
+     jobs. The cap for unfinished jobs counted per signing key, and anyone can make new ones.
+  2. A check that was run with another seed, runner version, data set or number of questions counted as disagreement, so an
+     honest provider could be struck and shut out. A record that the gateway had lost counted as a wrong one.
+  3. A checked job accepted records that do not verify or have no answers to compare, so a provider could escape the check.
+  4. On gateways with a shared queue, automatic jobs and jobs from the peer network were added without reading first what the
+     other gateways had written. The queue refused such a line, and the refusal went unnoticed: the job was lost.
+- **Why it is secure now:** (1) The jobs belong to the API key that listed the model, and neither this key nor a provider
+  whose node key signed the listing is ever given a benchmark of the model, whoever asked for it (NIST SP 800-53 AC-3, AC-5).
+  (2) Only runs with the same benchmark version, data, settings and number of questions are compared; two of three decide;
+  a strike needs a run of the same test that two others contradict (SI-7). (3) A checked job takes only records that verify,
+  name its model and benchmark and carry an answer for every question. (4) Every change of the queue takes the same path
+  as a request: lock, catch up, write; when the queue is not available, the caller is told.
+- **Dependencies:** none added or changed.
+- **Found by:** our own review and the check with the real programs. We know of no use of any of these faults.
+- **Verification:** a test for each fault: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md).
+
+## 2026-12-26 — `p2pbench`: redirects, and runners that kept running on Windows
+- **Type:** patch
+- **CVE / CWE / advisory:** none. CWE-319 and CWE-522 (1), CWE-404 (2).
+- **Severity:** not scored; KEV n/a. (1) needs a gateway, or somebody who can answer in its name, that sends a redirect.
+- **Affected:** `p2pbench run` and `once` before this change; (2) only on Windows.
+- **What was wrong:**
+  1. `p2pbench` followed redirects of the gateway. Go sends the API key along when the host stays the same, also when the
+     redirect leads from https to http, so the key could cross the network in clear text.
+  2. A runner's child processes, such as a model server, were ended with `taskkill /T` when a job was stopped. When the runner
+     had ended first, or `p2pbench` itself was ended, they went on running.
+- **Why it is secure now:** (1) No redirect is followed; the answer counts as a failed request (NIST SP 800-53 SC-8). (2) On
+  Windows the runner starts in a job object that ends every process in it when the job is over or `p2pbench` ends. On Linux and
+  macOS the whole process group is ended after every job, as before.
+- **New options:** `--ca-file` and `--pin-sha256` use the node's own certificate rules, so a gateway with a private CA needs no
+  weaker setting. `--stop-with-stdin` ties `p2pbench` to the program that started it.
+- **Dependencies:** none added or changed (`golang.org/x/sys` was in use already).
+- **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md). The Windows part is compiled and vetted here, not run on Windows yet.
+
+## 2026-12-26 — `p2pbench`: programs that share a work folder, and what a runner prints
+- **Type:** patch; hardening
+- **CVE / CWE / advisory:** none. CWE-362 and CWE-459 (work folder), CWE-532, CWE-117, CWE-150 and CWE-400 (runner output).
+- **Severity:** not scored; KEV n/a. A fault of availability on the provider's own computer.
+- **Affected:** `P2P-AI-Nodes/Go/internal/benchprov` before this change, when two `p2pbench` programs use one `--scratch` folder.
+- **What changed:** at its start `p2pbench` deletes what a crash left behind. It also deleted the folder of a job that another
+  `p2pbench` was running, so that job failed. Now each program holds a lock beside its folder until the job is over, and only
+  folders without a live lock are deleted. The system frees the lock when a program ends in any way, so a crash still leaves
+  nothing for good (owner rule: providers keep nothing). New and off by default: `--runner-output` logs what the runner prints.
+- **Why it is secure now:** the lock is taken before the folder is made; links are not followed, and only the exact name pattern
+  is ever deleted (CWE-59). The runner's text can hold test questions, so it stays unread unless asked for; control characters
+  are replaced, and length and number of lines are limited.
+- **Accepted risk:** on a drive without file locks the old behaviour remains; use one folder per program there. The Windows
+  version is built and checked with `go vet`, and was not run yet.
+- **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md).
+
+## 2026-12-26 — Benchmarks without a gateway: shards, checks, catalog packages and offers (NBS-35, NBS-36)
+- **Type:** hardening (security review of opt-in functions)
+- **CVE / CWE / advisory:** none. Weaknesses addressed: CWE-345 and CWE-347 (whose runs, checks and witnesses count), CWE-285 (who
+  finishes a gateway's jobs), CWE-200 (what an offer tells), CWE-362 and CWE-833 (two programs at one shard, order of locks),
+  CWE-400 and CWE-770 (floods of records, copies of jobs).
+- **Severity:** not scored; KEV n/a. Off unless the owner of a runtime shares benchmark records and starts `swarm-work`, or an
+  operator sets `GATEWAY_BENCH_SWARM_OFFER_MIN`.
+- **Affected:** `P2P-AI-Nodes/Go/{benchnet,sharepkg,internal/benchprov,cmd/p2pbench}`, `P2P-AI-Gateways/Go/internal/gateway/bench_swarm_*.go`.
+- **What changed in `swarm-work` of 2026-12-22:** made-up witnesses of strangers could move a job ahead; now only admitted
+  providers give a job its place. A flood of jobs could use up the room that runtimes have for the records of one key, with
+  this provider's own witnesses; now there are caps. A flood of records could push honest ones out of the 5,000 that were
+  read; now all that a runtime can hold are listed, and those of strangers are not fetched. Copies of one job could keep a
+  provider busy; now one score answers them all.
+- **What is new:** jobs in several shards, checks and tiebreaks, jobs for catalog packages, and a gateway that offers its waiting
+  jobs. The threats and controls are listed in [benchmark-swarm-work](features/benchmark-swarm-work.md#3-how-it-is-secure) and
+  [benchmark-swarm-relay](features/benchmark-swarm-relay.md#3-how-it-is-secure).
+- **Why it is secure now:** nothing counts because a server says so. Each record is verified by whoever uses it, a shard has a
+  signed statement of its producer, and the draw that picks results for a check can't be chosen by anybody (NIST SP 800-53
+  SI-7). Whose runs count is a list that the operator writes, empty by default (AC-3). Who published, listed or asked for a
+  model never scores it (AC-5).
+- **Accepted risk:** listed providers who work together can outvote honest ones, and one could sign a copy of another's answers
+  as its own check. An offer is public and can't be called back.
+- **Dependencies:** none added or changed, so no CVE lookup was needed.
+- **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md); real runtime and model [225406Z](../HistoryTest/runs/2026-12-26_225406Z_bench_fdd7d95/RUN.md), [225409Z](../HistoryTest/runs/2026-12-26_225409Z_bench_fdd7d95/RUN.md).
+
+## 2026-12-26 — Host score sources: records from servers nobody has to trust (NBS-52)
+- **Type:** hardening (security review of a new opt-in client)
+- **CVE / CWE / advisory:** none. Weaknesses addressed: CWE-347 and CWE-345 (changed records, records about something else),
+  CWE-319, CWE-601, CWE-918 (where records go), CWE-200 (what leaves with them), CWE-22 and CWE-59 (names and links in the
+  output folder), CWE-294 (an old list of keys), CWE-117 (text of a server in the terminal), CWE-400, CWE-770, CWE-835
+  (answers and pages without end).
+- **Severity:** not scored; KEV n/a. No vulnerability remediated. No module added, so no CVE lookup was needed.
+- **Affected:** new `P2P-AI-Nodes/Go/internal/benchprov/hosts.go` and `cmd/p2pbench/hosts.go`; `cmd/p2pbench/own.go`
+  (`--source`), `main.go`.
+- **What changed:** `p2pbench` can send a provider's signed scores to servers that the owner names, and fetch the scores of
+  other providers from such servers. Off unless a server is named.
+- **Why it is secure now:** what a server says never counts by itself. Each record is verified here, must be about the model
+  and benchmark that was asked for, and gets the name of its own content (NIST SP 800-53 SI-7). Reading several servers and
+  writing the union takes the last word from any single one. Records go to the given https address only, without
+  redirects; the node id, the model tag and the proof of a bundle stay here, and no key is read (SC-8, AC-4). Answers,
+  pages, waits and the whole call are bounded (SC-5).
+- **Accepted risk:** a server can hide records and sees the address of whoever asks. A signature proves who made a score,
+  not that it is true; that is what confirmations by admitted keys are for. What is sent is public.
+- **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md); real runtime and model [225405Z](../HistoryTest/runs/2026-12-26_225405Z_bench_fdd7d95/RUN.md), [225406Z](../HistoryTest/runs/2026-12-26_225406Z_bench_fdd7d95/RUN.md), [225409Z](../HistoryTest/runs/2026-12-26_225409Z_bench_fdd7d95/RUN.md).
+
+## 2027-01-02 — Lending sandbox boxes to other machines of the fleet (SHP-N8): new surface and accepted risks
+- **Type:** hardening | accepted risk
+- **CVE / CWE / advisory:** none; controls for CWE-78, CWE-306, CWE-639, CWE-693, CWE-863, CWE-400, CWE-613, CWE-1188
+- **Severity:** not scored. A new way to run commands on a machine, off by default. No new dependency.
+- **Affected:** `P2P-AI-Nodes/Go/internal/fleetci` (`box.go`, `boxnet.go`; input file in `supervise.go`, `exec.go`),
+  `cmd/p2pnode/box.go`, `internal/fleetway` (service `box`).
+- **What changed:** see [features/fleet-borrow-box.md](features/fleet-borrow-box.md), section 3.
+- **Why it is secure:** deny by default (borrowers and programs), fleet membership and device-key TLS before a request is
+  read, a working sandbox required, limits on places, time, output, disk, processes and input (NIST AC-3, AC-6, IA-3, SC-5).
+- **Accepted risks:** listed programs can run any code inside the sandbox; with `writes` that code can read the account's
+  files and keys (needs a second explicit key); disk is measured, not reserved.
+- **Verification:** `go test -race`, `go vet` (3 systems), gosec with `sast_gate.py` (pass), gitleaks:
+  [2027-01-02_121952Z_fleet_9871470](../HistoryTest/runs/2027-01-02_121952Z_fleet_9871470/RUN.md), 432 passed, 0 failed, 7 skipped.
+
+## 2027-01-02 — Phone remote control: a new unauthenticated surface, off by default (SHP-N9)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-287, CWE-307, CWE-352, CWE-79, CWE-384, CWE-639, CWE-319
+- **Severity:** not scored (new feature, no known vulnerability)
+- **Affected:** gateway `remote_control.go`, `assets/remote.*`; Go client `p2pai remote`.
+- **What changed:** routes under `/remote` can be reached without an API key: pairing by one-time code with dual
+  approval, then a cookie session that answers held approvals of one key.
+- **Why it is secure now:** off by default; limits on code guesses; CSRF checks; strict CSP; HTTPS required off this
+  machine; a phone approves only project file writes unless the host opts in (NIST AC-3, AC-6, AC-7, CM-7).
+- **Accepted risk:** whoever holds the unlocked phone can decide within its scope until revoked; `allow_publish` is all
+  or nothing; pairings are per process.
+- **Verification:** Go tests with hostile input and a headless Chrome run; HistoryTest run folders are listed in the
+  SHP-N9 plan row. No real phone, HTTPS certificate or proxy was tested.
+
+## 2027-01-02 — An allow-listed way out for package installs (PSB-10)
+- **Type:** accepted risk (new way out, off by default)
+- **CVE / CWE / advisory:** none; CWE-441, CWE-918, CWE-668, CWE-770
+- **Severity:** not scored. No new dependency.
+- **Affected:** compose broker (`space_packages.go`, `space.go`), gateway `spaces.go`, website start form,
+  `compose.spaces-packages.yml`, `setup.sh`.
+- **What changed:** a provider may let workspaces fetch packages through the egress proxy.
+- **Why it is secure:** two switches (provider and owner); the workspace network stays internal; the proxy allows listed
+  hosts only, no private address; only a labelled container is connected; such a network cannot be joined (NIST SC-7, AC-4).
+- **Accepted risk:** downloads leave from the provider's address, and a tunnel to a listed registry can carry uploads.
+- **Verification:** `TestSpacePackages` on a real engine: listed mirror reached, unlisted host refused, no route past the
+  proxy, no way out without the switch.
+
+## 2027-01-02 — Workspaces as tools for models (PSB-16)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-639, CWE-400, OWASP LLM01 and LLM06
+- **Severity:** not scored (new feature, off by default). No new dependency.
+- **Affected:** gateway `space_tools.go`, `spaces.go`, `tool_registry.go`, `tool_route.go`; `deploy/toolkits/space.json`.
+- **What changed:** models in agent runs can use a workspace through six tools.
+- **Why it is secure:** a switch of its own (`GATEWAY_SPACES_AGENTS`, default `false`); changing calls wait for the run
+  owner's approval; a run reaches only its own workspaces; the provider's trust level is checked at every call; results are
+  bounded; the workspace has no internet and no secrets (NIST AC-3, AC-4, AC-6).
+- **Verification:** `go test ./internal/gateway ./internal/nodes`, SAST gate, gitleaks. Not tried with a real model.
+
 ## 2026-12-30 — Lockfile patch bumps for `zbus` and `zvariant` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)
@@ -176,6 +469,28 @@
 - **What changed:** Patched lockfile via `cargo update -p zbus --precise 5.19.2` and `cargo update -p zvariant --precise 5.15.2` with zero manifest changes or new ignores.
 - **Why it is secure now:** Removes both vulnerabilities reported by live `cargo audit` (NIST SI-2, RA-5, SSDF RV.1.1).
 - **Verification:** `cargo audit` returned 0 vulnerabilities (only pre-existing unmaintained/yanked/ignored warnings remain).
+
+## 2027-01-02 — Less work per list request in the decentralized directory
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-400 (resource use per request)
+- **Affected:** `src/store.ts`, `src/server.ts` of the decentralized directory
+- **What changed:** every `GET /v1/adverts`, 304 answers included, sorted and hashed all records; the result is now kept
+  until a record is stored or expires. The rate limit is unchanged.
+- **Why it is secure now:** a request costs a check for expired records instead (NIST SC-5). Expired records are still
+  dropped before every answer.
+- **Verification:** unit tests, including one for publish and expiry: [`2027-01-02_140551Z_directory-listing_bc86421`](../HistoryTest/runs/2027-01-02_140551Z_directory-listing_bc86421/RUN.md).
+
+## 2027-01-02 — The public site is built at publish time
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-1357 considered for the packages now installed at publish time)
+- **Severity:** not a vulnerability; KEV no
+- **Affected:** `site/vercel.json`, `site/.vercelignore`, `site/tools/build.mjs`
+- **What changed:** Vercel installs the locked build packages (`npm ci --ignore-scripts`) and runs the site builder; the
+  builder and page sources are removed before anything is served.
+- **Why it is secure now:** locked versions with integrity hashes, no install scripts (NIST SA-12), no secrets read,
+  response headers unchanged. The one value taken from the environment into a page is checked to be a commit hash.
+- **Verification:** `npm audit` in `site/tools`, the site checks and a preview deployment; see the run archived in
+  `HistoryTest/` with this change.
 
 ## 2026-12-29 — Lockfile patch bumps for `tiny_http` and `zbus` (RustSec advisories)
 - **Type:** CVE remediation
@@ -203,6 +518,23 @@
 - **Residual risk:** `ratesAsOf` is information beside the signed amount, like `usdPrice`; it is not signed. Hardware numbers
   are still the node's own word.
 - **Verification:** `HistoryTest/runs/2026-12-26_143459Z_gateway_1251931`.
+
+## 2026-12-26 — More source types may be uploaded; audit plans that start nothing
+- **Type:** hardening (new feature with its controls) and a wider upload allow-list
+- **CVE / CWE / advisory:** none; CWE-434, CWE-79 (uploads); CWE-639, CWE-918, CWE-20, CWE-400 (plan route); CWE-532 (reports)
+- **Severity:** not scored; no weakness is fixed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/uploads/policy.go`, `internal/gateway/audits.go`, `P2P-AI-Nodes/Go/auditplan`,
+  `P2P-AI-Nodes/Go/internal/lab`
+- **What changed:** 54 source and patch extensions joined the upload allow-list. `POST /v1/audits/plan` recognises a project and
+  plans its audit. The lab applies the shared catalogue's rules.
+- **Why it is secure now:** the new types must sniff as text and are stored and sent only as `text/plain` attachments. Scripts
+  that a click or a web server can start (shell, batch, PowerShell, PHP, Perl), HTML, XML and SVG stay refused. An operator
+  who set `GATEWAY_UPLOAD_ALLOWED_EXTENSIONS` keeps exactly that list. The plan route needs a key and a statement, takes no
+  address, and gives no step that runs the project's code to the network (NIST AC-6, CM-7).
+- **Also repaired:** the lab reads the start of a file through `os.OpenInRoot`, so a file that is swapped for a link during the
+  walk gives nothing (CWE-22, CWE-59, CWE-367; found by gosec G703 in `internal/lab/profile.go`).
+- **Dependencies:** none added.
+- **Verification:** [gateway suite](../HistoryTest/runs/2026-12-26_141041Z_gateway_03850ed/RUN.md), [node suite and offline lab](../HistoryTest/runs/2026-12-26_141049Z_node-go_03850ed/RUN.md), [code, secret and vulnerability scans](../HistoryTest/runs/2026-12-26_141050Z_security-scan_03850ed/RUN.md).
 
 ## 2026-12-26 — Gateways: a node's token counts are limited before a key is charged (please update)
 - **Type:** patch
@@ -550,6 +882,25 @@
 - **Verification:** [`2026-12-26_181341Z_go_8d1ee0c`](../HistoryTest/runs/2026-12-26_181341Z_go_8d1ee0c/RUN.md) (all Go tests with the
   race detector), [`2026-12-26_182305Z_train-board_8d1ee0c`](../HistoryTest/runs/2026-12-26_182305Z_train-board_8d1ee0c/RUN.md) (real
   programs and a real model): passed.
+
+## 2026-12-26 — Strangers' programs on providers' machines (workspaces), and the place of every tool
+- **Type:** accepted risk (opt-in feature) and hardening (tool places)
+- **CVE / CWE / advisory:** none; CWE-250, CWE-269, CWE-345, CWE-346, CWE-352, CWE-598, CWE-639, CWE-668, CWE-770, CWE-636; NIST AC-3, AC-6, SC-7, SC-39, CM-7
+- **Severity:** not scored; new feature, off by default on the gateway and on the provider.
+- **Affected:** compose broker, Go node, Go gateway, website, volunteer setup (`compose.spaces.yml`).
+- **What changed:** a provider who sets `P2P_COMPOSE_SPACES` runs containers for people the gateway serves. Agent runs got a
+  list of places where their tools may run.
+- **Why it is secure now:** the broker is still the only holder of the engine socket and has no network; it checks the
+  gateway's signature on every command. A workspace has no network, capabilities, host path, device or published port, and
+  has limits and an end time. Previews live on an origin of their own behind a one-time ticket. A workspace belongs to one
+  key, and others get 404. The gateway refuses a tool call outside the chosen places at the call and again after an approval.
+- **Accepted risk:** a container shares the provider's kernel, so a kernel bug can let a program out. Providers who lend to
+  strangers can demand gVisor or a VM runtime (`P2P_COMPOSE_SPACES_ISOLATION`). gVisor was tried with every check on
+  2026-12-26; Kata was not. Under gVisor the broker's program for previews runs inside the workspace, where its owner could
+  change what it sends; that was always treated as a stranger's data. A
+  provider can read everything in a workspace on their machine; the website and the pages say so.
+- **Verification:** unit tests of the broker, node, gateway and website; `scripts/peer_spaces_e2e.py --web` on a real engine
+  and in a real browser; `setup.sh --spaces` as a whole stack. Runs: [features/peer-spaces.md](features/peer-spaces.md), section 8.
 
 ## 2026-12-26 — Public test keys in the secret scan's exception list
 - **Type:** accepted risk (false positives)

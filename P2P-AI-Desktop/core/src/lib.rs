@@ -44,6 +44,9 @@
 //! ([`usage`]), read-only, tokens only. The Coding agents page points Claude Code and Codex CLI on this computer at a
 //! gateway through separate files the agents load on request, with the key in one owner-only file ([`agents`]).
 //!
+//! The Network page's benchmark provider ([`bench_kit`], 2026-12-26) scores public models for a gateway with the programs
+//! that an installer can carry.
+//!
 //! Minimum hardware per option ([`hardware`], 2026-12-06): the facts of this computer and which choices it can run;
 //! the Setup page greys out the rest with the reason, and the shell refuses them again before setup runs.
 //!
@@ -53,6 +56,7 @@ pub mod account;
 pub mod admin;
 pub mod agents;
 pub mod args;
+pub mod bench_kit;
 pub mod boards;
 pub mod builtin;
 pub mod bundle;

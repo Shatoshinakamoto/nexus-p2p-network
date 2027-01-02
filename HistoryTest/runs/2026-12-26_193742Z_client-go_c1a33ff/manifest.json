@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "86ab76664d1543d513e5ab907010e616cc9831b64bc4eb6f1fa6e436e0f698a8",
+   "size": 1369
+  },
+  "command.txt": {
+   "sha256": "ddccf126e160b0a2385119f544bb6f3a7cadc3753b87de6bde1e5c672d6eb422",
+   "size": 99
+  },
+  "environment.md": {
+   "sha256": "53bdec720d63b837bfe8146adc514d648cd64263f82be96cb9ed5c47e8f9d16c",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "d1477f4e1a5ed9c9a029db054ac39935adff4c78b7c02aaab1905c831a3148a7",
+   "size": 132
+  },
+  "results/summary.txt": {
+   "sha256": "2167e5e7a845e46bfe38eda23ed86064cf4207fca903e333294cd1cf033e527d",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "76ddd0628875626feb9a3f98ad88a33d83ca89a5cddc093b2ca2586b012fe34b",
+  "run_id": "2026-12-26_193156Z_gateway_c1a33ff"
+ },
+ "run": {
+  "area": "client-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c1a33ffb85650fabec3e7b3f81f18532932efa26",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T19:37:42Z",
+  "dirty": false,
+  "duration_s": 3.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_193742Z_client-go_c1a33ff",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go client: full suite with the race detector after merging main 825 and 831",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

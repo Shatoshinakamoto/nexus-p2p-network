@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c63ca5d395e8e1469783e8dd43bbc12e6e24027296e358efcef0831d863175e4",
+   "size": 1439
+  },
+  "command.txt": {
+   "sha256": "ec6d4917c376e9dbd7d21e6a4b8d3c47c6f12f114ed1a585617f18e331ef3eb4",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "723f9f2bc487ab98c2287499d2b5e8c7142c91d48bf6e322646ec5b9b8fcb864",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "9dc786f648124459a2b558c720c62643df6619b347b618d8a5a22ee4ced52017",
+   "size": 278097
+  },
+  "results/summary.txt": {
+   "sha256": "857e757aa09fa573c90e54332d13f4ca15f2cf3f125f598018bedf0e12d4b906",
+   "size": 245
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0027cd5c9953067b7cae5005aed3fc2f16d27ec07af0e52f287745f1c0d4643d",
+  "run_id": "2027-01-02_142915Z_go_5a3fcd7"
+ },
+ "run": {
+  "area": "ci",
+  "branch_or_pr": "PR 891",
+  "collected_utc": "",
+  "commit": "fc786c07aaf93f6595a95aac5ce536d6cae0ff0c",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T16:47:41Z",
+  "dirty": false,
+  "duration_s": 788.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_164741Z_ci_fc786c0",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 22,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "keylike": 3
+   }
+  },
+  "requested_by": "Merge ready pull requests thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Joint merge: scripts/test-all on Linux",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

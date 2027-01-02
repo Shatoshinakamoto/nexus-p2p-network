@@ -1,5 +1,3 @@
-//go:build !windows
-
 package benchprov
 
 // own_test.go — tests for own.go (NBS-46) with a fake node and shell runners: scoring starts only on an idle node, stops
@@ -18,7 +16,6 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
-	"syscall"
 	"testing"
 	"time"
 
@@ -72,12 +69,14 @@ func newOwnEnv(t *testing.T) *ownEnv {
 		}
 	}
 	e.Own = &Own{Model: "m:1", ModelFile: filepath.Join(e.dir, "model.gguf"), Suites: []string{"gsm8k"}, Tier: "quick",
-		Key: ownKey("A"), NodeStatus: srv.URL, Runner: []string{filepath.Join(e.dir, "run.sh")}, Scratch: filepath.Join(e.dir, "scratch"),
+		Key: ownKey("A"), NodeStatus: srv.URL, Runner: standin(t, "steps", filepath.Join(e.dir, "run.steps")), Scratch: filepath.Join(e.dir, "scratch"),
 		RunTimeout: time.Minute, Records: filepath.Join(e.dir, "records"), Out: filepath.Join(e.dir, "bundle.json"),
 		Every: 24 * time.Hour, Valid: 48 * time.Hour, MaxCPUPct: 30, StatusEvery: 20 * time.Millisecond}
 	e.put(t, "model.gguf", "weights one", 0o600)
 	// The runner hands over the prepared answer for its suite.
-	e.runner(t, `cp "`+e.dir+`/answers/$NEXUS_BENCH_SUITE" result.json; echo x >> "`+e.dir+`/runs"`)
+	e.runner(t,
+		[]string{"copy", filepath.Join(e.dir, "answers", "$NEXUS_BENCH_SUITE"), "result.json"},
+		[]string{"append", filepath.Join(e.dir, "runs"), "x"})
 	return e
 }
 
@@ -87,11 +86,9 @@ func (e *ownEnv) put(t *testing.T, name, content string, mode os.FileMode) {
 		t.Fatal(err)
 	}
 }
-func (e *ownEnv) runner(t *testing.T, body string) {
-	e.put(t, "run.sh", "#!/bin/sh\nset -eu\n"+body+"\n", 0o700)
-	if err := os.Chmod(filepath.Join(e.dir, "run.sh"), 0o700); err != nil {
-		t.Fatal(err)
-	}
+func (e *ownEnv) runner(t *testing.T, lines ...[]string) {
+	t.Helper()
+	e.put(t, "run.steps", steps(lines...), 0o600)
 }
 func (e *ownEnv) runs() int {
 	b, _ := os.ReadFile(filepath.Join(e.dir, "runs"))
@@ -209,7 +206,7 @@ func TestOwnStopsWhenAJobArrives(t *testing.T) {
 func ownStops(t *testing.T, event func(*ownEnv)) {
 	e := newOwnEnv(t)
 	// The runner starts a long child process and waits for it, as a script with a model server does.
-	e.runner(t, `sleep 60 & echo $! > "`+e.dir+`/child"; wait`)
+	e.runner(t, []string{"child", filepath.Join(e.dir, "child")})
 	done := make(chan OwnStep)
 	go func() { done <- e.Step(context.Background()) }()
 	pid := 0
@@ -232,14 +229,9 @@ func ownStops(t *testing.T, event func(*ownEnv)) {
 	case <-time.After(20 * time.Second):
 		t.Fatal("scoring went on while the node had a job")
 	}
-	for range 200 { // the child is gone too, or a zombie nobody collects in this test
-		stat, _ := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid))
-		if syscall.Kill(pid, 0) != nil || strings.Contains(string(stat), ") Z ") {
-			return
-		}
-		time.Sleep(10 * time.Millisecond)
+	if !gone(pid) {
+		t.Fatal("the runner's child still runs")
 	}
-	t.Fatal("the runner's child still runs")
 }
 
 func TestOwnRefusesBadResults(t *testing.T) {
@@ -265,7 +257,9 @@ func TestOwnRefusesBadResults(t *testing.T) {
 	// The model file changes while it is scored: the result is dropped.
 	e := newOwnEnv(t)
 	e.put(t, "answers/gsm8k", string(good(e)), 0o600)
-	e.runner(t, `cp "`+e.dir+`/answers/gsm8k" result.json; echo more >> "`+e.ModelFile+`"`)
+	e.runner(t,
+		[]string{"copy", filepath.Join(e.dir, "answers", "gsm8k"), "result.json"},
+		[]string{"append", e.ModelFile, "more"})
 	if st := e.Step(context.Background()); st.Err == nil || !strings.Contains(st.Err.Error(), "changed during the run") || e.bundle(t) != nil {
 		t.Errorf("swapped model: %+v", st)
 	}

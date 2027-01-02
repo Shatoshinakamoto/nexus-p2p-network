@@ -764,6 +764,16 @@
     {
       "tool": "semgrep",
       "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Gateways/Go/internal/toolexec/toolexec.go",
+      "line_sha256": "288e04a4a4fbded4",
+      "line_at_review": 173,
+      "reason": "The program is the gateway itself (/proc/self/exe) with one constant argument; New's argv parameter is set only by tests. No request, setting or file content reaches the command line, the job goes through a pipe, and there is no shell.",
+      "reviewed_by": "Finish network distributed runtime rows thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
       "file": "P2P-AI-Nodes/Go/cmd/p2phands/main.go",
       "line_sha256": "a30295d066429d00",
       "line_at_review": 277,
@@ -2439,6 +2449,66 @@
       "line_sha256": "9e9c62caa2d97c61",
       "reason": "The file that the person names with --file on their own command line, opened for reading only; the size is capped.",
       "reviewed_by": "Build decentralized versions of popular services thread",
+      "date": "2026-12-26"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pwitness/main.go",
+      "line_sha256": "df857aa6bef3d7d7",
+      "line_at_review": 248,
+      "reason": "The address is the operator's own --log flag on the operator's host, not network input: newLogClient accepts only https (http only with --allow-http, marked DEV ONLY) without user, query or fragment, redirects are refused (CWE-601, CWE-918), paths are fixed words and numbers, and answers are limited in size.",
+      "reviewed_by": "Plan autonomous decentralized distillation training",
+      "date": "2027-01-02"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pwitness/main.go",
+      "line_sha256": "c66cda8807cb863c",
+      "line_at_review": 255,
+      "reason": "The address is the operator's own --log flag on the operator's host, not network input: newLogClient accepts only https (http only with --allow-http, marked DEV ONLY) without user, query or fragment, redirects are refused (CWE-601, CWE-918), paths are fixed words and numbers, and answers are limited in size.",
+      "reviewed_by": "Plan autonomous decentralized distillation training",
+      "date": "2027-01-02"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pwitness/main.go",
+      "line_sha256": "23c063eb885bdab3",
+      "line_at_review": 343,
+      "reason": "The folder is the operator's own --witness flag on the operator's host, not network input. Proof files are named by verified 64-digit hex and a number, temporary files by os.CreateTemp, and no name comes from the log's answer (CWE-22).",
+      "reviewed_by": "Plan autonomous decentralized distillation training",
+      "date": "2027-01-02"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pwitness/main.go",
+      "line_sha256": "b65fa7d7d8f8259c",
+      "line_at_review": 403,
+      "reason": "The folder is the operator's own --witness flag on the operator's host, not network input. Proof files are named by verified 64-digit hex and a number, temporary files by os.CreateTemp, and no name comes from the log's answer (CWE-22).",
+      "reviewed_by": "Plan autonomous decentralized distillation training",
+      "date": "2027-01-02"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pwitness/main.go",
+      "line_sha256": "bf9e63284e022337",
+      "line_at_review": 340,
+      "reason": "The folder is the operator's own --witness flag on the operator's host, not network input. Proof files are named by verified 64-digit hex and a number, temporary files by os.CreateTemp, and no name comes from the log's answer (CWE-22).",
+      "reviewed_by": "Plan autonomous decentralized distillation training",
+      "date": "2027-01-02"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pcompose/relay.go",
+      "line_sha256": "75ea4ab576f6bc84",
+      "line_at_review": 50,
+      "reason": "A connection by design: this helper carries a web preview to a program in the same workspace. The broker starts it in a container that has only the workspace's own closed network (no host address, no way out), the port is checked to be a number from 1 to 65535, and the host is 127.0.0.1 or a service name; every other address written as numbers is refused right before this line (CWE-918, NIST SC-7).",
+      "reviewed_by": "Build peer sandboxes and tool controls thread",
       "date": "2026-12-26"
     }
   ]

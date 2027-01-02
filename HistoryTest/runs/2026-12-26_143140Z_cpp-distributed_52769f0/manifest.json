@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "30fb65e8a71ac01517693d14ccec311cc3397ffbd2885d5243f42a9de1e978bc",
+   "size": 1412
+  },
+  "command.txt": {
+   "sha256": "5c9d01dbd4cb53313f3adce34ed554b6021ee9fdc75684a63b915c6e7c0d7337",
+   "size": 122
+  },
+  "environment.md": {
+   "sha256": "082da06c09f8d7d3e412248c4270a6a93197770e4339cb4a6805dec1075a609d",
+   "size": 245
+  },
+  "logs/output.log": {
+   "sha256": "d5d610aac3821797568d2df5d6d00678f3ddc7cbe7f787d986c74ac4dd7e2ffc",
+   "size": 2796
+  },
+  "results/summary.txt": {
+   "sha256": "299f4af7f44c4811cb02b5b4d74851a6c085e6cf462de66e25390f5fc857a80d",
+   "size": 296
+  }
+ },
+ "previous": {
+  "manifest_sha256": "765e6738ca97c9a21a333294c15107416110970406438a45e5a0ff61b71f436d",
+  "run_id": "2026-12-26_143116Z_split-sessions_52769f0"
+ },
+ "run": {
+  "area": "cpp-distributed",
+  "branch_or_pr": "claude/project-thread-ubjtbh",
+  "collected_utc": "",
+  "commit": "52769f024e941a6454db286f35fb0b0a80f26454",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:31:40Z",
+  "dirty": false,
+  "duration_s": 59.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_143140Z_cpp-distributed_52769f0",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Finish network distributed runtime rows",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "C++ runtime suite with llama.cpp and a real model",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

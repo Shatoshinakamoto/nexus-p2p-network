@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "147d7ae5e01bbdb4d1911397373ad061813ed0b81ddd57fa1a1a2669db58951b",
+   "size": 1431
+  },
+  "command.txt": {
+   "sha256": "0e6a0c5926703b7d28edef5ccf54c29714e7941a76a602360ae539fe896132e6",
+   "size": 118
+  },
+  "environment.md": {
+   "sha256": "d9317f18a70fbc5dea19b57cd2c07af2a98780d56f2f829a3c8fc75f96014ce2",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "23e05ec927cd18884009e29d2a46896fbca04194d6ba7704b1cddef0c7383f9b",
+   "size": 2790
+  },
+  "results/summary.txt": {
+   "sha256": "c65c6bc36d9a2a471e6809b295567691c9b0dd174a61b068bd006e6f568fdc90",
+   "size": 296
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4d7782dab3917d3234cd2928ce0dfb26f06628d0d61945acdebfd1c502ebb914",
+  "run_id": "2026-12-26_164047Z_cpp-distributed-windows_65abad2"
+ },
+ "run": {
+  "area": "cpp-distributed",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "65abad21bdc7f735fb39ba925a846d23cb202f21",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:42:05Z",
+  "dirty": false,
+  "duration_s": 36.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_164205Z_cpp-distributed_65abad2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "C++ runtime, CI configuration on Linux: full ctest after the checkpoint and TicketLock test change",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

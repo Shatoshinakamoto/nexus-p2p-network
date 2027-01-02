@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3a98b19bf87e740f83a989a72af3669d57df6c0b2af0c2eec1efea2e2a36b2e1",
+   "size": 1542
+  },
+  "command.txt": {
+   "sha256": "830cb2c2b7e71dc5a69145553a9935c048a66bd29d4a312a60a33241e0f3ff60",
+   "size": 285
+  },
+  "environment.md": {
+   "sha256": "b1179119e96d71aa084f15639479d9ade3023a9529e02f5dc610edf0a882f586",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "5ded2d4ce7543d394c355fd0f1525bf0f89e56bc81a1fd2db09dd26047a1dd7b",
+   "size": 32022
+  },
+  "results/summary.txt": {
+   "sha256": "ab0bd25da977653e40823af86fd6f3c9bc0b7f867a27eae4279866465d2c5dbc",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "73883c87651b6240f2e762583b837c46936cb9ba9cd91a97ed2d29f9cb8a37cc",
+  "run_id": "2026-12-27_011726Z_bench_9775d40"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ac1a0234f1eda0337301b1a3c34b8164eeb7dfd2",
+  "count_unit": "tests",
+  "date_utc": "2026-12-27T01:39:04Z",
+  "dirty": false,
+  "duration_s": 22.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_013904Z_node-go_ac1a023",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 303,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "benchmark scoring thread",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Provider tests, all files on the stand-in program",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

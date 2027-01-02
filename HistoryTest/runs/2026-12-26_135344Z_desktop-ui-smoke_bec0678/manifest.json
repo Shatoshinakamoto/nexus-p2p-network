@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "637e02306eb9988c474f6eeaa898b804fa14981d9c88965c1e9ac78a5d099244",
+   "size": 1337
+  },
+  "command.txt": {
+   "sha256": "5fe462863afef98ef98d90b0f2eeb9410cc49f5833014b30acfc7e15ac547292",
+   "size": 17
+  },
+  "environment.md": {
+   "sha256": "dcac1902ccdea4c45611ca13f48b90cf9ab076e4c9273e59c213955e12050d6a",
+   "size": 123
+  },
+  "logs/uismoke.txt": {
+   "sha256": "f04d4cb411a349d0ec7f9d68ec75812dbdf8ebf2f5a36705377b1a25ec69a4a7",
+   "size": 15813
+  },
+  "results/summary.txt": {
+   "sha256": "18c4c2327eb4067510940cf2ce254c6c35613b276cf37b9b1c5b80e07c661993",
+   "size": 268
+  }
+ },
+ "previous": {
+  "manifest_sha256": "80929eb6aba55c5429d13fa96d5c19ae730a765051d4f8c21b8ff38c2bb38370",
+  "run_id": "2026-12-26_135344Z_stage-bench_bec0678"
+ },
+ "run": {
+  "area": "desktop-ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T13:53:44Z",
+  "commit": "bec06785ce6f7147600491f4a11ee993aa1c4d7b",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:53:44Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135344Z_desktop-ui-smoke_bec0678",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 84,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "finish-distributed-runtime-rows",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop UI smoke after the host split: 84 of 84",
+  "verdict": "pass",
+  "verdict_reason": "84 of 84"
+ },
+ "schema": 1
+}

@@ -1,0 +1,13 @@
+PASS page loads under the CSP and asks for a code
+PASS code entered, number shown
+PASS phone alone does not pair
+PASS host confirm pairs
+PASS hostile arguments shown as text
+PASS list shows the device
+PASS approval from the phone ran the held write once
+PASS session survives a reload
+PASS cookie is not readable by script
+PASS revoke sends the phone back to the code screen
+PASS no script or CSP errors
+--- PASS: TestZZRemoteE2E (8.57s)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	8.631s

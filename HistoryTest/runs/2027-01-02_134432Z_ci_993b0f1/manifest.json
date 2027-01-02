@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6b6c2264c5e738ddfb0d4e7e562cb71681f7c2675ef709042d37ae627c1a91d3",
+   "size": 1366
+  },
+  "command.txt": {
+   "sha256": "34062499c7bc7e40b7688eccbedcde4039ab5e20443dcb4efd413bd43e8f74c7",
+   "size": 173
+  },
+  "environment.md": {
+   "sha256": "651c3e47562c964887f983de7e4b4fd0f0f57b711cbaefbb0f88840108e7d303",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "f58d41203c66a651d38e64b61462c62e32abf0029205900c4f03bd0c155e876f",
+   "size": 28531
+  },
+  "results/summary.txt": {
+   "sha256": "2a3ec7040b6a91bb03dc3ef9a229bffe3df837650159c2dc7dd8dde7918ae199",
+   "size": 243
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7a50102f571bb7c76f6f5fc48043084b621ae727af2ab22aeb5f4c422fde234c",
+  "run_id": "2027-01-02_131709Z_ci_993b0f1"
+ },
+ "run": {
+  "area": "ci",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "993b0f1a930d2c2e7aecd92c2ebdc5a5e4367f4a",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T13:44:32Z",
+  "dirty": false,
+  "duration_s": 10.2,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_134432Z_ci_993b0f1",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The one failed gateway test again, 30 times with the race detector",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

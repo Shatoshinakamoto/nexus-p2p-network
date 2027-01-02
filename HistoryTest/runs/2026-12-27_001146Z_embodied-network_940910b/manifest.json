@@ -1,0 +1,54 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a4a3a9afc13f1dd26a726c03b74b4b0f24a1a3dc65acf9b6574f4b4118cf9564",
+   "size": 1822
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "4040677f70f0d9ccd07c67aa7794caf746a79b4773e46254eb76a140e821d0bb",
+   "size": 137
+  },
+  "results/summary.txt": {
+   "sha256": "3dab3a1d32bc9c8f043bb7b4ab121d1fe600a353b717765cbd35caac5f822294",
+   "size": 290
+  }
+ },
+ "previous": {
+  "manifest_sha256": "23d472e5db3794173b687f19b86ca1f00327f09ac384beaff473ac55fc52a916",
+  "run_id": "2026-12-27_000100Z_gateway_5c5106a"
+ },
+ "run": {
+  "area": "embodied-network",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-27T00:11:46Z",
+  "commit": "940910bbb1d9ab74d94699c1238fd6a44c3bba85",
+  "count_unit": "",
+  "date_utc": "2026-12-27T00:11:46Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_001146Z_embodied-network_940910b",
+  "kind": "manual",
+  "machine": "pc",
+  "passed": null,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows PC: ENW-PC-7 recheck and the shared API cases on both gateways (result as reported)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

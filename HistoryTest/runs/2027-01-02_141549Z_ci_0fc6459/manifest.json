@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4d41c991f40b880f2ae119de7f8b427e728faa106c68ee878c0bfea3e201eb6c",
+   "size": 1631
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "d838ffa694eba67a054b265d237db73d9f83cf4718234b9f252b2f012376fe53",
+   "size": 115
+  },
+  "logs/win841-excerpt.txt": {
+   "sha256": "ce09acc788820c9f737f396c1d510e3e45afeee286d23cd69662717e1a990828",
+   "size": 177
+  },
+  "results/summary.txt": {
+   "sha256": "a500c2bcd52b7f530a14af87537e7e64c73ec35f31a95e017606ce5e58326a7d",
+   "size": 224
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d51eb669192db9f911130ac7a8a4365da5567df6cd93484081621741169ed61c",
+  "run_id": "2027-01-02_132807Z_ci-replay_b66356f"
+ },
+ "run": {
+  "area": "ci",
+  "branch_or_pr": "841",
+  "collected_utc": "2027-01-02T14:15:49Z",
+  "commit": "0fc6459a",
+  "count_unit": "",
+  "date_utc": "2027-01-02T14:15:49Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_141549Z_ci_0fc6459",
+  "kind": "unit",
+  "machine": "ci",
+  "passed": 129,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows test-all on PR 841: one priority test failed",
+  "verdict": "fail",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

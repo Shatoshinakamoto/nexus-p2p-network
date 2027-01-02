@@ -98,7 +98,20 @@ func TestDeafReadersLoseTheirPlace(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	allOK(t, must(h.Push(t.Context(), h.Connector(nil))), nil)
+	// With two upload places and two owners, one owner has a single place, so a push that sends in parallel can be told
+	// "busy" by chance (seen on Windows). Pushing is not what this test is about: try until the provider has everything.
+	until(t, "the provider never took the site", func() bool {
+		rs, err := h.Push(t.Context(), h.Connector(nil))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, rep := range rs {
+			if !rep.OK {
+				return false
+			}
+		}
+		return true
+	})
 	x, _ := OpenHead(s.Head, 0)
 	block := r.p.holds[x.ID].site.files["index.html"].blocks[0]
 

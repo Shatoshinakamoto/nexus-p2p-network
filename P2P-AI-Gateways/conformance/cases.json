@@ -1493,6 +1493,7 @@
   },
   {
    "id": "quota.exceeded",
+   "needs": ["quota.first-request"],
    "profile": "static",
    "spec": "SPEC 6 monthly caps; 3 429 with Retry-After",
    "request": {
@@ -1525,6 +1526,7 @@
   },
   {
    "id": "usage.own",
+   "needs": ["quota.first-request"],
    "profile": "static",
    "spec": "SPEC 3 GET /v1/usage",
    "request": {
@@ -1789,6 +1791,7 @@
   },
   {
    "id": "keys.deleted-key-refused",
+   "needs": ["keys.delete"],
    "profile": "static",
    "spec": "SPEC 2",
    "request": {
@@ -2584,6 +2587,7 @@
   },
   {
    "id": "trust.raised-node-serves",
+   "needs": ["trust.set-ok"],
    "profile": "registered",
    "spec": "SPEC 9",
    "request": {
@@ -2737,6 +2741,7 @@
   },
   {
    "id": "deregister.health",
+   "needs": ["deregister.ok"],
    "profile": "registered",
    "spec": "SPEC 3",
    "request": {
@@ -2920,6 +2925,7 @@
   },
   {
    "id": "routing.upstream-error",
+   "needs": ["routing.all-nodes-fail"],
    "profile": "failover",
    "spec": "SPEC 3 502",
    "request": {
@@ -3021,6 +3027,7 @@
   },
   {
    "id": "lockout.locked-even-with-valid-key",
+   "needs": ["lockout.failure-1", "lockout.failure-2", "lockout.failure-3"],
    "profile": "lockout",
    "spec": "SPEC 6 lockout (CWE-307)",
    "request": {

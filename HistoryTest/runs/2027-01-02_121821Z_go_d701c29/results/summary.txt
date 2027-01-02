@@ -1,0 +1,11 @@
+id: 2027-01-02_121821Z_go_d701c29
+verdict: pass
+verdict_reason: All packages listed ok, every module exit 0, format check exit 0.
+passed: 171
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: d701c299709d057856c26a0b160f211e237e5b12
+machine: cloud

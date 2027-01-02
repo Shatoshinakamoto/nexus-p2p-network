@@ -65,6 +65,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release  # same folder: shared run/tool_run/sign helpers, pinned tool images
+import bench_kit  # same folder: checks the benchmark kit that an installer can ship (NBS-42)
 import native_bin  # same folder: checks the built-in sandbox programs an installer ships (ADR-057)
 import third_party_notices
 
@@ -181,6 +182,33 @@ def stage_native_bin(src: Path, target_os: str, dest: Path) -> dict:
     return hashes
 
 
+def kit_config() -> dict:
+    """Tauri config overlay that ships the benchmark kit as the resource folder bench-kit/; Tauri keeps its sub folders.
+
+    One entry for the whole folder: the overlay is an argument on Windows, where a command line has little room.
+    """
+    return {"bundle": {"resources": {"bench-kit": "bench-kit"}}}
+
+
+def stage_bench_kit(src: Path, target_os: str, dest: Path, test: bool) -> dict:
+    """Verify `src` (bench_kit.verify) and copy it to `dest`; return what BUILD-INFO records about it.
+
+    `test` says that this is a test build (--allow-dirty); only then may the kit be one too.
+    Security: the folder must hold exactly the listed files, all matching, before anything is copied (NIST SI-7, CWE-494);
+    `dest` is emptied first so no stale program ships. The app checks every file again before it uses the kit.
+    """
+    try:
+        kit = bench_kit.verify(src, target_os)
+    except native_bin.NativeBinError as exc:
+        raise ReleaseError(f"--bench-kit: {exc}") from exc
+    if kit["test_build"] and not test:
+        raise ReleaseError("--bench-kit: this kit was made from changed files or with --prebuilt (or use --allow-dirty)")
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(src, dest)
+    return {**kit, "sha256sums": native_bin.sha256(dest / bench_kit.SUMS)}
+
+
 def build_windows(app_path: Path, bundles: list[str], thumbprint: str | None, ts_url: str | None,
                   extra_config: dict | None = None) -> Path:
     """Build the Windows installers in place and return Tauri's bundle folder.
@@ -211,7 +239,7 @@ def cargo_target(app_path: Path) -> Path:
 
 
 def build_linux(repo: Path, app: str, bundles: list[str], cache: Path | None, work: Path,
-                native: Path | None = None) -> Path:
+                extra_config: dict | None = None) -> Path:
     """Build .deb/.rpm in the pinned builder image from a copy of the committed tree.
 
     Args:
@@ -220,8 +248,9 @@ def build_linux(repo: Path, app: str, bundles: list[str], cache: Path | None, wo
         bundles: Tauri bundle names, a subset of BUNDLES ("deb", "rpm").
         cache: optional host folder for the crate cache. None (the default) uses the Docker volume
             CARGO_CACHE_VOLUME instead.
-        work: a fresh, empty, caller-owned temporary folder on the host.
-        native: optional verified native-bin folder (stage_native_bin) to ship as the resource native-bin/.
+        work: a caller-owned temporary folder on the host. Its folder stage/ holds the resource folders to ship
+            (stage_native_bin, stage_bench_kit), if any.
+        extra_config: the config overlay that names these folders (native_config, kit_config).
 
     Returns: the folder in `work` that holds one sub-folder per bundle.
     Raises: ReleaseError when a step fails or no bundle came out.
@@ -232,7 +261,7 @@ def build_linux(repo: Path, app: str, bundles: list[str], cache: Path | None, wo
     which makes cargo's many small reads and writes very slow and triggers WSL's "I/O intensive operation
     like cargo on your Windows drives" warning
     (https://learn.microsoft.com/en-us/windows/wsl/filesystems#file-storage-and-performance-across-file-systems).
-    Only two files cross that boundary now: the source tarball in and the finished packages out.
+    Only the source tarball and the folders to ship go in, and the finished packages come out.
 
     Security: the container sees the tarball, an empty output folder, its own fresh build volume and
     the crate cache. It runs as UID 10001 with all capabilities dropped and no-new-privileges (CIS Docker
@@ -257,21 +286,21 @@ def build_linux(repo: Path, app: str, bundles: list[str], cache: Path | None, wo
         cache.mkdir(parents=True, exist_ok=True)
         cache_mount = f"type=bind,source={cache},target=/home/builder/.cargo"
     app_dir = APPS[app]["app_dir"]
-    native_step, native_arg = "", ""
-    if native is not None:
-        # The verified programs and the config overlay go in through /io; the script copies them next to
-        # tauri.conf.json. Fixed names only (CWE-78).
-        shutil.copytree(native, io_dir / "native-bin")
-        (io_dir / "native.conf.json").write_text(json.dumps(native_config("linux")), encoding="utf-8")
-        native_step = f"cp -R /io/native-bin /src/{app_dir}/src-tauri/native-bin && "
-        native_arg = " --config /io/native.conf.json"
+    extra_step, extra_arg = "", ""
+    if extra_config:
+        # The verified folders and the config overlay go in through /io; the script copies them next to
+        # tauri.conf.json. No name in this script comes from outside (CWE-78).
+        (work / "stage").rename(io_dir / "stage")
+        (io_dir / "extra.conf.json").write_text(json.dumps(extra_config), encoding="utf-8")
+        extra_step = f"cp -R /io/stage/. /src/{app_dir}/src-tauri/ && "
+        extra_arg = " --config /io/extra.conf.json"
     # The archive copy has no workspace above app/src-tauri in either repo, so target/ sits next to Cargo.toml;
     # /src/target is checked too in case that ever changes. Only the requested bundle folders are copied out.
     # Every value in this script is fixed or allow-listed (app_dir from APPS, bundle names from BUNDLES), and
     # it runs as an argument of `sh -ec`, never through a host shell (CWE-78).
     copy_out = " ".join(f'"$t/release/bundle/{b}"' for b in bundles)
-    script = (f"tar -xf /io/src.tar -C /src && {native_step}cd /src/{app_dir} && npm ci"
-              f" && npx tauri build --bundles {','.join(bundles)}{native_arg}"
+    script = (f"tar -xf /io/src.tar -C /src && {extra_step}cd /src/{app_dir} && npm ci"
+              f" && npx tauri build --bundles {','.join(bundles)}{extra_arg}"
               f" && for t in /src/{app_dir}/src-tauri/target /src/target; do"
               f' if [ -d "$t/release/bundle" ]; then cp -R {copy_out} /io/bundle/; exit 0; fi; done;'
               f" echo 'no bundle folder after the Linux build' >&2; exit 1")
@@ -356,11 +385,24 @@ def cmd_build(a: argparse.Namespace) -> None:
         bundles = ["nsis"] + ([] if "-rc." in version else ["msi"])
     else:
         bundles = ["deb", "rpm"]
-    if a.native_bin and app != "desktop":
-        raise ReleaseError("--native-bin applies to --app desktop only")
+    if (a.native_bin or a.bench_kit) and app != "desktop":
+        raise ReleaseError("--native-bin and --bench-kit apply to --app desktop only")
     out = out_dir(app, version)
     out.mkdir(parents=True, exist_ok=True)
     native_hashes: dict = {}
+    kit: dict = {}
+
+    def stage(folder: Path) -> dict | None:
+        """Puts the verified resource folders into `folder`, next to tauri.conf.json; returns their config overlay."""
+        resources = {}
+        if a.native_bin:
+            native_hashes.update(stage_native_bin(Path(a.native_bin), a.platform, folder / "native-bin"))
+            resources |= native_config(a.platform)["bundle"]["resources"]
+        if a.bench_kit:
+            kit.update(stage_bench_kit(Path(a.bench_kit), a.platform, folder / "bench-kit", a.allow_dirty))
+            resources |= kit_config()["bundle"]["resources"]
+        return {"bundle": {"resources": resources}} if resources else None
+
     print(f"==> npm ci in {spec['app_dir']} (lockfile integrity hashes)")
     release.run([tool("npm"), "ci"], cwd=app_path, capture=False, timeout=1800)
     # The licence gate reads crate metadata offline, so the locked crates must be in the local cache.
@@ -369,23 +411,15 @@ def cmd_build(a: argparse.Namespace) -> None:
     print("==> licence gate + notices check")
     notices_gate(app_path)
     if a.platform == "windows":
-        extra = None
-        if a.native_bin:
-            # Staged next to tauri.conf.json (git-ignored), so the resource paths stay relative.
-            native_hashes = stage_native_bin(Path(a.native_bin), "windows", app_path / "src-tauri" / "native-bin")
-            extra = native_config("windows")
-        bundle_dir = build_windows(app_path, bundles, a.sign_thumbprint, a.timestamp_url, extra)
+        # Staged next to tauri.conf.json (git-ignored), so the resource paths stay relative.
+        bundle_dir = build_windows(app_path, bundles, a.sign_thumbprint, a.timestamp_url, stage(app_path / "src-tauri"))
         names = collect(bundle_dir, bundles, spec["slug"], version, out)
         builder = ""
     else:
         work = Path(tempfile.mkdtemp(prefix="p2p-tauri-linux-"))
         try:
             cache = Path(a.cache_dir).expanduser().resolve() if a.cache_dir else None
-            native = None
-            if a.native_bin:
-                native_hashes = stage_native_bin(Path(a.native_bin), "linux", work / "native-stage")
-                native = work / "native-stage"
-            bundle_dir = build_linux(repo, app, bundles, cache, work, native)
+            bundle_dir = build_linux(repo, app, bundles, cache, work, stage(work / "stage"))
             names = collect(bundle_dir, bundles, spec["slug"], version, out)
             builder = release.run([release.ctr(), "image", "inspect", "--format", "{{.Id}}", BUILDER_TAG]).strip()
         finally:
@@ -401,6 +435,7 @@ def cmd_build(a: argparse.Namespace) -> None:
         "installers": names, "sbom": sbom, "authenticode": bool(a.sign_thumbprint),
         "test_build": bool(a.allow_dirty),
         "native_bin": native_hashes,
+        "bench_kit": kit,
         "host": {"os": platform.system(), "machine": platform.machine()},
         "toolchain": {"rustc": toolchain(["rustc", "-V"], app_path) if a.platform == "windows" else "rust:1.93-bookworm (builder image)",
                       "node": toolchain([tool("node"), "-v"], app_path) if a.platform == "windows" else "node:22-bookworm-slim (builder image)",
@@ -483,6 +518,9 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--native-bin", default=None,
                    help="desktop only: folder from `native_bin.py build` on the target OS; ships the built-in "
                         "sandbox programs (checked against its SHA256SUMS)")
+    b.add_argument("--bench-kit", default=None,
+                   help="desktop only: folder from `bench_kit.py build` on the target OS; ships the benchmark provider "
+                        "(checked against its SHA256SUMS)")
     b.add_argument("--allow-dirty", action="store_true", help="TEST BUILDS ONLY: allow uncommitted changes and a missing tag")
     s = sub.add_parser("sign", help="write and cosign-sign SHA256SUMS")
     common(s)

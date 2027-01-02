@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6495481ea739d6bb8546823959f2962b7585222e7dc09d495bdb40da02c04bab",
+   "size": 1468
+  },
+  "command.txt": {
+   "sha256": "75b5f5943633c52a06a6529a7ec95ee1cbb417a2511d730414092c302fe4e398",
+   "size": 35
+  },
+  "environment.md": {
+   "sha256": "e81fbc2a7b836f69de5b4c348c7f47286ad1213677a9fcf7cbcc094affc8f491",
+   "size": 118
+  },
+  "results/coll.jsonl": {
+   "sha256": "8797519f1469d38568f64633bd4185c5abe38af9d074c635a55ab4fcc8c53d26",
+   "size": 3035
+  },
+  "results/summary.txt": {
+   "sha256": "8284065a8cc87945f86b93c07963b0781eb74af2d8dddc0d95c68b72ac266ecc",
+   "size": 274
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c922acad1feec53db2c381d48345b61776c2cc4b8bfb11ea2ac1667f56967bca",
+  "run_id": "2026-12-26_140126Z_cpp-distributed_c57ba5e"
+ },
+ "run": {
+  "area": "stage-bench",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T14:04:22Z",
+  "commit": "c57ba5e971a5ac7f4ef6cdf668b66c86a53af1bc",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:04:22Z",
+  "dirty": true,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_140422Z_stage-bench_c57ba5e",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "finish-distributed-runtime-rows",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Ring all-reduce and the tensor-parallel estimate",
+  "verdict": "pass",
+  "verdict_reason": "measurement complete"
+ },
+ "schema": 1
+}

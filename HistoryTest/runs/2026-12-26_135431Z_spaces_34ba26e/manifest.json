@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8ece220374e05167b5e77ab940460f1f6f1d470409ee601fb9e4a084d1b4a959",
+   "size": 1423
+  },
+  "command.txt": {
+   "sha256": "aaefea5d526b93f208cda539b9acd1621b7d2091b6d9c7caa55f6a590657ac61",
+   "size": 98
+  },
+  "environment.md": {
+   "sha256": "a4e0d781e7598918aa8a3b90135fea30368e280ff0cff568f662f4d3a77d57bf",
+   "size": 196
+  },
+  "logs/output.log": {
+   "sha256": "ca89bc95d4951fe3ad15a9d32e2f3b813bcbb9523c9dc10e6d7a2a7b1b0d58a4",
+   "size": 1726
+  },
+  "results/summary.txt": {
+   "sha256": "f02d44b365c3927333e71cdf001a45c46b8c9694a21cb7e9143b9569b62ffe7e",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f948fda48f17957049f200e5e8dfce5078133e559169f2d48b08bcfbc91bd857",
+  "run_id": "2026-12-26_135400Z_spaces_34ba26e"
+ },
+ "run": {
+  "area": "spaces",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "34ba26e042f3a4f65f6c0c82f0f8f91a7258b263",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:54:31Z",
+  "dirty": false,
+  "duration_s": 25.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135431Z_spaces_34ba26e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build peer sandboxes and tool controls",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Website unit tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

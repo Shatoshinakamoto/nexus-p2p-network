@@ -1,0 +1,74 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "18f262e7ce9819fc175e3ca6eda4815f750bf9532a4ae7b3669eadf5535935d5",
+   "size": 1718
+  },
+  "artifacts/shots/agent-runs.png": {
+   "sha256": "98187f5c7f45064ab61d78fe3a5382e3c085b5149dc0c185325e7f820ea8ee3e",
+   "size": 120972
+  },
+  "artifacts/shots/chat-tools-choose.png": {
+   "sha256": "0e2aaabda78dc5a56cffbe8678cc46ad321dbcbf9c915779c0ddd34e3792779d",
+   "size": 128327
+  },
+  "artifacts/shots/chat-tools-done.png": {
+   "sha256": "427a59692ea760750c7acda7940c585622cc964a0091eaf387e5c94136afb5d5",
+   "size": 86896
+  },
+  "artifacts/shots/chat-tools-running.png": {
+   "sha256": "c33aaf0e22bb3ddaa9c154e56845d8ff69e2a100696a694e8f5861f9cb3de0ce",
+   "size": 115410
+  },
+  "command.txt": {
+   "sha256": "e669aff63cf74cc73275fe31f9b8669985b4d9807e3869412eedaa1281c48091",
+   "size": 131
+  },
+  "environment.md": {
+   "sha256": "378768ded1a18e10f774ac32b3e73d5786ce5895809e135cd131840035bd5847",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "8cd0f4868e44a4e7aeb8df0a6541f9631088c21d5a68fe514ded647bdf2b88b7",
+   "size": 3512
+  },
+  "results/summary.txt": {
+   "sha256": "5bf40b3081a489c6e0db16c9cb738d4990870c5beef41cf0f217cffd00f091f5",
+   "size": 284
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a2f5eeae1cbdebe51d87b7661210a6a239fe557f8a447a24fcd5ffe20a6990fe",
+  "run_id": "2026-12-26_175633Z_web_97719ad"
+ },
+ "run": {
+  "area": "web",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ffb12c70aec955f73d41f901ee1dd512aab07f3c",
+  "count_unit": "",
+  "date_utc": "2026-12-26T17:57:57Z",
+  "dirty": false,
+  "duration_s": 32.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_175757Z_web_ffb12c7",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Website: tools in the chat, browser tests again after the heading was corrected",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

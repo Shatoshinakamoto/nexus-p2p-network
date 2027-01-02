@@ -1,0 +1,11 @@
+id: 2026-12-26_141050Z_security-scan_03850ed
+verdict: pass
+verdict_reason: not recorded
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 03850ed9d0946cf0923b8e32c747f9b933e940d2
+machine: cloud

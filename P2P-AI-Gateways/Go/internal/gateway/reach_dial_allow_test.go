@@ -117,7 +117,13 @@ func TestReachDialAllowListThroughVolunteerRelay(t *testing.T) {
 		t.Fatal("an anonymous dial got around the list")
 	}
 	// A file that does not parse changes nothing: the session stays.
-	_ = os.WriteFile(allowFile, []byte("not a key\n"), 0o600)
+	// Put in place in one step: a plain write empties the file first, and a poll that lands there reads an
+	// empty list, which ends the session (fail closed, and not what this step tests).
+	bad := filepath.Join(dir, "dial-allow.new")
+	_ = os.WriteFile(bad, []byte("not a key\n"), 0o600)
+	if err := os.Rename(bad, allowFile); err != nil {
+		t.Fatal(err)
+	}
 	time.Sleep(150 * time.Millisecond)
 	_, _ = io.WriteString(c, "ok")
 	_ = c.SetReadDeadline(time.Now().Add(5 * time.Second))

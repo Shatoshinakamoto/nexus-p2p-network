@@ -45,6 +45,7 @@ import (
 	"os/signal"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -59,6 +60,12 @@ func main() {
 
 // run is main without os.Exit, so tests can call it.
 func run(args []string, stdout, stderr io.Writer) int {
+	// SECURITY: fmt and the global logger (log.SetOutput below, in the serve commands) both write to stderr, from
+	// different goroutines; one lock serialises them, and nothing reaches the caller's writer after run returns
+	// (CWE-362). A connection goroutine can still log while the command is ending.
+	guarded := &guardedWriter{w: stderr}
+	defer guarded.close()
+	stderr = guarded
 	// SECURITY: refuse root; the agent needs no privilege (ports above 1024, no raw sockets) (CWE-250).
 	if os.Geteuid() == 0 && os.Getenv("P2P_REACH_TEST_ALLOW_ROOT") != "1" {
 		fmt.Fprintln(stderr, "p2preach: refusing to run as root")
@@ -273,4 +280,31 @@ func stunServe(args []string, stderr io.Writer) int {
 	// SECURITY: counts only, never addresses (CWE-532).
 	fmt.Fprintf(stderr, "p2preach: stopped; answered %d, dropped %d, rate-limited %d\n", st.Answered, st.Dropped, st.Limited)
 	return 0
+}
+
+// guardedWriter lets one writer be shared by goroutines and closed when its owner is done with it.
+//
+// Security: prevents concurrent writes to a writer that is not safe for them, and writes that arrive after the
+// command has returned and its caller reads the output (CWE-362, CWE-367).
+type guardedWriter struct {
+	mu     sync.Mutex
+	w      io.Writer
+	closed bool
+}
+
+// Write passes p on under the lock. After close it drops p and reports success, so a late log line is no error.
+func (g *guardedWriter) Write(p []byte) (int, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.closed {
+		return len(p), nil
+	}
+	return g.w.Write(p)
+}
+
+// close waits for a write in progress and drops every later one.
+func (g *guardedWriter) close() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.closed = true
 }

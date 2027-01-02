@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "db18c607f91316e54f0e1f4c27265d1199e0721bec3ef7727109d4ad0ecd882e",
+   "size": 1587
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "5d6c190d4538e76f3fdd2fee9129525a57518f22931ef2b045866574e3c0ef33",
+   "size": 124
+  },
+  "logs/kit-diag.log": {
+   "sha256": "cfe50fbfcefeb237605edcaf320011b2d5fc0e9230cedbf9d6a0c5f801edeefc",
+   "size": 4253
+  },
+  "results/summary.txt": {
+   "sha256": "e564438364e29c8ec631f3bce10340476a7d36dfdb2866c80ccf946b896f6f33",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3180a0e0ba694b19f0d25e486a5c2b2a5ce52bdf6786a291b3af134edf661e1d",
+  "run_id": "2026-12-26_225412Z_bench_83854f9"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T22:54:14Z",
+  "commit": "fdd7d9529",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:54:14Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225414Z_bench_fdd7d95",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/kit-diag.log": {
+    "keylike": 1
+   }
+  },
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop benchmark provider kit on a nearly full disk",
+  "verdict": "fail",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

@@ -7,8 +7,9 @@ package benchprov
 //
 // Inputs and trust boundaries:
 //   - The gateway is untrusted. The model CID is recomputed from `hf` with the canonical manifest of
-//     docs/files/nexus-bench-api-v1.md, so a gateway cannot put another model behind a CID; and the manifest must
-//     equal the one Hugging Face itself lists at that commit, so it cannot leave weight files out either.
+//     docs/files/nexus-bench-api-v1.md, so a gateway cannot put another model behind a CID; and every file in it must
+//     equal the one Hugging Face itself lists at that commit. It cannot leave out a part of a model either: the
+//     manifest names all weight files of the repo, or exactly one complete GGUF model (hfOneGGUF).
 //   - Hugging Face's answers are untrusted input too: bounded, pattern-checked, and every weight byte is hashed.
 //   - The CDN is untrusted: only files with an LFS SHA-256 may come from it.
 //
@@ -70,11 +71,17 @@ const (
 	hfWaits       = 2                        // pauses per request
 )
 
-// hfRedirectHosts are the only hosts a download may be redirected to. Every entry is explained, with the date and how
-// it was seen, in docs/files/hf-provider-lists.md. Compared with url.URL.Host, so a port is never accepted either.
+// hfRedirectHosts are the only hosts a download may be redirected to. Every entry is explained in
+// docs/files/hf-provider-lists.md. Compared with url.URL.Host, so a port is never accepted either.
 var hfRedirectHosts = []string{
-	"huggingface.co",   // same host: small files answer 307 to /api/resolve-cache/...
-	"us.aws.cdn.hf.co", // Xet bridge CDN that serves LFS files (seen live 2026-12-22)
+	"huggingface.co", // same host: small files answer 307 to /api/resolve-cache/...
+	// The download servers in Hugging Face's own list, https://huggingface.co/.well-known/meta.json (2026-12-26).
+	// SECURITY: only names under hf.co. The list also has two Amazon S3 hosts, where anybody can store files (CWE-918).
+	"aws.cdn.hf.co", "us.aws.cdn.hf.co", "us-east-1.aws.cdn.hf.co", "us-west-2.aws.cdn.hf.co",
+	"eu-west-3.aws.cdn.hf.co", "ap-southeast-1.aws.cdn.hf.co",
+	"us.gcp.cdn.hf.co", "us-east1.us.gcp.cdn.hf.co", "us-central1.us.gcp.cdn.hf.co", "us-west4.us.gcp.cdn.hf.co",
+	"europe-west4.us.gcp.cdn.hf.co", "asia-southeast1.us.gcp.cdn.hf.co",
+	"cdn-lfs.hf.co", "cdn-lfs-us-1.hf.co", "cdn-lfs-eu-1.hf.co",
 }
 
 // hfSmallFiles are the exact base names of non-weight files that are fetched when the repo has them (JSON or text
@@ -92,6 +99,7 @@ var (
 	hfCommitRe = regexp.MustCompile(`^[0-9a-f]{40}$`)
 	hfPathRe   = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9._+-]{0,127}(/[A-Za-z0-9_][A-Za-z0-9._+-]{0,127}){0,7}$`)
 	hfHostRe   = regexp.MustCompile(`^[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?$`)
+	hfPartRe   = regexp.MustCompile(`^(.*)-([0-9]{5})-of-([0-9]{5})\.(?i:gguf)$`)
 	hfResetRe  = regexp.MustCompile(`;t=([0-9]{1,6})$`) // RateLimit: "api";r=0;t=55
 )
 
@@ -136,6 +144,31 @@ func hfPathOK(p string) bool {
 	}
 	for _, s := range strings.Split(p, "/") {
 		if strings.HasSuffix(s, ".") {
+			return false
+		}
+	}
+	return true
+}
+
+// hfOneGGUF reports whether files, sorted by path, are one GGUF model and nothing else: a single file, or all parts of a
+// model that was split over several (<name>-00001-of-00003.gguf ...). Repos often hold the same model in many sizes; the
+// lease then names the one to run, and the others need not be downloaded. The gateway has the same rule (benchHFPick).
+func hfOneGGUF(files []HFFile) bool {
+	first := path.Base(strings.ToLower(files[0].Path))
+	if strings.HasSuffix(first, ".gguf") && (strings.Contains(first, "mmproj") || strings.Contains(first, "imatrix")) {
+		return false // the picture reader of a vision model, or statistics: neither answers anything by itself
+	}
+	split := hfPartRe.FindStringSubmatch(files[0].Path)
+	if split == nil {
+		return len(files) == 1 && strings.HasSuffix(first, ".gguf")
+	}
+	if n, err := strconv.Atoi(split[3]); err != nil || n != len(files) {
+		return false
+	}
+	for i, f := range files {
+		// SECURITY: number by number, so no part can be missing or stand for another one (CWE-345).
+		if p := hfPartRe.FindStringSubmatch(f.Path); p == nil || p[1] != split[1] || p[3] != split[3] ||
+			p[2] != fmt.Sprintf("%05d", i+1) {
 			return false
 		}
 	}
@@ -384,9 +417,9 @@ func (h *hfClient) repoURL(prefix, repo string) string {
 	return h.base + prefix + url.PathEscape(owner) + "/" + url.PathEscape(name)
 }
 
-// listing reads the repo's file list at the pinned commit, applies the access and licence rules, checks that the
-// lease's weight files are exactly the ones listed there, and returns everything to download (small files first, so a
-// refusal there costs no weight traffic).
+// listing reads the repo's file list at the pinned commit, applies the access and licence rules, checks the lease's weight
+// files against the ones listed there, and returns everything to download (small files first, so a refusal there costs no
+// weight traffic).
 func (h *hfClient) listing(ctx context.Context, m *HFModel) ([]hfWant, error) {
 	var a struct {
 		ID       string          `json:"id"`
@@ -440,7 +473,7 @@ func (h *hfClient) listing(ctx context.Context, m *HFModel) ([]hfWant, error) {
 	if !hfLicenceOK(lic) {
 		return nil, hfNever("the model's licence is not on the accepted list")
 	}
-	leased := make(map[string]HFFile, len(m.Files))
+	leased, one := make(map[string]HFFile, len(m.Files)), hfOneGGUF(m.Files)
 	for _, f := range m.Files {
 		leased[f.Path] = f
 	}
@@ -464,8 +497,12 @@ func (h *hfClient) listing(ctx context.Context, m *HFModel) ([]hfWant, error) {
 			w.sha256 = s.LFS.SHA256
 		}
 		if weight {
+			f, has := leased[s.Name]
+			if !has && one {
+				continue // another size of the same model
+			}
 			// SECURITY: the lease must agree with Hugging Face file by file (CWE-345).
-			if leased[s.Name] != (HFFile{Path: s.Name, SHA256: w.sha256, Size: s.Size}) {
+			if f != (HFFile{Path: s.Name, SHA256: w.sha256, Size: s.Size}) {
 				return nil, hfNever("the lease's weight files differ from the ones Hugging Face lists at this commit")
 			}
 			weights = append(weights, w)

@@ -39,6 +39,8 @@ build-*/
 target/
 node_modules/
 dist/
+# The shared page package (P2P-AI-Desktop/app, npm run build:package).
+dist-package/
 # The desktop app's UI smoke screenshots (P2P-AI-Desktop/app/tests/ui-smoke.mjs); archive them in HistoryTest instead.
 ui-smoke-shots/
 
@@ -67,6 +69,8 @@ deploy/volunteer/winbox-bin/
 # to tauri.conf.json for the installer.
 deploy/volunteer/native-bin/
 P2P-AI-Desktop/app/src-tauri/native-bin/
+# The benchmark kit (scripts/bench_kit.py) that release_app.py --bench-kit stages there.
+P2P-AI-Desktop/app/src-tauri/bench-kit/
 # The volunteer's own Ollama settings saved by setup.sh --apply-ollama-settings, put back later.
 deploy/volunteer/host-ollama-settings.saved
 # Gateway settings the desktop app saved for this setup (Gateway settings page); this machine's own choices.
@@ -84,3 +88,6 @@ enroll.token
 /.lab-replica-e2e-*/
 .vercel
 .env*
+
+# The public site's reference pages are built from docs/ at publish time (site/vercel.json).
+/site/reference/

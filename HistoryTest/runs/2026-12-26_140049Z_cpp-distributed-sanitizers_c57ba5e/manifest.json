@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "97f334096017e1056bf9895f7872563c9f2b9fc66bc8b6b04e9299818181ad8b",
+   "size": 1710
+  },
+  "command.txt": {
+   "sha256": "55ad5548157827dcfa361ccb91305444c221cf0b72452f1602b3b94050734a71",
+   "size": 121
+  },
+  "environment.md": {
+   "sha256": "1707c685e08cea2661c310a976c72acd71f9d58e18bd2bfd9ca12f78f6636970",
+   "size": 246
+  },
+  "logs/output.log": {
+   "sha256": "7877321b18c1fa0f0316493db6b5c6adc43c30ee8ddf246b7099e9e8b696f622",
+   "size": 2695
+  },
+  "results/summary.txt": {
+   "sha256": "91e218261365a6d38246469b6200c84ce0b551669ebe43939fb28187cdb9bb4b",
+   "size": 307
+  }
+ },
+ "previous": {
+  "manifest_sha256": "46da18cb7a28cd2046d690d3755ce9eb31adbee7079ba768850123d216db9857",
+  "run_id": "2026-12-26_135844Z_gateway_2b10267"
+ },
+ "run": {
+  "area": "cpp-distributed-sanitizers",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c57ba5e971a5ac7f4ef6cdf668b66c86a53af1bc",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:00:49Z",
+  "dirty": false,
+  "duration_s": 36.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_140049Z_cpp-distributed-sanitizers_c57ba5e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "finish-distributed-runtime-rows",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "C++ runtime under the sanitizers, after both lz4 empty-size fixes",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

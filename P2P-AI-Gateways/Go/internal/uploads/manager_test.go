@@ -620,3 +620,27 @@ func TestOwnerUsageAndPurge(t *testing.T) {
 		t.Fatalf("other owner's session lost after restart: %d", n)
 	}
 }
+
+// AUDIT-SEC-12: patches and source of any project type may be uploaded, as plain text only; programs, pages and scripts
+// that something can start by itself may not (CWE-434, CWE-79).
+func TestSourceOfAnyProjectIsTextOnly(t *testing.T) {
+	p, err := NewPolicy(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"0001-fix.patch", "token.sol", "core.v", "board.dts", "main.tf", "App.swift", "boot.s"} {
+		if ct, err := p.Check(name, []byte("diff --git a/x b/x\n")); err != nil || ct != "text/plain; charset=utf-8" {
+			t.Errorf("%s: %q %v", name, ct, err)
+		}
+		for _, head := range []string{"\x7fELF\x02\x01\x01\x00\x00", "<!DOCTYPE html><script>", "<?xml version=\"1.0\"?><svg/>"} {
+			if _, err := p.Check(name, []byte(head)); err == nil {
+				t.Errorf("%s with other content was accepted", name)
+			}
+		}
+	}
+	for _, name := range []string{"a.sh", "a.php", "a.ps1", "a.bat", "a.html", "a.svg", "a.xml", "a.exe"} {
+		if p.AllowsName(name) {
+			t.Errorf("%s is allowed", name)
+		}
+	}
+}

@@ -111,6 +111,21 @@ func TestGoSignedRecordsAndFieldRules(t *testing.T) {
 	if l, err := VerifyManifest(b, Policy{}); err != nil || l.Name != "go-made" {
 		t.Fatalf("%v %+v", err, l)
 	}
+	want := PackageFile{"a.md", "bafkreiadymqrq26nyqbryrn7iw3fhqj35uzqeiksdhwpr454ohrbxpocye", 3}
+	if l, files, err := VerifyManifestFiles(b, Policy{}); err != nil || l.Name != "go-made" || len(files) != 1 || files[0] != want {
+		t.Fatalf("%v %+v %+v", err, l, files)
+	}
+	// SECURITY: no files without a valid signature (CWE-347).
+	forged := []byte(strings.Replace(string(b), `"path":"a.md"`, `"path":"b.md"`, 1))
+	if l, files, err := VerifyManifestFiles(forged, Policy{}); err == nil || l != nil || files != nil {
+		t.Fatalf("a changed file list: %v %+v %+v", err, l, files)
+	}
+	// CSH-53: a collection (a signed list of items) is a listing like every other; its list is in the package files.
+	if b, err := SignRecord(goManifest("collection", "starter-kit"), ed, leaseNow); err != nil {
+		t.Fatal(err)
+	} else if l, err := VerifyManifest(b, Policy{}); err != nil || l.Kind != "collection" {
+		t.Fatalf("collection: %v %+v", err, l)
+	}
 	for _, c := range []struct {
 		field string
 		value any
@@ -159,5 +174,12 @@ func TestCIDShape(t *testing.T) {
 		if ValidCID(bad) {
 			t.Errorf("accepted %q", bad)
 		}
+		if d := CIDDigest(bad); d != "" {
+			t.Errorf("digest %q of %q", d, bad)
+		}
+	}
+	// SHA-256 of "abc" from FIPS 180-4.
+	if d := CIDDigest(CIDOf([]byte("abc"))); d != "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" {
+		t.Errorf("digest %q", d)
 	}
 }

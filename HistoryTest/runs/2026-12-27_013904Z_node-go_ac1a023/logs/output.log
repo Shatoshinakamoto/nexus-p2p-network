@@ -1,0 +1,618 @@
+vet linux ok
+vet windows ok
+vet darwin ok
+=== RUN   TestAdvertVectorMatchesGateway
+--- PASS: TestAdvertVectorMatchesGateway (0.00s)
+=== RUN   TestAdvertPostedBeforeClaimAndBoundLease
+--- PASS: TestAdvertPostedBeforeClaimAndBoundLease (0.01s)
+=== RUN   TestHFTooManyRequests
+=== RUN   TestHFTooManyRequests/retry_after
+=== RUN   TestHFTooManyRequests/never_ends
+=== RUN   TestHFTooManyRequests/a_day_is_cut
+=== RUN   TestHFTooManyRequests/no_usable_figure
+=== RUN   TestHFTooManyRequests/a_date
+=== RUN   TestHFTooManyRequests/overflow
+=== RUN   TestHFTooManyRequests/reset_time
+--- PASS: TestHFTooManyRequests (0.40s)
+    --- PASS: TestHFTooManyRequests/retry_after (0.07s)
+    --- PASS: TestHFTooManyRequests/never_ends (0.03s)
+    --- PASS: TestHFTooManyRequests/a_day_is_cut (0.05s)
+    --- PASS: TestHFTooManyRequests/no_usable_figure (0.06s)
+    --- PASS: TestHFTooManyRequests/a_date (0.06s)
+    --- PASS: TestHFTooManyRequests/overflow (0.05s)
+    --- PASS: TestHFTooManyRequests/reset_time (0.06s)
+=== RUN   TestHFJobDownloadsVerifiesAndKeepsNothing
+--- PASS: TestHFJobDownloadsVerifiesAndKeepsNothing (0.05s)
+=== RUN   TestHFTakesWhatTheGatewayPicks
+--- PASS: TestHFTakesWhatTheGatewayPicks (0.00s)
+=== RUN   TestHFOneModelOfARepo
+=== RUN   TestHFOneModelOfARepo/pictures
+=== RUN   TestHFOneModelOfARepo/no_digest
+=== RUN   TestHFOneModelOfARepo/split_model
+=== RUN   TestHFOneModelOfARepo/one_part
+=== RUN   TestHFOneModelOfARepo/safetensors
+=== RUN   TestHFOneModelOfARepo/not_there
+=== RUN   TestHFOneModelOfARepo/other_bytes
+=== RUN   TestHFOneModelOfARepo/one_file
+=== RUN   TestHFOneModelOfARepo/two_files
+--- PASS: TestHFOneModelOfARepo (0.22s)
+    --- PASS: TestHFOneModelOfARepo/pictures (0.02s)
+    --- PASS: TestHFOneModelOfARepo/no_digest (0.02s)
+    --- PASS: TestHFOneModelOfARepo/split_model (0.05s)
+    --- PASS: TestHFOneModelOfARepo/one_part (0.02s)
+    --- PASS: TestHFOneModelOfARepo/safetensors (0.01s)
+    --- PASS: TestHFOneModelOfARepo/not_there (0.02s)
+    --- PASS: TestHFOneModelOfARepo/other_bytes (0.02s)
+    --- PASS: TestHFOneModelOfARepo/one_file (0.05s)
+    --- PASS: TestHFOneModelOfARepo/two_files (0.02s)
+=== RUN   TestHFHostileDownloadsRefused
+=== RUN   TestHFHostileDownloadsRefused/encoded
+=== RUN   TestHFHostileDownloadsRefused/extra_weight_listed
+=== RUN   TestHFHostileDownloadsRefused/no_licence
+=== RUN   TestHFHostileDownloadsRefused/server_error
+=== RUN   TestHFHostileDownloadsRefused/small_file,_CDN
+=== RUN   TestHFHostileDownloadsRefused/other_digest_listed
+=== RUN   TestHFHostileDownloadsRefused/redirect_loop
+=== RUN   TestHFHostileDownloadsRefused/traversal_listed
+=== RUN   TestHFHostileDownloadsRefused/other_commit
+=== RUN   TestHFHostileDownloadsRefused/other_repo
+=== RUN   TestHFHostileDownloadsRefused/gated
+=== RUN   TestHFHostileDownloadsRefused/short
+=== RUN   TestHFHostileDownloadsRefused/http
+=== RUN   TestHFHostileDownloadsRefused/licence_other
+=== RUN   TestHFHostileDownloadsRefused/licence_unlisted
+=== RUN   TestHFHostileDownloadsRefused/file_scheme
+=== RUN   TestHFHostileDownloadsRefused/no_card
+=== RUN   TestHFHostileDownloadsRefused/oversize
+=== RUN   TestHFHostileDownloadsRefused/other_host
+=== RUN   TestHFHostileDownloadsRefused/branch
+=== RUN   TestHFHostileDownloadsRefused/pickle_only_in_listing
+=== RUN   TestHFHostileDownloadsRefused/weight_without_LFS
+=== RUN   TestHFHostileDownloadsRefused/wrong_hash
+=== RUN   TestHFHostileDownloadsRefused/user_info
+=== RUN   TestHFHostileDownloadsRefused/private
+=== RUN   TestHFHostileDownloadsRefused/licence_list
+=== RUN   TestHFHostileDownloadsRefused/licence_no-host
+=== RUN   TestHFHostileDownloadsRefused/huge_listing
+=== RUN   TestHFHostileDownloadsRefused/oversize_declared
+=== RUN   TestHFHostileDownloadsRefused/case_collision
+--- PASS: TestHFHostileDownloadsRefused (0.75s)
+    --- PASS: TestHFHostileDownloadsRefused/encoded (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/extra_weight_listed (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/no_licence (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/server_error (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/small_file,_CDN (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/other_digest_listed (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/redirect_loop (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/traversal_listed (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/other_commit (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/other_repo (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/gated (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/short (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/http (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_other (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_unlisted (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/file_scheme (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/no_card (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/oversize (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/other_host (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/branch (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/pickle_only_in_listing (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/weight_without_LFS (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/wrong_hash (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/user_info (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/private (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_list (0.01s)
+    --- PASS: TestHFHostileDownloadsRefused/licence_no-host (0.02s)
+    --- PASS: TestHFHostileDownloadsRefused/huge_listing (0.19s)
+    --- PASS: TestHFHostileDownloadsRefused/oversize_declared (0.03s)
+    --- PASS: TestHFHostileDownloadsRefused/case_collision (0.02s)
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/traversal
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/pickle
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/unsorted
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/duplicate
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/inner_traversal
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/config
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/short_commit
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/dots
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/bad_digest
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/huge
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/absolute
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/code
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/branch
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/host_in_repo
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/case_twins
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/backslash
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/drive
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/trailing_dot
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/no_files
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/zero_size
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_path
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_fewer
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_repo
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_commit
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_digest
+=== RUN   TestHFHostileLeaseRefusedWithoutNetwork/cid_size
+--- PASS: TestHFHostileLeaseRefusedWithoutNetwork (0.12s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/traversal (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/pickle (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/unsorted (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/duplicate (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/inner_traversal (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/config (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/short_commit (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/dots (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/bad_digest (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/huge (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/absolute (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/code (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/branch (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/host_in_repo (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/case_twins (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/backslash (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/drive (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/trailing_dot (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/no_files (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/zero_size (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_path (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_fewer (0.01s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_repo (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_commit (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_digest (0.00s)
+    --- PASS: TestHFHostileLeaseRefusedWithoutNetwork/cid_size (0.00s)
+=== RUN   TestHFDiskFloor
+--- PASS: TestHFDiskFloor (0.04s)
+=== RUN   TestHFStopMidDownloadLeavesNothing
+=== RUN   TestHFStopMidDownloadLeavesNothing/cancelled
+=== RUN   TestHFStopMidDownloadLeavesNothing/stalled
+=== RUN   TestHFStopMidDownloadLeavesNothing/lease_lost
+--- PASS: TestHFStopMidDownloadLeavesNothing (0.47s)
+    --- PASS: TestHFStopMidDownloadLeavesNothing/cancelled (0.03s)
+    --- PASS: TestHFStopMidDownloadLeavesNothing/stalled (0.33s)
+    --- PASS: TestHFStopMidDownloadLeavesNothing/lease_lost (0.11s)
+=== RUN   TestHFRunnerFailureLeavesNothing
+--- PASS: TestHFRunnerFailureLeavesNothing (0.05s)
+=== RUN   TestHFRefuseOrRelease
+=== RUN   TestHFRefuseOrRelease/runner_declines
+=== RUN   TestHFRefuseOrRelease/runner_crashes
+=== RUN   TestHFRefuseOrRelease/network
+=== RUN   TestHFRefuseOrRelease/licence
+=== RUN   TestHFRefuseOrRelease/gated
+=== RUN   TestHFRefuseOrRelease/switched_off
+--- PASS: TestHFRefuseOrRelease (0.17s)
+    --- PASS: TestHFRefuseOrRelease/runner_declines (0.05s)
+    --- PASS: TestHFRefuseOrRelease/runner_crashes (0.06s)
+    --- PASS: TestHFRefuseOrRelease/network (0.02s)
+    --- PASS: TestHFRefuseOrRelease/licence (0.02s)
+    --- PASS: TestHFRefuseOrRelease/gated (0.01s)
+    --- PASS: TestHFRefuseOrRelease/switched_off (0.00s)
+=== RUN   TestHFLicenceList
+--- PASS: TestHFLicenceList (0.01s)
+=== RUN   TestHFManifestVector
+--- PASS: TestHFManifestVector (0.00s)
+=== RUN   TestHFProductionHosts
+--- PASS: TestHFProductionHosts (0.00s)
+=== RUN   TestHFSigtermMidDownload
+--- PASS: TestHFSigtermMidDownload (1.08s)
+=== RUN   TestHFLive
+    hf_test.go:736: set NEXUS_BENCH_HF_LIVE=1 to download a small model from huggingface.co
+--- SKIP: TestHFLive (0.00s)
+=== RUN   TestHostSourceAddress
+--- PASS: TestHostSourceAddress (0.00s)
+=== RUN   TestHostPush
+--- PASS: TestHostPush (0.06s)
+=== RUN   TestHostBatchesStaySmall
+--- PASS: TestHostBatchesStaySmall (0.16s)
+=== RUN   TestHostPull
+--- PASS: TestHostPull (0.02s)
+=== RUN   TestHostPullHostileSources
+--- PASS: TestHostPullHostileSources (0.32s)
+=== RUN   TestHostSourceWaits
+--- PASS: TestHostSourceWaits (0.06s)
+=== RUN   TestHostSourceKeys
+--- PASS: TestHostSourceKeys (0.04s)
+=== RUN   TestNetworkJobStatements
+--- PASS: TestNetworkJobStatements (0.06s)
+=== RUN   TestNetworkJobNotSigned
+=== RUN   TestNetworkJobNotSigned/no_node_key
+=== RUN   TestNetworkJobNotSigned/result_of_another_benchmark
+=== RUN   TestNetworkJobNotSigned/no_item_scores
+=== RUN   TestNetworkJobNotSigned/other_benchmark
+=== RUN   TestNetworkJobNotSigned/signed_by_somebody_else
+=== RUN   TestNetworkJobNotSigned/not_a_record
+=== RUN   TestNetworkJobNotSigned/not_base64
+=== RUN   TestNetworkJobNotSigned/not_a_job
+=== RUN   TestNetworkJobNotSigned/other_tier
+=== RUN   TestNetworkJobNotSigned/digest_only
+=== RUN   TestNetworkJobNotSigned/no_record
+=== RUN   TestNetworkJobNotSigned/forged
+=== RUN   TestNetworkJobNotSigned/other_model
+=== RUN   TestNetworkJobNotSigned/control
+=== RUN   TestNetworkJobNotSigned/other_shards
+--- PASS: TestNetworkJobNotSigned (0.85s)
+    --- PASS: TestNetworkJobNotSigned/no_node_key (0.07s)
+    --- PASS: TestNetworkJobNotSigned/result_of_another_benchmark (0.03s)
+    --- PASS: TestNetworkJobNotSigned/no_item_scores (0.03s)
+    --- PASS: TestNetworkJobNotSigned/other_benchmark (0.07s)
+    --- PASS: TestNetworkJobNotSigned/signed_by_somebody_else (0.03s)
+    --- PASS: TestNetworkJobNotSigned/not_a_record (0.03s)
+    --- PASS: TestNetworkJobNotSigned/not_base64 (0.07s)
+    --- PASS: TestNetworkJobNotSigned/not_a_job (0.07s)
+    --- PASS: TestNetworkJobNotSigned/other_tier (0.07s)
+    --- PASS: TestNetworkJobNotSigned/digest_only (0.07s)
+    --- PASS: TestNetworkJobNotSigned/no_record (0.07s)
+    --- PASS: TestNetworkJobNotSigned/forged (0.07s)
+    --- PASS: TestNetworkJobNotSigned/other_model (0.07s)
+    --- PASS: TestNetworkJobNotSigned/control (0.03s)
+    --- PASS: TestNetworkJobNotSigned/other_shards (0.07s)
+=== RUN   TestNetworkClaimTimes
+--- PASS: TestNetworkClaimTimes (0.01s)
+=== RUN   TestNetworkJobAndGateways
+=== RUN   TestNetworkJobAndGateways/doesn't_know_the_parts
+=== RUN   TestNetworkJobAndGateways/away,_then_busy
+=== RUN   TestNetworkJobAndGateways/doesn't_know_claims
+--- PASS: TestNetworkJobAndGateways (0.28s)
+    --- PASS: TestNetworkJobAndGateways/doesn't_know_the_parts (0.03s)
+    --- PASS: TestNetworkJobAndGateways/away,_then_busy (0.17s)
+    --- PASS: TestNetworkJobAndGateways/doesn't_know_claims (0.07s)
+=== RUN   TestOwnScoresAndPublishes
+--- PASS: TestOwnScoresAndPublishes (0.32s)
+=== RUN   TestOwnWaitsForAnIdleNode
+--- PASS: TestOwnWaitsForAnIdleNode (0.01s)
+=== RUN   TestOwnStopsWhenAJobArrives
+=== RUN   TestOwnStopsWhenAJobArrives/running_job
+=== RUN   TestOwnStopsWhenAJobArrives/short_job
+=== RUN   TestOwnStopsWhenAJobArrives/node_gone
+--- PASS: TestOwnStopsWhenAJobArrives (0.19s)
+    --- PASS: TestOwnStopsWhenAJobArrives/running_job (0.06s)
+    --- PASS: TestOwnStopsWhenAJobArrives/short_job (0.06s)
+    --- PASS: TestOwnStopsWhenAJobArrives/node_gone (0.06s)
+=== RUN   TestOwnRefusesBadResults
+--- PASS: TestOwnRefusesBadResults (0.31s)
+=== RUN   TestOwnCheck
+--- PASS: TestOwnCheck (0.02s)
+=== RUN   TestRunOnceSubmitsAndKeepsNothing
+--- PASS: TestRunOnceSubmitsAndKeepsNothing (0.03s)
+=== RUN   TestRefusalsSayWhatIsWrong
+--- PASS: TestRefusalsSayWhatIsWrong (0.00s)
+=== RUN   TestShardThatDoesNotFitIsReleasedBeforeRunning
+--- PASS: TestShardThatDoesNotFitIsReleasedBeforeRunning (0.00s)
+=== RUN   TestRunnerFailureAndLostLeaseKeepNothing
+--- PASS: TestRunnerFailureAndLostLeaseKeepNothing (0.13s)
+=== RUN   TestSubmitTriesAgainAndGivesTheShardBack
+=== RUN   TestSubmitTriesAgainAndGivesTheShardBack/network_failure,_then_busy
+=== RUN   TestSubmitTriesAgainAndGivesTheShardBack/record_refused
+=== RUN   TestSubmitTriesAgainAndGivesTheShardBack/key_withdrawn
+=== RUN   TestSubmitTriesAgainAndGivesTheShardBack/lease_closed
+=== RUN   TestSubmitTriesAgainAndGivesTheShardBack/arrived,_answer_lost
+=== RUN   TestSubmitTriesAgainAndGivesTheShardBack/gateway_stays_down
+--- PASS: TestSubmitTriesAgainAndGivesTheShardBack (1.18s)
+    --- PASS: TestSubmitTriesAgainAndGivesTheShardBack/network_failure,_then_busy (0.03s)
+    --- PASS: TestSubmitTriesAgainAndGivesTheShardBack/record_refused (0.02s)
+    --- PASS: TestSubmitTriesAgainAndGivesTheShardBack/key_withdrawn (0.03s)
+    --- PASS: TestSubmitTriesAgainAndGivesTheShardBack/lease_closed (0.02s)
+    --- PASS: TestSubmitTriesAgainAndGivesTheShardBack/arrived,_answer_lost (0.03s)
+    --- PASS: TestSubmitTriesAgainAndGivesTheShardBack/gateway_stays_down (0.04s)
+=== RUN   TestResultLinkAndHostileLeaseRefused
+--- PASS: TestResultLinkAndHostileLeaseRefused (0.04s)
+=== RUN   TestSweepAndConfigChecks
+--- PASS: TestSweepAndConfigChecks (0.00s)
+=== RUN   TestVerifyLeaseRunsItemSliceAndUploads
+--- PASS: TestVerifyLeaseRunsItemSliceAndUploads (0.02s)
+=== RUN   TestNoRedirectIsFollowed
+--- PASS: TestNoRedirectIsFollowed (0.00s)
+=== RUN   TestRunnerOutputOnlyWhenAskedFor
+--- PASS: TestRunnerOutputOnlyWhenAskedFor (0.04s)
+=== RUN   TestRunnerOutputIsLimited
+--- PASS: TestRunnerOutputIsLimited (0.00s)
+=== RUN   TestRunnerGroupAndPriority
+--- PASS: TestRunnerGroupAndPriority (0.01s)
+=== RUN   TestSwarmPublish
+--- PASS: TestSwarmPublish (0.01s)
+=== RUN   TestSwarmPackageStandsForTheModelFile
+--- PASS: TestSwarmPackageStandsForTheModelFile (0.04s)
+=== RUN   TestSwarmPlanLeavesThePublisherOut
+--- PASS: TestSwarmPlanLeavesThePublisherOut (0.03s)
+=== RUN   TestSwarmPlanStopsAtSomeCopies
+--- PASS: TestSwarmPlanStopsAtSomeCopies (0.18s)
+=== RUN   TestSwarmPlanKeepsToItsTestPack
+--- PASS: TestSwarmPlanKeepsToItsTestPack (0.02s)
+=== RUN   TestSwarmWorkRunsAPackage
+--- PASS: TestSwarmWorkRunsAPackage (0.35s)
+=== RUN   TestSwarmWorkFindsAPackageLater
+--- PASS: TestSwarmWorkFindsAPackageLater (0.04s)
+=== RUN   TestSwarmWorkAsksTheHub
+--- PASS: TestSwarmWorkAsksTheHub (0.11s)
+=== RUN   TestSwarmWorkMadeUpPackagesAndTheHub
+--- PASS: TestSwarmWorkMadeUpPackagesAndTheHub (0.22s)
+=== RUN   TestSwarmWorkWithoutACatalog
+--- PASS: TestSwarmWorkWithoutACatalog (0.10s)
+=== RUN   TestSwarmWorkLookUpLimit
+--- PASS: TestSwarmWorkLookUpLimit (3.73s)
+=== RUN   TestSwarmPlanSharesTheShards
+--- PASS: TestSwarmPlanSharesTheShards (0.01s)
+=== RUN   TestSwarmPlanFollowsTheSettingsOfTheJob
+--- PASS: TestSwarmPlanFollowsTheSettingsOfTheJob (0.04s)
+=== RUN   TestSwarmPlanChecksAndTiebreaks
+--- PASS: TestSwarmPlanChecksAndTiebreaks (0.44s)
+=== RUN   TestSwarmPlanLeavesStruckProvidersOut
+--- PASS: TestSwarmPlanLeavesStruckProvidersOut (0.12s)
+=== RUN   TestSwarmPlanRunsATestOnce
+--- PASS: TestSwarmPlanRunsATestOnce (0.09s)
+=== RUN   TestSwarmPlanResultsWithoutAPartRecord
+--- PASS: TestSwarmPlanResultsWithoutAPartRecord (0.05s)
+=== RUN   TestSwarmPlanClaimsOfOthers
+--- PASS: TestSwarmPlanClaimsOfOthers (0.07s)
+=== RUN   TestSwarmPlanWithAnOlderRuntime
+--- PASS: TestSwarmPlanWithAnOlderRuntime (0.02s)
+=== RUN   TestSwarmPlanCountsOnlyAdmittedWitnesses
+--- PASS: TestSwarmPlanCountsOnlyAdmittedWitnesses (0.00s)
+=== RUN   TestSwarmWorkOneProviderRunsAJob
+--- PASS: TestSwarmWorkOneProviderRunsAJob (0.05s)
+=== RUN   TestSwarmWorkProvidersFinishAJobTogether
+--- PASS: TestSwarmWorkProvidersFinishAJobTogether (0.57s)
+=== RUN   TestSwarmWorkReplacesAProviderThatLies
+--- PASS: TestSwarmWorkReplacesAProviderThatLies (0.89s)
+=== RUN   TestSwarmWorkChecksWithTheSameSettingsOnly
+--- PASS: TestSwarmWorkChecksWithTheSameSettingsOnly (0.11s)
+=== RUN   TestSwarmWorkPublishesLater
+--- PASS: TestSwarmWorkPublishesLater (0.18s)
+=== RUN   TestSwarmWorkWithARuntimeThatNeverTakesARecord
+--- PASS: TestSwarmWorkWithARuntimeThatNeverTakesARecord (0.10s)
+=== RUN   TestSwarmWorkStopAfterARun
+--- PASS: TestSwarmWorkStopAfterARun (0.17s)
+=== RUN   TestSwarmWorkFailures
+--- PASS: TestSwarmWorkFailures (0.14s)
+=== RUN   TestSwarmWorkOnlyTheWinnerRuns
+--- PASS: TestSwarmWorkOnlyTheWinnerRuns (0.40s)
+=== RUN   TestSwarmWorkSeveralRunsInOnePass
+--- PASS: TestSwarmWorkSeveralRunsInOnePass (0.19s)
+=== RUN   TestSwarmWorkSkipsWhatItMustNotRun
+--- PASS: TestSwarmWorkSkipsWhatItMustNotRun (0.06s)
+=== RUN   TestSwarmWorkWitnessesAndForeignClaims
+--- PASS: TestSwarmWorkWitnessesAndForeignClaims (0.06s)
+=== RUN   TestSwarmWorkFetchesOnce
+--- PASS: TestSwarmWorkFetchesOnce (0.10s)
+=== RUN   TestSwarmWorkWitnessLimits
+--- PASS: TestSwarmWorkWitnessLimits (3.81s)
+=== RUN   TestSwarmWorkWithAnOlderRuntime
+--- PASS: TestSwarmWorkWithAnOlderRuntime (0.05s)
+=== RUN   TestSwarmWorkHashesTheModelOnce
+--- PASS: TestSwarmWorkHashesTheModelOnce (0.01s)
+=== RUN   TestSwarmWorkRefusesBadResultsAndSettings
+--- PASS: TestSwarmWorkRefusesBadResultsAndSettings (0.42s)
+=== RUN   TestVaultOpensMasterEnvelope
+--- PASS: TestVaultOpensMasterEnvelope (0.01s)
+=== RUN   TestVaultKeyFile
+--- PASS: TestVaultKeyFile (0.00s)
+=== RUN   TestSweepLeavesTheJobOfAnotherProgram
+--- PASS: TestSweepLeavesTheJobOfAnotherProgram (0.02s)
+=== RUN   TestSweepTouchesOnlyItsOwnNames
+--- PASS: TestSweepTouchesOnlyItsOwnNames (0.00s)
+=== RUN   TestWorkspaceNoticesThatItsLockIsGone
+--- PASS: TestWorkspaceNoticesThatItsLockIsGone (0.00s)
+=== RUN   TestSweepWhileJobsBeginAndEnd
+--- PASS: TestSweepWhileJobsBeginAndEnd (0.16s)
+=== RUN   FuzzHostAnswer
+=== RUN   FuzzHostAnswer/seed#0
+=== RUN   FuzzHostAnswer/seed#1
+=== RUN   FuzzHostAnswer/seed#2
+=== RUN   FuzzHostAnswer/seed#3
+=== RUN   FuzzHostAnswer/seed#4
+--- PASS: FuzzHostAnswer (0.01s)
+    --- PASS: FuzzHostAnswer/seed#0 (0.01s)
+    --- PASS: FuzzHostAnswer/seed#1 (0.00s)
+    --- PASS: FuzzHostAnswer/seed#2 (0.00s)
+    --- PASS: FuzzHostAnswer/seed#3 (0.00s)
+    --- PASS: FuzzHostAnswer/seed#4 (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	21.804s
+=== RUN   TestHostCardCommand
+--- PASS: TestHostCardCommand (0.02s)
+=== RUN   TestHostsCommandFlags
+--- PASS: TestHostsCommandFlags (0.00s)
+=== RUN   TestHostsCommands
+--- PASS: TestHostsCommands (0.04s)
+=== RUN   TestOwnSources
+--- PASS: TestOwnSources (0.01s)
+=== RUN   TestReadAdvertKey
+--- PASS: TestReadAdvertKey (0.00s)
+=== RUN   TestWorkSaysWhenItIsConnected
+--- PASS: TestWorkSaysWhenItIsConnected (0.00s)
+=== RUN   TestUntilClosed
+--- PASS: TestUntilClosed (0.00s)
+=== RUN   TestSwarmWorkCmd
+--- PASS: TestSwarmWorkCmd (0.02s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.144s
+=== RUN   TestBenchHostVectors
+=== RUN   TestBenchHostVectors/meets_the_minimum_exactly
+=== RUN   TestBenchHostVectors/one_step_below
+=== RUN   TestBenchHostVectors/lower_bound_passes
+=== RUN   TestBenchHostVectors/lower_bound_fails
+=== RUN   TestBenchHostVectors/unknown_benchmark
+=== RUN   TestBenchHostVectors/no_result
+=== RUN   TestBenchHostVectors/hidden_worse_run
+=== RUN   TestBenchHostVectors/same_second,_worse_one_counts
+=== RUN   TestBenchHostVectors/other_hardware_is_ignored
+=== RUN   TestBenchHostVectors/impossible_date_is_ignored
+=== RUN   TestBenchHostVectors/too_old
+=== RUN   TestBenchHostVectors/result_from_the_future
+=== RUN   TestBenchHostVectors/too_few_items
+=== RUN   TestBenchHostVectors/card_expired
+=== RUN   TestBenchHostVectors/card_not_started
+=== RUN   TestBenchHostVectors/error_metric,_low_enough
+=== RUN   TestBenchHostVectors/error_metric,_too_high
+=== RUN   TestBenchHostVectors/error_metric_has_no_interval
+=== RUN   TestBenchHostVectors/two_peers_confirm
+=== RUN   TestBenchHostVectors/another_run_set_or_config_does_not_count
+=== RUN   TestBenchHostVectors/own_key_does_not_count
+=== RUN   TestBenchHostVectors/nobody_admitted
+=== RUN   TestBenchHostVectors/tie_is_not_a_confirmation
+=== RUN   TestBenchHostVectors/a_peer_that_says_both_counts_against
+=== RUN   TestBenchHostVectors/stricter_tolerance
+=== RUN   TestBenchHostVectors/changed_card
+=== RUN   TestBenchHostVectors/card_for_another_node's_key
+=== RUN   TestBenchHostVectors/card_for_another_model
+--- PASS: TestBenchHostVectors (0.12s)
+    --- PASS: TestBenchHostVectors/meets_the_minimum_exactly (0.01s)
+    --- PASS: TestBenchHostVectors/one_step_below (0.00s)
+    --- PASS: TestBenchHostVectors/lower_bound_passes (0.00s)
+    --- PASS: TestBenchHostVectors/lower_bound_fails (0.00s)
+    --- PASS: TestBenchHostVectors/unknown_benchmark (0.00s)
+    --- PASS: TestBenchHostVectors/no_result (0.00s)
+    --- PASS: TestBenchHostVectors/hidden_worse_run (0.00s)
+    --- PASS: TestBenchHostVectors/same_second,_worse_one_counts (0.00s)
+    --- PASS: TestBenchHostVectors/other_hardware_is_ignored (0.00s)
+    --- PASS: TestBenchHostVectors/impossible_date_is_ignored (0.00s)
+    --- PASS: TestBenchHostVectors/too_old (0.00s)
+    --- PASS: TestBenchHostVectors/result_from_the_future (0.00s)
+    --- PASS: TestBenchHostVectors/too_few_items (0.00s)
+    --- PASS: TestBenchHostVectors/card_expired (0.00s)
+    --- PASS: TestBenchHostVectors/card_not_started (0.00s)
+    --- PASS: TestBenchHostVectors/error_metric,_low_enough (0.00s)
+    --- PASS: TestBenchHostVectors/error_metric,_too_high (0.00s)
+    --- PASS: TestBenchHostVectors/error_metric_has_no_interval (0.00s)
+    --- PASS: TestBenchHostVectors/two_peers_confirm (0.01s)
+    --- PASS: TestBenchHostVectors/another_run_set_or_config_does_not_count (0.01s)
+    --- PASS: TestBenchHostVectors/own_key_does_not_count (0.01s)
+    --- PASS: TestBenchHostVectors/nobody_admitted (0.01s)
+    --- PASS: TestBenchHostVectors/tie_is_not_a_confirmation (0.01s)
+    --- PASS: TestBenchHostVectors/a_peer_that_says_both_counts_against (0.00s)
+    --- PASS: TestBenchHostVectors/stricter_tolerance (0.01s)
+    --- PASS: TestBenchHostVectors/changed_card (0.00s)
+    --- PASS: TestBenchHostVectors/card_for_another_node's_key (0.00s)
+    --- PASS: TestBenchHostVectors/card_for_another_model (0.00s)
+=== RUN   TestBenchRegistryCopy
+--- PASS: TestBenchRegistryCopy (0.00s)
+=== RUN   TestBenchPartRecordsAsRustReadsThem
+--- PASS: TestBenchPartRecordsAsRustReadsThem (0.01s)
+=== RUN   TestBenchDrawsAndAgreementAsInRust
+--- PASS: TestBenchDrawsAndAgreementAsInRust (0.02s)
+=== RUN   TestBenchIndexBelievesWhatRustBelieves
+--- PASS: TestBenchIndexBelievesWhatRustBelieves (0.03s)
+=== RUN   TestBenchFindingsAsInRust
+--- PASS: TestBenchFindingsAsInRust (0.15s)
+=== RUN   TestBenchMeanAndListSize
+--- PASS: TestBenchMeanAndListSize (0.00s)
+=== RUN   TestBenchClaimWinnerChecksTheDraw
+--- PASS: TestBenchClaimWinnerChecksTheDraw (0.02s)
+=== RUN   TestSignJobAndPart
+--- PASS: TestSignJobAndPart (0.01s)
+=== RUN   TestBenchState
+--- PASS: TestBenchState (0.00s)
+=== RUN   TestBenchClaimStalled
+--- PASS: TestBenchClaimStalled (0.00s)
+=== RUN   TestBenchQueueRustVectors
+--- PASS: TestBenchQueueRustVectors (0.01s)
+=== RUN   TestBenchQueueTamper
+--- PASS: TestBenchQueueTamper (0.01s)
+=== RUN   TestBenchWitnessSign
+--- PASS: TestBenchWitnessSign (0.00s)
+=== RUN   TestBenchClaimRustVectors
+--- PASS: TestBenchClaimRustVectors (0.01s)
+=== RUN   TestBenchClaimSignAndRules
+--- PASS: TestBenchClaimSignAndRules (0.01s)
+=== RUN   TestVerifyBenchResultRustVectors
+--- PASS: TestVerifyBenchResultRustVectors (0.01s)
+=== RUN   TestRustDistilVectorsVerify
+--- PASS: TestRustDistilVectorsVerify (0.02s)
+=== RUN   TestDistilClearlyMoreIsTheWilsonBound
+--- PASS: TestDistilClearlyMoreIsTheWilsonBound (0.00s)
+=== RUN   TestDistilLocalJobIsNotRelayed
+--- PASS: TestDistilLocalJobIsNotRelayed (0.00s)
+=== RUN   TestDistilEditedRecordsRefused
+--- PASS: TestDistilEditedRecordsRefused (5.94s)
+=== RUN   TestDistilRulesHoldForSignedRecords
+--- PASS: TestDistilRulesHoldForSignedRecords (0.08s)
+=== RUN   TestHostBundle
+--- PASS: TestHostBundle (0.03s)
+=== RUN   TestRustLoraStatementsVerify
+--- PASS: TestRustLoraStatementsVerify (0.01s)
+=== RUN   TestLoraStatementsEditedOrSwappedRefused
+--- PASS: TestLoraStatementsEditedOrSwappedRefused (6.92s)
+=== RUN   TestLoraRulesHoldForSignedStatements
+=== RUN   TestLoraRulesHoldForSignedStatements/unchanged_offer
+=== RUN   TestLoraRulesHoldForSignedStatements/an_offer_without_a_card
+=== RUN   TestLoraRulesHoldForSignedStatements/an_offer_that_names_no_model
+=== RUN   TestLoraRulesHoldForSignedStatements/thirty_days
+=== RUN   TestLoraRulesHoldForSignedStatements/a_second_longer
+=== RUN   TestLoraRulesHoldForSignedStatements/ends_before_it_starts
+=== RUN   TestLoraRulesHoldForSignedStatements/another_time_zone
+=== RUN   TestLoraRulesHoldForSignedStatements/unknown_field
+=== RUN   TestLoraRulesHoldForSignedStatements/no_board
+=== RUN   TestLoraRulesHoldForSignedStatements/a_board_that_is_no_id
+=== RUN   TestLoraRulesHoldForSignedStatements/an_account_that_is_no_id
+=== RUN   TestLoraRulesHoldForSignedStatements/negative_price
+=== RUN   TestLoraRulesHoldForSignedStatements/price_as_text
+=== RUN   TestLoraRulesHoldForSignedStatements/no_hours
+=== RUN   TestLoraRulesHoldForSignedStatements/25_hours
+=== RUN   TestLoraRulesHoldForSignedStatements/open_as_a_number
+=== RUN   TestLoraRulesHoldForSignedStatements/card_that_is_no_id
+=== RUN   TestLoraRulesHoldForSignedStatements/model_twice
+=== RUN   TestLoraRulesHoldForSignedStatements/too_many_models
+=== RUN   TestLoraRulesHoldForSignedStatements/unchanged_data_key
+=== RUN   TestLoraRulesHoldForSignedStatements/weaker_suite
+=== RUN   TestLoraRulesHoldForSignedStatements/short_x25519_key
+=== RUN   TestLoraRulesHoldForSignedStatements/no_post-quantum_key
+=== RUN   TestLoraRulesHoldForSignedStatements/unchanged_package
+=== RUN   TestLoraRulesHoldForSignedStatements/own_package
+=== RUN   TestLoraRulesHoldForSignedStatements/no_data
+=== RUN   TestLoraRulesHoldForSignedStatements/too_much_data
+=== RUN   TestLoraRulesHoldForSignedStatements/job_that_is_no_id
+=== RUN   TestLoraRulesHoldForSignedStatements/package_with_a_weaker_suite
+--- PASS: TestLoraRulesHoldForSignedStatements (0.06s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/unchanged_offer (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/an_offer_without_a_card (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/an_offer_that_names_no_model (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/thirty_days (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/a_second_longer (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/ends_before_it_starts (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/another_time_zone (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/unknown_field (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/no_board (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/a_board_that_is_no_id (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/an_account_that_is_no_id (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/negative_price (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/price_as_text (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/no_hours (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/25_hours (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/open_as_a_number (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/card_that_is_no_id (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/model_twice (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/too_many_models (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/unchanged_data_key (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/weaker_suite (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/short_x25519_key (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/no_post-quantum_key (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/unchanged_package (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/own_package (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/no_data (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/too_much_data (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/job_that_is_no_id (0.00s)
+    --- PASS: TestLoraRulesHoldForSignedStatements/package_with_a_weaker_suite (0.00s)
+=== RUN   TestRustVectorsVerify
+--- PASS: TestRustVectorsVerify (0.01s)
+=== RUN   TestTamperAndDowngradeRefused
+--- PASS: TestTamperAndDowngradeRefused (0.00s)
+=== RUN   TestGoSignedRecordsAndFieldRules
+--- PASS: TestGoSignedRecordsAndFieldRules (0.01s)
+=== RUN   TestCIDShape
+--- PASS: TestCIDShape (0.00s)
+=== RUN   TestRustVoteVectorsVerify
+--- PASS: TestRustVoteVectorsVerify (0.01s)
+=== RUN   TestVoteFieldRulesAndTally
+--- PASS: TestVoteFieldRulesAndTally (0.02s)
+=== RUN   FuzzVerifyHostCard
+=== RUN   FuzzVerifyHostCard/seed#0
+=== RUN   FuzzVerifyHostCard/seed#1
+--- PASS: FuzzVerifyHostCard (0.00s)
+    --- PASS: FuzzVerifyHostCard/seed#0 (0.00s)
+    --- PASS: FuzzVerifyHostCard/seed#1 (0.00s)
+=== RUN   FuzzHostBundle
+=== RUN   FuzzHostBundle/seed#0
+--- PASS: FuzzHostBundle (0.00s)
+    --- PASS: FuzzHostBundle/seed#0 (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	14.557s

@@ -1,0 +1,11 @@
+id: 2027-01-02_142915Z_go_5a3fcd7
+verdict: pass
+verdict_reason: 122 Go packages ok, 84 app tests pass, type check and bundle check exit 0.
+passed: 206
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 5a3fcd76f75b8b35fdd5e8b0424c440dcf2a8640
+machine: cloud

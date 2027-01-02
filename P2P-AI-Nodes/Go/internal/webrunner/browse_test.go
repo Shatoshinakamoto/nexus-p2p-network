@@ -141,7 +141,8 @@ func fakeBrowser(t *testing.T, mode string, lim BrowseLimits) (*Browser, string)
 	dir := t.TempDir()
 	logPath := filepath.Join(dir, "calls.log")
 	if lim.Timeout == 0 {
-		lim.Timeout = 10 * time.Second
+		// The program's own default. A shorter limit ran out on Windows while all node tests ran at once.
+		lim.Timeout = 60 * time.Second
 	}
 	if lim.MaxTextBytes == 0 {
 		lim.MaxTextBytes = 64 << 10

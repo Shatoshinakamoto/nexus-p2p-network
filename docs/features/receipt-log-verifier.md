@@ -32,6 +32,8 @@ ok := receiptlog.VerifyInclusion(digest[:], idx, sth.Size, proof, sth.Root)
 ok = receiptlog.VerifyConsistency(old.Size, sth.Size, cproof, old.Root, sth.Root)
 ```
 
+The training ledger uses it through [`p2pwitness`](../commands/p2pwitness.md).
+
 ## 5. Dependencies
 
 Go standard library only.

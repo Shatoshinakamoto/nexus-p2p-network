@@ -1,0 +1,63 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3e2382d5e3a4c588031a3df18adee64ee41e05e0b123a7e62bf509a4d90d2240",
+   "size": 1606
+  },
+  "command.txt": {
+   "sha256": "63a48713321e28decbc27b2274ae81e127417a9018de36ca40f11a0acfa4ad74",
+   "size": 130
+  },
+  "environment.md": {
+   "sha256": "0692c773926ab8127cc080c8ea09c12034e1baa39e2a67d42fa0f8acaa8add43",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "929242b7b8b59ff56e8c03ae695e663998be4c1fa831d7acb6c8159255324a08",
+   "size": 4324834
+  },
+  "results/summary.txt": {
+   "sha256": "3491ae7c09104f9704d84c7468072c0a59cdb78e4279f78e3bdc64366098962f",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "bfef1502e5c0259ab9ee90d9ed13cdb640b90f5cf8c21b3c5fc5359f31d03545",
+  "run_id": "2026-12-26_131443Z_hub_c78fec6"
+ },
+ "run": {
+  "area": "hub",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "69cf4544a2a8d797b5954b40e83bb407fc61712d",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T13:28:46Z",
+  "dirty": false,
+  "duration_s": 204.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_132846Z_hub_69cf454",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2475,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "keylike": 1,
+    "secret": 34
+   }
+  },
+  "requested_by": "Community sharing hub thread",
+  "shortened_logs": [],
+  "skipped": 19,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway test suite with one score per pack (CSH-37)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

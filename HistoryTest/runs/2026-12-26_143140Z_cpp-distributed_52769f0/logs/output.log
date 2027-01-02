@@ -1,0 +1,56 @@
+Internal ctest changing into directory: /tmp/build-llama
+Test project /tmp/build-llama
+      Start  8: sharded_inference
+      Start  9: stage_pipeline
+      Start 12: mtls_loopback
+ 1/25 Test #12: mtls_loopback ....................   Passed    5.65 sec
+      Start  4: gguf_inference_boundaries
+ 2/25 Test  #9: stage_pipeline ...................   Passed   22.36 sec
+      Start 23: fuzz_gguf
+ 3/25 Test  #4: gguf_inference_boundaries ........   Passed   16.94 sec
+      Start 10: stage_bench_collectives
+ 4/25 Test #10: stage_bench_collectives ..........   Passed    1.67 sec
+      Start  7: gpu_option_configure
+ 5/25 Test #23: fuzz_gguf ........................   Passed    2.20 sec
+      Start 24: fuzz_decompress
+ 6/25 Test  #7: gpu_option_configure .............   Passed    0.99 sec
+      Start 25: fuzz_text
+ 7/25 Test #24: fuzz_decompress ..................   Passed    0.74 sec
+      Start  2: integration
+ 8/25 Test  #2: integration ......................   Passed    0.35 sec
+      Start  1: runtime_unit
+ 9/25 Test #25: fuzz_text ........................   Passed    0.51 sec
+      Start  5: verified_model_toctou
+10/25 Test  #1: runtime_unit .....................   Passed    0.18 sec
+      Start 19: stage_plan
+11/25 Test  #5: verified_model_toctou ............   Passed    0.13 sec
+      Start 17: interop_python
+12/25 Test #17: interop_python ...................   Passed    0.04 sec
+      Start 18: control_vectors_python
+13/25 Test #19: stage_plan .......................   Passed    0.11 sec
+      Start 16: stage_worker_print_public_key
+14/25 Test #16: stage_worker_print_public_key ....   Passed    0.02 sec
+      Start 21: fuzz_frame
+15/25 Test #18: control_vectors_python ...........   Passed    0.03 sec
+      Start 20: fuzz_plan
+16/25 Test #20: fuzz_plan ........................   Passed    0.01 sec
+      Start 22: fuzz_messages
+17/25 Test #21: fuzz_frame .......................   Passed    0.01 sec
+      Start 13: stage_worker_usage
+18/25 Test #13: stage_worker_usage ...............   Passed    0.00 sec
+      Start 14: stage_head_usage
+19/25 Test #22: fuzz_messages ....................   Passed    0.01 sec
+      Start  6: cluster_runtime
+20/25 Test #14: stage_head_usage .................   Passed    0.01 sec
+      Start 15: stage_head_no_argv_prompt
+21/25 Test  #6: cluster_runtime ..................   Passed    0.00 sec
+      Start 11: smoke_two_stage
+22/25 Test #15: stage_head_no_argv_prompt ........   Passed    0.00 sec
+      Start  3: backend_selection
+23/25 Test #11: smoke_two_stage ..................   Passed    0.00 sec
+24/25 Test  #3: backend_selection ................   Passed    0.00 sec
+25/25 Test  #8: sharded_inference ................   Passed   59.68 sec
+
+100% tests passed, 0 tests failed out of 25
+
+Total Test time (real) =  59.69 sec
