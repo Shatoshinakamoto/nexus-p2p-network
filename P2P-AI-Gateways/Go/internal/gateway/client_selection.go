@@ -37,8 +37,9 @@ import (
 )
 
 const (
-	clusterHeader = "X-P2P-Cluster"
-	peerHeader    = "X-P2P-Peer"
+	clusterHeader     = "X-P2P-Cluster"
+	peerHeader        = "X-P2P-Peer"
+	excludePeerHeader = "X-P2P-Exclude-Peers"
 	// splitCluster is the cluster of split-model head nodes. It is no rung of the VRAM ladder.
 	splitCluster = "distributed"
 	autoModel    = "auto"
@@ -49,6 +50,8 @@ const (
 
 	// maxAutoModels bounds how many models one "auto" request plans for (CWE-400).
 	maxAutoModels = 64
+	// maxExcludedPeers bounds how many peer ids X-P2P-Exclude-Peers may carry (CWE-400).
+	maxExcludedPeers = 64
 )
 
 // publicPeerIDRe is the exact form of a public peer id (publicPeerID).
@@ -60,11 +63,44 @@ var nonChatModelRe = regexp.MustCompile(`(?i)embed|rerank|(^|[/_-])(bge|gte|e5|m
 
 // ---------------------------------------------------------------- choosing a tier or a peer
 
-// clientPick is the tier or peer a client chose for one request. nil = no choice.
+// clientPick is the tier, peer, or excluded-peer set a client chose for one request. nil = no choice.
 type clientPick struct {
-	tier string // a configured tier name, or ""
-	peer string // a public peer id, or ""
-	mode string // GATEWAY_PEER_PICK at the time of the request
+	tier    string              // a configured tier name, or ""
+	peer    string              // a public peer id, or ""
+	exclude map[string]struct{} // public peer ids excluded by X-P2P-Exclude-Peers (NXR-05)
+	mode    string              // GATEWAY_PEER_PICK at the time of the request
+}
+
+// parseExcludePeers reads X-P2P-Exclude-Peers (NXR-05): up to maxExcludedPeers comma-separated public peer ids.
+//
+// SECURITY: narrowing-only deny-list validated with exact allow-list regex, no echoing of caller text (CWE-20,
+// CWE-117, CWE-400). Works regardless of GATEWAY_PEER_PICK because it only prevents sending a client's own prompt
+// to excluded peers and uses a uniform 503 when none remain (CWE-203, CWE-204).
+func parseExcludePeers(r *http.Request) (map[string]struct{}, *apiErr) {
+	raw, ok := oneHeader(r, excludePeerHeader)
+	if !ok {
+		return nil, newErr(400, excludePeerHeader+" must appear at most once", "invalid_request")
+	}
+	if raw == "" {
+		return nil, nil
+	}
+	// Hard byte cap before splitting: 64 * len("peer-" + 24 hex + ", ") is well under 2 KiB (CWE-400).
+	if len(raw) > maxExcludedPeers*32 {
+		return nil, newErr(400, excludePeerHeader+" must list up to 64 comma-separated peer_id values from GET /v1/peers/capabilities", "invalid_request")
+	}
+	parts := strings.Split(raw, ",")
+	if len(parts) > maxExcludedPeers {
+		return nil, newErr(400, excludePeerHeader+" must list up to 64 comma-separated peer_id values from GET /v1/peers/capabilities", "invalid_request")
+	}
+	out := make(map[string]struct{}, len(parts))
+	for _, p := range parts {
+		id := strings.TrimSpace(p)
+		if !publicPeerIDRe.MatchString(id) {
+			return nil, newErr(400, excludePeerHeader+" must list up to 64 comma-separated peer_id values from GET /v1/peers/capabilities", "invalid_request")
+		}
+		out[id] = struct{}{}
+	}
+	return out, nil
 }
 
 // oneHeader returns the only value of header name. ok is false when the header was sent more than once.
@@ -101,10 +137,14 @@ func (g *Gateway) clientPickOf(r *http.Request) (*clientPick, *apiErr) {
 		// SECURITY: refused, not ignored: otherwise the prompt would go to a peer the client did not pick (CWE-636).
 		return nil, newErr(403, "choosing a peer is turned off on this gateway", "peer_pick_off")
 	}
-	if tier == "" && peer == "" {
+	exclude, exErr := parseExcludePeers(r)
+	if exErr != nil {
+		return nil, exErr
+	}
+	if tier == "" && peer == "" && len(exclude) == 0 {
 		return nil, nil
 	}
-	return &clientPick{tier: tier, peer: peer, mode: mode}, nil
+	return &clientPick{tier: tier, peer: peer, exclude: exclude, mode: mode}, nil
 }
 
 // filter keeps the nodes that match the choice. A nil pick keeps every node.
@@ -117,6 +157,12 @@ func (p *clientPick) filter(ns []*Node) []*Node {
 		if p.tier != "" && n.Cluster != p.tier {
 			continue
 		}
+		// SECURITY: exclusions apply even when GATEWAY_PEER_PICK is off and never add nodes (AC-4, CWE-636).
+		if len(p.exclude) > 0 {
+			if _, blocked := p.exclude[publicPeerID(n)]; blocked {
+				continue
+			}
+		}
 		// SECURITY: whether a node may be picked is checked here too, not only in the list (CWE-602).
 		if p.peer != "" && (!peerPickable(n, p.mode) || publicPeerID(n) != p.peer) {
 			continue
@@ -126,12 +172,17 @@ func (p *clientPick) filter(ns []*Node) []*Node {
 	return out
 }
 
-// refusal is the error for a choice that no node can serve now. The peer text is the same for an unknown, private,
-// busy or offline peer (CWE-204).
+// refusal is the error for a choice that no node can serve now. The peer and exclusion texts are uniform so headers
+// cannot probe which peers exist, are private, or are busy (CWE-204).
 func (p *clientPick) refusal() *apiErr {
-	e := newErr(503, "no node of the chosen tier can serve this model now", "tier_not_available")
-	if p.peer != "" {
+	var e *apiErr
+	switch {
+	case p.peer != "":
 		e = newErr(503, "the chosen peer can't serve this request now", "peer_not_available")
+	case p.tier != "":
+		e = newErr(503, "no node of the chosen tier can serve this model now", "tier_not_available")
+	default:
+		e = newErr(503, "no peer can serve this request with the chosen exclusions", "no_eligible_peer")
 	}
 	e.retry = 2
 	return e

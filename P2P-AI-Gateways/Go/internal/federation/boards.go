@@ -8,13 +8,18 @@ package federation
 // DisallowUnknownFields, strict trailing-token rejection, unique name checks, and item/digest caps.
 // Security controls: CWE-20 (closed shape, allow-listed names), CWE-400/CWE-770 (bounded item and
 // body sizes), monotonic envelope sequence progression.
-// Dependencies: standard library only.
+// Dependencies: internal/syncfabric and Go standard library.
 
 import (
 	"bytes"
+	"crypto/ed25519"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"regexp"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric"
 )
 
 const (
@@ -74,4 +79,56 @@ func ParseBoardItems(raw []byte, nameRe *regexp.Regexp, maxBoards int) ([]BoardI
 		seen[it.Name] = true
 	}
 	return body.Boards, true
+}
+
+// SealBoard encodes b and signs it as writer with priv under BoardTopicPrefix+name.
+func SealBoard(b *syncfabric.Board, name, writer string, seq uint64, priv ed25519.PrivateKey) (*BoardEnvWire, error) {
+	raw, err := b.Encode()
+	if err != nil {
+		return nil, err
+	}
+	e := &syncfabric.Envelope{Writer: writer, Seq: seq, Topic: BoardTopicPrefix + name, Payload: raw}
+	if err := syncfabric.Seal(e, priv); err != nil {
+		return nil, err
+	}
+	return &BoardEnvWire{
+		Writer:  e.Writer,
+		Seq:     e.Seq,
+		Topic:   e.Topic,
+		Payload: base64.StdEncoding.EncodeToString(raw),
+		Sig:     hex.EncodeToString(e.Sig),
+	}, nil
+}
+
+// OpenBoard verifies w (writer, topic, non-zero seq, bounded payload, signature by one of keys)
+// and returns the decoded board and sequence number.
+//
+// SECURITY: writer and topic must match exactly so a member cannot speak for another member or
+// move a board to another name (CWE-345); payload is bounded before decoding (CWE-400).
+func OpenBoard(w *BoardEnvWire, name, writer string, keys []ed25519.PublicKey) (*syncfabric.Board, uint64, bool) {
+	if w == nil || w.Writer != writer || w.Topic != BoardTopicPrefix+name || w.Seq == 0 ||
+		len(w.Payload) > base64.StdEncoding.EncodedLen(syncfabric.MaxBoardBytes) {
+		return nil, 0, false
+	}
+	raw, err1 := base64.StdEncoding.Strict().DecodeString(w.Payload)
+	sig, err2 := hex.DecodeString(w.Sig)
+	if err1 != nil || err2 != nil {
+		return nil, 0, false
+	}
+	e := &syncfabric.Envelope{Writer: w.Writer, Seq: w.Seq, Topic: w.Topic, Payload: raw, Sig: sig}
+	signed := false
+	for _, k := range keys {
+		if syncfabric.Open(e, k) == nil {
+			signed = true
+			break
+		}
+	}
+	if !signed {
+		return nil, 0, false
+	}
+	b, err := syncfabric.DecodeBoard(raw)
+	if err != nil {
+		return nil, 0, false
+	}
+	return b, w.Seq, true
 }

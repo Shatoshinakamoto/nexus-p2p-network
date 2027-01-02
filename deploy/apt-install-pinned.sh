@@ -98,15 +98,32 @@ if [ "$snap" != live ]; then
 fi
 
 export DEBIAN_FRONTEND=noninteractive
-apt-get update
+# Retry transient snapshot.ubuntu.com / snapshot.debian.org HTTP 503s without
+# weakening APT_SNAPSHOT pinning, InRelease verification, or TLS (NIST SI-7).
+apt_retry() {
+    attempt=1
+    while :; do
+        if apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 "$@"; then
+            return 0
+        fi
+        if [ "$attempt" -ge 3 ]; then
+            return 1
+        fi
+        sleep_s=$((attempt * 15))
+        echo "apt-install-pinned: apt-get attempt ${attempt} failed; retrying in ${sleep_s}s" >&2
+        sleep "$sleep_s"
+        attempt=$((attempt + 1))
+    done
+}
+apt_retry update
 # SECURITY: bring the base image's own packages (apt, zlib, libc, ...) to the versions in the same
 # snapshot first, so the distribution's security fixes up to APT_SNAPSHOT reach them too (NIST SI-2;
 # the 2026-11-09 image scan found fixable HIGH findings in exactly these packages). The result is
 # still fixed by the date (NIST CM-2). `upgrade` never removes a package or adds a new one, and
 # --force-confold keeps the base image's configuration files instead of prompting (NIST CM-6).
-apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade
+apt_retry -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade
 if [ "$#" -gt 0 ]; then
-    apt-get install -y --no-install-recommends "$@"
+    apt_retry install -y --no-install-recommends "$@"
 fi
 mkdir -p /usr/share/p2p-ai
 dpkg-query -W -f '${Package} ${Version}\n' > /usr/share/p2p-ai/apt-packages.txt

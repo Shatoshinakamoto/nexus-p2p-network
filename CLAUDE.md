@@ -206,3 +206,15 @@ Every test run is archived in the top-level `HistoryTest/` folder so anyone can 
 - **Integrity** (NIST AU-10): SHA-256 of every file in `manifest.json`, each manifest linked to the run before it; `INDEX.csv` and the README table are generated, never hand-edited.
 - **Size:** never commit model weights, images, `node_modules`, virtualenvs or caches; record name, version and digest.
 - **Every report of test results** links its `HistoryTest/runs/...` folder.
+
+---
+
+## 10. Hybrid Universal Engineering Philosophy (Workspace Rule, 2026-12-29)
+
+Subordinate to Sections 1–3 and 9 (security, NIST/STIG, DCO, `HistoryTest`, `CCR-1..6`), apply these five synthesized traditions on every task (canonical doc in `Nexus-Mono-Repo/docs/standards/HYBRID-ENGINEERING-PHILOSOPHY.md`):
+
+- ***The Way of Code*** (Rick Rubin): effortless restraint, clean extension seams, remove dead scaffolding instead of wrapping it.
+- ***The Tao of Programming*** (Geoffrey James): simplicity, Principle of Least Astonishment, humility, readability for future maintainers, harmony with OS/tool constraints.
+- ***Graphics Programming Black Book*** (Michael Abrash): "assume nothing" — measure cold and warm latency/RAM empirically before claiming any speedup.
+- ***The Art of Unix Programming*** (Eric S. Raymond): 17 rules — modularity, clarity, composition, separation of mechanism and policy, transparency, robustness, crisp data schemas, fail closed/loudly, deterministic generation.
+- ***The Dao of Code***: *pu* (uncarved block simplicity), embrace change, design unseen boundaries (process/trust/API contracts) before implementation.

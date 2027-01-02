@@ -44,8 +44,8 @@ mod account_cmds;
 use p2p_desktop_core::{
     build_args, builtin, bundle, connectivity, control, current, engine, experimental_control,
     federation, files_mcp, gwsettings, hardware, host, insight, issue, keys, master_list, network,
-    node_local, observe, ollama, security, setup_info, split, virt, winjobs, Admin, Attached,
-    Catalog, Current, JoinFile, KeyRow, Request,
+    node_local, observe, ollama, security, setup_info, split, virt, wait_dag, winjobs, Admin,
+    Attached, Catalog, Current, JoinFile, KeyRow, Request,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -2767,6 +2767,191 @@ async fn save_gateway_settings(
     .map_err(|_| "saving the settings stopped unexpectedly".to_string())?
 }
 
+/// Shared helper forwarding a Wave N4/N7 WaitDAG or governance request through [`Admin`].
+///
+/// Security: `dir` must pass [`setup_dir`]; the API/admin key and stack CA stay inside Rust (`CWE-522`, `NIST SC-8`);
+/// `p2p_desktop_core::wait_dag` enforces the HTTPS loopback origin guard (`CWE-918`), `64 KiB` body cap (`CWE-400`),
+/// strict `session_id` validation (`CWE-22`), and uniform `404` responses (`CWE-639`, `CWE-203`).
+async fn wait_dag_call<F>(
+    dir: String,
+    err_label: &'static str,
+    op: F,
+) -> Result<wait_dag::GatewayHttpReply, String>
+where
+    F: FnOnce(&Admin) -> Result<wait_dag::GatewayHttpReply, wait_dag::WaitDagError>
+        + Send
+        + 'static,
+{
+    let d = setup_dir(&dir)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        Admin::from_setup(&d)
+            .map_err(wait_dag::WaitDagError::from)
+            .and_then(|a| op(&a))
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| err_label.to_string())?
+}
+
+/// Imports a `nexus.wait_state.v1` snapshot via `POST /v1/agent/waits/dag/import` on this setup's local gateway.
+#[tauri::command]
+async fn wait_dag_import(
+    dir: String,
+    snapshot: Value,
+) -> Result<wait_dag::GatewayHttpReply, String> {
+    wait_dag_call(dir, "the wait dag import stopped unexpectedly", move |a| {
+        a.wait_dag_import(&snapshot)
+    })
+    .await
+}
+
+/// Exports a tenant-owned snapshot via `GET /v1/agent/waits/dag/export?session_id=<id>`.
+#[tauri::command]
+async fn wait_dag_export(
+    dir: String,
+    session_id: String,
+) -> Result<wait_dag::GatewayHttpReply, String> {
+    wait_dag::validate_session_id(&session_id).map_err(|e| e.to_string())?;
+    wait_dag_call(dir, "the wait dag export stopped unexpectedly", move |a| {
+        a.wait_dag_export(&session_id)
+    })
+    .await
+}
+
+/// Opens the operating system's native Save/Open file dialog for a `nexus.wait_state.v1` checkpoint.
+///
+/// Security: run on the main thread via `rfd` with no webview dialog/fs plugin (`capabilities/default.json`,
+/// `NIST AC-6`). Zero raw filesystem path strings are accepted from or returned to the webview (`CCR-3`, `CWE-22`,
+/// `CWE-73`, `CWE-209`).
+async fn pick_checkpoint_path(
+    app: tauri::AppHandle,
+    save: bool,
+    suggested_name: Option<String>,
+) -> Result<Option<PathBuf>, String> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    // GTK on Linux needs its dialogs on the main thread; Windows and macOS accept that too.
+    app.run_on_main_thread(move || {
+        let mut dialog = rfd::FileDialog::new().add_filter("WaitDAG checkpoint", &["json"]);
+        let picked = if save {
+            dialog = dialog.set_title("Export WaitDAG checkpoint");
+            if let Some(name) = suggested_name {
+                dialog = dialog.set_file_name(&name);
+            }
+            dialog.save_file()
+        } else {
+            dialog.set_title("Restore WaitDAG checkpoint").pick_file()
+        };
+        let _ = tx.send(picked);
+    })
+    .map_err(|_| "the checkpoint file picker could not open".to_string())?;
+    let picked = tauri::async_runtime::spawn_blocking(move || rx.recv().ok().flatten())
+        .await
+        .map_err(|_| "the checkpoint file picker stopped unexpectedly".to_string())?;
+    Ok(picked.map(|p| PathBuf::from(plain_path(&p.to_string_lossy()))))
+}
+
+/// Exports a validated `nexus.wait_state.v1` session snapshot through the existing `wait_dag_export` path and writes
+/// it atomically to a file chosen via the native OS Save dialog (`CCR-3`, `CWE-22`, `CWE-59`, `CWE-73`).
+#[tauri::command]
+async fn wait_dag_export_checkpoint_file(
+    app: tauri::AppHandle,
+    dir: String,
+    session_id: String,
+) -> Result<wait_dag::WaitDagCheckpointFileReply, String> {
+    wait_dag::validate_session_id(&session_id).map_err(|e| e.to_string())?;
+    let session_for_call = session_id.clone();
+    let reply = wait_dag_call(dir, "the wait dag export stopped unexpectedly", move |a| {
+        a.wait_dag_export(&session_for_call)
+    })
+    .await?;
+    if reply.status != 200 {
+        return Ok(wait_dag::WaitDagCheckpointFileReply {
+            cancelled: false,
+            reply: Some(reply),
+        });
+    }
+    let checkpoint = wait_dag::parse_wait_state_value(&reply.body).map_err(|e| e.to_string())?;
+    wait_dag::validate_checkpoint_for_session(&checkpoint, &session_id)
+        .map_err(|e| e.to_string())?;
+    let suggested_name = format!("{session_id}.wait-state.json");
+    let Some(path) = pick_checkpoint_path(app, true, Some(suggested_name)).await? else {
+        return Ok(wait_dag::WaitDagCheckpointFileReply {
+            cancelled: true,
+            reply: None,
+        });
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        wait_dag::write_checkpoint_atomic(&path, &checkpoint).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "writing the checkpoint file stopped unexpectedly".to_string())??;
+    Ok(wait_dag::WaitDagCheckpointFileReply {
+        cancelled: false,
+        reply: Some(reply),
+    })
+}
+
+/// Restores a `nexus.wait_state.v1` checkpoint chosen via the native OS Open dialog, validating symlink refusal,
+/// `<= 64 KiB` size cap, and schema bounds before forwarding through the existing `wait_dag_import` path
+/// (`CCR-3`, `CWE-22`, `CWE-59`, `CWE-73`, `CWE-400`).
+#[tauri::command]
+async fn wait_dag_restore_checkpoint_file(
+    app: tauri::AppHandle,
+    dir: String,
+) -> Result<wait_dag::WaitDagCheckpointFileReply, String> {
+    let _ = setup_dir(&dir)?;
+    let Some(path) = pick_checkpoint_path(app, false, None).await? else {
+        return Ok(wait_dag::WaitDagCheckpointFileReply {
+            cancelled: true,
+            reply: None,
+        });
+    };
+    let checkpoint = tauri::async_runtime::spawn_blocking(move || {
+        wait_dag::read_checkpoint_file(&path).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "reading the checkpoint file stopped unexpectedly".to_string())??;
+    let snapshot = serde_json::to_value(&checkpoint)
+        .map_err(|_| "checkpoint serialization failed".to_string())?;
+    let reply = wait_dag_call(dir, "the wait dag import stopped unexpectedly", move |a| {
+        a.wait_dag_import(&snapshot)
+    })
+    .await?;
+    Ok(wait_dag::WaitDagCheckpointFileReply {
+        cancelled: false,
+        reply: Some(reply),
+    })
+}
+
+/// Evaluates OpenLife autonomous guardrails via `POST /v1/governance/openlife-eval`.
+#[tauri::command]
+async fn openlife_eval(dir: String, request: Value) -> Result<wait_dag::GatewayHttpReply, String> {
+    wait_dag_call(
+        dir,
+        "the openlife evaluation stopped unexpectedly",
+        move |a| a.openlife_eval(&request),
+    )
+    .await
+}
+
+/// Records one canary probe via `POST /v1/governance/canary-probe`.
+#[tauri::command]
+async fn canary_probe(dir: String, request: Value) -> Result<wait_dag::GatewayHttpReply, String> {
+    wait_dag_call(dir, "the canary probe stopped unexpectedly", move |a| {
+        a.canary_probe(&request)
+    })
+    .await
+}
+
+/// Evaluates residency pinning and HHI concentration via `POST /v1/governance/residency-hhi`.
+#[tauri::command]
+async fn residency_hhi(dir: String, request: Value) -> Result<wait_dag::GatewayHttpReply, String> {
+    wait_dag_call(dir, "the residency check stopped unexpectedly", move |a| {
+        a.residency_hhi(&request)
+    })
+    .await
+}
+
 /// `p2p-desktop files-mcp --settings FILE`: the file tool for AI apps, on stdin and stdout and without a window.
 /// Returns false when the program was not started that way.
 fn files_mcp_mode() -> bool {
@@ -2788,6 +2973,9 @@ fn files_mcp_mode() -> bool {
     }
     true
 }
+
+/// Managed handle tracking window focus so background work yields (HWOPT-02, CCR-1).
+struct YieldState(std::sync::Arc<p2p_desktop_core::foreground_yield::ForegroundYieldGate>);
 
 fn main() {
     if files_mcp_mode() {
@@ -2897,9 +3085,27 @@ fn main() {
             builtin_join,
             builtin_start,
             builtin_stop,
-            builtin_install_packs
+            builtin_install_packs,
+            wait_dag_import,
+            wait_dag_export,
+            wait_dag_export_checkpoint_file,
+            wait_dag_restore_checkpoint_file,
+            openlife_eval,
+            canary_probe,
+            residency_hhi
         ])
         .manage(account_cmds::AccountState::default())
+        .manage(YieldState(std::sync::Arc::new(
+            p2p_desktop_core::foreground_yield::ForegroundYieldGate::default(),
+        )))
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::Focused(focused) = event {
+                use tauri::Manager;
+                if let Some(state) = window.try_state::<YieldState>() {
+                    state.0.set_window_focused(*focused);
+                }
+            }
+        })
         .build(tauri::generate_context!())
         .expect("the P2P-AI window could not start")
         // SECURITY: a log stream must not outlive the app as an orphan Docker process (CWE-404).

@@ -18,6 +18,8 @@ import (
 	"errors"
 	"fmt"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/waitboard"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/wave4gov"
 	"io"
 	"log"
 	"log/slog"
@@ -281,6 +283,12 @@ type Gateway struct {
 	// uaclMesh: UACL Master Gateway granular opt-in, decentralized diagnostics feed & polyglot mesh discovery state.
 	uaclMesh     *uaclMeshState
 	uaclMeshOnce sync.Once
+	// waitBoard: U40 bounded non-interrupting parallel wait timers, allocated lazily on first use (CCR-5).
+	waitBoard     *waitboard.Board
+	waitBoardOnce sync.Once
+	// wave4Canary: Wave N4 tenant-isolated canary governors, allocated lazily on first use (CCR-5).
+	wave4Canary     *wave4gov.CanaryRegistry
+	wave4CanaryOnce sync.Once
 }
 
 func New(cfg Config) *Gateway {
@@ -1134,6 +1142,9 @@ func (g *Gateway) shutdown() {
 	if g.scheds != nil {
 		g.scheds.close() // stops the schedule clock and cancels scheduled runs in flight (schedules.go)
 	}
+	if g.waitBoard != nil {
+		g.waitBoard.Close() // releases any active OS wait timers cleanly (U40 / WAIT-04)
+	}
 	if g.channels != nil {
 		g.channels.close() // stops the Telegram poll and waits for channel answers in flight (channels.go)
 	}
@@ -1809,6 +1820,38 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	}
 	// A-10 opt-in marketplace, capacity adverts/reservations, deploy previews & usage receipts (a10_http.go).
 	if handled, e := g.a10MarketplaceRoute(w, r, ip); handled {
+		return e
+	}
+	// U40/U41/U42: parallel wait timers, 10-domain starter packs, SPEC2PROJ DAG check & benchmeta badges.
+	if handled, e := g.waitPackBenchRoute(w, r, ip); handled {
+		return e
+	}
+	// Batch 46: OWASP LLM06 MCP tool-poisoning canary scan, MPA k-of-n export gate & off-hours anomaly audit.
+	if handled, e := g.securityAuditRoute(w, r, ip); handled {
+		return e
+	}
+	// Batch 47: offline llms.txt sheets, capability contracts, format allow-list, affected tests & GPU TEE profiles.
+	if handled, e := g.batch47Route(w, r, ip); handled {
+		return e
+	}
+	// Batch 48: Phase 1 opt-in Blood/FTLC toolchains, Anti-Goodhart promotion gate & Rattle contracts.
+	if handled, e := g.batch48Route(w, r, ip); handled {
+		return e
+	}
+	// Batch 49: OpenLife safety invariants, StrideKV scheduler, 4-bucket HorizonKV receipts & SmolSwarm board.
+	if handled, e := g.batch49Route(w, r, ip); handled {
+		return e
+	}
+	// Batch 50: NEXUS-UMFS-v1 validator, 3-axis hardware/k-pool/Möbius placement & Heretic CLI descriptor.
+	if handled, e := g.batch50Route(w, r, ip); handled {
+		return e
+	}
+	// Batch 51: Octopus-SI-OS recomputed grant/proofs, BloodV2/nexus-polycc toolchains & clean-room LittleBit math.
+	if handled, e := g.batch51Route(w, r, ip); handled {
+		return e
+	}
+	// Wave N4: WaitDAG v2 routes, physics telemetry (M/G/1 429 shed), and enterprise governance endpoints.
+	if handled, e := g.wave4Route(w, r, ip); handled {
 		return e
 	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.

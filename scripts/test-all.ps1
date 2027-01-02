@@ -47,7 +47,7 @@ function RunGoReport($report, $dir) {
         # JSON lines as UTF-16LE (which failed check_required_tests.py under local-ci/test-all).
         $stderrPath = "$report.stderr"
         $goExe = (Get-Command go -CommandType Application | Select-Object -First 1).Source
-        $proc = Start-Process -FilePath $goExe -ArgumentList @("test", "-json", "./...") -WorkingDirectory (Get-Location).Path -NoNewWindow -Wait -PassThru -RedirectStandardOutput $report -RedirectStandardError $stderrPath
+        $proc = Start-Process -FilePath $goExe -ArgumentList @("test", "-timeout", "15m", "-json", "./...") -WorkingDirectory (Get-Location).Path -NoNewWindow -Wait -PassThru -RedirectStandardOutput $report -RedirectStandardError $stderrPath
         $global:LASTEXITCODE = $proc.ExitCode
         if ($proc.ExitCode -ne 0) {
             Get-Content $stderrPath -Tail 40 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_ }

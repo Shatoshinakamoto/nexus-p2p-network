@@ -26,7 +26,6 @@ package gateway
 import (
 	"context"
 	"crypto/ed25519"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"io"
@@ -55,50 +54,14 @@ type boardEnvWire = federation.BoardEnvWire
 // boardItemWire is one board in a request or an answer (forwarded to internal/federation).
 type boardItemWire = federation.BoardItemWire
 
-// sealBoard encodes b and signs it as writer with priv.
+// sealBoard encodes b and signs it as writer with priv (forwarded to internal/federation).
 func sealBoard(b *syncfabric.Board, name, writer string, seq uint64, priv ed25519.PrivateKey) (*boardEnvWire, error) {
-	raw, err := b.Encode()
-	if err != nil {
-		return nil, err
-	}
-	e := &syncfabric.Envelope{Writer: writer, Seq: seq, Topic: boardTopicPrefix + name, Payload: raw}
-	if err := syncfabric.Seal(e, priv); err != nil {
-		return nil, err
-	}
-	return &boardEnvWire{Writer: e.Writer, Seq: e.Seq, Topic: e.Topic, Payload: base64.StdEncoding.EncodeToString(raw),
-		Sig: hex.EncodeToString(e.Sig)}, nil
+	return federation.SealBoard(b, name, writer, seq, priv)
 }
 
-// openBoard checks w (writer, topic, signature by one of keys) and returns the decoded board.
-//
-// SECURITY: the writer and topic must be exactly the expected ones, so a member cannot speak for another member or
-// move a board to another name (CWE-345); the payload is bounded before decoding (CWE-400).
+// openBoard checks w (writer, topic, signature by one of keys) and returns the decoded board (forwarded to internal/federation).
 func openBoard(w *boardEnvWire, name, writer string, keys []ed25519.PublicKey) (*syncfabric.Board, uint64, bool) {
-	if w == nil || w.Writer != writer || w.Topic != boardTopicPrefix+name || w.Seq == 0 ||
-		len(w.Payload) > base64.StdEncoding.EncodedLen(syncfabric.MaxBoardBytes) {
-		return nil, 0, false
-	}
-	raw, err1 := base64.StdEncoding.Strict().DecodeString(w.Payload)
-	sig, err2 := hex.DecodeString(w.Sig)
-	if err1 != nil || err2 != nil {
-		return nil, 0, false
-	}
-	e := &syncfabric.Envelope{Writer: w.Writer, Seq: w.Seq, Topic: w.Topic, Payload: raw, Sig: sig}
-	signed := false
-	for _, k := range keys {
-		if syncfabric.Open(e, k) == nil {
-			signed = true
-			break
-		}
-	}
-	if !signed {
-		return nil, 0, false
-	}
-	b, err := syncfabric.DecodeBoard(raw)
-	if err != nil {
-		return nil, 0, false
-	}
-	return b, w.Seq, true
+	return federation.OpenBoard(w, name, writer, keys)
 }
 
 // nextSeq returns a sequence number above last that also stays above earlier runs (wall milliseconds).
