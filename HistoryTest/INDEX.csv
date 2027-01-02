@@ -2598,11 +2598,17 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_122701Z_gateway-go_cbafb75,2027-01-02T12:27:01Z,gateway-go,cbafb75,claude/project-thread-1v2ag8,cloud container,pass,122,0,5,"Gateway: vet, build, all tests with race detection after the merge with #884 and the p2preach fix"
 2027-01-02_122702Z_node-go_cbafb75,2027-01-02T12:27:02Z,node-go,cbafb75,claude/project-thread-1v2ag8,cloud container,pass,47,0,9,"Node: vet, build, all tests with race detection after the merge with #884 and the p2preach fix"
 2027-01-02_122703Z_ci-checks_cbafb75,2027-01-02T12:27:03Z,ci-checks,cbafb75,claude/project-thread-1v2ag8,cloud container,pass,73,0,0,"Docs, DCO, contract and script checks after the merge with #884 and the p2preach fix"
+2027-01-02_122731Z_ci-checks_d807108,2027-01-02T12:27:31Z,ci-checks,d807108,,cloud container,fail,32,1,0,"Script checks, API docs, licence mirrors and secret scan with p2pwitness on new main"
+2027-01-02_122913Z_ci-checks_b75693d,2027-01-02T12:29:13Z,ci-checks,b75693d,,cloud container,fail,33,0,0,"Script checks, API docs, licence mirrors and secret scan with p2pwitness on new main"
+2027-01-02_122915Z_go_b75693d,2027-01-02T12:29:15Z,go,b75693d,,cloud container,pass,172,0,14,Go modules with p2pwitness on new main
 2027-01-02_123224Z_desktop_cbafb75,2027-01-02T12:32:24Z,desktop,cbafb75,claude/project-thread-1v2ag8,cloud container,pass,82,0,0,Desktop job after merging main bc864214
 2027-01-02_125209Z_workflow-replay_02c7d25,2027-01-02T12:52:09Z,workflow-replay,02c7d25,PR 823,cloud container,partial,11,1,,Local replay of the GitHub workflow after merging main
 2027-01-02_125211Z_node-go_656dca1,2027-01-02T12:52:11Z,node-go,656dca1,PR 823,cloud container,pass,47,0,9,Go node race suite after the resident head fix
 2027-01-02_125357Z_gateway_656dca1,2027-01-02T12:53:57Z,gateway,656dca1,PR 823,cloud container,pass,1,0,0,"Gateway package added by PR 884, vet and race test"
 2027-01-02_125403Z_desktop_656dca1,2027-01-02T12:54:03Z,desktop,656dca1,PR 823,cloud container,pass,84,0,0,Desktop app job after merging PR 884
+2027-01-02_125748Z_ci-checks_b75693d,2027-01-02T12:57:48Z,ci-checks,b75693d,,cloud container,pass,69,0,1,"Light CI checks beside engine main, with p2pwitness"
+2027-01-02_125754Z_sast_b75693d,2027-01-02T12:57:54Z,sast,b75693d,,cloud container,fail,,,,Static security scans with p2pwitness on new main
+2027-01-02_130617Z_sast_b75693d,2027-01-02T13:06:17Z,sast,b75693d,,cloud container,pass,,,,SAST gate after the review of five findings in p2pwitness
 2027-01-02_131136Z_desktop_7dd5356,2027-01-02T13:11:36Z,desktop,7dd5356,claude/project-thread-1v2ag8,cloud container,pass,,,,Setup file list and desktop core tests with the new p2preach test file
 2027-01-02_132807Z_ci-replay_b66356f,2027-01-02T13:28:07Z,ci-replay,b66356f,841,cloud container,pass,,,,Local replay of the CI workflow after merging main
 2027-01-02_135255Z_dsv-815-ci_d01b160,2027-01-02T13:52:55Z,dsv-815-ci,d01b160,claude/project-thread-teq3go,cloud container,pass,2,0,0,815: two failed checks repaired

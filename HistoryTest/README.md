@@ -157,11 +157,17 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2027-01-02 13:52:55 | dsv-815-ci | `d01b160` | pass | [815: two failed checks repaired](runs/2027-01-02_135255Z_dsv-815-ci_d01b160/RUN.md) |
 | 2027-01-02 13:28:07 | ci-replay | `b66356f` | pass | [Local replay of the CI workflow after merging main](runs/2027-01-02_132807Z_ci-replay_b66356f/RUN.md) |
 | 2027-01-02 13:11:36 | desktop | `7dd5356` | pass | [Setup file list and desktop core tests with the new p2preach test file](runs/2027-01-02_131136Z_desktop_7dd5356/RUN.md) |
+| 2027-01-02 13:06:17 | sast | `b75693d` | pass | [SAST gate after the review of five findings in p2pwitness](runs/2027-01-02_130617Z_sast_b75693d/RUN.md) |
+| 2027-01-02 12:57:54 | sast | `b75693d` | fail | [Static security scans with p2pwitness on new main](runs/2027-01-02_125754Z_sast_b75693d/RUN.md) |
+| 2027-01-02 12:57:48 | ci-checks | `b75693d` | pass | [Light CI checks beside engine main, with p2pwitness](runs/2027-01-02_125748Z_ci-checks_b75693d/RUN.md) |
 | 2027-01-02 12:54:03 | desktop | `656dca1` | pass | [Desktop app job after merging PR 884](runs/2027-01-02_125403Z_desktop_656dca1/RUN.md) |
 | 2027-01-02 12:53:57 | gateway | `656dca1` | pass | [Gateway package added by PR 884, vet and race test](runs/2027-01-02_125357Z_gateway_656dca1/RUN.md) |
 | 2027-01-02 12:52:11 | node-go | `656dca1` | pass | [Go node race suite after the resident head fix](runs/2027-01-02_125211Z_node-go_656dca1/RUN.md) |
 | 2027-01-02 12:52:09 | workflow-replay | `02c7d25` | partial | [Local replay of the GitHub workflow after merging main](runs/2027-01-02_125209Z_workflow-replay_02c7d25/RUN.md) |
 | 2027-01-02 12:32:24 | desktop | `cbafb75` | pass | [Desktop job after merging main bc864214](runs/2027-01-02_123224Z_desktop_cbafb75/RUN.md) |
+| 2027-01-02 12:29:15 | go | `b75693d` | pass | [Go modules with p2pwitness on new main](runs/2027-01-02_122915Z_go_b75693d/RUN.md) |
+| 2027-01-02 12:29:13 | ci-checks | `b75693d` | fail | [Script checks, API docs, licence mirrors and secret scan with p2pwitness on new main](runs/2027-01-02_122913Z_ci-checks_b75693d/RUN.md) |
+| 2027-01-02 12:27:31 | ci-checks | `d807108` | fail | [Script checks, API docs, licence mirrors and secret scan with p2pwitness on new main](runs/2027-01-02_122731Z_ci-checks_d807108/RUN.md) |
 | 2027-01-02 12:27:03 | ci-checks | `cbafb75` | pass | [Docs, DCO, contract and script checks after the merge with #884 and the p2preach fix](runs/2027-01-02_122703Z_ci-checks_cbafb75/RUN.md) |
 | 2027-01-02 12:27:02 | node-go | `cbafb75` | pass | [Node: vet, build, all tests with race detection after the merge with #884 and the p2preach fix](runs/2027-01-02_122702Z_node-go_cbafb75/RUN.md) |
 | 2027-01-02 12:27:01 | gateway-go | `cbafb75` | pass | [Gateway: vet, build, all tests with race detection after the merge with #884 and the p2preach fix](runs/2027-01-02_122701Z_gateway-go_cbafb75/RUN.md) |

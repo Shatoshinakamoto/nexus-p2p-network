@@ -376,6 +376,13 @@ Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [2
 
 Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md), [225404Z](../HistoryTest/runs/2026-12-26_225404Z_gateway_83854f9/RUN.md), [225407Z](../HistoryTest/runs/2026-12-26_225407Z_bench_fdd7d95/RUN.md), [225408Z](../HistoryTest/runs/2026-12-26_225408Z_bench_fdd7d95/RUN.md).
 
+## 2027-01-02 - A public time stamp for the training ledger
+
+### Added
+- `p2pwitness` puts the newest record of each chain of the training ledger into an independent log that can only grow, and
+  checks later that no chain was written anew. Only a SHA-256 is sent. The ledger works without it
+  ([page](commands/p2pwitness.md), row DST-11).
+
 ## 2026-12-26 - Teleport and hand-edited files on Windows
 
 ### Changed

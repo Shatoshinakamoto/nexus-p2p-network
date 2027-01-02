@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "dbef1c36215a9b66c2ad0e20f61088d64ac8f44ec3c2445e80a303b7296ff6e8",
+   "size": 1507
+  },
+  "command.txt": {
+   "sha256": "f0b04ff3e6b7334ec6873db990881f757884aad25523de5da2d40bb5189b317a",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "6b0b1ca93184fa261340889033d9fa65c93390872a2ce1a9ffc8a8059fe45207",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "592221111154035dfd4d6376a84fd499ff1f137f1f9288f8b85e36ada1cd2ba9",
+   "size": 1117
+  },
+  "results/summary.txt": {
+   "sha256": "d0690d332749ea56f8959c62f9c40c0848571972532f1c8c8a4a45f4db06ce91",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a28c707b9a2c964f8aa3a32badda0e1e9dfb8143166b775c328d08eb22a74379",
+  "run_id": "2027-01-02_125748Z_ci-checks_b75693d"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b75693d24b8fa0d01a90ef00b2e7b2e76c111269",
+  "count_unit": "",
+  "date_utc": "2027-01-02T12:57:54Z",
+  "dirty": false,
+  "duration_s": 345.5,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_125754Z_sast_b75693d",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Static security scans with p2pwitness on new main",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

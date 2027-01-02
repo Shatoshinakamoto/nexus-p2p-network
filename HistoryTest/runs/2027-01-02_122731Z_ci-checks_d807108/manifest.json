@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "aacc309fafd8881747e9b1144103e58995db08da49d19ec486e7dc0165b8f55f",
+   "size": 1562
+  },
+  "command.txt": {
+   "sha256": "2d71d18d251a8dcb679ce87e78499c6a0eef824a289f0cb106ae59498255221d",
+   "size": 709
+  },
+  "environment.md": {
+   "sha256": "06fde73ba47e9396bb706fc104e4258b2f19b7569b0ef59f846c20a4c3804185",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "5fa8eb39161d10b2fb6aec001f4cc0a4a4b3159d38dc62fb27ff9b6b34fca8d1",
+   "size": 4227
+  },
+  "results/summary.txt": {
+   "sha256": "851a05b3598ddb1bf67df72027259a4db881a56224ddfdde99aaf5474970de46",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "23872d51255be9cf04674a11edae30724921327800a48770377cd8d6c8832a2f",
+  "run_id": "2026-12-27_004817Z_ci_9bcafbd"
+ },
+ "run": {
+  "area": "ci-checks",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d807108f3683e8eb841448c01c8f73fe5cf0eb75",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T12:27:31Z",
+  "dirty": false,
+  "duration_s": 2.1,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_122731Z_ci-checks_d807108",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 32,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Script checks, API docs, licence mirrors and secret scan with p2pwitness on new main",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}
