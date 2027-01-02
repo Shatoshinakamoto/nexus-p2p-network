@@ -1,3 +1,10 @@
+## 2027-01-02 — PR #887 audit repairs & Wave N14 gateway/desktop callers
+- **Type:** hardening / caller wiring / honesty fix
+- **CVE / CWE / advisory:** none; CWE-20, CWE-79, CWE-94, CWE-200, CWE-294, CWE-345, CWE-400, CWE-639, CWE-862
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/{subthread_routes,dual_ledger,fullstack_uacl_and_mesh_api,peer_advcap_routes,server}.go`, `P2P-AI-Desktop/core/src/{admin,wait_dag}.rs`, `P2P-AI-Desktop/app/src-tauri/src/main.rs`, `P2P-AI-Desktop/app/src/{transportLadder.ts,pages/Models.tsx,components/TransportLadderCard.tsx,components/PreDownloadPhysicsCard.tsx}`
+- **What changed:** replaced the hardcoded local `dual_ledger` stub in `main.rs` with `Admin::dual_ledger()` over TLS-pinned loopback (`GET /v1/p2p/ledger/dual`, `2 MiB` bounded cap, private key stays in Rust; strict `DUAL_LEDGER_KEYS` parity enforced on `/v1/p2p/ledger/dual` while keeping extended fields on `/v1/p2p/receipts`), mounted `PreDownloadPhysicsCard.tsx` (pure React text, zero timers/inline styles) on `Models.tsx`, exposed opt-in tenant-isolated orchestrator routes (`GATEWAY_ORCHESTRATOR_BOARD=on`, checked after auth), wired `paydual` `ChainRegistry`/`ReceiptIndex`/idempotent served receipts/default-off auto-pay settlement (`GET /v1/p2p/receipts` redacts raw entries for non-admins), added `transport_ladder` to admin-only `/v1/admin/mesh/discovery` and React text-only Desktop card, and wired `peeradvcap` validation (`CWE-94` Python plugin refusal, homogeneous loop-k isolation).
+- **Accepted / open risk:** `POST /v1/p2p/payment/settle` computes splits and policy checks only (no real money transfers). Live transport probing remains separate from admin-updated `transport_probes`. `NEXUS_ENABLE_DIAGNOSTICS_CALLERS` remains sample-only and does not close the 15 Go packages' production-caller rows.
+
 ## 2026-12-30 — Lockfile patch bumps for `zbus` and `zvariant` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)

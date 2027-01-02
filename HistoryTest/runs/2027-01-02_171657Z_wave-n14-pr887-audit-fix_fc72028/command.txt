@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+node --test P2P-AI-Desktop/app/tests/dual-ledger.test.ts P2P-AI-Desktop/app/tests/pre-download-physics.test.ts P2P-AI-Desktop/app/tests/transport-ladder.test.ts

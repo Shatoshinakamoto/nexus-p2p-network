@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { evaluatePreDownloadPhysics } from "../src/preDownloadPhysics.ts";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const GIB = 1024n * 1024n * 1024n;
 
@@ -73,4 +78,17 @@ test("fails closed on invalid negative or non-finite inputs", () => {
   assert.equal(bad.admitted, false);
   assert.equal(bad.placementHint, "invalid");
   assert.deepEqual(bad.alerts, ["invalid_input"]);
+});
+
+test("PreDownloadPhysicsCard is mounted in Models.tsx and calls evaluatePreDownloadPhysics", () => {
+  const cardPath = path.join(__dirname, "..", "src", "components", "PreDownloadPhysicsCard.tsx");
+  const modelsPath = path.join(__dirname, "..", "src", "pages", "Models.tsx");
+  const cardSrc = fs.readFileSync(cardPath, "utf8");
+  const cardCodeOnly = cardSrc.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  const modelsSrc = fs.readFileSync(modelsPath, "utf8");
+  assert.ok(cardCodeOnly.includes("evaluatePreDownloadPhysics"));
+  assert.ok(!/\bstyle\s*=/.test(cardCodeOnly), "CSP forbids inline style=");
+  assert.ok(!/<img[\s>/]/i.test(cardCodeOnly), "must not render <img>");
+  assert.ok(!/<i[\s>/]/i.test(cardCodeOnly), "must not render <i>");
+  assert.ok(modelsSrc.includes("PreDownloadPhysicsCard"));
 });

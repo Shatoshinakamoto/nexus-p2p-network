@@ -13,6 +13,11 @@ import {
   summarizeLedger,
   validateReceiptShape,
 } from "../src/dualLedger.ts";
+import {
+  buildDualLedgerRequest,
+  invokeGatewayRoute,
+  parseDualLedgerResponse,
+} from "../src/waitDagGateway.ts";
 
 test("matches exact 13 chains and 12 public exchanges from gateway/core", () => {
   assert.equal(DUAL_LEDGER_CHAINS.length, 13);
@@ -139,4 +144,79 @@ test("receipt shape validator, plain substring filter, and dual-ledger summary",
   assert.equal(sum.creditsBalance, 350);
   assert.equal(sum.cryptoEarnedMicroUsd, 1500);
   assert.equal(sum.cryptoSpentMicroUsd, 750);
+});
+
+test("dual_ledger command + card pipeline reports real count, offline error, and 429 load-shed", async () => {
+  const req = buildDualLedgerRequest();
+  assert.equal(req.method, "GET");
+  assert.equal(req.path, "/v1/p2p/ledger/dual");
+
+  const chains = DUAL_LEDGER_CHAINS.map((c) => c.id);
+  const exchanges = DUAL_LEDGER_EXCHANGES.map((e) => e.id);
+
+  // Live 200 payload with real receipt_count=7 (not hardcoded 0).
+  const ok = await invokeGatewayRoute(
+    async () => ({
+      ok: true,
+      value: {
+        status: 200,
+        body: {
+          supported_chains: chains,
+          supported_exchanges: exchanges,
+          receipt_count: 7,
+        },
+      },
+    }),
+    parseDualLedgerResponse,
+  );
+  assert.equal(ok.ok, true);
+  if (ok.ok) {
+    assert.equal(ok.value.receiptCount, 7);
+    assert.equal(ok.value.defaultWallets, 0);
+    assert.equal(ok.value.chainParityOk, true);
+    assert.equal(ok.value.exchangeParityOk, true);
+  }
+
+  // Extra unknown keys fail closed so backend/UI schema cannot silently drift.
+  const badKeys = await invokeGatewayRoute(
+    async () => ({
+      ok: true,
+      value: {
+        status: 200,
+        body: {
+          supported_chains: chains,
+          supported_exchanges: exchanges,
+          receipt_count: 1,
+          unexpected_field: 99,
+        },
+      },
+    }),
+    parseDualLedgerResponse,
+  );
+  assert.equal(badKeys.ok, false);
+
+  // Unreachable gateway surfaces an error (never claims synced with 0 receipts).
+  const offline = await invokeGatewayRoute(
+    async () => ({ ok: false, error: "gateway unreachable" }),
+    parseDualLedgerResponse,
+  );
+  assert.equal(offline.ok, false);
+
+  // HTTP 429 surfaces rate_limited + Retry-After seconds.
+  const shed = await invokeGatewayRoute(
+    async () => ({
+      ok: true,
+      value: {
+        status: 429,
+        retry_after_secs: 4,
+        body: { error: { code: "rate_limited", message: "busy" } },
+      },
+    }),
+    parseDualLedgerResponse,
+  );
+  assert.equal(shed.ok, false);
+  if (!shed.ok) {
+    assert.equal(shed.error.kind, "rate_limited");
+    assert.equal(shed.error.retryAfterSecs, 4);
+  }
 });

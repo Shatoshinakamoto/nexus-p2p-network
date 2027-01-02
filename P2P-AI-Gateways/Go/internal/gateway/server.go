@@ -1858,6 +1858,14 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	if handled, e := g.waveN11DiagnosticsRoute(w, r, ip); handled {
 		return e
 	}
+	// Wave N14: opt-in tenant-isolated orchestrator board & delta verifier (P2P-ORCH-01..07).
+	if handled, e := g.subthreadOrchRoute(w, r, ip); handled {
+		return e
+	}
+	// Wave N14: peeradvcap adverts, homogeneous loop-k selection & UMFS looped check (NXH-W9-04/10).
+	if handled, e := g.peerAdvCapRoute(w, r, ip); handled {
+		return e
+	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.
 	if handled, e := g.payoutsRoute(w, r, ip); handled { // NSR-33b payout totals (pay_served.go)
 		return e
@@ -3962,12 +3970,13 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 		g.observeNodeStats(n, out)
 		g.notePrefix(ctx, n) // ADR-050 prefix affinity, opt-in
 		g.served(j, l)
-		g.noteNexus(j, n, body, out)                                             // ADR-061 NI1: the answer's NEXUS receipt
-		g.payServed(n, body, out)                                                // NSR-33b: co-signed served record + payout
-		noteRunNode(ctx, n, out)                                                 // agent-run node affinity (run_affinity.go, P11-2)
-		g.afterPublicAnswer(ctx, n, body, out)                                   // canary and duplicate checks (rank 9b)
-		g.creditServed(n, body, out, ctx.Value(noChecksKey{}) != nil)            // contributor credits (rank 9c)
-		g.noteRunModelTokens(ctx, n, body, out, ctx.Value(noChecksKey{}) != nil) // solved-run bonus tally (run_bonus.go, P11-8)
+		g.noteNexus(j, n, body, out)                                                   // ADR-061 NI1: the answer's NEXUS receipt
+		g.payServed(n, body, out)                                                      // NSR-33b: co-signed served record + payout
+		noteRunNode(ctx, n, out)                                                       // agent-run node affinity (run_affinity.go, P11-2)
+		g.afterPublicAnswer(ctx, n, body, out)                                         // canary and duplicate checks (rank 9b)
+		g.creditServed(n, body, out, ctx.Value(noChecksKey{}) != nil)                  // contributor credits (rank 9c)
+		g.recordServedDualReceipt(j.ID, n, body, out, ctx.Value(noChecksKey{}) != nil) // dual-ledger receipt (PAY-01)
+		g.noteRunModelTokens(ctx, n, body, out, ctx.Value(noChecksKey{}) != nil)       // solved-run bonus tally (run_bonus.go, P11-8)
 		return out, nil
 	}
 	if tried == 0 {
@@ -4096,11 +4105,12 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 			o.StartSeconds = firstChunk // measured here, so the scheduler can rank nodes by how soon they start
 			g.Reg.Release(l, o)
 			g.observeNodeStats(n, final)
-			g.notePrefix(ctx, n)                                            // ADR-050 prefix affinity, opt-in
-			g.noteNexus(j, n, body, final)                                  // ADR-061 NI1: the answer's NEXUS receipt
-			g.payServed(n, body, final)                                     // NSR-33b: co-signed served record + payout
-			g.afterPublicAnswer(ctx, n, body, nil)                          // canary check (rank 9b); streams are not duplicated
-			g.creditServed(n, body, final, ctx.Value(noChecksKey{}) != nil) // contributor credits (rank 9c)
+			g.notePrefix(ctx, n)                                                             // ADR-050 prefix affinity, opt-in
+			g.noteNexus(j, n, body, final)                                                   // ADR-061 NI1: the answer's NEXUS receipt
+			g.payServed(n, body, final)                                                      // NSR-33b: co-signed served record + payout
+			g.afterPublicAnswer(ctx, n, body, nil)                                           // canary check (rank 9b); streams are not duplicated
+			g.creditServed(n, body, final, ctx.Value(noChecksKey{}) != nil)                  // contributor credits (rank 9c)
+			g.recordServedDualReceipt(j.ID, n, body, final, ctx.Value(noChecksKey{}) != nil) // dual-ledger receipt (PAY-01)
 			return nil
 		}
 		if serr.status == 499 {

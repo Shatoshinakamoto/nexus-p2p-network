@@ -75,12 +75,15 @@ const MAX_ERROR_MESSAGE_LEN: usize = 240;
 /// Maximum length of a gateway origin URL passed to the origin guard.
 const MAX_ORIGIN_LEN: usize = 256;
 
-/// Canonical route paths exposed by `P2P-AI-Gateways/Go/internal/gateway/wave4_api.go`.
+/// Canonical route paths exposed by `P2P-AI-Gateways/Go/internal/gateway/wave4_api.go` and `dual_ledger.go`.
 pub const WAIT_DAG_IMPORT_PATH: &str = "/v1/agent/waits/dag/import";
 pub const WAIT_DAG_EXPORT_PATH: &str = "/v1/agent/waits/dag/export";
 pub const OPENLIFE_EVAL_PATH: &str = "/v1/governance/openlife-eval";
 pub const CANARY_PROBE_PATH: &str = "/v1/governance/canary-probe";
 pub const RESIDENCY_HHI_PATH: &str = "/v1/governance/residency-hhi";
+pub const DUAL_LEDGER_PATH: &str = "/v1/p2p/ledger/dual";
+/// Hard ceiling for `GET /v1/p2p/ledger/dual` response bodies (`2 MiB`, matches `waitDagGateway.ts`).
+pub const MAX_DUAL_LEDGER_BODY_BYTES: usize = 2 * 1024 * 1024;
 
 /// Uniform user-visible message returned on every HTTP `404` (`CWE-639`, `CWE-203`).
 pub const UNIFORM_NOT_FOUND_MESSAGE: &str = "Session not found";
@@ -322,13 +325,14 @@ pub(crate) fn validate_gateway_origin_inner(
     Ok(format!("{scheme}://{formatted_host}:{port}"))
 }
 
-/// Checks that `(method, route_path)` matches one of the 5 allowed WaitDAG/governance routes exactly.
+/// Checks that `(method, route_path)` matches one of the allowlisted WaitDAG/governance/dual-ledger routes exactly.
 pub fn is_allowed_route(method: &str, route_path: &str) -> bool {
     match (method, route_path) {
         ("POST", WAIT_DAG_IMPORT_PATH)
         | ("POST", OPENLIFE_EVAL_PATH)
         | ("POST", CANARY_PROBE_PATH)
-        | ("POST", RESIDENCY_HHI_PATH) => true,
+        | ("POST", RESIDENCY_HHI_PATH)
+        | ("GET", DUAL_LEDGER_PATH) => true,
         ("GET", p) => {
             const PREFIX: &str = "/v1/agent/waits/dag/export?session_id=";
             match p.strip_prefix(PREFIX) {
@@ -967,7 +971,17 @@ pub fn map_gateway_response(
     raw_body: &[u8],
     retry_after: Option<&str>,
 ) -> Result<GatewayHttpReply, WaitDagError> {
-    if raw_body.len() > MAX_BODY_BYTES {
+    map_gateway_response_with_limit(status, raw_body, retry_after, MAX_BODY_BYTES)
+}
+
+/// Variant of [`map_gateway_response`] enforcing a caller-specified response byte ceiling (`CWE-400`).
+pub fn map_gateway_response_with_limit(
+    status: u16,
+    raw_body: &[u8],
+    retry_after: Option<&str>,
+    max_bytes: usize,
+) -> Result<GatewayHttpReply, WaitDagError> {
+    if raw_body.len() > max_bytes {
         return Err(WaitDagError::ResponseTooLarge);
     }
     match status {
@@ -1031,6 +1045,7 @@ pub fn map_gateway_response(
 
 /// Sends one validated request through a configured `ureq::Agent`.
 /// Production calls go exclusively through `Admin::call_wait_dag`, which hardcodes `allow_http_loopback = false`.
+#[allow(dead_code)]
 pub(crate) fn send_with_agent(
     agent: &ureq::Agent,
     base: &str,
@@ -1039,6 +1054,31 @@ pub(crate) fn send_with_agent(
     route_path: &str,
     body: Option<String>,
     allow_http_loopback: bool,
+) -> Result<GatewayHttpReply, WaitDagError> {
+    send_with_agent_with_limit(
+        agent,
+        base,
+        api_key,
+        method,
+        route_path,
+        body,
+        allow_http_loopback,
+        MAX_BODY_BYTES,
+    )
+}
+
+/// Variant of [`send_with_agent`] accepting an explicit bounded response ceiling (`CWE-400`).
+/// Production calls go exclusively through `Admin::call_wait_dag_with_limit`, which hardcodes `allow_http_loopback = false`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn send_with_agent_with_limit(
+    agent: &ureq::Agent,
+    base: &str,
+    api_key: &str,
+    method: &str,
+    route_path: &str,
+    body: Option<String>,
+    allow_http_loopback: bool,
+    max_resp_bytes: usize,
 ) -> Result<GatewayHttpReply, WaitDagError> {
     let origin = validate_gateway_origin_inner(base, allow_http_loopback)?;
     if !is_allowed_route(method, route_path) {
@@ -1068,15 +1108,15 @@ pub(crate) fn send_with_agent(
     if matches!(status, 404 | 401 | 403 | 405 | 413)
         || !(200..=299).contains(&status) && status != 400 && status != 429
     {
-        return map_gateway_response(status, &[], None);
+        return map_gateway_response_with_limit(status, &[], None, max_resp_bytes);
     }
     let retry_after = res
         .headers()
         .get("retry-after")
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
-    let raw = read_bounded_body(res.body_mut().as_reader(), MAX_BODY_BYTES)?;
-    map_gateway_response(status, &raw, retry_after.as_deref())
+    let raw = read_bounded_body(res.body_mut().as_reader(), max_resp_bytes)?;
+    map_gateway_response_with_limit(status, &raw, retry_after.as_deref(), max_resp_bytes)
 }
 
 impl Admin {
@@ -1108,6 +1148,11 @@ impl Admin {
     pub fn residency_hhi(&self, request: &Value) -> Result<GatewayHttpReply, WaitDagError> {
         let body = serialize_bounded_json(request)?;
         self.call_wait_dag("POST", RESIDENCY_HHI_PATH, Some(body))
+    }
+
+    /// Fetches live dual-ledger status and receipt counts via `GET /v1/p2p/ledger/dual` (`2 MiB` cap, `NXH-W8-02`).
+    pub fn dual_ledger(&self) -> Result<GatewayHttpReply, WaitDagError> {
+        self.call_wait_dag_with_limit("GET", DUAL_LEDGER_PATH, None, MAX_DUAL_LEDGER_BODY_BYTES)
     }
 }
 
@@ -1939,5 +1984,103 @@ mod tests {
         }
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn dual_ledger_queries_live_gateway_handles_429_and_unreachable() {
+        let agent = ureq::Agent::config_builder()
+            .http_status_as_error(false)
+            .build()
+            .new_agent();
+
+        // 1. Live 200 response with receipt_count: 5 + 13 chains / 12 exchanges.
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind mock");
+        let addr = listener.local_addr().expect("addr");
+        let srv = thread::spawn(move || {
+            let (mut sock, _) = listener.accept().expect("accept");
+            let mut reader = BufReader::new(sock.try_clone().expect("clone"));
+            let mut req_line = String::new();
+            reader.read_line(&mut req_line).expect("req line");
+            assert!(req_line.starts_with("GET /v1/p2p/ledger/dual "));
+            loop {
+                let mut h = String::new();
+                if reader.read_line(&mut h).expect("hdr") == 0 || h == "\r\n" {
+                    break;
+                }
+            }
+            let body = r#"{"supported_chains":["ethereum","polygon","arbitrum","optimism","base","avalanche","kite_l1","bnb_smart_chain","sui","solana","zksync_era","linea","scroll"],"supported_exchanges":["coinbase","binance","kraken","okx","bybit","kucoin","gate_io","bitfinex","htx","bitget","mexc","crypto_com"],"receipt_count":5}"#;
+            let resp = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            sock.write_all(resp.as_bytes()).expect("write");
+        });
+        let reply = send_with_agent_with_limit(
+            &agent,
+            &format!("http://{addr}"),
+            DUMMY_KEY,
+            "GET",
+            DUAL_LEDGER_PATH,
+            None,
+            true,
+            MAX_DUAL_LEDGER_BODY_BYTES,
+        )
+        .expect("200 reply");
+        srv.join().expect("srv join");
+        assert_eq!(reply.status, 200);
+        assert_eq!(reply.body["receipt_count"], 5);
+
+        // 2. HTTP 429 with Retry-After: 7.
+        let listener429 = TcpListener::bind("127.0.0.1:0").expect("bind 429");
+        let addr429 = listener429.local_addr().expect("addr 429");
+        let srv429 = thread::spawn(move || {
+            let (mut sock, _) = listener429.accept().expect("accept 429");
+            let mut reader = BufReader::new(sock.try_clone().expect("clone"));
+            loop {
+                let mut h = String::new();
+                if reader.read_line(&mut h).expect("hdr") == 0 || h == "\r\n" {
+                    break;
+                }
+            }
+            let body = r#"{"error":{"code":"rate_limited","message":"busy"}}"#;
+            let resp = format!(
+                "HTTP/1.1 429 Too Many Requests\r\nRetry-After: 7\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            sock.write_all(resp.as_bytes()).expect("write 429");
+        });
+        let reply429 = send_with_agent_with_limit(
+            &agent,
+            &format!("http://{addr429}"),
+            DUMMY_KEY,
+            "GET",
+            DUAL_LEDGER_PATH,
+            None,
+            true,
+            MAX_DUAL_LEDGER_BODY_BYTES,
+        )
+        .expect("429 reply");
+        srv429.join().expect("srv429 join");
+        assert_eq!(reply429.status, 429);
+        assert_eq!(reply429.retry_after_secs, Some(7));
+
+        // 3. Unreachable port returns Err(Unreachable).
+        let dead = TcpListener::bind("127.0.0.1:0").expect("bind dead");
+        let dead_addr = dead.local_addr().expect("dead addr");
+        drop(dead);
+        let err = send_with_agent_with_limit(
+            &agent,
+            &format!("http://{dead_addr}"),
+            DUMMY_KEY,
+            "GET",
+            DUAL_LEDGER_PATH,
+            None,
+            true,
+            MAX_DUAL_LEDGER_BODY_BYTES,
+        )
+        .expect_err("unreachable must error");
+        assert_eq!(err, WaitDagError::Unreachable);
     }
 }

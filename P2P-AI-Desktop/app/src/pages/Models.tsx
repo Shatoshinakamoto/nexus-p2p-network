@@ -18,6 +18,7 @@ import * as ipc from "../ipc.ts";
 import { bytesText } from "../view.ts";
 import { Badge, Panel } from "../components/ui/index.tsx";
 import { LicencePanel } from "../components/LicencePanel.tsx";
+import { PreDownloadPhysicsCard } from "../components/PreDownloadPhysicsCard.tsx";
 import { Controls, NO_DIR, Stat, useRead } from "./Gateway.tsx";
 import { SplitPanel } from "./Split.tsx";
 
@@ -38,6 +39,7 @@ export function ModelsPage() {
     <>
       <div className="flex justify-end"><Controls auto={auto} setAuto={setAuto} load={load} /></div>
       <LicencePanel profile="models" />
+      <PreDownloadPhysicsCard servedDiskBytes={disk} />
       <SplitPanel />
       {x && (
         <>
