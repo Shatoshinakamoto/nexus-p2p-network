@@ -1,0 +1,74 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "13587642ce56d38a30b1d35f87577d094183242cf7c609741d17c2a5f66a967a",
+   "size": 1756
+  },
+  "artifacts/e2e.py": {
+   "sha256": "dd15a7339bc77fc49a283c35c32a74c0882648c244a371967f05735720480b26",
+   "size": 2954
+  },
+  "artifacts/phone.png": {
+   "sha256": "5a5ce89541b7ceb2c28c34e0d316330b10dee7c464f6bccb0ca93197da99d258",
+   "size": 31617
+  },
+  "artifacts/run.sh": {
+   "sha256": "a8be86475ccae6de47642be8da2442f051b1b388d4c756fa7a76a897602f3513",
+   "size": 514
+  },
+  "artifacts/zz_remote_e2e_scratch_test.go.txt": {
+   "sha256": "16d44bd7ded01b300044e0175beb4f2ef244ef1c7628831b642f40e971894a55",
+   "size": 842
+  },
+  "command.txt": {
+   "sha256": "097fbf16cee23b95fe47e416c39f747a2a8837b875cc0600f79fd172625bd458",
+   "size": 86
+  },
+  "environment.md": {
+   "sha256": "7881e6549bed1eb6d0a0ac37b71413c91f2edb09f91a6b6d07f9eb11b5cd47da",
+   "size": 242
+  },
+  "logs/output.log": {
+   "sha256": "d2ba0149d41bff66cff6d17afa3a377c6eec383f5a04f4db91684f56e8fcb4e2",
+   "size": 509
+  },
+  "results/summary.txt": {
+   "sha256": "f8197de5ef01d40f5edaba8d9f3453da1efaf9313d080a709adda9d45becd688",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c5edd98c8fed41032a4475c4a4fe20b78bb71ca377bab56faecedfeb6ee4ad2b",
+  "run_id": "2027-01-02_122426Z_gateway_cc89d46"
+ },
+ "run": {
+  "area": "remote-e2e",
+  "branch_or_pr": "claude/shp-n9",
+  "collected_utc": "",
+  "commit": "cc89d466957292c3e251d0a0906cf211e816dff0",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T12:25:45Z",
+  "dirty": false,
+  "duration_s": 39.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_122545Z_remote-e2e_cc89d46",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "SHP-N9",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N9 headless Chrome pairing and approval",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

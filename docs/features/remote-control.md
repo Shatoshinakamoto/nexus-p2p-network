@@ -78,8 +78,8 @@ This does not make a system compliant with any framework; that needs an assessme
 
 ## 5. Dependencies
 
-Go standard library and plain browser JavaScript. No new package, so no new CVE surface; no third-party service or
-account.
+Go standard library and plain browser JavaScript. No new package; no third-party service or account. `govulncheck` on the
+gateway package and the Go client (2027-01-02): no vulnerabilities found.
 
 ## 6. Limitations and known risks
 
@@ -106,6 +106,7 @@ account.
 
 ## 8. Test evidence
 
-See the run folders listed in the [plan row](../roadmap/SHEPRD-CONCEPTS-PLAN.md) (SHP-N9). Verified: Go tests and one
+Runs: [2027-01-02_121954Z_gateway_cc89d46](../../HistoryTest/runs/2027-01-02_121954Z_gateway_cc89d46/RUN.md), [2027-01-02_122424Z_client-go_cc89d46](../../HistoryTest/runs/2027-01-02_122424Z_client-go_cc89d46/RUN.md), [2027-01-02_122426Z_gateway_cc89d46](../../HistoryTest/runs/2027-01-02_122426Z_gateway_cc89d46/RUN.md), [2027-01-02_122545Z_remote-e2e_cc89d46](../../HistoryTest/runs/2027-01-02_122545Z_remote-e2e_cc89d46/RUN.md).
+Verified: Go tests and one
 run in headless Chrome on Linux over `http://localhost`. **Not verified:** a real phone, Safari or Firefox, HTTPS with a
 real certificate, a TLS proxy, Redis shared state, Windows and macOS.
