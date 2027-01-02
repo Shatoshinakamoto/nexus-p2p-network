@@ -2649,3 +2649,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_141549Z_ci_0fc6459,2027-01-02T14:15:49Z,ci,0fc6459,841,CI runner,fail,129,1,,Windows test-all on PR 841: one priority test failed
 2027-01-02_142915Z_go_5a3fcd7,2027-01-02T14:29:15Z,go,5a3fcd7,821,cloud container,pass,206,0,,"PR 821 after merging main with PR 884: gateway vet and tests, desktop app tests and type check"
 2027-01-02_164741Z_ci_fc786c0,2027-01-02T16:47:41Z,ci,fc786c0,PR 891,cloud container,pass,22,0,0,Joint merge: scripts/test-all on Linux
+2027-01-02_183629Z_licence_dceabc9,2027-01-02T18:36:29Z,licence,dceabc9,,cloud container,pass,116,0,0,LTX licence ids: mirror check and licence tests
+2027-01-02_190157Z_lendlimits_f8003f4,2027-01-02T19:01:57Z,lendlimits,f8003f4,,cloud container,pass,1,0,0,Lend limits: a same-size change is seen

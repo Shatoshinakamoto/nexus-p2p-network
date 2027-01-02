@@ -73,6 +73,8 @@ var licenceFingerprints = []struct {
 	{"deepseek", []string{"deepseek license agreement"}},
 	{"mrl", []string{"mistral ai research license"}},
 	{"mnpl-0.1", []string{"mistral ai non-production license"}},
+	{"ltx-2-community", []string{"ltx-2 community license agreement"}},
+	{"ltx-2x-community", []string{"ltx-2.x community license agreement"}},
 	{"gemma", []string{"gemma terms of use"}},
 	{"flux-1-dev-non-commercial-license", []string{"flux.1 [dev] non-commercial license"}},
 }
@@ -84,6 +86,8 @@ var licenceSubsumes = map[string][]string{
 	"cc-by-nc-sa-4.0": {"cc-by-4.0", "cc-by-sa-4.0", "cc-by-nc-4.0"},
 	"cc-by-nc-4.0":    {"cc-by-4.0"},
 	"cc-by-sa-4.0":    {"cc-by-4.0"},
+	// The LTX-2.x agreement names the Apache licence of the CODE; the weights are not under it.
+	"ltx-2x-community": {"apache-2.0"},
 }
 
 // permissiveSuggestion is what any project can accept without new obligations beyond attribution.

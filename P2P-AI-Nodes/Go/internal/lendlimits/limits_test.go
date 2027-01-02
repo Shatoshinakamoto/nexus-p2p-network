@@ -53,6 +53,31 @@ func TestParseIsStrict(t *testing.T) {
 	}
 }
 
+// A change that keeps the file's size and time must still be seen (a pause written right after another change).
+func TestChangeWithSameSizeAndTimeIsSeen(t *testing.T) {
+	c, p := start(), filepath.Join(t.TempDir(), "limits.json")
+	put(t, p, `,"paused":true`)
+	g, err := OpenFile(p, true, nil, c.now)
+	if err != nil || g.Refuse(Web) != "paused" {
+		t.Fatal(err, "paused file")
+	}
+	before, err := os.Stat(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The same number of bytes, written into the same file: only the content differs.
+	if err := os.WriteFile(p, []byte(`{"format":"`+Format+`","off":["web"]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(p, before.ModTime(), before.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	c.add(3 * time.Second)
+	if got := g.Refuse(Web); got != "service_off" {
+		t.Fatalf("web = %q, want service_off", got)
+	}
+}
+
 func TestChangesHoldWhileRunning(t *testing.T) {
 	c, p := start(), filepath.Join(t.TempDir(), "limits.json")
 	if _, err := OpenFile(p, true, nil, c.now); err == nil {

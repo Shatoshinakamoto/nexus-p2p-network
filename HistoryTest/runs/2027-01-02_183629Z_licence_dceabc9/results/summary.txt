@@ -1,0 +1,11 @@
+id: 2027-01-02_183629Z_licence_dceabc9
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 116
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 289.0
+commit: dceabc94d6b68eb8df9960cebc52ccb25c60998f
+machine: cloud

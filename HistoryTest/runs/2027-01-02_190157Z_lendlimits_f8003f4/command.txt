@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -euo pipefail; cd P2P-AI-Nodes/Go; go test -count=20 ./internal/lendlimits; go vet ./internal/lendlimits; GOOS=windows go vet ./internal/lendlimits

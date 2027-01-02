@@ -1,0 +1,11 @@
+id: 2027-01-02_190157Z_lendlimits_f8003f4
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 0.7
+commit: f8003f4bdd101d5f3a98df05487772aaa016bdf9
+machine: cloud

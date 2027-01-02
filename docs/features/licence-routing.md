@@ -14,7 +14,7 @@ The built-in conflict rule is the same as UNX-SR-22's export gate: a model whose
 
 ## 2. The registry
 
-The registry mirrors nexus-engine UNX-CMP-12 (`registry/unx-license-flags.json`). 17 licences, 11 flags at first; 26 ids and 15 flags since LIC-11 and ADR-056 (section 9.8 adds `no-host`, `host-is-distribution`, `distill-derivative`, `output-naming`):
+The registry mirrors nexus-engine UNX-CMP-12 (`registry/unx-license-flags.json`). 17 licences, 11 flags at first; 28 ids and 15 flags since LIC-11, ADR-056 and LTX-E26 (sections 9.9 and 9.8 adds `no-host`, `host-is-distribution`, `distill-derivative`, `output-naming`):
 
 | Flag | Meaning |
 |---|---|
@@ -140,7 +140,7 @@ descriptor field) third — and return the first resolvable item:
 
 | Result | Meaning |
 |---|---|
-| `ID` one of the 25 ids | a single known licence resolved |
+| `ID` one of the 27 ids | a single known licence resolved |
 | `ID` `unknown`, `Unknown` false, `IDs` set | a known **SPDX expression** resolved to several ids; no single id is asserted (fail-closed single-id answer) |
 | `ID` `unknown`, `Unknown` true | no evidence, unrecognised, malformed, or oversized — never mapped to a permissive default |
 
@@ -519,3 +519,13 @@ CLI, desktop, web, nexus-engine).
 | `HistoryTest/runs/2026-12-05_202536Z_licence_bc5e0b1` | Desktop `node --test` 32/32 + `tsc --noEmit` | pass |
 
 nexus-engine runs for LIC-6/7/11 (real licence texts 11/11, live loader gate 7/7): `2026-12-05_2012*Z`/`2016*Z_licence_a6f8a7c` in that repo.
+
+### 9.9 LTX model licences (2027-01-02)
+
+Mirrors nexus-engine LTX-E26. Registry ids `ltx-2-community` and `ltx-2x-community` (Lightricks community licences of the
+LTX video model weights), both with `use-restrictions`, `rail`, `attribution`, `share-alike`, `host-is-distribution` and
+`distill-derivative`. Neither is `commercial-allowed`: the licences ask organisations above a yearly revenue of
+USD 10,000,000 for a paid licence. Both are in the registry, the CLI, desktop and web lists, the licence-text
+fingerprints and the layer classifier. In a licence text, the LTX-2.x agreement's mention of the Apache licence of its
+code does not make the weights Apache-2.0. The node's automatic model download list (`benchprov`) was not changed, so it
+still refuses these models (NIST CM-7, CWE-636).
