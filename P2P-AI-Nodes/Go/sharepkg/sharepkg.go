@@ -109,6 +109,13 @@ type Listing struct {
 	Tags            []string `json:"tags"`
 }
 
+// PackageFile is one file of a package, as the signed manifest names it.
+type PackageFile struct {
+	Path  string `json:"path"` // relative, with forward slashes
+	CID   string `json:"cid"`  // content id of the file's bytes
+	Bytes int64  `json:"bytes"`
+}
+
 // Lease is a verified provider lease.
 type Lease struct {
 	ManifestCID string  `json:"manifest_cid"`
@@ -156,6 +163,16 @@ func ValidCID(s string) bool {
 	}
 	return raw[0] == 0x01 && (raw[1] == codecRaw || raw[1] == codecDagPB) && raw[2] == 0x12 && raw[3] == 0x20 &&
 		cidText(raw[1], raw[4:]) == s
+}
+
+// CIDDigest returns the SHA-256 inside a content id as 64 hex characters, or "" when cid is not a valid one. For a raw
+// id (CIDOf) it is the digest of the bytes themselves.
+func CIDDigest(cid string) string {
+	if !ValidCID(cid) {
+		return ""
+	}
+	raw, _ := b32.DecodeString(cid[1:])
+	return hex.EncodeToString(raw[4:])
 }
 
 // VerifyManifest checks manifest bytes and returns its listing. Refusal codes are fixed words (`too_big`,
@@ -266,6 +283,24 @@ func VerifyManifest(b []byte, pol Policy) (*Listing, error) {
 	}
 	l.Publisher, l.PQ, l.CID = pub, pq, CIDOf(b)
 	return l, nil
+}
+
+// VerifyManifestFiles is VerifyManifest for a caller that also needs to know which files the package holds. They are no
+// part of Listing, because a hub keeps thousands of listings in memory (CWE-770).
+func VerifyManifestFiles(b []byte, pol Policy) (*Listing, []PackageFile, error) {
+	l, err := VerifyManifest(b, pol)
+	if err != nil {
+		return nil, nil, err
+	}
+	// SECURITY: the bytes that were just checked: canonical JSON with known keys only, so this second reading can't see
+	// other files than the first one did (CWE-436).
+	var m struct {
+		Files []PackageFile `json:"files"`
+	}
+	if json.Unmarshal(b, &m) != nil {
+		return nil, nil, errors.New("bad_files")
+	}
+	return l, m.Files, nil
 }
 
 // VerifyLease checks lease bytes at Unix time now (seconds) and returns the lease and its provider key. Expired
@@ -727,6 +762,10 @@ func SignRecord(obj map[string]any, ed ed25519.PrivateKey, now int64) ([]byte, e
 		_, err = VerifyBenchWitness(b, Policy{})
 	case BenchClaimFormat: // NBS-36: a provider's short lease on one shard
 		_, err = VerifyBenchClaim(b, Policy{})
+	case BenchPartFormat: // NBS-36: a producer says which shard its result is
+		_, err = VerifyBenchPart(b, Policy{})
+	case BenchJobFormat: // NBS-35: a gateway hands one of its own jobs to the peers
+		_, err = VerifyBenchJob(b, Policy{})
 	default:
 		err = errors.New("bad_format")
 	}

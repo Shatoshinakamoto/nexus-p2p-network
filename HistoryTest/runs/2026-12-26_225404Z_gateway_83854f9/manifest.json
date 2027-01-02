@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f8750580b0d6effedf81a64014c4048bb9bc538b5cc6df7f58c0adcd81a70422",
+   "size": 1638
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "8a070e19e5b0860258f7f8fa1608053a3b911125ec0402d2edc85f4938ee6227",
+   "size": 126
+  },
+  "logs/scripts.log": {
+   "sha256": "598389c38ed1a7ff9392123c9b4568eef97e6f870cd976c729e1b5b47e24f2ce",
+   "size": 5731
+  },
+  "logs/trivy.log": {
+   "sha256": "b194b32e12c59775353d491f2c3be2f2182c43907e9a47de3e6347215dd5301d",
+   "size": 44123
+  },
+  "results/summary.txt": {
+   "sha256": "a15f6f4760025a498f8e1930dbc056abb8d5e8d4ddaf0ab351b95bba2084f359",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "feb504673ca307d92dbbe2deb004153e7a2dfb8d87dbe110749c22adf83aa813",
+  "run_id": "2026-12-26_225402Z_desktop_83854f9"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T22:54:04Z",
+  "commit": "83854f9ed",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:54:04Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225404Z_gateway_83854f9",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Script checks, config scan and secret scan before the pull request",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

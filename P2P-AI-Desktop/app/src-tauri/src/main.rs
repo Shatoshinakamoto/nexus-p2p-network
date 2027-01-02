@@ -13,7 +13,7 @@
 //! from other people, and the Docker engine (root-equivalent on Linux).
 //! Security controls:
 //!
-//!   * Only these ninety-two commands exist (five set up the bundled files and the Windows VM help; fourteen are the Account page's, four of them the gateway operator sign-in (NR-18), src/account_cmds.rs; three are the split model's); no Tauri plugin (shell, fs, http) is enabled (capabilities/default.json), so the
+//!   * Only the 109 commands listed in `main` exist (five set up the bundled files and the Windows VM help; fourteen are the Account page's, four of them the gateway operator sign-in (NR-18), src/account_cmds.rs; three are the split model's; two are the file tool's; six are the benchmark provider's, src/bench_cmds.rs); no Tauri plugin (shell, fs, http) is enabled (capabilities/default.json), so the
 //!     webview cannot run programs or read files on its own (CWE-78, NIST AC-6).
 //!   * Every choice goes through `build_args`: allow-lists, `requires`, second confirmation for `opens` (CWE-20).
 //!   * Programs are started with `std::process::Command` and an argument list, never a shell string (CWE-78, CWE-88).
@@ -40,6 +40,7 @@
 compile_error!("release builds must use `npm run release` (tauri build); plain cargo build --release loads the dev server");
 
 mod account_cmds;
+mod bench_cmds;
 mod hosting_cmds;
 
 use p2p_desktop_core::{
@@ -3114,6 +3115,12 @@ fn main() {
             hosting_cmds::lending_status,
             hosting_cmds::lending_save,
             hosting_cmds::pages_action,
+            bench_cmds::bench_status,
+            bench_cmds::bench_save,
+            bench_cmds::bench_forget_key,
+            bench_cmds::bench_make_key,
+            bench_cmds::bench_start,
+            bench_cmds::bench_stop,
             wait_dag_import,
             wait_dag_export,
             wait_dag_export_checkpoint_file,
@@ -3136,7 +3143,8 @@ fn main() {
         })
         .build(tauri::generate_context!())
         .expect("the P2P-AI window could not start")
-        // SECURITY: a log stream must not outlive the app as an orphan Docker process (CWE-404).
+        // SECURITY: a log stream must not outlive the app as an orphan Docker process (CWE-404). The benchmark provider
+        // needs no line here: it stops by itself when the app's end closes its standard input.
         .run(|_, event| {
             if let tauri::RunEvent::Exit = event {
                 stop_stream(None);

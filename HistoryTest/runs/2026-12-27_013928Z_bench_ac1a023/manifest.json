@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4d52af4571cee0c0079faaa604a5610ce8aead25526882332ad5d64f4b1b7696",
+   "size": 1406
+  },
+  "command.txt": {
+   "sha256": "2c61c2fac08feb0114fe35caf8769cf9bf2ede6401e4e55c575421db478491e3",
+   "size": 97
+  },
+  "environment.md": {
+   "sha256": "68fa1735400fc1eeb917e1303bfa300fd22b0c1efee5c3d7fafcff9494dd8623",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "6dbd72b43f06fc0ef34f9e2dfdae7e8e73f7d170778fbd426e5693d1b0758c7a",
+   "size": 114
+  },
+  "results/summary.txt": {
+   "sha256": "28ea7689eee60c4f52477ac3e2412510bcee3a4e266f0a3f479af8ed316badf1",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0854afac0fa60710b8b78ab6fe092c75c5534f89241187fb9aa5332cd6f09265",
+  "run_id": "2026-12-27_013904Z_node-go_ac1a023"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ac1a0234f1eda0337301b1a3c34b8164eeb7dfd2",
+  "count_unit": "tests",
+  "date_utc": "2026-12-27T01:39:28Z",
+  "dirty": false,
+  "duration_s": 0.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_013928Z_bench_ac1a023",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 15,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "benchmark scoring thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Benchmark kit tests with the pack tests portable",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

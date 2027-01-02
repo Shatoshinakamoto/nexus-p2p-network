@@ -235,6 +235,147 @@ After the merge with #840:
 [node](../HistoryTest/runs/2026-12-26_230350Z_node-go_6e7192b/RUN.md),
 [docs and script checks](../HistoryTest/runs/2026-12-26_230351Z_ci-checks_6e7192b/RUN.md).
 
+## 2026-12-27 - Benchmark provider tests on Windows
+
+### Fixed
+- Three provider and kit tests failed on Windows through faults of the tests (a runner path that is not absolute there, a
+  path written with the wrong slashes).
+
+### Changed
+- The stand-in runner of the provider tests is the test program itself instead of a shell script, so taking, running and
+  sending a shard, a failing runner, a lost lease and "keeps nothing" are no longer skipped on Windows. Tests only; no
+  program changes.
+- The tests of `own`, `swarm-work`, the network-job statements and the benchmark kit's packs now also run on Windows,
+  and a new test covers stopping a job there. [Which tests stay out](commands/p2pbench.md#test-evidence).
+
+## 2026-12-26 - One benchmark queue across a federation (NBS-27)
+
+### Added
+- Gateways of a federation can run each other's waiting benchmark jobs. The hub keeps signed records and decides nothing
+  (`GATEWAY_BENCH_FEDERATION_HUB=queue`, `GATEWAY_BENCH_SWARM_URL=federation`,
+  [rules](features/benchmark-queue.md#one-queue-across-a-federation-nbs-27)). Off by default.
+- `GET /v1/bench/jobs?all=true` for a full admin, and `paused` on a job that rests.
+- `GET /v1/bench/swarm` says `jobs_waiting`, `jobs_paused`, `yielded`, `via` and `records`.
+
+### Changed
+- A job accepted from the peer network now waits, instead of being dropped, while its model is not listed or its submitter
+  has too many jobs. It ends after 30 days.
+- A shard of a job with several shards goes to the peers only with its provider's statement which shard it is.
+
+### Fixed
+- Windows: compacting the benchmark queue could be refused, so the file never got shorter. The archive is a copy there now.
+
+Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md), [225415Z](../HistoryTest/runs/2026-12-26_225415Z_bench_fdd7d95/RUN.md), [225416Z](../HistoryTest/runs/2026-12-26_225416Z_bench_fdd7d95/RUN.md) (failed once).
+
+## 2026-12-26 - Desktop app: this computer as a benchmark provider (NBS-40, NBS-42)
+
+### Added
+- **Benchmark provider** on the Network page. Enter a gateway and an API key, press Start, and this computer scores public
+  Hugging Face models for that gateway. It is off by default, uses the processor only, runs behind other programs and deletes
+  each model afterwards ([features/benchmark-desktop-kit.md](features/benchmark-desktop-kit.md)).
+- **Benchmark kit.** `scripts/bench_kit.py` puts `p2pbench`, nexus-engine's runtime and scorer, the signed test packs and, on
+  Windows, Python into one folder and checks it. `release_app.py --bench-kit` ships it in an installer. Without it the app says
+  that the programs are missing ([commands/bench-kit.md](commands/bench-kit.md)).
+- One runner program for Linux, macOS and Windows, `scripts/bench/p2pbench_nexus_hf_runner.py` (so far only run on Linux).
+  `p2pbench-nexus-hf-runner.sh` now starts it, with the same settings as before.
+- `p2pbench run`: `--ca-file` and `--pin-sha256` for a gateway with its own CA, `--low-priority`, and `--stop-with-stdin` for
+  programs that start it ([commands/p2pbench.md](commands/p2pbench.md#flags)).
+- `p2pbench` says when it is connected and there is no work, and why a gateway refuses it.
+
+### Fixed
+- `p2pbench` does not follow redirects any more, so an API key can't cross the network in clear text. On Windows a runner's
+  programs end with it ([SECURITY-LOG](SECURITY-LOG.md)).
+
+Runs: [225402Z](../HistoryTest/runs/2026-12-26_225402Z_desktop_83854f9/RUN.md), [225412Z](../HistoryTest/runs/2026-12-26_225412Z_bench_83854f9/RUN.md), [225414Z](../HistoryTest/runs/2026-12-26_225414Z_bench_fdd7d95/RUN.md) (disk nearly full).
+
+## 2026-12-26 - Benchmarks of Hugging Face models: one run answers everybody, published scores, one file of a repo (NBS-39, NBS-41)
+
+### Added
+- **A benchmark that exists already is answered at once.** `POST /v1/bench/hf` used to queue a new run for every API key. Now a
+  job is finished with the result that an equal job has, and equal jobs that come later wait for the first one. `fresh: true`
+  asks for new runs. Nobody gets a result that their own key produced ([rules](files/nexus-bench-api-v1.md#when-a-result-exists-already)).
+- **Published scores with their source.** `imported[]` lists what Hugging Face shows for the model: value, publisher, date, link,
+  a ready citation, and whether an independent party ran it, the publisher states it, or it is an open proposal. They are never
+  part of the network's own score.
+- `network[]` lists results that other gateways and peers have for the same model and benchmark.
+- **One file of a GGUF repo.** Name it in `file`, or let the gateway choose by a fixed order. Before, all files of such a repo
+  counted as one model: providers downloaded every size and needed room for all of them.
+- GGUF models that are split into several files are benchmarked, by the gateway's choice, `p2pbench` and the ready-made runner.
+- `p2pbench` accepts all download servers in Hugging Face's published list, so providers outside the United States can take
+  these jobs ([list](files/hf-provider-lists.md)).
+
+### Changed
+- **Update providers before gateways.** An older `p2pbench` refuses a job for one file of a GGUF repo with several.
+- Such a repo gets a new model id, because only one file is pinned now. Jobs from before this change keep theirs.
+- When Hugging Face limits the gateway's requests, callers get 503 with `Retry-After` instead of 502, and nobody's request goes
+  out until then. A renamed model, or a name in other letter case, is answered with the name to ask for.
+
+Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225410Z](../HistoryTest/runs/2026-12-26_225410Z_bench_fdd7d95/RUN.md), [225411Z](../HistoryTest/runs/2026-12-26_225411Z_bench_83854f9/RUN.md).
+
+## 2026-12-26 - Benchmarks without one gateway: jobs in parts, checks, catalog models, and a gateway's waiting jobs (NBS-35, NBS-36)
+
+### Added
+- **Providers without a gateway share the work of one job.** `p2pbench swarm-work` now takes jobs in several shards, checks a
+  drawn part of other providers' results, and settles a disagreement with a third run. A run that two others contradict is
+  replaced, and a provider to whom this happens three times is left out (`--max-strikes`). Each result comes with a signed
+  statement which shard it is or what it checks. The rules are those of `nexus-bench` in nexus-engine; both read the same
+  test cases ([features/benchmark-swarm-work.md](features/benchmark-swarm-work.md)).
+- **It also benchmarks models that are listed in a hub.** A job may name a catalog package. A provider takes it when its own
+  model file is the only model in that package. When its `nexus-runtime` does not know the package, it tells the runtime to
+  look at the hub. `--pack` takes only jobs with the test pack that this provider uses.
+- **A gateway can offer its waiting jobs to these providers.** With `GATEWAY_BENCH_SWARM_OFFER_MIN`, jobs for models in its hub
+  that waited too long go to the peer network, and runs of the providers in `GATEWAY_BENCH_SWARM_PROVIDERS` finish them here.
+  Off by default ([features/benchmark-swarm-relay.md](features/benchmark-swarm-relay.md#offering-waiting-jobs-to-peers)).
+- **Own providers tell the network what they run.** For a job that is in the peer network, `p2pbench --advert-key` signs which
+  shard it runs, and the gateway passes that on, so no peer runs the same shard again.
+- `p2pbench --runner-output` shows what the benchmark runner prints, to find out why a run fails.
+- Two checks with the real programs and a real model: [nbs_swarm_work_e2e.sh](commands/nbs-swarm-work-e2e.md) has three
+  providers, one of which gives wrong answers; the new [nbs_swarm_offer_e2e.sh](commands/nbs-swarm-offer-e2e.md) follows a
+  listed model to its score.
+
+### Changed
+- **Update the providers of a group together.** Programs from before this change write no statements and run every job alone.
+- `p2pbench swarm-work`: a score of the same test that is at most 30 days older than a job answers it (`--reuse-days`), and
+  equal jobs wait for the first one.
+- Gateway: one shard of a job with several goes to the peer network only together with its provider's signed statement.
+  Before, it went out alone and looked like a run of the whole test.
+- The automatic benchmarks of a listed model belong to the API key that listed it. They count against its limit of
+  unfinished jobs (`GATEWAY_BENCH_MAX_JOBS_PER_KEY`), and the answer to the listing says why when some are missing. Listing the
+  same package again queues them once more under this key.
+- `p2pbench` sends a finished result up to five times when the gateway can't be reached. When the gateway refuses it, the
+  shard goes back at once.
+
+### Fixed
+- **Honest providers could get a strike.** The gateway counted a check with another seed, another version of the runner or
+  other test data as disagreement. Now only runs of the same test are compared, and two of three runs decide. A record
+  that the gateway has lost costs nobody a strike.
+- **Whoever lists a model could be given its benchmark.** The automatic jobs belonged to the key that signed the listing, which
+  the queue doesn't know. So the account that listed the model could not see or cancel them, and could score its own model.
+  Neither this account nor a provider with the signing key gets a benchmark of that model now, whoever asked for it.
+- **Automatic benchmarks of a newly listed model could get lost.** On gateways that share a queue over Redis, a gateway that
+  was behind the others dropped them without a word. The same happened to jobs it accepted from the peer network.
+- **A second `p2pbench` program deleted the running job of the first one** when both used the same `--scratch` folder.
+
+Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225406Z](../HistoryTest/runs/2026-12-26_225406Z_bench_fdd7d95/RUN.md), [225409Z](../HistoryTest/runs/2026-12-26_225409Z_bench_fdd7d95/RUN.md), [225405Z](../HistoryTest/runs/2026-12-26_225405Z_bench_fdd7d95/RUN.md).
+
+## 2026-12-26 - Providers' scores without one gateway: send them to any servers, fetch and check them (NBS-52)
+
+### Added
+- `p2pbench hosts push`: sends signed scores (cards, results, bundles) to servers that keep them. `p2pbench hosts pull`:
+  fetches what several servers know about a model into a folder that `nexus-bench host check`, `pick` and `export` read.
+  `p2pbench hosts keys`: prints the keys an operator admits for confirmations. You name the servers; none is built in.
+- Every record is checked on your own computer before it is sent and before it is written, so a server can leave a score
+  out but can't make one up. Ask two, and one alone can't hide a bad result.
+- `p2pbench own --source URL`: the scores of your own models go out by themselves each time they change.
+- `p2pbench` 0.4.0. Pages: [features/host-score-sources.md](features/host-score-sources.md) with the four routes such a
+  server has, [commands/p2pbench.md](commands/p2pbench.md#hosts-nbs-52).
+
+### Changed
+- `scripts/real/nbs_own_score_e2e.sh` also checks this way out and back, with a stand-in server or a real one
+  (`NBS_HOST_SOURCE`).
+
+Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md), [225404Z](../HistoryTest/runs/2026-12-26_225404Z_gateway_83854f9/RUN.md), [225407Z](../HistoryTest/runs/2026-12-26_225407Z_bench_fdd7d95/RUN.md), [225408Z](../HistoryTest/runs/2026-12-26_225408Z_bench_fdd7d95/RUN.md).
+
 ## 2026-12-26 - Teleport and hand-edited files on Windows
 
 ### Changed

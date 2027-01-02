@@ -9,6 +9,11 @@ shipped targets and the npm packages that are not dev-only, fails on any licence
 writes `src-tauri/THIRD-PARTY-NOTICES.txt` with each distinct licence text once and the packages it covers.
 The file is committed and bundled into the installers. `release_app.py build` runs it with `--check`.
 
+[`bench_kit.py`](bench-kit.md) uses its functions for the benchmark kit: `cargo_packages` with a list of programs counts only
+the crates compiled into those (or run to build them), and `go_packages` lists the Go modules of one Go program and Go itself.
+A Go module names no licence, so it is recognised by the text of its licence file
+([`licence_review.py`](licence-review.md)); a text that is not recognised fails the gate.
+
 ## Synopsis
 
 ```

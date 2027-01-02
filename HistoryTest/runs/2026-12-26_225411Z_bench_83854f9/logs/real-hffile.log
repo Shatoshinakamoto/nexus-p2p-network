@@ -1,0 +1,29 @@
+asked for Qwen/Qwen2.5-0.5B-Instruct-GGUF at 9217f5db79a2 ['qwen2.5-0.5b-instruct-q2_k.gguf']
+provider without a pack declined, refusals: 1
+shard run 1 finished, nothing kept
+shard run 2 finished, nothing kept
+shard run 3 finished, nothing kept
+shard run 4 finished, nothing kept
+model as recorded: Qwen/Qwen2.5-0.5B-Instruct-GGUF (qwen2.5-0.5b-instruct-q2_k.gguf)
+score per shard: [0, 500000, 0, 0]
+combined score: {"benchmark": "gsm8k", "benchmark_version": "1", "data_sha256": "65ec5cf44b3b1752e385f1dcd2556a70bc8ed79a93e589393a65bb82cfd42802", "method": "item_mean", "n_items": 8, "value_micro": 125000}
+same answer after a gateway restart
+second developer: the same score at once, 4 parts reused
+[1/8] gsm8k-test-0229 score=0
+[2/8] gsm8k-test-0728 score=0
+[3/8] gsm8k-test-0769 score=0
+[4/8] gsm8k-test-0787 score=1
+[5/8] gsm8k-test-0794 score=1
+[6/8] gsm8k-test-1065 score=0
+[7/8] gsm8k-test-1078 score=1
+[8/8] gsm8k-test-1246 score=1
+[1/8] gsm8k-test-0229 score=0
+[2/8] gsm8k-test-0728 score=0
+[3/8] gsm8k-test-0769 score=0
+[4/8] gsm8k-test-0787 score=1
+[5/8] gsm8k-test-0794 score=1
+[6/8] gsm8k-test-1065 score=0
+[7/8] gsm8k-test-1078 score=1
+[8/8] gsm8k-test-1246 score=1
+whole and in three files: the same scores, [0, 0, 0, 1000000, 1000000, 0, 1000000, 1000000]
+Hugging Face benchmark end-to-end: PASS

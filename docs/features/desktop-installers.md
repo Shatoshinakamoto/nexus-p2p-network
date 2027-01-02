@@ -48,6 +48,9 @@ flowchart LR
 * The licence gate ([third-party-notices](../commands/third-party-notices.md)) runs before every build. The
   notices file is committed next to `tauri.conf.json` and bundled into the app as a resource, with `LICENSE`
   and `NOTICE` (`bundle.resources`, [configuration](../configuration/desktop-app.md)).
+* An installer can carry the programs of the [built-in sandbox](native-sandbox.md) (`--native-bin`) and of the
+  [benchmark provider](benchmark-desktop-kit.md) (`--bench-kit`, added 2026-12-26). Both are built and checked before, and
+  BUILD-INFO records their digests. Without them the app says that the feature is not included.
 * Linux builds never use the working tree: the script makes a `git archive` of the release commit, unpacks it
   into a fresh Docker volume, and builds there as UID 10001 in
   [`deploy/Dockerfile.build.tauri-linux`](../../deploy/Dockerfile.build.tauri-linux). The source, Cargo's

@@ -2553,6 +2553,21 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_223552Z_ci-checks_8ee7290,2026-12-26T22:35:52Z,ci-checks,8ee7290,claude/project-thread-1v2ag8,cloud container,pass,73,0,0,"Docs, DCO, contract and script checks after the merge with #838"
 2026-12-26_224514Z_media-video_13cee75,2026-12-26T22:45:14Z,media-video,13cee75,claude/project-thread-teq3go,cloud container,pass,,,,"A video job through a real gateway, node and NEXUS Engine"
 2026-12-26_225349Z_media-video_3c1b40f,2026-12-26T22:53:49Z,media-video,3c1b40f,claude/project-thread-teq3go,cloud container,pass,79,0,16,All gateway and node Go tests with video jobs
+2026-12-26_225359Z_bench_83854f9,2026-12-26T22:53:59Z,bench,83854f9,,cloud container,pass,,,,"Go race tests of gateway, nodes and clients before the pull request"
+2026-12-26_225401Z_sast_83854f9,2026-12-26T22:54:01Z,sast,83854f9,,cloud container,pass,,,,SAST gate and vulnerability scan before the pull request
+2026-12-26_225402Z_desktop_83854f9,2026-12-26T22:54:02Z,desktop,83854f9,,cloud container,pass,,,,"Desktop app: core, shell and window checks before the pull request"
+2026-12-26_225404Z_gateway_83854f9,2026-12-26T22:54:04Z,gateway,83854f9,,cloud container,pass,,,,"Script checks, config scan and secret scan before the pull request"
+2026-12-26_225405Z_bench_fdd7d95,2026-12-26T22:54:05Z,bench,fdd7d95,,cloud container,pass,,,,Swarm relay against the real runtime
+2026-12-26_225406Z_bench_fdd7d95,2026-12-26T22:54:06Z,bench,fdd7d95,,cloud container,pass,,,,p2pbench swarm-work against the real runtime and model
+2026-12-26_225407Z_bench_fdd7d95,2026-12-26T22:54:07Z,bench,fdd7d95,,cloud container,pass,,,,Provider end to end
+2026-12-26_225408Z_bench_fdd7d95,2026-12-26T22:54:08Z,bench,fdd7d95,,cloud container,pass,,,,Scoring a provider own model
+2026-12-26_225409Z_bench_fdd7d95,2026-12-26T22:54:09Z,bench,fdd7d95,,cloud container,pass,,,,A listed model offered to peers without a gateway
+2026-12-26_225410Z_bench_fdd7d95,2026-12-26T22:54:10Z,bench,fdd7d95,,cloud container,pass,,,,"Hugging Face benchmark, SmolLM2-135M"
+2026-12-26_225411Z_bench_83854f9,2026-12-26T22:54:11Z,bench,83854f9,,cloud container,pass,,,,"Hugging Face benchmark of one GGUF file, and a model split into three files"
+2026-12-26_225412Z_bench_83854f9,2026-12-26T22:54:12Z,bench,83854f9,,cloud container,pass,,,,"Desktop benchmark provider kit, whole path"
+2026-12-26_225414Z_bench_fdd7d95,2026-12-26T22:54:14Z,bench,fdd7d95,,cloud container,fail,,,,Desktop benchmark provider kit on a nearly full disk
+2026-12-26_225415Z_bench_fdd7d95,2026-12-26T22:54:15Z,bench,fdd7d95,,cloud container,pass,,,,One benchmark queue across a federation
+2026-12-26_225416Z_bench_fdd7d95,2026-12-26T22:54:16Z,bench,fdd7d95,,cloud container,fail,,,,Federation check: one run did not get the second shard
 2026-12-26_230349Z_gateway-go_6e7192b,2026-12-26T23:03:49Z,gateway-go,6e7192b,claude/project-thread-1v2ag8,cloud container,pass,28,0,5,"Gateway: vet, build, all tests with race detection after the merge with #840"
 2026-12-26_230350Z_node-go_6e7192b,2026-12-26T23:03:50Z,node-go,6e7192b,claude/project-thread-1v2ag8,cloud container,pass,46,0,9,"Node: vet, build, all tests with race detection after the merge with #840"
 2026-12-26_230351Z_ci-checks_6e7192b,2026-12-26T23:03:51Z,ci-checks,6e7192b,claude/project-thread-1v2ag8,cloud container,pass,73,0,0,"Docs, DCO, contract and script checks after the merge with #840"
@@ -2567,6 +2582,10 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_003700Z_fuzz-job_0233b93,2026-12-27T00:37:00Z,fuzz-job,0233b93,claude/project-thread-teq3go,cloud container,pass,9,0,0,Fuzz job time limit check
 2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
+2026-12-27_011645Z_node-go_9775d40,2026-12-27T01:16:45Z,node-go,9775d40,,cloud container,pass,303,0,1,Provider tests with the stand-in runner program
+2026-12-27_011726Z_bench_9775d40,2026-12-27T01:17:26Z,bench,9775d40,,cloud container,pass,15,0,0,Benchmark kit tests
+2026-12-27_013904Z_node-go_ac1a023,2026-12-27T01:39:04Z,node-go,ac1a023,,cloud container,pass,303,0,1,"Provider tests, all files on the stand-in program"
+2026-12-27_013928Z_bench_ac1a023,2026-12-27T01:39:28Z,bench,ac1a023,,cloud container,pass,15,0,0,Benchmark kit tests with the pack tests portable
 2027-01-02_120733Z_gateway-go_57cfac3,2027-01-02T12:07:33Z,gateway-go,57cfac3,claude/project-thread-1v2ag8,cloud container,pass,121,0,5,"Gateway: vet, build, all tests with race detection after the merge with #840"
 2027-01-02_120734Z_node-go_57cfac3,2027-01-02T12:07:34Z,node-go,57cfac3,claude/project-thread-1v2ag8,cloud container,fail,0,1,0,"Node: vet, build, all tests with race detection after the merge with #840"
 2027-01-02_120735Z_ci-checks_57cfac3,2027-01-02T12:07:35Z,ci-checks,57cfac3,claude/project-thread-1v2ag8,cloud container,pass,73,0,0,"Docs, DCO, contract and script checks after the merge with #840"
@@ -2585,5 +2604,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_125357Z_gateway_656dca1,2027-01-02T12:53:57Z,gateway,656dca1,PR 823,cloud container,pass,1,0,0,"Gateway package added by PR 884, vet and race test"
 2027-01-02_125403Z_desktop_656dca1,2027-01-02T12:54:03Z,desktop,656dca1,PR 823,cloud container,pass,84,0,0,Desktop app job after merging PR 884
 2027-01-02_131136Z_desktop_7dd5356,2027-01-02T13:11:36Z,desktop,7dd5356,claude/project-thread-1v2ag8,cloud container,pass,,,,Setup file list and desktop core tests with the new p2preach test file
+2027-01-02_132807Z_ci-replay_b66356f,2027-01-02T13:28:07Z,ci-replay,b66356f,841,cloud container,pass,,,,Local replay of the CI workflow after merging main
 2027-01-02_135255Z_dsv-815-ci_d01b160,2027-01-02T13:52:55Z,dsv-815-ci,d01b160,claude/project-thread-teq3go,cloud container,pass,2,0,0,815: two failed checks repaired
+2027-01-02_141549Z_ci_0fc6459,2027-01-02T14:15:49Z,ci,0fc6459,841,CI runner,fail,129,1,,Windows test-all on PR 841: one priority test failed
 2027-01-02_142915Z_go_5a3fcd7,2027-01-02T14:29:15Z,go,5a3fcd7,821,cloud container,pass,206,0,,"PR 821 after merging main with PR 884: gateway vet and tests, desktop app tests and type check"

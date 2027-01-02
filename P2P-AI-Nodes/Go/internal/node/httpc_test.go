@@ -148,3 +148,51 @@ func TestBackupPins(t *testing.T) {
 		})
 	}
 }
+
+// GatewayHTTPClient (used by p2pbench) trusts a gateway by the same rules as the node: its CA, its pin, no redirect.
+func TestGatewayHTTPClient(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "https://elsewhere.invalid/", http.StatusTemporaryRedirect)
+	}))
+	defer server.Close()
+	cert := server.Certificate()
+	caPath := filepath.Join(t.TempDir(), "ca.pem")
+	if err := os.WriteFile(caPath, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert.Raw}), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(cert.Raw)
+	leaf, other := hex.EncodeToString(sum[:]), strings.Repeat("0", 64)
+	for _, tc := range []struct {
+		name string
+		tls  TLSConfig
+		ok   bool
+	}{
+		{"CA", TLSConfig{CAFile: caPath}, true},
+		{"CA and pin", TLSConfig{CAFile: caPath, PinSHA256: leaf}, true},
+		{"another pin", TLSConfig{CAFile: caPath, PinSHA256: other}, false},
+		{"pin without the CA", TLSConfig{PinSHA256: leaf}, false},
+		{"nothing", TLSConfig{}, false},
+	} {
+		c, err := GatewayHTTPClient(server.URL, tc.tls, 5*time.Second)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		resp, err := c.Get(server.URL)
+		if (err == nil) != tc.ok {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		if err == nil {
+			if resp.Body.Close(); resp.StatusCode != http.StatusTemporaryRedirect {
+				t.Fatalf("%s: HTTP %d, the redirect was followed", tc.name, resp.StatusCode)
+			}
+		}
+	}
+	for _, bad := range []TLSConfig{{CAFile: caPath + ".missing"}, {PinSHA256: "not a digest"}} {
+		if _, err := GatewayHTTPClient(server.URL, bad, time.Second); err == nil {
+			t.Fatalf("%+v accepted", bad)
+		}
+	}
+	if _, err := GatewayHTTPClient("http://127.0.0.1:1", TLSConfig{PinSHA256: leaf}, time.Second); err == nil {
+		t.Fatal("a pin for a plain http address was accepted")
+	}
+}

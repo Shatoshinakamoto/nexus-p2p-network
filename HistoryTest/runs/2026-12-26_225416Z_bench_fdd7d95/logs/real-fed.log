@@ -1,0 +1,79 @@
+a hub and two members over TLS, both trusted
+job 1: offered after a minute, queued at gateway B
+job 1: run by one provider of B, checked by another; verified at A and done at B
+FAILED: gateway A does not have both shards
+==> /tmp/tmp.GQEE1M7DbS/a.log <==
+2026/12/26 21:53:30 INFO request request_id=req-aeabcf090709060d method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:31 INFO request request_id=req-4480956bb37ad4a3 method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:32 INFO request request_id=req-7c4d6db3f461aba1 method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:33 INFO request request_id=req-a80581e976afd55b method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:34 INFO request request_id=req-4d7a60caded9aa22 method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:35 INFO request request_id=req-f76db79ee17b0507 method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:36 INFO request request_id=req-9659f679fa03d773 method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:37 INFO request request_id=req-213b428cc5c5e9ae method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:38 INFO request request_id=req-e1a1dbddfd7e70d3 method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:39 INFO request request_id=req-7378b7e05f8480b1 method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:40 INFO request request_id=req-eef4b24c2149e15d method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:41 INFO request request_id=req-5902b5853a597eaa method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:42 INFO request request_id=req-faf925be56617b86 method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+2026/12/26 21:53:43 INFO request request_id=req-fed1996f5749e524 method=GET route=other path=/v1/bench/jobs/bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc51da6df01
+
+==> /tmp/tmp.GQEE1M7DbS/a1.log <==
+2026/12/26 21:51:30 bench: running job bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 shard 0 (gsm8k, standard)
+2026/12/26 21:51:57 bench: job bj_f8f4e48b3f8ef85f2d9080a1dd4386b8 shard 0 submitted (11493 bytes)
+
+==> /tmp/tmp.GQEE1M7DbS/b.log <==
+2026/12/26 21:52:36 INFO request request_id=req-2f10fef83c52d4e2 method=GET route=other path=/v1/bench/jobs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 21:52:37 INFO request request_id=req-b2e10f6fc5aa8bc1 method=GET route=other path=/v1/bench/jobs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 21:52:38 INFO request request_id=req-ab5586ea07021b47 method=GET route=other path=/v1/bench/jobs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 21:52:39 INFO request request_id=req-39640f84a5069ef4 method=GET route=other path=/v1/bench/jobs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 21:52:40 INFO request request_id=req-43a01cc85493e69f method=GET route=other path=/v1/bench/jobs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 21:52:41 INFO request request_id=req-ea7ae819161e79c9 method=GET route=other path=/v1/bench/jobs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 21:52:42 INFO request request_id=req-0c2223737d3ab39d method=GET route=other path=/v1/bench/jobs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 21:52:43 bench swarm relay: queued job bafkreihugus4cxcfkd5cb4mn3wugrvxdctlbsrqrx7mqfcm7agduqetwvy of swarm:m-0d53f2836e9d
+2026/12/26 21:52:43 bench: job bj_e12fc0a796567d5cb0679a74a8d77a7b shard 0 taken over from peer 1ed9475e7350b378
+2026/12/26 21:52:43 INFO request request_id=req-661c5e28683f839c method=GET route=other path=/v1/bench/jobs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 21:52:43 INFO request request_id=req-16826a503807a438 method=GET route=other path=/v1/bench/adverts status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k256d500671
+2026/12/26 21:52:43 bench: advert from key k256d500671 until 2026-12-26T22:52:43Z
+2026/12/26 21:52:43 INFO request request_id=req-c77b8878175e3efd method=POST route=other path=/v1/bench/adverts status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k256d500671
+2026/12/26 21:52:43 INFO request request_id=req-fe7dd3235de7dfcc method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k256d500671
+
+==> /tmp/tmp.GQEE1M7DbS/b1.log <==
+2026/12/26 21:49:19 bench: running job bj_f742ae0ac7c5f34aa9d50dcd0a12e3bd shard 0 (gsm8k, standard)
+2026/12/26 21:50:09 bench: job bj_f742ae0ac7c5f34aa9d50dcd0a12e3bd shard 0 submitted (11513 bytes)
+
+==> /tmp/tmp.GQEE1M7DbS/b2.log <==
+2026/12/26 21:50:09 bench: running job bj_f742ae0ac7c5f34aa9d50dcd0a12e3bd shard 1 (gsm8k, standard)
+2026/12/26 21:51:06 bench: job bj_f742ae0ac7c5f34aa9d50dcd0a12e3bd shard 1 submitted (11513 bytes)
+
+==> /tmp/tmp.GQEE1M7DbS/hub.log <==
+2026/12/26 21:47:54 INFO federation_hub event=member_approved member_id=fb6d18202e1664990d5174aef94b0c992adc5a44 by=admin-root trust=trusted
+2026/12/26 21:47:54 INFO request request_id=req-dc3aa1b7041683d2 method=POST route=admin path=/v1/admin/federation/members/approve status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 21:47:57 INFO federation_hub event=bench_queue_joined member_id=0d53f2836e9d2a57afe77329bfee4a10a9059508 records=0
+2026/12/26 21:47:58 INFO federation_hub event=bench_queue_joined member_id=fb6d18202e1664990d5174aef94b0c992adc5a44 records=0
+2026/12/26 21:51:28 master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master
+2026/12/26 21:51:28 federation hub on (hub_id=fed-check-hub hub_public_key_hex=bf4f2f8f3f04525c467d8a2719c7bca5add62f47ae89715313d4c89d2ef636b9)
+2026/12/26 21:51:28 benchmark federation on (GATEWAY_BENCH_FEDERATION=off, hub=queue)
+2026/12/26 21:51:28 p2p-gateway listening on 127.0.0.1:31796
+2026/12/26 21:51:28 tls certificate loaded (subject="localhost" not_after=2036-11-01T14:25:12Z)
+2026/12/26 21:51:28 federation hub listening on 127.0.0.1:31799 (hub_id=fed-check-hub hub_public_key_hex=bf4f2f8f3f04525c467d8a2719c7bca5add62f47ae89715313d4c89d2ef636b9)
+2026/12/26 21:51:28 INFO federation_hub event=member_joined member_id=fb6d18202e1664990d5174aef94b0c992adc5a44 software=p2p-gateway-go status=approved
+2026/12/26 21:51:29 INFO federation_hub event=member_joined member_id=0d53f2836e9d2a57afe77329bfee4a10a9059508 software=p2p-gateway-go status=approved
+2026/12/26 21:51:33 INFO federation_hub event=bench_queue_joined member_id=fb6d18202e1664990d5174aef94b0c992adc5a44 records=0
+2026/12/26 21:51:34 INFO federation_hub event=bench_queue_joined member_id=0d53f2836e9d2a57afe77329bfee4a10a9059508 records=6
+
+==> /tmp/tmp.GQEE1M7DbS/runner.log <==
+[2/6] gsm8k-test-0728 score=0
+[3/6] gsm8k-test-0787 score=1
+[4/6] gsm8k-test-0794 score=1
+[5/6] gsm8k-test-1065 score=0
+[6/6] gsm8k-test-1078 score=1
+[1/6] gsm8k-test-0229 score=0
+[2/6] gsm8k-test-0728 score=0
+[3/6] gsm8k-test-0787 score=1
+[4/6] gsm8k-test-0794 score=1
+[5/6] gsm8k-test-1065 score=0
+[6/6] gsm8k-test-1078 score=1
+[1/3] gsm8k-test-0229 score=0
+[2/3] gsm8k-test-0787 score=1
+[3/3] gsm8k-test-1065 score=0

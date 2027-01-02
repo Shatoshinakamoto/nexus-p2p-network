@@ -1,0 +1,11 @@
+id: 2027-01-02_132807Z_ci-replay_b66356f
+verdict: pass
+verdict_reason: not recorded
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: b66356f0d
+machine: cloud

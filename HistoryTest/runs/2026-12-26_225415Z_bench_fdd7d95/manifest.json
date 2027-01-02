@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "495e806d3a0af2d0146c323571469e3002a9f645b457d5b095fe9aad1b04617c",
+   "size": 1402
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "9606a21478756a6875d8cb4157ee3de82ffaf9ed2b07eaa354a6087ae082b2f3",
+   "size": 124
+  },
+  "logs/real-fed2.log": {
+   "sha256": "014aa82ec1c7e5e0ed26e3a06d52229f038726c754471e7a149e0b7d6f8930e8",
+   "size": 669
+  },
+  "results/summary.txt": {
+   "sha256": "1a2bee2ca92070c2e097e8612ed09839bce6c8721e6b12c499fc0116ba45a301",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b9a457a3bb6b153b1bc6b6df4611460d06d093c676fdef9038d04adeef18bd70",
+  "run_id": "2026-12-26_225414Z_bench_fdd7d95"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T22:54:15Z",
+  "commit": "fdd7d9529",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:54:15Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225415Z_bench_fdd7d95",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "One benchmark queue across a federation",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

@@ -153,7 +153,9 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2027-01-02 14:29:15 | go | `5a3fcd7` | pass | [PR 821 after merging main with PR 884: gateway vet and tests, desktop app tests and type check](runs/2027-01-02_142915Z_go_5a3fcd7/RUN.md) |
+| 2027-01-02 14:15:49 | ci | `0fc6459` | fail | [Windows test-all on PR 841: one priority test failed](runs/2027-01-02_141549Z_ci_0fc6459/RUN.md) |
 | 2027-01-02 13:52:55 | dsv-815-ci | `d01b160` | pass | [815: two failed checks repaired](runs/2027-01-02_135255Z_dsv-815-ci_d01b160/RUN.md) |
+| 2027-01-02 13:28:07 | ci-replay | `b66356f` | pass | [Local replay of the CI workflow after merging main](runs/2027-01-02_132807Z_ci-replay_b66356f/RUN.md) |
 | 2027-01-02 13:11:36 | desktop | `7dd5356` | pass | [Setup file list and desktop core tests with the new p2preach test file](runs/2027-01-02_131136Z_desktop_7dd5356/RUN.md) |
 | 2027-01-02 12:54:03 | desktop | `656dca1` | pass | [Desktop app job after merging PR 884](runs/2027-01-02_125403Z_desktop_656dca1/RUN.md) |
 | 2027-01-02 12:53:57 | gateway | `656dca1` | pass | [Gateway package added by PR 884, vet and race test](runs/2027-01-02_125357Z_gateway_656dca1/RUN.md) |
@@ -172,6 +174,10 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2027-01-02 12:07:35 | ci-checks | `57cfac3` | pass | [Docs, DCO, contract and script checks after the merge with #840](runs/2027-01-02_120735Z_ci-checks_57cfac3/RUN.md) |
 | 2027-01-02 12:07:34 | node-go | `57cfac3` | fail | [Node: vet, build, all tests with race detection after the merge with #840](runs/2027-01-02_120734Z_node-go_57cfac3/RUN.md) |
 | 2027-01-02 12:07:33 | gateway-go | `57cfac3` | pass | [Gateway: vet, build, all tests with race detection after the merge with #840](runs/2027-01-02_120733Z_gateway-go_57cfac3/RUN.md) |
+| 2026-12-27 01:39:28 | bench | `ac1a023` | pass | [Benchmark kit tests with the pack tests portable](runs/2026-12-27_013928Z_bench_ac1a023/RUN.md) |
+| 2026-12-27 01:39:04 | node-go | `ac1a023` | pass | [Provider tests, all files on the stand-in program](runs/2026-12-27_013904Z_node-go_ac1a023/RUN.md) |
+| 2026-12-27 01:17:26 | bench | `9775d40` | pass | [Benchmark kit tests](runs/2026-12-27_011726Z_bench_9775d40/RUN.md) |
+| 2026-12-27 01:16:45 | node-go | `9775d40` | pass | [Provider tests with the stand-in runner program](runs/2026-12-27_011645Z_node-go_9775d40/RUN.md) |
 | 2026-12-27 00:48:17 | ci | `9bcafbd` | pass | [Workflow replay: teleport batch on main after 826](runs/2026-12-27_004817Z_ci_9bcafbd/RUN.md) |
 | 2026-12-27 00:39:06 | network | `1f3fb41` | pass | [PR 826 on main with 819: full test script, Go race tests, scans, desktop](runs/2026-12-27_003906Z_network_1f3fb41/RUN.md) |
 | 2026-12-27 00:37:00 | fuzz-job | `0233b93` | pass | [Fuzz job time limit check](runs/2026-12-27_003700Z_fuzz-job_0233b93/RUN.md) |
@@ -186,6 +192,21 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 23:03:51 | ci-checks | `6e7192b` | pass | [Docs, DCO, contract and script checks after the merge with #840](runs/2026-12-26_230351Z_ci-checks_6e7192b/RUN.md) |
 | 2026-12-26 23:03:50 | node-go | `6e7192b` | pass | [Node: vet, build, all tests with race detection after the merge with #840](runs/2026-12-26_230350Z_node-go_6e7192b/RUN.md) |
 | 2026-12-26 23:03:49 | gateway-go | `6e7192b` | pass | [Gateway: vet, build, all tests with race detection after the merge with #840](runs/2026-12-26_230349Z_gateway-go_6e7192b/RUN.md) |
+| 2026-12-26 22:54:16 | bench | `fdd7d95` | fail | [Federation check: one run did not get the second shard](runs/2026-12-26_225416Z_bench_fdd7d95/RUN.md) |
+| 2026-12-26 22:54:15 | bench | `fdd7d95` | pass | [One benchmark queue across a federation](runs/2026-12-26_225415Z_bench_fdd7d95/RUN.md) |
+| 2026-12-26 22:54:14 | bench | `fdd7d95` | fail | [Desktop benchmark provider kit on a nearly full disk](runs/2026-12-26_225414Z_bench_fdd7d95/RUN.md) |
+| 2026-12-26 22:54:12 | bench | `83854f9` | pass | [Desktop benchmark provider kit, whole path](runs/2026-12-26_225412Z_bench_83854f9/RUN.md) |
+| 2026-12-26 22:54:11 | bench | `83854f9` | pass | [Hugging Face benchmark of one GGUF file, and a model split into three files](runs/2026-12-26_225411Z_bench_83854f9/RUN.md) |
+| 2026-12-26 22:54:10 | bench | `fdd7d95` | pass | [Hugging Face benchmark, SmolLM2-135M](runs/2026-12-26_225410Z_bench_fdd7d95/RUN.md) |
+| 2026-12-26 22:54:09 | bench | `fdd7d95` | pass | [A listed model offered to peers without a gateway](runs/2026-12-26_225409Z_bench_fdd7d95/RUN.md) |
+| 2026-12-26 22:54:08 | bench | `fdd7d95` | pass | [Scoring a provider own model](runs/2026-12-26_225408Z_bench_fdd7d95/RUN.md) |
+| 2026-12-26 22:54:07 | bench | `fdd7d95` | pass | [Provider end to end](runs/2026-12-26_225407Z_bench_fdd7d95/RUN.md) |
+| 2026-12-26 22:54:06 | bench | `fdd7d95` | pass | [p2pbench swarm-work against the real runtime and model](runs/2026-12-26_225406Z_bench_fdd7d95/RUN.md) |
+| 2026-12-26 22:54:05 | bench | `fdd7d95` | pass | [Swarm relay against the real runtime](runs/2026-12-26_225405Z_bench_fdd7d95/RUN.md) |
+| 2026-12-26 22:54:04 | gateway | `83854f9` | pass | [Script checks, config scan and secret scan before the pull request](runs/2026-12-26_225404Z_gateway_83854f9/RUN.md) |
+| 2026-12-26 22:54:02 | desktop | `83854f9` | pass | [Desktop app: core, shell and window checks before the pull request](runs/2026-12-26_225402Z_desktop_83854f9/RUN.md) |
+| 2026-12-26 22:54:01 | sast | `83854f9` | pass | [SAST gate and vulnerability scan before the pull request](runs/2026-12-26_225401Z_sast_83854f9/RUN.md) |
+| 2026-12-26 22:53:59 | bench | `83854f9` | pass | [Go race tests of gateway, nodes and clients before the pull request](runs/2026-12-26_225359Z_bench_83854f9/RUN.md) |
 | 2026-12-26 22:53:49 | media-video | `3c1b40f` | pass | [All gateway and node Go tests with video jobs](runs/2026-12-26_225349Z_media-video_3c1b40f/RUN.md) |
 | 2026-12-26 22:45:14 | media-video | `13cee75` | pass | [A video job through a real gateway, node and NEXUS Engine](runs/2026-12-26_224514Z_media-video_13cee75/RUN.md) |
 | 2026-12-26 22:35:52 | ci-checks | `8ee7290` | pass | [Docs, DCO, contract and script checks after the merge with #838](runs/2026-12-26_223552Z_ci-checks_8ee7290/RUN.md) |

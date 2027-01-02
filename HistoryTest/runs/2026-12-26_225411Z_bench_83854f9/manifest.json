@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "cfe6821f3c0d0a7438e7a25000d330956e04cbbd483ed03743412c22d9c94d1a",
+   "size": 1583
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "4b9b9cc918c8efab407a41b6eedf40f89ff1828dd044645ea59a3af05cf83c62",
+   "size": 124
+  },
+  "logs/real-hffile.log": {
+   "sha256": "f88576f9f5d700287222d4a66aaf0f36fcf5818356dc7ae6cccecbc6aa4802fe",
+   "size": 1313
+  },
+  "results/summary.txt": {
+   "sha256": "4b9299d742c02c1e7530aada9379b2d22b645229fa4c78e5cb80da0a43c06184",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ee26a4ba41e7a7700a4124d9079f121a57570d4a30f8c3769cccd1bc708e888d",
+  "run_id": "2026-12-26_225410Z_bench_fdd7d95"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T22:54:11Z",
+  "commit": "83854f9ed",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:54:11Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225411Z_bench_83854f9",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Hugging Face benchmark of one GGUF file, and a model split into three files",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

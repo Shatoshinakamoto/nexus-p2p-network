@@ -3,8 +3,9 @@ package benchprov
 // hf_test.go -- tests for NBS-41 (hf.go): a fake gateway hands out Hugging Face leases and a local https server plays
 // huggingface.co and its CDN. Hostile cases: wrong hash, short and oversize bodies, redirects to other hosts, to http
 // and to another path, unsafe paths, pickle and code files, swapped or incomplete manifests, missing and refused
-// licences, gated repos, no disk, a stall, a cancel, a lost lease and SIGTERM in the middle of a download. After every
-// case the scratch folder must be empty. TestHFLive talks to the real huggingface.co and runs only when asked.
+// licences, gated repos, no disk, a stall, a cancel, a lost lease and SIGTERM in the middle of a download. A lease may
+// name one GGUF model of a repo with several, with all its parts. After every case the scratch folder must be empty.
+// TestHFLive talks to the real huggingface.co and runs only when asked.
 
 import (
 	"bufio"
@@ -167,7 +168,7 @@ func TestHFTooManyRequests(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			f := newFakeHF(t)
 			model(f, c.busy, c.header, c.value)
-			out, g := f.job(t, context.Background(), hfLease(f.model()), `echo '{}' > "$NEXUS_BENCH_WORKSPACE/result.json"`, nil)
+			out, g := f.job(t, context.Background(), hfLease(f.model()), standin(t, "result"), nil)
 			if out.Submitted != c.done || !slices.Equal(f.pauses, c.pauses) {
 				t.Fatalf("outcome %+v, pauses %v", out, f.pauses)
 			}
@@ -180,7 +181,7 @@ func TestHFTooManyRequests(t *testing.T) {
 	f := newFakeHF(t)
 	model(f, 9, "Retry-After", "200")
 	ctx, cancel := context.WithCancel(context.Background())
-	out, _ := f.job(t, ctx, hfLease(f.model()), "exit 1", func(c *Config) {
+	out, _ := f.job(t, ctx, hfLease(f.model()), standin(t, "fail", "1"), func(c *Config) {
 		c.hf.pause = func(time.Duration) <-chan time.Time { cancel(); return nil }
 	})
 	if out.Submitted || !strings.Contains(fmt.Sprint(out.Err), "stopped") {
@@ -188,9 +189,12 @@ func TestHFTooManyRequests(t *testing.T) {
 	}
 }
 
-func (f *fakeHF) model() *HFModel {
+func (f *fakeHF) model(names ...string) *HFModel {
 	m := &HFModel{Repo: tRepo, Revision: tCommit}
-	for _, n := range []string{"model.safetensors", "sub/b.gguf"} {
+	if names == nil {
+		names = []string{"model.safetensors", "sub/b.gguf"}
+	}
+	for _, n := range names {
 		m.Files = append(m.Files, HFFile{Path: n, SHA256: hexSum(f.files[n]), Size: int64(len(f.files[n]))})
 	}
 	return m
@@ -209,12 +213,12 @@ func hfLease(m *HFModel) map[string]any {
 }
 
 // job runs one lease against f and checks that nothing is left behind and no secret URL reached a log or an error.
-func (f *fakeHF) job(t *testing.T, ctx context.Context, l map[string]any, runner string, mod func(*Config)) (Outcome, *fakeGW) {
+func (f *fakeHF) job(t *testing.T, ctx context.Context, l map[string]any, runner []string, mod func(*Config)) (Outcome, *fakeGW) {
 	t.Helper()
 	g := &fakeGW{lease: l}
 	srv := httptest.NewServer(g)
 	defer srv.Close()
-	c, scratch := newCfg(t, srv.URL, script(t, runner))
+	c, scratch := newCfg(t, srv.URL, runner)
 	c.hf = f.client()
 	var log strings.Builder
 	c.Log = func(s string, a ...any) { fmt.Fprintf(&log, s+"\n", a...) }
@@ -234,14 +238,8 @@ func (f *fakeHF) job(t *testing.T, ctx context.Context, l map[string]any, runner
 func TestHFJobDownloadsVerifiesAndKeepsNothing(t *testing.T) {
 	f := newFakeHF(t)
 	t.Setenv("HF_TOKEN", "hf_should_never_be_sent")
-	out, g := f.job(t, context.Background(), hfLease(f.model()), `cd "$NEXUS_BENCH_MODEL_DIR"
-test "$NEXUS_BENCH_MODEL_DIR" = "$NEXUS_BENCH_WORKSPACE/model"
-test "$NEXUS_BENCH_HF_REPO" = acme/tiny
-test "$NEXUS_BENCH_HF_REVISION" = `+tCommit+`
-test "$(sha256sum < model.safetensors | cut -c1-64)" = `+hexSum(f.files["model.safetensors"])+`
-test "$(cat sub/b.gguf)" = GGUF-bytes
-test "$(find . -type f | sort | tr '\n' ' ')" = "./config.json ./model.safetensors ./sub/b.gguf ./tokenizer.json "
-echo '{}' > "$NEXUS_BENCH_WORKSPACE/result.json"`, nil)
+	out, g := f.job(t, context.Background(), hfLease(f.model()),
+		standin(t, "hf-all", tCommit, hexSum(f.files["model.safetensors"])), nil)
 	if !out.Submitted || out.Err != nil || g.released != 0 {
 		t.Fatalf("outcome %+v", out)
 	}
@@ -252,6 +250,105 @@ echo '{}' > "$NEXUS_BENCH_WORKSPACE/result.json"`, nil)
 		if f.headers[i].Get("Authorization") != "" || f.headers[i].Get("Cookie") != "" {
 			t.Fatal("a credential was sent to Hugging Face")
 		}
+	}
+}
+
+// The cases are the gateway's (TestBenchHFPick): what it picks out of a repo, a provider must take.
+func TestHFTakesWhatTheGatewayPicks(t *testing.T) {
+	raw, err := os.ReadFile("testdata/hf-pick.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []struct {
+		Name        string
+		Files, Want []string
+	}
+	if err := json.Unmarshal(raw, &cases); err != nil || len(cases) < 20 {
+		t.Fatalf("%d cases: %v", len(cases), err)
+	}
+	picked := 0
+	for _, c := range cases {
+		if len(c.Want) == 0 || len(c.Want) == len(c.Files) {
+			continue // refused there, or all of the repo
+		}
+		var m []HFFile
+		for _, p := range c.Want {
+			m = append(m, HFFile{Path: p})
+		}
+		if picked++; !hfOneGGUF(m) {
+			t.Errorf("%s: %q refused", c.Name, c.Want)
+		}
+	}
+	if picked < 8 {
+		t.Fatalf("only %d cases", picked)
+	}
+	for name, files := range map[string][]string{
+		"a safetensors file": {"a.safetensors"}, "two models": {"a.gguf", "b.gguf"}, "both kinds": {"a.gguf", "a.safetensors"},
+		"a picture reader": {"mmproj-a.gguf"}, "statistics": {"a.imatrix.gguf"},
+		"one part of two":    {"a-00001-of-00002.gguf"},
+		"a part twice":       {"a-00001-of-00002.gguf", "a-00001-of-00002.gguf"},
+		"parts of two":       {"a-00001-of-00002.gguf", "b-00002-of-00002.gguf"},
+		"parts and a file":   {"a-00001-of-00002.gguf", "b.gguf"},
+		"parts of two sizes": {"a-00001-of-00002.gguf", "a-00002-of-00003.gguf"},
+		"parts 0 and 1":      {"a-00000-of-00002.gguf", "a-00001-of-00002.gguf"},
+		"parts 2 and 3":      {"a-00002-of-00002.gguf", "a-00003-of-00002.gguf"},
+		"no part at all":     {"a-00000-of-00000.gguf"},
+	} {
+		var m []HFFile
+		for _, p := range files {
+			m = append(m, HFFile{Path: p})
+		}
+		if hfOneGGUF(m) {
+			t.Errorf("%s: taken", name)
+		}
+	}
+}
+
+// Repos hold the same model in many sizes. A lease for one of them costs only that one; a lease that leaves out a part of
+// a model is refused.
+func TestHFOneModelOfARepo(t *testing.T) {
+	more := map[string]string{"m-Q8_0.gguf": "GGUF-q8", "m-Q4_0.gguf": "GGUF-q4", "mmproj-m.gguf": "GGUF-pictures",
+		"big/m-00001-of-00002.gguf": "GGUF-part-1", "big/m-00002-of-00002.gguf": "GGUF-part-2"}
+	for name, c := range map[string]struct {
+		files []string
+		want  string // "" = refused
+		mod   func(*fakeHF)
+	}{
+		"one file":    {[]string{"m-Q8_0.gguf"}, "./m-Q8_0.gguf ", nil},
+		"split model": {[]string{"big/m-00001-of-00002.gguf", "big/m-00002-of-00002.gguf"}, "./big/m-00001-of-00002.gguf ./big/m-00002-of-00002.gguf ", nil},
+		"one part":    {[]string{"big/m-00002-of-00002.gguf"}, "", nil},
+		"safetensors": {[]string{"model.safetensors"}, "", nil}, // these belong together, and names don't say which
+		"two files":   {[]string{"m-Q4_0.gguf", "m-Q8_0.gguf"}, "", nil},
+		"pictures":    {[]string{"mmproj-m.gguf"}, "", nil},
+		"not there":   {[]string{"m-Q8_0.gguf"}, "", func(f *fakeHF) { delete(f.files, "m-Q8_0.gguf") }},
+		"other bytes": {[]string{"m-Q8_0.gguf"}, "", func(f *fakeHF) { f.files["m-Q8_0.gguf"] = "GGUF-xx" }},
+		"no digest":   {[]string{"m-Q8_0.gguf"}, "", func(f *fakeHF) { f.noLFS["m-Q8_0.gguf"] = true }},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFakeHF(t)
+			for n, b := range more {
+				f.files[n] = b
+			}
+			l := hfLease(f.model(c.files...))
+			if c.mod != nil {
+				c.mod(f)
+			}
+			out, g := f.job(t, context.Background(), l, standin(t, "hf-weights", c.want), nil)
+			if c.want == "" {
+				if out.Err == nil || !strings.Contains(out.Err.Error(), "differ from the ones") || g.refused != 1 {
+					t.Fatalf("%v, refused %d", out.Err, g.refused)
+				}
+				return
+			}
+			if !out.Submitted || out.Err != nil {
+				t.Fatalf("outcome %+v", out)
+			}
+			for _, p := range f.asked {
+				if n := strings.TrimPrefix(p, "/cdn/"); n != p && hfIsWeight(n) && !slices.Contains(c.files, n) {
+					t.Fatalf("downloaded %s", n)
+				}
+			}
+		})
 	}
 }
 
@@ -319,7 +416,7 @@ func TestHFHostileDownloadsRefused(t *testing.T) {
 			f := newFakeHF(t)
 			m := f.model() // the lease is made before the server turns hostile
 			tc.mod(f)
-			out, g := f.job(t, context.Background(), hfLease(m), "echo '{}' > result.json", nil)
+			out, g := f.job(t, context.Background(), hfLease(m), standin(t, "result"), nil)
 			if out.Err == nil || !strings.Contains(out.Err.Error(), tc.want) || g.submitted != nil || g.released != 1 {
 				t.Fatalf("err %v, want %q; submitted %v released %d", out.Err, tc.want, g.submitted, g.released)
 			}
@@ -351,7 +448,7 @@ func TestHFHostileLeaseRefusedWithoutNetwork(t *testing.T) {
 			f := newFakeHF(t)
 			m := f.model()
 			mod(m)
-			out, g := f.job(t, context.Background(), hfLease(m), "echo '{}' > result.json", nil)
+			out, g := f.job(t, context.Background(), hfLease(m), standin(t, "result"), nil)
 			if out.Err == nil || strings.Contains(out.Err.Error(), "model CID") || g.released != 1 || len(f.asked) != 0 {
 				t.Fatalf("%v released %d asked %v", out.Err, g.released, f.asked)
 			}
@@ -370,14 +467,14 @@ func TestHFHostileLeaseRefusedWithoutNetwork(t *testing.T) {
 			mod(m)
 			l := hfLease(m)
 			l["model_cid"] = cid
-			out, g := f.job(t, context.Background(), l, "echo '{}' > result.json", nil)
+			out, g := f.job(t, context.Background(), l, standin(t, "result"), nil)
 			if out.Err == nil || !strings.Contains(out.Err.Error(), "model CID") || g.released != 1 || len(f.asked) != 0 {
 				t.Fatalf("%v released %d asked %v", out.Err, g.released, f.asked)
 			}
 		})
 	}
 	f := newFakeHF(t)
-	out, _ := f.job(t, context.Background(), hfLease(f.model()), "echo '{}' > result.json", func(c *Config) { c.NoHF = true })
+	out, _ := f.job(t, context.Background(), hfLease(f.model()), standin(t, "result"), func(c *Config) { c.NoHF = true })
 	if out.Err == nil || len(f.asked) != 0 {
 		t.Fatalf("--hf=false still downloads: %v %v", out.Err, f.asked)
 	}
@@ -387,7 +484,7 @@ func TestHFDiskFloor(t *testing.T) {
 	f := newFakeHF(t)
 	f.files["model.safetensors"] = strings.Repeat("w", 3<<20)
 	// The lease claims to need 1 MiB; the real files need 3, and only 2 are free above the floor of 1000.
-	out, _ := f.job(t, context.Background(), hfLease(f.model()), "echo '{}' > result.json",
+	out, _ := f.job(t, context.Background(), hfLease(f.model()), standin(t, "result"),
 		func(c *Config) { c.FreeDisk = func(string) int64 { return 1002 * mib } })
 	if out.Err == nil || !strings.Contains(out.Err.Error(), "free disk") || len(f.asked) != 1 {
 		t.Fatalf("%v asked %v", out.Err, f.asked)
@@ -411,7 +508,7 @@ func half(started chan<- struct{}) func(http.ResponseWriter, *http.Request, stri
 }
 
 func TestHFStopMidDownloadLeavesNothing(t *testing.T) {
-	const never = "touch ran; echo '{}' > result.json"
+	never := standin(t, "ran")
 	t.Run("cancelled", func(t *testing.T) {
 		f, started := newFakeHF(t), make(chan struct{})
 		f.cdnBody = half(started)
@@ -449,7 +546,7 @@ func TestHFStopMidDownloadLeavesNothing(t *testing.T) {
 		g := &fakeGW{lease: hfLease(f.model()), lostAfter: 2}
 		srv := httptest.NewServer(g)
 		defer srv.Close()
-		c, scratch := newCfg(t, srv.URL, script(t, never))
+		c, scratch := newCfg(t, srv.URL, never)
 		c.hf = f.client()
 		out := c.RunOnce(context.Background())
 		if out.Err == nil || !strings.Contains(out.Err.Error(), "lease lost") || g.submitted != nil || len(leftovers(t, scratch)) != 0 {
@@ -461,7 +558,7 @@ func TestHFStopMidDownloadLeavesNothing(t *testing.T) {
 // A runner that fails after a good download leaves nothing either.
 func TestHFRunnerFailureLeavesNothing(t *testing.T) {
 	f := newFakeHF(t)
-	out, g := f.job(t, context.Background(), hfLease(f.model()), "test -f model/config.json; exit 3", nil)
+	out, g := f.job(t, context.Background(), hfLease(f.model()), standin(t, "hf-then-fail"), nil)
 	if out.Err == nil || !strings.Contains(out.Err.Error(), "runner failed") || g.released != 1 {
 		t.Fatalf("%v released %d", out.Err, g.released)
 	}
@@ -470,18 +567,18 @@ func TestHFRunnerFailureLeavesNothing(t *testing.T) {
 // What can never change on this host is refused for good; trouble that may pass is only released. A gateway that does
 // not know the field still gets its shard back.
 func TestHFRefuseOrRelease(t *testing.T) {
-	ok := "echo '{}' > result.json"
+	ok := standin(t, "result")
 	for name, tc := range map[string]struct {
 		mod     func(*fakeHF)
-		runner  string
+		runner  []string
 		cfg     func(*Config)
 		refused int
 	}{
 		"licence":         {func(f *fakeHF) { f.card["license"] = "my-own" }, ok, nil, 1},
 		"gated":           {func(f *fakeHF) { f.extra["gated"] = "auto" }, ok, nil, 1},
 		"switched off":    {nil, ok, func(c *Config) { c.NoHF = true }, 1},
-		"runner declines": {nil, "exit 3", nil, 1},
-		"runner crashes":  {nil, "exit 1", nil, 0},
+		"runner declines": {nil, standin(t, "fail", "3"), nil, 1},
+		"runner crashes":  {nil, standin(t, "fail", "1"), nil, 0},
 		"network":         {func(f *fakeHF) { f.cdn.Close() }, ok, nil, 0},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -500,7 +597,7 @@ func TestHFRefuseOrRelease(t *testing.T) {
 	g := &fakeGW{lease: hfLease(f.model()), old: true}
 	srv := httptest.NewServer(g)
 	defer srv.Close()
-	c, _ := newCfg(t, srv.URL, script(t, ok))
+	c, _ := newCfg(t, srv.URL, ok)
 	c.hf, c.NoHF = f.client(), true
 	if out := c.RunOnce(context.Background()); out.Err == nil || g.released != 1 || g.refused != 0 {
 		t.Fatalf("older gateway: %v released %d", out.Err, g.released)
@@ -538,23 +635,36 @@ func TestHFManifestVector(t *testing.T) {
 // The production client: the fixed base and only the reviewed hosts.
 func TestHFProductionHosts(t *testing.T) {
 	h := newHFClient()
-	if h.base != "https://huggingface.co" || len(h.hosts) != 2 || !h.hosts["huggingface.co"] || !h.hosts["us.aws.cdn.hf.co"] {
+	if h.base != "https://huggingface.co" || len(h.hosts) != 16 || !h.hosts["huggingface.co"] {
 		t.Fatalf("%s %v: update docs/files/hf-provider-lists.md too", h.base, h.hosts)
+	}
+	doc, err := os.ReadFile("../../../../docs/files/hf-provider-lists.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for n := range h.hosts {
+		if (n != "huggingface.co" && !strings.HasSuffix(n, ".hf.co")) || !strings.Contains(string(doc), "`"+n+"`") {
+			t.Errorf("%s: not a host of Hugging Face, or not explained on the page", n)
+		}
 	}
 	m := &HFModel{Repo: tRepo, Revision: tCommit}
 	rule := h.redirectRule(m, &hfWant{path: "m.gguf", sha256: strings.Repeat("a", 64)})
 	for u, ok := range map[string]bool{
-		"https://us.aws.cdn.hf.co/xet-bridge-us/a/b?X=1":                                     true,
+		"https://us.aws.cdn.hf.co/xet-bridge-us/a/b?X=1": true,
+		"https://eu-west-3.aws.cdn.hf.co/a":              true,
+		"https://cdn-lfs-eu-1.hf.co/a":                   true,
+		"https://cdn.hf.co/a":                            false,
+		"https://s3.us-east-1.amazonaws.com/a":           false,
 		"https://huggingface.co/api/resolve-cache/models/acme/tiny/" + tCommit + "/m.gguf?x": true,
-		"http://us.aws.cdn.hf.co/a":                                                          false,
-		"https://us.aws.cdn.hf.co:8443/a":                                                    false,
-		"https://us.aws.cdn.hf.co.evil.example/a":                                            false,
-		"https://evil.hf.co/a":                                                               false,
-		"https://127.0.0.1/a":                                                                false,
-		"https://169.254.169.254/latest/meta-data":                                           false,
-		"https://huggingface.co/login":                                                       false,
-		"https://us.aws.cdn.hf.co@evil.example/a":                                            false,
-		"https://huggingface.co/acme/tiny/resolve/main/m.gguf":                               false,
+		"http://us.aws.cdn.hf.co/a":                            false,
+		"https://us.aws.cdn.hf.co:8443/a":                      false,
+		"https://us.aws.cdn.hf.co.evil.example/a":              false,
+		"https://evil.hf.co/a":                                 false,
+		"https://127.0.0.1/a":                                  false,
+		"https://169.254.169.254/latest/meta-data":             false,
+		"https://huggingface.co/login":                         false,
+		"https://us.aws.cdn.hf.co@evil.example/a":              false,
+		"https://huggingface.co/acme/tiny/resolve/main/m.gguf": false,
 	} {
 		req, err := http.NewRequest(http.MethodGet, u, nil)
 		if err != nil {
@@ -590,7 +700,7 @@ func TestHFSigtermMidDownload(t *testing.T) {
 	for sc := bufio.NewScanner(pipe); sc.Scan(); {
 		switch {
 		case strings.Contains(sc.Text(), "CHILD-DOWNLOADING"):
-			if len(leftovers(t, scratch)) != 1 {
+			if len(leftovers(t, scratch)) != 2 { // the folder and its lock file
 				t.Fatal("no workspace while downloading")
 			}
 			sent = cmd.Process.Signal(syscall.SIGTERM) == nil
@@ -608,7 +718,7 @@ func sigtermChild(t *testing.T, scratch string) {
 	f.cdnBody = half(started)
 	srv := httptest.NewServer(&fakeGW{lease: hfLease(f.model())})
 	defer srv.Close()
-	c, _ := newCfg(t, srv.URL, script(t, "true"))
+	c, _ := newCfg(t, srv.URL, standin(t, "nothing"))
 	c.ScratchRoot, c.hf = scratch, f.client()
 	ctx, stop := SignalContext()
 	defer stop()
@@ -630,9 +740,7 @@ func TestHFLive(t *testing.T) {
 	g := &fakeGW{lease: hfLease(m)}
 	srv := httptest.NewServer(g)
 	defer srv.Close()
-	c, scratch := newCfg(t, srv.URL, script(t, `cd "$NEXUS_BENCH_MODEL_DIR"
-printf '{"files":"%s","sha256":"%s"}' "$(find . -type f | sort | tr '\n' ' ')" "$(sha256sum < model.safetensors | cut -c1-64)" \
-  > "$NEXUS_BENCH_WORKSPACE/result.json"`))
+	c, scratch := newCfg(t, srv.URL, standin(t, "hf-report"))
 	c.Log = t.Logf
 	c.KeepDir = t.TempDir()
 	out := c.RunOnce(context.Background())

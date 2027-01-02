@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "878dde3d813022b1995fd149e502f94290dd086df0801d0804ecf9e0a3e20ec3",
+   "size": 1385
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "7bb214930afc415f87000970dcce16f1d732e613e77388a0068b2eb585cafd6f",
+   "size": 124
+  },
+  "logs/real-hf.log": {
+   "sha256": "0583c3af100f1cc72d89c80469accb973f0fa76f6a37a786055aae66f65968d9",
+   "size": 705
+  },
+  "results/summary.txt": {
+   "sha256": "874e2a499953f9d058c452a0f1669ad381e38255f6d79be78bbb932856f8179c",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a32cdca3152b95264c7327d9a971000ff96a9892050a329741f0f85a7a1fa93c",
+  "run_id": "2026-12-26_225409Z_bench_fdd7d95"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T22:54:10Z",
+  "commit": "fdd7d9529",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:54:10Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225410Z_bench_fdd7d95",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Hugging Face benchmark, SmolLM2-135M",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}
