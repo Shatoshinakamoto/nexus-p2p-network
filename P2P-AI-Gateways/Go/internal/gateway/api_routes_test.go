@@ -229,12 +229,13 @@ func TestModelScopeStateFileFailsClosed(t *testing.T) {
 }
 
 func TestModelCatalogStaleNodeExpiry(t *testing.T) {
-	e := setup(t, func(c *Config) { c.HeartbeatTimeoutSec = 0.4 })
+	// Use 1.5s timeout so slow Windows CI runners do not expire n1 before the initial GET /v1/models check.
+	e := setup(t, func(c *Config) { c.HeartbeatTimeoutSec = 1.5 })
 	e.addNode("n1", 24, Map{"models": []string{"m"}})
 	e.addNode("small", 1, Map{"models": []string{"llama3:70b"}}) // too little VRAM: never routable
 	user := e.userKey(-1)
 	eq(t, strings.Join(modelIDs(e.call("GET", "/v1/models", user, nil)), ","), "m", "unroutable model not listed")
-	time.Sleep(600 * time.Millisecond)
+	time.Sleep(1800 * time.Millisecond)
 	eq(t, len(modelIDs(e.call("GET", "/v1/models", user, nil))), 0, "node past its heartbeat timeout leaves the catalog")
 
 	e2 := setup(t, nil)

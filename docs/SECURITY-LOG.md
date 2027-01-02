@@ -21,6 +21,23 @@
   two runs before it show the lz4 fault), `HistoryTest/runs/2026-12-26_135844Z_gateway_2b10267`,
   `HistoryTest/runs/2026-12-26_135343Z_split-sessions_bec0678`
 
+## 2026-12-30 — Lockfile patch bumps for `zbus` and `zvariant` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`)
+- **Type:** CVE remediation
+- **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)
+- **Affected:** `P2P-AI-Desktop/app/src-tauri/Cargo.lock` (`zbus` `5.19.1 -> 5.19.2`, `zvariant` `5.15.1 -> 5.15.2`, `zvariant_utils` `4.2.0 -> 4.2.1`).
+- **What changed:** Patched lockfile via `cargo update -p zbus --precise 5.19.2` and `cargo update -p zvariant --precise 5.15.2` with zero manifest changes or new ignores.
+- **Why it is secure now:** Removes both vulnerabilities reported by live `cargo audit` (NIST SI-2, RA-5, SSDF RV.1.1).
+- **Verification:** `cargo audit` returned 0 vulnerabilities (only pre-existing unmaintained/yanked/ignored warnings remain).
+
+## 2026-12-29 — Lockfile patch bumps for `tiny_http` and `zbus` (RustSec advisories)
+- **Type:** CVE remediation
+- **CVE / CWE / advisory:** `RUSTSEC-2026-0729` (HTTP header injection, CR/LF), `RUSTSEC-2026-0730` (HTTP request smuggling, `Transfer-Encoding`), `RUSTSEC-2026-0724` (D-Bus unknown header field disconnect)
+- **Severity:** Medium — `tiny_http` 6.3, `zbus` 5.5 (RustSec advisory scores; live `cargo audit` run 2026-12-29)
+- **Affected:** `P2P-AI-Nodes/Rust/Cargo.lock` (`tiny_http` dev-dependency `0.12.0 -> 0.12.2`); `P2P-AI-Desktop/app/src-tauri/Cargo.lock` (`zbus` `5.19.0 -> 5.19.1`, `zbus_macros` `5.19.0 -> 5.19.2`).
+- **What changed:** Patched both lockfiles to the minimal fixed versions via `cargo update -p ... --precise ...` with zero manifest changes or new ignores.
+- **Why it is secure now:** Removes all reported vulnerabilities from `cargo audit` in both crates (NIST SI-2, RA-5, SSDF RV.1.1).
+- **Verification:** `cargo audit` exited `0` in `P2P-AI-Nodes/Rust`, `P2P-AI-Desktop/core`, and `P2P-AI-Desktop/app/src-tauri` (with existing accepted `--ignore RUSTSEC-2024-0429 --ignore RUSTSEC-2024-0370`).
+
 ## 2026-12-26 — Money without floating point, and node numbers that carry their unit
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-681, CWE-682, CWE-1284, CWE-367, CWE-345, CWE-1236
