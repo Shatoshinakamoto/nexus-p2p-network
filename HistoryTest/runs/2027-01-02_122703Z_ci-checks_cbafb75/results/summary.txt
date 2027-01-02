@@ -1,0 +1,11 @@
+id: 2027-01-02_122703Z_ci-checks_cbafb75
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 73
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 14.9
+commit: cbafb75a5bb65062fc801258b4e2b95dff41a212
+machine: cloud

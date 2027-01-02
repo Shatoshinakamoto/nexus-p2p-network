@@ -9,6 +9,10 @@
   [nodes](../HistoryTest/runs/2026-12-26_191659Z_node-go_c187cde/RUN.md) (one subtest of a package that this change does not touch
   ran out of time; [it passes three times alone](../HistoryTest/runs/2026-12-26_192429Z_node-go_c187cde/RUN.md)).
 
+## 2027-01-02 — p2preach log race
+### Fixed
+- `p2preach`: the serve commands' log lines and error messages no longer race each other ([security log](SECURITY-LOG.md)).
+
 ## 2026-12-26 - Community hub: collections can be listed (CSH-53)
 
 ### Added

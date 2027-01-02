@@ -1,0 +1,11 @@
+id: 2027-01-02_122701Z_gateway-go_cbafb75
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 122
+failed: 0
+skipped: 5
+count_unit: packages
+exit_code: 0
+duration_s: 322.6
+commit: cbafb75a5bb65062fc801258b4e2b95dff41a212
+machine: cloud

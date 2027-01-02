@@ -9,6 +9,15 @@
 - **Dependencies:** none added.
 - **Verification:** `TestHubPacksTakeNoVotes` and the gateway's whole test suite ([run](../HistoryTest/runs/2026-12-26_132846Z_hub_69cf454/RUN.md)).
 
+## 2027-01-02 — p2preach: standard error is no longer written by two goroutines at once
+- **Type:** patch
+- **CVE / CWE / advisory:** CWE-362 (race condition); no CVE
+- **Severity:** low, not scored (garbled or lost log lines; found by `go test -race`); KEV no
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2preach` (the global logger and `fmt` writes to the same standard error)
+- **What changed:** `run` wraps standard error in one locked writer, and drops writes that arrive after it returned.
+- **Why it is secure now:** every write to the caller's writer holds the same lock (CWE-362).
+- **Verification:** `go test -race -count=5 ./cmd/p2preach` and the node suite; see `HistoryTest/`.
+
 ## 2026-12-30 — Lockfile patch bumps for `zbus` and `zvariant` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)
