@@ -1,0 +1,20 @@
+[1/18] P2P-AI-Nodes/Go ./embodiedpack FuzzParse: ok, 404360 inputs in 30 s
+[2/18] P2P-AI-Nodes/Go ./embodiedpack FuzzVerifySkillExport: ok, 4242 inputs in 11 s
+[3/18] P2P-AI-Nodes/Go ./embodiedscope FuzzParse: ok, 216042 inputs in 12 s
+[4/18] P2P-AI-Nodes/Go ./embodiedscope FuzzParseRevocations: ok, 263314 inputs in 11 s
+[5/18] P2P-AI-Nodes/Go ./internal/labreplica FuzzLoad: ok, 42018 inputs in 12 s
+[6/18] P2P-AI-Nodes/Go ./internal/node FuzzParseJoinFile: ok, 4922 inputs in 40 s
+[7/18] P2P-AI-Nodes/Go ./internal/reach FuzzReadFwdMsg: ok, 172142 inputs in 15 s
+[8/18] P2P-AI-Nodes/Go ./internal/reach FuzzParse: ok, 176142 inputs in 11 s
+[9/18] P2P-AI-Nodes/Go ./internal/reach FuzzHelloScan: ok, 102498 inputs in 12 s
+[10/18] P2P-AI-Nodes/Go ./internal/teleport FuzzReadHead: ok, 1577 inputs in 14 s
+[11/18] P2P-AI-Nodes/Go ./internal/teleport FuzzBundleHeader: ok, 309927 inputs in 11 s
+[12/18] P2P-AI-Nodes/Go ./internal/teleport FuzzReceiptAndMessage: ok, 64281 inputs in 12 s
+[13/18] P2P-AI-Nodes/Go ./internal/webrunner FuzzHTMLToText: ok, 83571 inputs in 13 s
+[14/18] P2P-AI-Nodes/Go ./labattest FuzzVerify: ok, 606727 inputs in 12 s
+[15/18] P2P-AI-Nodes/Go ./receiptlog FuzzVerifySTH: ok, 176056 inputs in 11 s
+[16/18] P2P-AI-Nodes/Go ./receiptlog FuzzVerifyProofs: ok, 593114 inputs in 10 s
+[17/18] P2P-AI-Nodes/Go ./sharepkg FuzzVerifyHostCard: ok, 339002 inputs in 13 s
+[18/18] P2P-AI-Nodes/Go ./sharepkg FuzzHostBundle: ok, 424867 inputs in 11 s
+18 of 18 fuzz tests passed
+rc 0

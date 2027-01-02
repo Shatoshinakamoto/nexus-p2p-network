@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "10afe1624706726a7ddca9e9a11f9cadfa469cbd9346b9cf721a15ea3a265c2e",
+   "size": 1547
+  },
+  "command.txt": {
+   "sha256": "8b4b0896365fca27554654374c3f73ddd2dd084b87ab3a58c1f71f50b8d2032f",
+   "size": 667
+  },
+  "environment.md": {
+   "sha256": "709be38623ac84acd35e861fba454d3aa3688ebfa4c71df5a07afc629791b47c",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "96d899f944844d2b4a496acb7baf8b30645b09c305107ce90bf042dac74b2a5e",
+   "size": 5361
+  },
+  "results/summary.txt": {
+   "sha256": "6a669d0079f2c956762dcdc14f8596ce39ea93654c050048b3e7073e607ab6b4",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "865b4031826d6e48c820f3310c859b82a7824e03e2b5635e3e756d69c718b06b",
+  "run_id": "2026-12-26_202257Z_sast_c30cba9"
+ },
+ "run": {
+  "area": "ci-checks",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b8948b3fbdc2fa8edd6438827cdb6f6365eedc58",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T20:28:48Z",
+  "dirty": false,
+  "duration_s": 3.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_202848Z_ci-checks_b8948b3",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 69,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Script checks, API docs, licence mirrors and secret scan for the training board repair",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

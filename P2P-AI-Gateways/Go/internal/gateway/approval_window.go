@@ -19,7 +19,7 @@ package gateway
 //   - mode "any_command" (operator switch GATEWAY_APPROVAL_WINDOW_ANY_COMMAND): also any sandbox command tool.
 //
 // Inputs / trust boundaries: the window request comes from an authenticated key (role checked); the calls it approves
-// come from a model (untrusted); the check list is project content written by members (untrusted, bounded, argv only).
+// come from a model (untrusted); the check list is project content (bounded, argv only) that only the owner may change.
 //
 // SECURITY controls:
 //   - Off by default (GATEWAY_APPROVAL_WINDOW, NIST CM-7); at most 60 minutes, 2 or 4 hours only behind
@@ -31,12 +31,15 @@ package gateway
 //   - The role is checked when the window opens AND at every approval: a key that lost its role, was deleted, or a
 //     project that switched to owner-only closes the window (NIST AC-3, AC-6, CWE-613, CWE-639).
 //   - Commands: only argument lists, compared element by element with the check list; no shell strings (CWE-78, CWE-88).
+//   - The check list is the owner's (flow_guard.go), and a window keeps to the list it was opened with: when the list
+//     changes meanwhile, check commands go to a person until a new window is opened (CWE-367, NIST CM-5).
 //   - Every approval by the window writes an audit line (key, run, step, tool, digest; never arguments) and a run event,
 //     and the window counts them (NIST AU-2, AU-3, AU-12; CWE-532).
 //
 // Dependencies: Go standard library and internal/flow (the project's flow file) only.
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"log"
@@ -52,13 +55,15 @@ const (
 	windowAnyCommand   = "any_command" // needs GATEWAY_APPROVAL_WINDOW_ANY_COMMAND
 )
 
+// windowChecksPath is the project's list of check commands; only the owner may change it (isFlowControlPath, lower case).
+const windowChecksPath = ".p2p/checks.json"
+
 // Limits. Variables so tests can shorten them.
 var (
-	windowMaxOpen    = 10000 // windows across the gateway (CWE-770)
-	windowChecksPath = ".p2p/checks.json"
-	windowMaxChecks  = 32       // check commands read per project
-	windowChecksMax  = 16 << 10 // bytes of .p2p/checks.json
-	windowNow        = time.Now
+	windowMaxOpen   = 10000    // windows across the gateway (CWE-770)
+	windowMaxChecks = 32       // check commands read per project
+	windowChecksMax = 16 << 10 // bytes of .p2p/checks.json
+	windowNow       = time.Now
 )
 
 // windowTools that a window never approves even though they are workspace writes: they replace or drop the project's
@@ -79,6 +84,7 @@ type approvalWindow struct {
 	Minutes          int
 	Opened, Ends     time.Time
 	Approved         int
+	Checks           [sha256.Size]byte // checksDigest of the check commands when the window was opened
 }
 
 // windowStore holds the open windows in memory (never on disk: a restart closes them).
@@ -266,7 +272,8 @@ func (g *Gateway) handleApprovalWindow(w http.ResponseWriter, r *http.Request, k
 		mode = s
 	}
 	now := windowNow()
-	win := &approvalWindow{KeyID: k.ID, ProjectID: pr.ID, Mode: mode, Minutes: minutes, Opened: now, Ends: now.Add(time.Duration(minutes) * time.Minute)}
+	win := &approvalWindow{KeyID: k.ID, ProjectID: pr.ID, Mode: mode, Minutes: minutes, Opened: now, Ends: now.Add(time.Duration(minutes) * time.Minute),
+		Checks: checksDigest(g.projectChecks(pr))}
 	if err := g.windows.put(win); err != nil {
 		return newErr(503, "the gateway holds too many open windows; try again later", "busy")
 	}
@@ -313,10 +320,10 @@ func (g *Gateway) windowSweep(k *APIKey, pid string) {
 }
 
 // windowHold returns why the window may not approve this call ("" = it may). run is the run's record, a the waiting
-// call, t its tool, mode the window's mode, pr the project (for the check list).
+// call, t its tool, win the window (its mode and the check list it was opened with), pr the project.
 //
 // SECURITY: an allow-list by access class; everything unknown is held (fail closed, OWASP LLM06).
-func (g *Gateway) windowHold(run *agentRun, a *agentApproval, t workspaceTool, mode string, pr *Project) string {
+func (g *Gateway) windowHold(run *agentRun, a *agentApproval, t workspaceTool, win *approvalWindow, pr *Project) string {
 	switch {
 	case a.Connector != "" || t.Kind == toolKindConnector:
 		return "connector" // acts with the person's own account at another service (ADR-058)
@@ -342,11 +349,18 @@ func (g *Gateway) windowHold(run *agentRun, a *agentApproval, t workspaceTool, m
 	case "write":
 		return ""
 	case "exec":
-		if mode == windowAnyCommand && t.Kind == toolKindSandbox {
+		if win.Mode == windowAnyCommand && t.Kind == toolKindSandbox {
 			return ""
 		}
-		if mode == windowWritesChecks && t.Name == "run_command" && g.isProjectCheck(pr, a.Args) {
-			return ""
+		if win.Mode == windowWritesChecks && t.Name == "run_command" {
+			if checks := g.projectChecks(pr); isProjectCheck(checks, a.Args) {
+				// SECURITY: whoever opened the window agreed to the commands of that moment. A list that changed since
+				// then needs a person, also when the owner changed it (CWE-367).
+				if checksDigest(checks) != win.Checks {
+					return "checks_changed"
+				}
+				return ""
+			}
 		}
 		return "command"
 	}
@@ -376,7 +390,7 @@ func (g *Gateway) windowTry(run *agentRun, a *agentApproval, t workspaceTool) bo
 		log.Printf("approval window: closed for key %s in project %s (role or access changed)", run.KeyID, run.ProjectID)
 		return false
 	}
-	if held := g.windowHold(run, a, t, win.Mode, pr); held != "" {
+	if held := g.windowHold(run, a, t, win, pr); held != "" {
 		g.agents.emit(run.ID, "tool.window_held", "", Map{"step": a.Step, "call": a.Call, "tool": a.Tool, "reason": held}, nil)
 		return false
 	}
@@ -393,11 +407,17 @@ func (g *Gateway) windowTry(run *agentRun, a *agentApproval, t workspaceTool) bo
 	return true
 }
 
+// checksDigest is the SHA-256 of a check list. JSON keeps the borders between arguments and between commands.
+func checksDigest(checks [][]string) [sha256.Size]byte {
+	raw, _ := json.Marshal(checks) // lists of strings always have a JSON form
+	return sha256.Sum256(raw)
+}
+
 // isProjectCheck reports whether a run_command call's argv equals one of the project's check commands.
 //
 // SECURITY: argument lists compared element by element, never a shell string (CWE-78, CWE-88); a list that cannot be
 // read counts as empty (fail closed).
-func (g *Gateway) isProjectCheck(pr *Project, args Map) bool {
+func isProjectCheck(checks [][]string, args Map) bool {
 	raw, _ := args["argv"].([]any)
 	if len(raw) == 0 {
 		return false
@@ -410,7 +430,7 @@ func (g *Gateway) isProjectCheck(pr *Project, args Map) bool {
 		}
 		argv[i] = s
 	}
-	for _, c := range g.projectChecks(pr) {
+	for _, c := range checks {
 		if equalStrings(c, argv) {
 			return true
 		}

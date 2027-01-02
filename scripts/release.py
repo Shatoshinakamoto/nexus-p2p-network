@@ -503,7 +503,7 @@ def cmd_keygen(a: argparse.Namespace) -> None:
     if os.name != "nt":
         os.chmod(kd / "cosign.key", 0o600)
     else:
-        print("NOTE: on Windows, restrict the key folder to your account (icacls /inheritance:r).")
+        print("NOTE: on Windows, restrict the key folder to your account (commands: docs/commands/release.md).")
     print(f"created {kd / 'cosign.key'} (encrypted) and {kd / 'cosign.pub'}")
     print("Back up cosign.key and its passphrase separately (password manager or offline media).")
     print("Publish cosign.pub where users get the release (it is not secret).")

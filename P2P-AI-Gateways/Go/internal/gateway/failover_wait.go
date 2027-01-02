@@ -170,7 +170,7 @@ func errNoRoomAfterFault() *apiErr {
 // replanner is the re-plan function of one chat request (see replanFunc): the plan with the same filters as plan(),
 // and the nodes that pass the same filters but are only full right now (distributed-cluster nodes are never listed
 // as full, so a distributed request waits only for its own plan).
-func (g *Gateway) replanner(c *Canon, mode, clusterHdr string, trust Trust) replanFunc {
+func (g *Gateway) replanner(c *Canon, mode, clusterHdr string, trust Trust, pick *clientPick) replanFunc {
 	return func() (ready, full []*Node) {
 		// SECURITY: the same requirement and federation filters as plan(), so the wait never considers a node the
 		// request could not use (NIST AC-4).
@@ -192,6 +192,7 @@ func (g *Gateway) replanner(c *Canon, mode, clusterHdr string, trust Trust) repl
 		if c.routeFilter != nil { // ADR-039 M9: a combo try waits only for nodes of its pool and tiers
 			ready, full = c.routeFilter(ready), c.routeFilter(full)
 		}
-		return ready, full
+		// SECURITY: a tier or peer the client chose also holds after a node fault (client_selection.go; NIST AC-4).
+		return pick.filter(ready), pick.filter(full)
 	}
 }

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d96bbe14ad3533ee1c379511e70c2dbeba4c597ae990661152f7c4dcdda11853",
+   "size": 1380
+  },
+  "artifacts/replay.sh": {
+   "sha256": "993f72fe18d712276303388db1bca182910b02ae7d463b290bbc6a047e3577b9",
+   "size": 6580
+  },
+  "command.txt": {
+   "sha256": "d6a36780b17c1a101b7a2c814a6d9c0080b93beee32711584b820a7db65bfcb4",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "0ceadf7350f7e5f1a29c2df9ba0884462c0b8344dc054838c83cd6388ec66555",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "fea0fe89027b9e85b7c2622d3e15f0bddbfa13ed9c0a5d3ccb43934300dd2cab",
+   "size": 9006
+  },
+  "results/summary.txt": {
+   "sha256": "810b73e3e9faf8658bcfec282894c9a52245b2619b0d860eaedd22f6c8ea9621",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9a27f8885eec7d923dc1ce33e6b77e456f92782651a7fc4045ceedb550dae1f3",
+  "run_id": "2026-12-26_221923Z_train-board_593fe71"
+ },
+ "run": {
+  "area": "ci",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9003c61e6e450eb205e9cb2940bf494f95c37a52",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T22:24:08Z",
+  "dirty": false,
+  "duration_s": 2228.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_222408Z_ci_9003c61",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 76,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Workflow replay: node folder repair merged with main",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

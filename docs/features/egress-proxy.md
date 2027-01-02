@@ -3,7 +3,7 @@
 Status: **experimental, off by default** (`p2pegress` 0.1.0, 2026-11-11). Step 2 of
 [node-net-compose-desktop-design.md](node-net-compose-desktop-design.md), requested by Pheonix on 2026-11-11
 ("public internet access only", "separate from the volunteer's LAN network"). Its first user is the web runner
-([web-fetch.md](web-fetch.md), step 3, node half); the gateway's `web_fetch` tool is not built yet. Code: `P2P-AI-Nodes/Go/internal/egress/`, `cmd/p2pegress/`, `cmd/p2pegress-probe/`;
+([web-fetch.md](web-fetch.md), step 3, node half); the gateway's `web_fetch` tool (`net_tools.go`) uses it too. Code: `P2P-AI-Nodes/Go/internal/egress/`, `cmd/p2pegress/`, `cmd/p2pegress-probe/`;
 image `deploy/Dockerfile.egress`; stack `deploy/compose.egress.yml`.
 
 Since 2026-11-12 the same binary has a third mode, `gateway`: the **gateway relay** of the all-in-one stack's
@@ -170,8 +170,8 @@ Answers of the proxy when it refuses: the HTTP status and the header `X-Egress-R
 | `rate_limited`, `budget_exhausted` | 429 | The volunteer's limit per minute or per day is used up. |
 | `busy` | 503 | Too many connections at once. |
 | `resolve_failed`, `connect_failed` | 502 | The name does not resolve, or no judged address answered. |
-| `post_quantum_required` | 502, or the log line only | Mode `gateway` with `P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM=1`: the session with a gateway reached by relay name has no post-quantum key exchange ([reach-post-quantum.md](reach-post-quantum.md)). Once the tunnel is open the node gets a TLS alert instead of a status. |
-| `address_not_allowed` | (log only) | Mode `socket`: the target resolved to an address outside the bridge's rule (not private, or loopback, link-local, metadata). The bridge answers no HTTP: it closes the connection and logs the code. |
+| `post_quantum_required` | implemented (502, or the log line only) | Mode `gateway` with `P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM=1`: the session with a gateway reached by relay name has no post-quantum key exchange ([reach-post-quantum.md](reach-post-quantum.md)). Once the tunnel is open the node gets a TLS alert instead of a status. |
+| `address_not_allowed` | implemented (log only) | Mode `socket`: the target resolved to an address outside the bridge's rule (not private, or loopback, link-local, metadata). The bridge answers no HTTP: it closes the connection and logs the code. |
 
 In mode `socket` the bridge sends no answer of its own: a refused connection is closed without a byte and the code
 appears only in its log line (`refused:busy`, `refused:rate_limited`, `refused:resolve_failed`,
@@ -264,7 +264,7 @@ image").
 
 - **Inside a tunnel the proxy sees nothing.** HTTPS is ciphertext to it: it cannot see the URL, the method or a request
   body, so it cannot stop a POST over HTTPS. The "no request body" rule for HTTPS is enforced by the web runner's
-  fetcher (GET only, no body, [web-fetch.md](web-fetch.md)); the approval of new hosts by the gateway is not built yet. The proxy guarantees *where* traffic can go, not
+  fetcher (GET only, no body, [web-fetch.md](web-fetch.md)); the gateway asks for an approval before a new host. The proxy guarantees *where* traffic can go, not
   *what* is sent there.
 - **A tunnel is checked by name and address, not by certificate.** A client could ask for an allowed host and speak to
   another site on the same address (shared hosting, CDNs). Mode `docs` is therefore a strong filter, not a perfect one.
@@ -355,3 +355,5 @@ Socket bridge (mode `socket`, 2026-11-12, cloud Linux, Docker 29):
 
 Not covered yet: Docker Desktop on macOS. The recorder blanks private addresses in the stored logs, so some probe
 lines read `[REDACTED:private-ip]`.
+
+Related gateway guardrails (`2027-01-01`): `P2P-AI-Gateways/Go/internal/egressguard` (`egressguard_test.go`) provides pure-code TLS 1.3 `X25519MLKEM768` post-quantum enforcement (`post_quantum_required`), strict IP/CIDR blocking (`address_not_allowed`), and MFA step-up authorization contracts; live wiring into the gateway relay remains pending.

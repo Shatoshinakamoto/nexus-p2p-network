@@ -1,4 +1,7 @@
 //! Foreground-yield scheduling gate for p2p_desktop_core (U16, CCR-1).
+//!
+//! Status: wired to Tauri `WindowEvent::Focused` in `P2P-AI-Desktop/app/src-tauri/src/main.rs` via
+//! `YieldState` (HWOPT-02, CCR-1). Callers can query `background_slot_budget(now_ms, base_slots)` from managed state.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6168a1c14ce3ecfb5ed22ac20cddb24053f799be0663444b1fb939c9c5c72891",
+   "size": 1464
+  },
+  "command.txt": {
+   "sha256": "46be5d32fa5c52cb4bdd6a375bccc11369f3e464212f5cd9ae27d605da9d25e5",
+   "size": 100
+  },
+  "environment.md": {
+   "sha256": "7adf2382a6b50698b39aa995bc054fd869f062b9a8bc16b68e6d392c2b5c1baa",
+   "size": 128
+  },
+  "logs/ci.log": {
+   "sha256": "9a005268ae98716b1e84acbcc0de5d18358553b97b204f633ea1ab1719af9b11",
+   "size": 2476
+  },
+  "logs/sast.log": {
+   "sha256": "045f8b85a664d2b50ebfb8e747438c5b942d5ea846cbc5237b2916d9d7ddf2f9",
+   "size": 2354
+  },
+  "results/summary.txt": {
+   "sha256": "7243c963cdcad68081b2cf0833b87e8e9a904e87153945694cbaa03648075525",
+   "size": 312
+  }
+ },
+ "previous": {
+  "manifest_sha256": "136c002511e95d1945611a3a2ca0248ea37ba442d47819efdc229f1149055083",
+  "run_id": "2026-12-26_195758Z_go_7b7dfcc"
+ },
+ "run": {
+  "area": "ci-checks",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T19:57:59Z",
+  "commit": "7b7dfcc088a13bd0ce9dae37b8b145c17c1c9b1e",
+  "count_unit": "",
+  "date_utc": "2026-12-26T19:57:59Z",
+  "dirty": true,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_195759Z_ci-checks_7b7dfcc",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate replay and script checks of the 9router sign-in branch",
+  "verdict": "pass",
+  "verdict_reason": "the gate passed the real reports and stopped the broken ones"
+ },
+ "schema": 1
+}

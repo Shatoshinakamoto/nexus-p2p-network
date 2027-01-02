@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "cd829dbdc6b1a25ba8e8c141bd97d5c51e303ad0f258261ea0c4dc697a4c6e52",
+   "size": 1612
+  },
+  "artifacts/quick.sh": {
+   "sha256": "b70f5147b90ee7995b5aa0c18d7d5952c94c56a6a25b333553dd4d830fb05e09",
+   "size": 2065
+  },
+  "command.txt": {
+   "sha256": "d845f87bfa60e8b427ac8b0aa81c5877ede9c13f10623cbe462dd824aebb7b88",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "82d650b92c86ee2611fab641dbc5b3f0d4b198540d1ea43142b20e25751e9e23",
+   "size": 431
+  },
+  "logs/output.log": {
+   "sha256": "389c8879d92af74a7a414fa6371bb9596c91a7b07434ff88516d1063be55b4f4",
+   "size": 1175
+  },
+  "results/summary.txt": {
+   "sha256": "3e1f1f4d653a75a2a746cd13df866ac5bebaab4a9f52df59ba20af85124e5f1f",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c9e029dda5a450069c344b38ff787636ff13695183e794a95b16b3a8305e76be",
+  "run_id": "2026-12-26_215737Z_test-all_43f552a"
+ },
+ "run": {
+  "area": "fleet",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "058f6f497f17cd01ab1fc61e35cd5e925b259555",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T22:02:48Z",
+  "dirty": true,
+  "duration_s": 1146.9,
+  "exit_code": 1,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_220248Z_fleet_058f6f4",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Sheprd concepts thread (cloud)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Node: Windows repairs and shared folders on main with 837; changed packages, three systems, bundle, DCO, secrets, SAST g",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

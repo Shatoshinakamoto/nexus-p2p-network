@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "bb2594a954f9279ed9a726747346dccf76111da44644ae2370d12a75c351bb55",
+   "size": 1571
+  },
+  "command.txt": {
+   "sha256": "055ee74f4a7e8c4f8596a32f12206bf50c20482d38bc2537f45934f0e210d785",
+   "size": 25
+  },
+  "environment.md": {
+   "sha256": "e7a53fd0cb8be3a2aa46a053779f423dfa93904f1291ce2081f24e2e38e02a3c",
+   "size": 128
+  },
+  "logs/m3-scripts.log": {
+   "sha256": "1c197cc457f30df16c1a3d6d389e6a823bcba937c1aeb227a830ea1f27d131d8",
+   "size": 955
+  },
+  "results/summary.txt": {
+   "sha256": "60dbfabd35c1fee6951fa67005aae5204e26254aceb893c578158a0ed949b184",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b7cbfe326fa3f8d92e07b9473a516132f0727f9a71124f3601d998ee12bcd8ee",
+  "run_id": "2026-12-26_143637Z_nodes-windows_ccabe37"
+ },
+ "run": {
+  "area": "ci-checks",
+  "branch_or_pr": "PR 817",
+  "collected_utc": "2026-12-26T15:38:18Z",
+  "commit": "92b79ee71761c706607466d09396a73ce8c3bb31",
+  "count_unit": "",
+  "date_utc": "2026-12-26T15:38:18Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_153818Z_ci-checks_92b79ee",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 20,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Script checks and secret scan after merging main ee32cb1c5",
+  "verdict": "pass",
+  "verdict_reason": "All passed."
+ },
+ "schema": 1
+}

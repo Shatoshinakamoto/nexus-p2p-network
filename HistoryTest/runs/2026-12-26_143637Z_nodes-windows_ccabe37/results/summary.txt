@@ -1,0 +1,11 @@
+id: 2026-12-26_143637Z_nodes-windows_ccabe37
+verdict: fail
+verdict_reason: One test failed.
+passed: 2731
+failed: 1
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: ccabe377f9e43aff6618b6513e856b41e68bdd24
+machine: ci

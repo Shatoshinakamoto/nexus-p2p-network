@@ -52,6 +52,13 @@ var (
 	agentMaxApprovalTimeout     = time.Hour
 )
 
+// defaultApprovalS is how long a write call of a run with this time limit waits when the caller named no
+// approval_timeout_s: at most half of the run's time. With equal limits (both were 10 minutes) an unanswered question
+// always ended the whole run, and the model never got the documented approval_timeout refusal to go on with.
+func defaultApprovalS(runTimeoutS int) int {
+	return agent.DefaultApprovalS(runTimeoutS, int(agentMinApprovalTimeout.Seconds()), int(agentDefaultApprovalTimeout.Seconds()))
+}
+
 // Decisions of an approval. Pending approvals have none yet (internal/agent/approval_types.go).
 const (
 	approvalApproved  = agent.ApprovalApproved
@@ -214,14 +221,22 @@ func (s *agentStore) decide(id, approvalID, decision, digest string) (*agentAppr
 // access classes by itself (the chat's Auto mode approves "write") can never approve a call that acts with the
 // person's own account at another service (ADR-058 s2.5, OWASP LLM06).
 func approvalView(runID string, a *agentApproval) Map {
-	m := Map{"object": "agent.run.approval", "id": a.ID, "run_id": runID, "step": a.Step, "call": a.Call,
-		"tool": a.Tool, "access": toolAccessClass(workspaceTools[a.Tool]), "arguments": a.Args, "arguments_sha256": a.ArgsSHA,
-		"created_at": a.Created.Unix(), "expires_at": a.Expires.Unix(), "state": "pending"}
-	if a.Connector != "" {
-		m["access"], m["connector"], m["connector_name"] = "connector", a.Connector, a.ConnectorName
-		m["remote_tool"], m["connector_access"] = a.RemoteTool, a.ConnAccess
-	}
-	return m
+	return agent.BuildApprovalView(agent.ApprovalViewInput{
+		RunID:         runID,
+		ID:            a.ID,
+		Step:          a.Step,
+		Call:          a.Call,
+		Tool:          a.Tool,
+		AccessClass:   toolAccessClass(workspaceTools[a.Tool]),
+		Args:          a.Args,
+		ArgsSHA:       a.ArgsSHA,
+		CreatedAtUnix: a.Created.Unix(),
+		ExpiresAtUnix: a.Expires.Unix(),
+		Connector:     a.Connector,
+		ConnectorName: a.ConnectorName,
+		RemoteTool:    a.RemoteTool,
+		ConnAccess:    a.ConnAccess,
+	})
 }
 
 // awaitApproval asks the run's owner to decide a write call and waits for the decision, the

@@ -65,6 +65,7 @@ pub mod engine;
 pub mod experimental_control;
 pub mod federation;
 pub mod file_history;
+pub mod files_mcp;
 pub mod foreground_yield;
 pub mod gwsettings;
 pub mod hardware;
@@ -90,6 +91,7 @@ pub mod setup_info;
 pub mod split;
 pub mod usage;
 pub mod virt;
+pub mod wait_dag;
 pub mod winjobs;
 
 pub use admin::{Admin, AdminError, Attached, AttachedNode};

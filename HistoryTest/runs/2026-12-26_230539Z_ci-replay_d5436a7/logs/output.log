@@ -1,0 +1,115 @@
+commit d5436a7af8287552e59e7b5105a2f8d752b4645b, go1.27.5, node v22.23.5, 4 processors
+== 1. gateway with the race detector; scripts and Compose files
+PASS     go[P2P-AI-Gateways/Go] / Check Go formatting (1 s)
+PASS     go[P2P-AI-Gateways/Go] / go vet ./... (20 s)
+PASS     go[P2P-AI-Gateways/Go] / go test -race ./... (349 s)
+PASS     go[P2P-AI-Gateways/Go] / go build ./... (3 s)
+steps: 4 passed, 0 failed, 0 not run
+PASS     go[P2P-AI-Nodes/Go] / Check Go formatting (0 s)
+PASS     go[P2P-AI-Nodes/Go] / go vet ./... (4 s)
+PASS     go[P2P-AI-Nodes/Go] / go test -race ./... (227 s)
+PASS     go[P2P-AI-Nodes/Go] / go build ./... (4 s)
+steps: 4 passed, 0 failed, 0 not run
+PASS     scripts / Parse Bash scripts (0 s)
+NOT RUN  scripts / Parse PowerShell scripts: needs PowerShell
+PASS     scripts / Check the cancel rule, time limits and publish gates of this workflow (0 s)
+PASS     scripts / Check the rules of the release workflow (0 s)
+PASS     scripts / Check the runner and the limits of the fuzz job (2 s)
+PASS     scripts / Check developer API docs cover every route (2 s)
+PASS     scripts / Test the documentation bundle generator (1 s)
+PASS     scripts / Check licence registry mirrors stay in sync (0 s)
+PASS     scripts / Check the NEXUS Engine profile contract (0 s)
+PASS     scripts / Check Python script syntax (0 s)
+PASS     scripts / Test P2P Docker network-name normalization (0 s)
+PASS     scripts / Test the runner's test reports and saved logs (1 s)
+PASS     scripts / Test the Compose mock Ollama against the node suite's handler (4 s)
+PASS     scripts / Test how the volunteer setup picks the host or bundled Ollama (2 s)
+PASS     scripts / Test the volunteer setup roles (both, node, gateway) (7 s)
+PASS     scripts / Check where the node's resolver bound applies (4 s)
+PASS     scripts / Test the volunteer hardware profile and applying it to the host Ollama (5 s)
+PASS     scripts / Check the volunteer options list against setup.sh and the Compose files (0 s)
+PASS     scripts / Check Compose hardening and resource limits (3 s)
+PASS     scripts / Validate Compose configuration (0 s)
+PASS     scripts / Validate isolated P2P Compose profile (0 s)
+PASS     scripts / Validate explicit legacy direct-Ollama overlay (0 s)
+steps: 21 passed, 0 failed, 1 not run
+== 2. TypeScript: the job of gateway-core, and the TypeScript and shared API lines of scripts/test-all.sh
+PASS     typescript[decentralized/gateway-core] / npm ci (1 s)
+PASS     typescript[decentralized/gateway-core] / npm test (3 s)
+steps: 2 passed, 0 failed, 0 not run
+==> Gateway core TS (decentralized)
+# tests 82
+# pass 82
+# fail 0
+# skipped 0
+==> Gateway conformance
+Ran 10 tests in 0.006s
+OK
+  go     129 passed, 0 failed, 0 skipped
+  dts    129 passed, 0 failed, 0 skipped
+==> Decentralized TS (protocol)
+# tests 18
+# pass 18
+# fail 0
+# skipped 0
+==> Decentralized TS (gateway)
+# Subtest: cluster routes with DGW_HUB_ADMIN_KEY_FILE: create, move, 409 passed on, bad names refused before the hub, audited
+ok 57 - cluster routes with DGW_HUB_ADMIN_KEY_FILE: create, move, 409 passed on, bad names refused before the hub, audited
+# tests 90
+# pass 90
+# fail 0
+# skipped 0
+==> Decentralized TS (directory)
+# tests 35
+# pass 35
+# fail 0
+# skipped 0
+== 3. code scan (Bandit, gosec for three systems, Semgrep) and its gate
+NOT RUN  sast / Install scanners (exact versions): the same versions are here already
+PASS     sast / Gate script self-test (3 s)
+PASS     sast / Run scanners (reports only; the gate decides) (231 s)
+PASS     sast / SAST gate (new high-severity findings fail) (0 s)
+steps: 3 passed, 0 failed, 1 not run
+== 4. gateway tests with a real Redis server
+--- PASS: TestBenchSharedRealRedis (0.03s)
+--- PASS: TestSharedApprovalsRealRedis (0.00s)
+--- PASS: TestReplicaRelayRealRedis (0.02s)
+--- PASS: TestRealRedisSharedVRAMAcrossReplicas (0.01s)
+--- PASS: TestRealRedisVRAMScript (0.03s)
+--- PASS: TestRealRedisAdminStates (0.02s)
+--- PASS: TestRealRedisKeysUsageAndQuota (0.01s)
+--- PASS: TestRealRedisRateLimit (0.01s)
+--- PASS: TestRealRedisRegistry (0.01s)
+--- PASS: TestRealRedisJobStatus (0.01s)
+--- PASS: TestRealRedisConcurrency (0.01s)
+--- PASS: TestRealRedisModeKeyNames (0.00s)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.208s
+== 5. the other jobs that can run here: Go clients, TypeScript nodes and clients, Python, dependency and secret scans
+PASS     go[P2P-AI-Clients/Go] / Check Go formatting (0 s)
+PASS     go[P2P-AI-Clients/Go] / go vet ./... (0 s)
+PASS     go[P2P-AI-Clients/Go] / go test -race ./... (3 s)
+PASS     go[P2P-AI-Clients/Go] / go build ./... (1 s)
+PASS     typescript[P2P-AI-Nodes/TypeScript] / npm ci (0 s)
+PASS     typescript[P2P-AI-Nodes/TypeScript] / npm test (14 s)
+PASS     typescript[P2P-AI-Clients/TypeScript] / npm ci (0 s)
+PASS     typescript[P2P-AI-Clients/TypeScript] / npm test (1 s)
+steps: 8 passed, 0 failed, 0 not run
+NOT RUN  python[P2P-AI-Nodes/Python] / Install project and test dependencies: installed here already
+PASS     python[P2P-AI-Nodes/Python] / Syntax check (0 s)
+PASS     python[P2P-AI-Nodes/Python] / Run tests when present (192 s)
+NOT RUN  python[P2P-AI-Clients/Python] / Install project and test dependencies: installed here already
+PASS     python[P2P-AI-Clients/Python] / Syntax check (0 s)
+PASS     python[P2P-AI-Clients/Python] / Run tests when present (10 s)
+steps: 4 passed, 0 failed, 2 not run
+NOT RUN  security-scans / Install scanners (exact versions): govulncheck 1.9.0 is here; no Cargo or requirement file differs from main
+NOT RUN  security-scans / Install trivy (pinned, SHA-256 verified): github.com is not reachable from here
+PASS     security-scans / Dockerfile pins (digest-pinned images, OS packages from a dated snapshot) (1 s)
+NOT RUN  security-scans / trivy config (Dockerfile and IaC misconfigurations, high and above): no trivy; no Dockerfile differs from main
+PASS     security-scans / npm audit (production dependencies, high and above) (1 s)
+PASS     security-scans / npm audit (every lock file, development tools included, critical) (5 s)
+PASS     security-scans / govulncheck (7 s)
+NOT RUN  security-scans / cargo audit: no Cargo file differs from main
+NOT RUN  security-scans / pip-audit: no requirement file differs from main
+steps: 4 passed, 0 failed, 5 not run
+gitleaks over origin/main..HEAD: clean
+RESULT: everything above passed

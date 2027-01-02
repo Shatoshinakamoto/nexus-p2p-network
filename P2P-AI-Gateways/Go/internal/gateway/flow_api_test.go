@@ -50,7 +50,7 @@ func TestFlowRouteReadsMainOnly(t *testing.T) {
 
 	// P2P-AI.md on main is read, with its notes marked untrusted.
 	fm := simpleUpload(t, e, owner, "P2P-AI.md", []byte(testFlowMD))
-	mustStatus(t, commitTo(e, owner, pid, 0, Map{"path": "P2P-AI.md", "file_id": fm}), 200, "commit flow")
+	mustStatus(t, commitFlowTo(e, owner, pid, 0, Map{"path": "P2P-AI.md", "file_id": fm}), 200, "commit flow")
 	r = mustStatus(t, flowGet(e, vw, pid, ""), 200, "file")
 	ins, _ := r.json["instructions"].(map[string]any)
 	if r.json["source"] != "P2P-AI.md" || r.json["format"] != "md-yaml" || ins == nil || ins["untrusted"] != true ||
@@ -72,7 +72,7 @@ func TestFlowRouteReadsMainOnly(t *testing.T) {
 
 	// A second flow source is flow_ambiguous and names both files.
 	fy := simpleUpload(t, e, owner, "flow.yaml", []byte("p2p_flow: 1\n"))
-	mustStatus(t, commitTo(e, owner, pid, 1, Map{"path": ".p2p-ai/flow.yaml", "file_id": fy}), 200, "second source")
+	mustStatus(t, commitFlowTo(e, owner, pid, 1, Map{"path": ".p2p-ai/flow.yaml", "file_id": fy}), 200, "second source")
 	r = mustStatus(t, flowGet(e, vw, pid, ""), 422, "ambiguous")
 	if flowErrCode(r) != "flow_ambiguous" || !strings.Contains(r.text, ".p2p-ai/flow.yaml") {
 		t.Fatalf("ambiguous: %s", r.text)
@@ -85,12 +85,12 @@ func TestFlowRouteNamedFlowsInstructionsAndSecrets(t *testing.T) {
 	pid := newProject(t, e, owner, "Named")
 	fy := simpleUpload(t, e, owner, "x.yaml", []byte("p2p_flow: 1\npreset: matrix-test\ninstructions: .p2p-ai/notes.md\n"))
 	fn := simpleUpload(t, e, owner, "notes.md", []byte("Use MSVC on Windows.\n"))
-	mustStatus(t, commitTo(e, owner, pid, 0, Map{"path": ".p2p-ai/flows/ci.yaml", "file_id": fy}), 200, "named without notes")
+	mustStatus(t, commitFlowTo(e, owner, pid, 0, Map{"path": ".p2p-ai/flows/ci.yaml", "file_id": fy}), 200, "named without notes")
 	// The instructions file is missing: refused, not ignored.
 	if r := mustStatus(t, flowGet(e, owner, pid, "?name=ci"), 422, "missing notes"); flowErrCode(r) != "flow_invalid" {
 		t.Fatalf("missing notes: %s", r.text)
 	}
-	mustStatus(t, commitTo(e, owner, pid, 1, Map{"path": ".p2p-ai/notes.md", "file_id": fn}), 200, "notes")
+	mustStatus(t, commitFlowTo(e, owner, pid, 1, Map{"path": ".p2p-ai/notes.md", "file_id": fn}), 200, "notes")
 	r := mustStatus(t, flowGet(e, owner, pid, "?name=ci"), 200, "named")
 	if r.json["flow"].(map[string]any)["preset"] != "matrix-test" || !strings.Contains(r.text, "MSVC") {
 		t.Fatalf("named flow: %s", r.text)
@@ -103,7 +103,7 @@ func TestFlowRouteNamedFlowsInstructionsAndSecrets(t *testing.T) {
 	// Notes holding a credential are refused and never echoed.
 	secret := "AKIA" + "ABCDEFGHIJKLMNOP"
 	fs := simpleUpload(t, e, owner, "P2P-AI.md", []byte("---\np2p_flow: 1\n---\nkey "+secret+"\n"))
-	mustStatus(t, commitTo(e, owner, pid, 2, Map{"path": "P2P-AI.md", "file_id": fs}), 200, "secret notes")
+	mustStatus(t, commitFlowTo(e, owner, pid, 2, Map{"path": "P2P-AI.md", "file_id": fs}), 200, "secret notes")
 	r = mustStatus(t, flowGet(e, owner, pid, ""), 422, "secret")
 	if flowErrCode(r) != "flow_secret_refused" || strings.Contains(r.text, secret) {
 		t.Fatalf("secret: %s", r.text)
@@ -112,7 +112,7 @@ func TestFlowRouteNamedFlowsInstructionsAndSecrets(t *testing.T) {
 	// AGENTS.md is passed along as untrusted text.
 	fc := simpleUpload(t, e, owner, "P2P-AI.md", []byte(testFlowMD))
 	fa := simpleUpload(t, e, owner, "AGENTS.md", []byte("Run make test.\n"))
-	mustStatus(t, commitTo(e, owner, pid, 3, Map{"path": "P2P-AI.md", "file_id": fc}, Map{"path": "AGENTS.md", "file_id": fa}), 200, "agents")
+	mustStatus(t, commitFlowTo(e, owner, pid, 3, Map{"path": "P2P-AI.md", "file_id": fc}, Map{"path": "AGENTS.md", "file_id": fa}), 200, "agents")
 	r = mustStatus(t, flowGet(e, owner, pid, ""), 200, "agents read")
 	if a, _ := r.json["agents_md"].(map[string]any); a == nil || a["untrusted"] != true || a["text"] != "Run make test.\n" {
 		t.Fatalf("agents_md: %s", r.text)

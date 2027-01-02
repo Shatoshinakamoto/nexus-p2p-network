@@ -42,7 +42,6 @@ import (
 	"net/http"
 	"os"
 	"regexp"
-	"strconv"
 	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
@@ -197,11 +196,7 @@ func (g *Gateway) startRunFromBody(r *http.Request, k *APIKey, body Map) (*agent
 	var e *apiErr
 	bad := func(msg string) *apiErr { return newErr(400, msg, "invalid_request") }
 	for key := range body {
-		switch key {
-		case "project_id", "model", "messages", "tools", "bundle", "max_steps", "max_tool_calls", "timeout_s", "approval_timeout_s", "keep_artifacts",
-			"temperature", "max_tokens", "context", "os", "model_engine", "licence",
-			"connectors", "connector_trust", "connector_approvals", "max_connector_calls", "parent_run", "tool_shares":
-		default:
+		if !agent.AllowedRunBodyKey(key) {
 			return nil, bad("unknown field " + safeField(key))
 		}
 	}
@@ -386,7 +381,7 @@ func (g *Gateway) startRunFromBody(r *http.Request, k *APIKey, body Map) (*agent
 	timeout, okTimeout := wholeIn(body, "timeout_s", int(agentMinTimeout.Seconds()), int(agentMaxTimeout.Seconds()), int(agentDefaultTimeout.Seconds()))
 	maxTok, okTok := wholeIn(body, "max_tokens", 1, max(1, g.Cfg.MaxOutputTokens), 0)
 	minA, maxA := int(agentMinApprovalTimeout.Seconds()), int(agentMaxApprovalTimeout.Seconds())
-	approval, okApproval := wholeIn(body, "approval_timeout_s", minA, maxA, int(agentDefaultApprovalTimeout.Seconds()))
+	approval, okApproval := wholeIn(body, "approval_timeout_s", minA, maxA, min(maxA, defaultApprovalS(timeout)))
 	// SECURITY: the optional "licence" block is the caller's request-level constraint on model
 	// routing (page 12 / ADR-047). It is parsed and range-checked here, once, and stored on the
 	// run record: each step then intersects it with the project's flow constraint and enforces
@@ -400,14 +395,8 @@ func (g *Gateway) startRunFromBody(r *http.Request, k *APIKey, body Map) (*agent
 		return nil, le
 	}
 	var runLicence any
-	if m := policyToMap(mergedPol); len(m) > 0 {
+	if m := policyToMap(mergedPol); len(m) > 0 { // an active policy always gives a map, also after a conflict
 		runLicence = m
-	} else if mergedPol.Active {
-		// Conflict / strict empty intersection still needs a non-empty fail-closed block.
-		runLicence = Map{"unknown": "stop", "accepted": []any{}}
-		if mergedPol.ForbidNonCommercial {
-			runLicence.(Map)["required"] = []any{"commercial-allowed"}
-		}
 	}
 	switch {
 	case !okApproval:
@@ -578,16 +567,9 @@ func readAgentEvents(br *bufio.Reader, n int, fn func(line []byte, seq int, typ 
 // streamAgentEvents serves GET /v1/agents/runs/{id}/events: the events after Last-Event-ID
 // (or ?after=), then new ones as they happen, until the run ends.
 func (g *Gateway) streamAgentEvents(w http.ResponseWriter, r *http.Request, k *APIKey, run *agentRun) *apiErr {
-	after, src := 0, r.Header.Get("Last-Event-ID")
-	if src == "" {
-		src = r.URL.Query().Get("after")
-	}
-	if src != "" {
-		n, err := strconv.Atoi(src)
-		if err != nil || n < 0 || n > agentMaxEvents {
-			return newErr(400, fmt.Sprintf("Last-Event-ID and after must be a whole number from 0 to %d", agentMaxEvents), "invalid_request")
-		}
-		after = n
+	after, okCursor := agent.ParseEventCursor(r.Header.Get("Last-Event-ID"), r.URL.Query().Get("after"), agentMaxEvents)
+	if !okCursor {
+		return newErr(400, fmt.Sprintf("Last-Event-ID and after must be a whole number from 0 to %d", agentMaxEvents), "invalid_request")
 	}
 	release, err := g.agents.openStream(k)
 	if err != nil {

@@ -1,11 +1,11 @@
 ---
-title: When a second gateway may make your node load a model
-description: A node can work for more than one gateway. The first one is the main gateway. Loading a model takes memory and can push out another model. So a second gateway may ask for it only when the main gateway has no job on the node and has sent none for a while. Otherwise the node says no.
+title: When a second gateway may make your node load or unload a model
+description: A node can work for several gateways. The first one is the main gateway. Loading a model can push out another one, and unloading can take away the model that the main gateway uses. So a second gateway may ask for either only when the main gateway has no job on the node and has sent none for a while.
 group: Several gateways and hubs
 order: 507
 scene: multi-upstream-dev-orchestrator
 ---
-# When a second gateway may make your node load a model
+# When a second gateway may make your node load or unload a model
 
 ```gen lab-spec multi-upstream-dev-orchestrator
 ```

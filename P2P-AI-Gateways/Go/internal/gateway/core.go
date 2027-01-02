@@ -466,8 +466,15 @@ func (k *KeyStore) UpdateLimits(id string, setCap bool, cap *int64, minTrust *st
 
 // Authenticate looks up by digest: no timing oracle on the secret.
 func (k *KeyStore) Authenticate(token string) *APIKey {
+	key, _ := k.authenticate(token)
+	return key
+}
+
+// authenticate is Authenticate that also says when the answer is not known: a non-nil error means the shared store did
+// not answer, so the token is neither right nor wrong. SECURITY: the key is nil then (fail closed, CWE-636).
+func (k *KeyStore) authenticate(token string) (*APIKey, error) {
 	if token == "" {
-		return nil
+		return nil, nil
 	}
 	h := sha256Hex([]byte(token))
 	k.mu.Lock()
@@ -475,20 +482,20 @@ func (k *KeyStore) Authenticate(token string) *APIKey {
 	if id, ok := k.byHash[h]; ok && (s == nil || id == "admin-root") {
 		key := k.keys[id]
 		k.mu.Unlock()
-		return key
+		return key, nil
 	}
 	k.mu.Unlock()
 	if s == nil {
-		return nil
+		return nil, nil
 	}
 	// Shared mode: Redis is authoritative, so a key deleted on another replica stops
 	// working here immediately. SECURITY: any Redis error denies the request (fail closed).
 	key, err := s.KeyByDigest(h)
 	if err != nil {
 		log.Printf("gateway: shared key lookup failed (%s)", sanitizeRedisErr(err))
-		return nil
+		return nil, err
 	}
-	return key
+	return key, nil
 }
 
 func (k *KeyStore) Record(id string, p, c int) { k.RecordModel(id, "", p, c) }
@@ -773,6 +780,15 @@ func (k *KeyStore) load() error {
 	if d.Usage != nil {
 		k.usage = d.Usage
 	}
+	// SECURITY: a stored counter below zero is not a use a cap can be compared with; it starts at 0 again
+	// (CWE-636, CWE-1284). Since node_counts.go no answer can bring one about.
+	for _, months := range k.usage {
+		for _, u := range months {
+			if u != nil {
+				u.Prompt, u.Compl, u.Requests = max(u.Prompt, 0), max(u.Compl, 0), max(u.Requests, 0)
+			}
+		}
+	}
 	return nil
 }
 
@@ -823,6 +839,15 @@ func CompressMessages(msgs []Map, budget int) []Map {
 		}
 	}
 	return res
+}
+
+// gzipAlways gzips data whatever its size, for fields that are gzip by definition (an attachment's gzip_b64).
+func gzipAlways(data []byte) []byte {
+	var buf bytes.Buffer
+	zw, _ := gzip.NewWriterLevel(&buf, 5) // 5 is a valid level, so there is no error; a bytes.Buffer never fails
+	zw.Write(data)
+	zw.Close()
+	return buf.Bytes()
 }
 
 // GzipBody gzips only when worthwhile.
@@ -921,7 +946,7 @@ func FilterToolCalls(calls any, tools []Map) []Map {
 	return out
 }
 
-var paramRe = regexp.MustCompile(`(\d+(?:\.\d+)?)b`)
+var paramRe = regexp.MustCompile(`(?:(\d{1,2})x)?(\d+(?:\.\d+)?)b`)
 
 func ModelVRAMGB(model string, over map[string]float64) float64 {
 	if v, ok := over[model]; ok {
@@ -931,7 +956,10 @@ func ModelVRAMGB(model string, over map[string]float64) float64 {
 		return 0
 	}
 	if m := paramRe.FindStringSubmatch(strings.ToLower(model)); m != nil {
-		f, _ := strconv.ParseFloat(m[1], 64)
+		f, _ := strconv.ParseFloat(m[2], 64)
+		if experts, _ := strconv.Atoi(m[1]); experts > 1 {
+			f *= float64(experts) // "8x7b": every expert is loaded; counting one would overfill the node (CWE-770)
+		}
 		return math.Round((f*0.6+1)*10) / 10
 	}
 	return 4
@@ -1020,6 +1048,12 @@ type Node struct {
 	// in-process through attachPeer instead of over HTTP at Endpoint.
 	Attached   bool
 	attachPeer string
+	// held marks a server registered over HTTP that waits for the operator's approval (node_approval_http.go): it is
+	// known and may send heartbeats, but gets no work. claimed is the hardware it reported; VRAMGB, RAMGB and
+	// CPUCores are what routing believes (at most the approved limits). Both are set only while approval is on and
+	// guarded by Registry.mu.
+	held    bool
+	claimed claimedHardware
 	// relayHome is set on an attached node whose session lives on another gateway replica (shared_relay.go):
 	// that replica's relay id. Such an entry is reached through Redis (replicaRelay.dispatch), takes plain chat
 	// only (no embeddings, model info, provisioning or unload commands), and is never written to the shared
@@ -1050,8 +1084,11 @@ type Node struct {
 	// so a node is not handed jobs it would refuse with resource_exhausted (added 2026-11-15).
 	// SECURITY: a claim that only limits the node's own share of work; bounded on input (CWE-20), and a node that
 	// claims more than it takes still refuses the excess, which fails over without a fault (Outcome.Busy).
-	JobLimit   int
-	RatePerMin float64
+	JobLimit int
+	// modeRefuses: the node's own mode (ADMIN_ONLY, DISABLED, PRIVATE, TRUSTED) refuses every model job this gateway
+	// could send, so it is not offered one. A claim that only narrows (NIST AC-6).
+	modeRefuses bool
+	RatePerMin  float64
 	// upKnown, upStandby, upQueued and upSlotLimit are the node's latest ADR-039 upstream report for this gateway
 	// (upstream_load.go): standby, its queue for this gateway, and the in-flight count up to which it has free slots.
 	// Guarded by Registry.mu. SECURITY: node claims that only narrow routing (NIST AC-6).
@@ -1112,6 +1149,9 @@ type Registry struct {
 	// attachedVRAM (GATEWAY_RELAY_SHARED_VRAM, PRC-B-16) makes attached nodes, local and relayed, take the shared GPU
 	// memory reservations too, keyed by peer id so every replica counts the same device. Guarded by mu.
 	attachedVRAM bool
+	// holdHTTP (GATEWAY_NODE_REQUIRE_APPROVAL) makes servers registered over HTTP wait for approval
+	// (node_approval_http.go). Guarded by mu.
+	holdHTTP bool
 	// addrRule is the rule for node endpoints (node_dial.go), applied again to every endpoint read back from Redis.
 	addrRule nodeAddrRule
 	// maxShared caps the shared registry (maxSharedNodes; lowered only by tests).
@@ -1243,6 +1283,7 @@ func (r *Registry) mergeShared(sn *sharedNode, now float64) *Node {
 			VRAMGB: rec.VRAMGB, RAMGB: rec.RAMGB, CPUCores: rec.CPUCores, AcceptsGzip: rec.AcceptsGzip,
 			JobLimit: rec.JobLimit, RatePerMin: rec.RatePerMin,
 			StageEngines: rec.StageEngines, Cluster: r.assign(rec.Kind, rec.VRAMGB), LastSeen: lastSeen, seenAt: sn.seen}
+		r.initHoldLocked(n) // SECURITY: held until this replica has looked at the approvals (CWE-862)
 		r.Nodes[n.ID] = n
 	} else {
 		if sn.rec.JobLimit > 0 {
@@ -1311,6 +1352,7 @@ func (r *Registry) Register(n *Node) (string, error) {
 	r.mu.Lock()
 	n.ID, n.TokenHash, n.LastSeen = randHex(8), sha256Hex([]byte(token)), r.clock()
 	n.Cluster = r.assign(n.Kind, n.VRAMGB)
+	r.initHoldLocked(n) // SECURITY: deny by default; released only by an approval (node_approval_http.go, CWE-862)
 	s, capacity := r.shared, r.maxShared
 	r.mu.Unlock()
 	if s != nil && !n.IsStatic && !n.Attached {

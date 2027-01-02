@@ -94,6 +94,15 @@ type FabricConfig struct {
 	// confirmed (verified, corrected or calibration_ok). Needs GATEWAY_CREDITS=on and GATEWAY_BENCH_VERIFY_PERMILLE > 0
 	// (only checked work earns, design 5); the credit waits out GATEWAY_CREDITS_HOLD_DAYS and a strike voids it.
 	BenchCreditTokens int
+	// TrainBoard (off|on, default off; GATEWAY_TRAIN_BOARD): the training board of rows DST-10b and LTS-6,
+	// /v1/training/* (train_board.go). Off: the routes answer 404. TrainBoardDir (GATEWAY_TRAIN_BOARD_DIR, required
+	// when on) keeps records, sealed data and adapters, owner-only. TrainBoardFileMB (GATEWAY_TRAIN_BOARD_FILE_MB,
+	// default 256, 1-65536) is the largest file; TrainBoardQuotaMB (GATEWAY_TRAIN_BOARD_QUOTA_MB, default 4096) all
+	// files together.
+	TrainBoard        string
+	TrainBoardDir     string
+	TrainBoardFileMB  int
+	TrainBoardQuotaMB int
 	// BenchHF (off|on, default off; GATEWAY_BENCH_HF): NBS-39 developer benchmark API for public Hugging Face models,
 	// POST /v1/bench/hf and GET /v1/bench/hf/{job} (bench_hf.go). Needs GATEWAY_BENCH=on. The gateway then makes
 	// outbound HTTPS calls to the fixed host huggingface.co only.
@@ -123,6 +132,12 @@ type FabricConfig struct {
 	// FitCardModelMatch (GATEWAY_FIT_CARD_MODEL_MATCH, off|report|require, default report): compare a signed card's
 	// model_sha256 with the node's reported digest; require applies only matching cards (fit_signed.go).
 	FitCardModelMatch string
+	// PeerPick (off|trusted|all, default off; GATEWAY_PEER_PICK): NSR-12 lets a client keep a chat request on one
+	// peer with X-P2P-Peer. trusted = peers at the trusted level, all = public ones too (client_selection.go).
+	PeerPick string
+	// LongTextMaxParts (0..128, default 32; GATEWAY_LONG_TEXT_MAX_PARTS): how many parts of a long text one chat request
+	// with p2p.mode "map_reduce" may have (long_text.go). Each part is at least one model call. 0 turns the mode off.
+	LongTextMaxParts int
 	// PhaseRouting (off|on, default off; GATEWAY_PHASE_ROUTING): P11-5 / P11-7 order each tier by the nodes'
 	// owner-declared decode hints, power_mode eco and draftless_spec (phase_routing.go).
 	PhaseRouting string
@@ -244,7 +259,7 @@ type FabricConfig struct {
 // environment, so a config built in code with a mode switched on validates (it was 0 before NR-6 part 2).
 func defaultFabric() FabricConfig {
 	return FabricConfig{EngineRouting: "off", AutoClusters: "off", SizeOllama: 8, SizeNexus: 8, SizeMixed: 8, SizeTools: 8,
-		SizeTotal: 8, MergeBelow: 0.5, MergeAfterSec: 900, MaxShards: 64, RebalanceSec: 900,
+		SizeTotal: 8, MergeBelow: 0.5, MergeAfterSec: 900, MaxShards: 64, RebalanceSec: 900, LongTextMaxParts: longTextPartsDef,
 		Bench: "off", BenchHF: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600, BenchAssign: "random", BenchAdverts: "optional",
 		BenchVerifyPermille: 0, BenchVerifyTolerance: 950, BenchMaxStrikes: 3, BenchShardItems: 100, HubRevocationsPollSec: 300}
 }
@@ -300,6 +315,10 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.BenchMaxStrikes = intv("BENCH_MAX_STRIKES", f.BenchMaxStrikes)
 	f.BenchShardItems = intv("BENCH_SHARD_ITEMS", f.BenchShardItems)
 	f.BenchCreditTokens = intv("BENCH_CREDIT_TOKENS", f.BenchCreditTokens)
+	f.TrainBoard = strings.ToLower(strings.TrimSpace(g("TRAIN_BOARD", "off")))
+	f.TrainBoardDir = strings.TrimSpace(g("TRAIN_BOARD_DIR", ""))
+	f.TrainBoardFileMB = intv("TRAIN_BOARD_FILE_MB", 256)
+	f.TrainBoardQuotaMB = intv("TRAIN_BOARD_QUOTA_MB", 4096)
 	f.BenchHF = strings.ToLower(strings.TrimSpace(g("BENCH_HF", "off")))
 	f.BenchHosts = strings.ToLower(strings.TrimSpace(g("BENCH_HOSTS", "off")))
 	f.BenchHostKeys = strings.TrimSpace(g("BENCH_HOST_KEYS", ""))
@@ -310,6 +329,8 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.FitRouting = strings.ToLower(strings.TrimSpace(g("FIT_ROUTING", "off")))
 	f.FitCardKeys = strings.TrimSpace(g("FIT_CARD_KEYS", ""))
 	f.FitCardModelMatch = strings.ToLower(strings.TrimSpace(g("FIT_CARD_MODEL_MATCH", "report")))
+	f.PeerPick = strings.ToLower(strings.TrimSpace(g("PEER_PICK", peerPickOff)))
+	f.LongTextMaxParts = intv("LONG_TEXT_MAX_PARTS", f.LongTextMaxParts)
 	f.PhaseRouting = strings.ToLower(strings.TrimSpace(g("PHASE_ROUTING", "off")))
 	f.RoutingProfiles = strings.ToLower(strings.TrimSpace(g("ROUTING_PROFILES", "off")))
 	f.RoutingProfilesFile = strings.TrimSpace(g("ROUTING_PROFILES_FILE", ""))
@@ -456,6 +477,14 @@ func (f FabricConfig) validate() error {
 	default:
 		return errors.New("GATEWAY_FIT_ROUTING must be off or on")
 	}
+	if f.LongTextMaxParts < 0 || f.LongTextMaxParts > longTextPartsMax {
+		return fmt.Errorf("GATEWAY_LONG_TEXT_MAX_PARTS must be a whole number from 0 to %d", longTextPartsMax)
+	}
+	switch f.PeerPick {
+	case "", peerPickOff, peerPickTrusted, peerPickAll:
+	default:
+		return errors.New("GATEWAY_PEER_PICK must be off, trusted or all")
+	}
 	switch f.PhaseRouting {
 	case "", "off", "on":
 	default:
@@ -506,6 +535,9 @@ func (f FabricConfig) validate() error {
 	default:
 		// SECURITY: fail closed at start on an unknown word (CWE-20).
 		return errors.New("GATEWAY_TOOL_SHARES must be off or on")
+	}
+	if err := f.validateTrainBoard(); err != nil {
+		return err
 	}
 	switch f.EmbodiedCommons {
 	case "", "off", "on":

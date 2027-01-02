@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "21c7d36c07633130dd8b4866353593b55346131821dfbc03803f5ef6584f054d",
+   "size": 1467
+  },
+  "command.txt": {
+   "sha256": "9f65a11b6c4df89ca095c47bbd8b61c662ca69b1c10281c06053d9ac4c451857",
+   "size": 70
+  },
+  "environment.md": {
+   "sha256": "d97af4c03ad1489fffc1f3bd516c8f41586ea2f27ed85e7471516b0c1bdc5a6b",
+   "size": 121
+  },
+  "logs/go.log": {
+   "sha256": "539f6c4eda2d04a766573f39120b14730aeec80fef70fbcef9a85dadcf307c3e",
+   "size": 2206
+  },
+  "results/summary.txt": {
+   "sha256": "ba7595b655ccb878d409b7272513cd2ba0b2573b2e1ae1387c0264a46260b99a",
+   "size": 262
+  }
+ },
+ "previous": {
+  "manifest_sha256": "22896f53976ec5dacf2eb75fc99602d585f21f8badb55c78f611789e72fab236",
+  "run_id": "2026-12-26_194742Z_desktop_7b7dfcc"
+ },
+ "run": {
+  "area": "go",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T19:57:58Z",
+  "commit": "7b7dfcc088a13bd0ce9dae37b8b145c17c1c9b1e",
+  "count_unit": "",
+  "date_utc": "2026-12-26T19:57:58Z",
+  "dirty": true,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_195758Z_go_7b7dfcc",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 30,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Both Go modules of the 9router sign-in branch after merging main",
+  "verdict": "pass",
+  "verdict_reason": "every package ok"
+ },
+ "schema": 1
+}

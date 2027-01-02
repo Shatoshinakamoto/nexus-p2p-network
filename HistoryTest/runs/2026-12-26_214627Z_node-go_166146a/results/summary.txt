@@ -1,0 +1,11 @@
+id: 2026-12-26_214627Z_node-go_166146a
+verdict: pass
+verdict_reason: All pass; the Windows test is repeated on the owner's PC.
+passed: 42
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 166146a07
+machine: cloud

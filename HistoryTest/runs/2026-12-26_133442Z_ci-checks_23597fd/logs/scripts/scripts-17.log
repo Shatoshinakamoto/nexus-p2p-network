@@ -1,0 +1,490 @@
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.001s
+
+OK
+PASS gateway: cap_drop: [ALL]
+PASS gateway: no cap_add outside the allow-list
+PASS gateway: devices only from the allow-list
+PASS gateway: no-new-privileges:true
+PASS gateway: default seccomp/AppArmor/SELinux kept
+PASS gateway: not privileged
+PASS gateway: no host network_mode
+PASS gateway: no host pid
+PASS gateway: no host ipc
+PASS gateway: no host uts
+PASS gateway: no docker.sock mount
+PASS gateway: read_only root filesystem
+PASS gateway: mem_limit set
+PASS gateway: pids_limit set
+PASS gateway: published ports bind loopback only
+PASS ingress: cap_drop: [ALL]
+PASS ingress: no cap_add outside the allow-list
+PASS ingress: devices only from the allow-list
+PASS ingress: no-new-privileges:true
+PASS ingress: default seccomp/AppArmor/SELinux kept
+PASS ingress: not privileged
+PASS ingress: no host network_mode
+PASS ingress: no host pid
+PASS ingress: no host ipc
+PASS ingress: no host uts
+PASS ingress: no docker.sock mount
+PASS ingress: read_only root filesystem
+PASS ingress: mem_limit set
+PASS ingress: pids_limit set
+PASS ingress: published ports bind loopback only
+PASS ollama: cap_drop: [ALL]
+PASS ollama: no cap_add outside the allow-list
+PASS ollama: devices only from the allow-list
+PASS ollama: no-new-privileges:true
+PASS ollama: default seccomp/AppArmor/SELinux kept
+PASS ollama: not privileged
+PASS ollama: no host network_mode
+PASS ollama: no host pid
+PASS ollama: no host ipc
+PASS ollama: no host uts
+PASS ollama: no docker.sock mount
+PASS ollama: read_only root filesystem
+PASS ollama: mem_limit set
+PASS ollama: pids_limit set
+PASS ollama: published ports bind loopback only
+PASS ollama-model-init: cap_drop: [ALL]
+PASS ollama-model-init: no cap_add outside the allow-list
+PASS ollama-model-init: devices only from the allow-list
+PASS ollama-model-init: no-new-privileges:true
+PASS ollama-model-init: default seccomp/AppArmor/SELinux kept
+PASS ollama-model-init: not privileged
+PASS ollama-model-init: no host network_mode
+PASS ollama-model-init: no host pid
+PASS ollama-model-init: no host ipc
+PASS ollama-model-init: no host uts
+PASS ollama-model-init: no docker.sock mount
+PASS ollama-model-init: read_only root filesystem
+PASS ollama-model-init: mem_limit set
+PASS ollama-model-init: pids_limit set
+PASS ollama-model-init: published ports bind loopback only
+PASS p2p-model-init: cap_drop: [ALL]
+PASS p2p-model-init: no cap_add outside the allow-list
+PASS p2p-model-init: devices only from the allow-list
+PASS p2p-model-init: no-new-privileges:true
+PASS p2p-model-init: default seccomp/AppArmor/SELinux kept
+PASS p2p-model-init: not privileged
+PASS p2p-model-init: no host network_mode
+PASS p2p-model-init: no host pid
+PASS p2p-model-init: no host ipc
+PASS p2p-model-init: no host uts
+PASS p2p-model-init: no docker.sock mount
+PASS p2p-model-init: read_only root filesystem
+PASS p2p-model-init: mem_limit set
+PASS p2p-model-init: pids_limit set
+PASS p2p-model-init: published ports bind loopback only
+PASS p2p-node: cap_drop: [ALL]
+PASS p2p-node: no cap_add outside the allow-list
+PASS p2p-node: devices only from the allow-list
+PASS p2p-node: no-new-privileges:true
+PASS p2p-node: default seccomp/AppArmor/SELinux kept
+PASS p2p-node: not privileged
+PASS p2p-node: no host network_mode
+PASS p2p-node: no host pid
+PASS p2p-node: no host ipc
+PASS p2p-node: no host uts
+PASS p2p-node: no docker.sock mount
+PASS p2p-node: read_only root filesystem
+PASS p2p-node: mem_limit set
+PASS p2p-node: pids_limit set
+PASS p2p-node: published ports bind loopback only
+PASS p2p-ollama: cap_drop: [ALL]
+PASS p2p-ollama: no cap_add outside the allow-list
+PASS p2p-ollama: devices only from the allow-list
+PASS p2p-ollama: no-new-privileges:true
+PASS p2p-ollama: default seccomp/AppArmor/SELinux kept
+PASS p2p-ollama: not privileged
+PASS p2p-ollama: no host network_mode
+PASS p2p-ollama: no host pid
+PASS p2p-ollama: no host ipc
+PASS p2p-ollama: no host uts
+PASS p2p-ollama: no docker.sock mount
+PASS p2p-ollama: read_only root filesystem
+PASS p2p-ollama: mem_limit set
+PASS p2p-ollama: pids_limit set
+PASS p2p-ollama: published ports bind loopback only
+PASS p2p-runtime-tests: cap_drop: [ALL]
+PASS p2p-runtime-tests: no cap_add outside the allow-list
+PASS p2p-runtime-tests: devices only from the allow-list
+PASS p2p-runtime-tests: no-new-privileges:true
+PASS p2p-runtime-tests: default seccomp/AppArmor/SELinux kept
+PASS p2p-runtime-tests: not privileged
+PASS p2p-runtime-tests: no host network_mode
+PASS p2p-runtime-tests: no host pid
+PASS p2p-runtime-tests: no host ipc
+PASS p2p-runtime-tests: no host uts
+PASS p2p-runtime-tests: no docker.sock mount
+SKIP p2p-runtime-tests: read_only (allow-listed: test binary writes scratch files next to itself)
+PASS p2p-runtime-tests: mem_limit set
+PASS p2p-runtime-tests: pids_limit set
+PASS p2p-runtime-tests: published ports bind loopback only
+PASS p2p-smoke: cap_drop: [ALL]
+PASS p2p-smoke: no cap_add outside the allow-list
+PASS p2p-smoke: devices only from the allow-list
+PASS p2p-smoke: no-new-privileges:true
+PASS p2p-smoke: default seccomp/AppArmor/SELinux kept
+PASS p2p-smoke: not privileged
+PASS p2p-smoke: no host network_mode
+PASS p2p-smoke: no host pid
+PASS p2p-smoke: no host ipc
+PASS p2p-smoke: no host uts
+PASS p2p-smoke: no docker.sock mount
+PASS p2p-smoke: read_only root filesystem
+PASS p2p-smoke: mem_limit set
+PASS p2p-smoke: pids_limit set
+PASS p2p-smoke: published ports bind loopback only
+PASS postgres: cap_drop: [ALL]
+PASS postgres: no cap_add outside the allow-list
+PASS postgres: devices only from the allow-list
+PASS postgres: no-new-privileges:true
+PASS postgres: default seccomp/AppArmor/SELinux kept
+PASS postgres: not privileged
+PASS postgres: no host network_mode
+PASS postgres: no host pid
+PASS postgres: no host ipc
+PASS postgres: no host uts
+PASS postgres: no docker.sock mount
+PASS postgres: read_only root filesystem
+PASS postgres: mem_limit set
+PASS postgres: pids_limit set
+PASS postgres: published ports bind loopback only
+PASS redis: cap_drop: [ALL]
+PASS redis: no cap_add outside the allow-list
+PASS redis: devices only from the allow-list
+PASS redis: no-new-privileges:true
+PASS redis: default seccomp/AppArmor/SELinux kept
+PASS redis: not privileged
+PASS redis: no host network_mode
+PASS redis: no host pid
+PASS redis: no host ipc
+PASS redis: no host uts
+PASS redis: no docker.sock mount
+PASS redis: read_only root filesystem
+PASS redis: mem_limit set
+PASS redis: pids_limit set
+PASS redis: published ports bind loopback only
+PASS web: cap_drop: [ALL]
+PASS web: no cap_add outside the allow-list
+PASS web: devices only from the allow-list
+PASS web: no-new-privileges:true
+PASS web: default seccomp/AppArmor/SELinux kept
+PASS web: not privileged
+PASS web: no host network_mode
+PASS web: no host pid
+PASS web: no host ipc
+PASS web: no host uts
+PASS web: no docker.sock mount
+PASS web: read_only root filesystem
+PASS web: mem_limit set
+PASS web: pids_limit set
+PASS web: published ports bind loopback only
+compose-hardening-check: 179 passed, 0 failed
+PASS gateway: cap_drop: [ALL]
+PASS gateway: no cap_add outside the allow-list
+PASS gateway: devices only from the allow-list
+PASS gateway: no-new-privileges:true
+PASS gateway: default seccomp/AppArmor/SELinux kept
+PASS gateway: not privileged
+PASS gateway: no host network_mode
+PASS gateway: no host pid
+PASS gateway: no host ipc
+PASS gateway: no host uts
+PASS gateway: no docker.sock mount
+PASS gateway: read_only root filesystem
+PASS gateway: mem_limit set
+PASS gateway: pids_limit set
+PASS gateway: published ports bind loopback only
+PASS mock-ollama: cap_drop: [ALL]
+PASS mock-ollama: no cap_add outside the allow-list
+PASS mock-ollama: devices only from the allow-list
+PASS mock-ollama: no-new-privileges:true
+PASS mock-ollama: default seccomp/AppArmor/SELinux kept
+PASS mock-ollama: not privileged
+PASS mock-ollama: no host network_mode
+PASS mock-ollama: no host pid
+PASS mock-ollama: no host ipc
+PASS mock-ollama: no host uts
+PASS mock-ollama: no docker.sock mount
+PASS mock-ollama: read_only root filesystem
+PASS mock-ollama: mem_limit set
+PASS mock-ollama: pids_limit set
+PASS mock-ollama: published ports bind loopback only
+PASS node: cap_drop: [ALL]
+PASS node: no cap_add outside the allow-list
+PASS node: devices only from the allow-list
+PASS node: no-new-privileges:true
+PASS node: default seccomp/AppArmor/SELinux kept
+PASS node: not privileged
+PASS node: no host network_mode
+PASS node: no host pid
+PASS node: no host ipc
+PASS node: no host uts
+PASS node: no docker.sock mount
+PASS node: read_only root filesystem
+PASS node: mem_limit set
+PASS node: pids_limit set
+PASS node: published ports bind loopback only
+PASS sandbox: cap_drop: [ALL]
+PASS sandbox: no cap_add outside the allow-list
+PASS sandbox: devices only from the allow-list
+PASS sandbox: no-new-privileges:true
+PASS sandbox: default seccomp/AppArmor/SELinux kept
+PASS sandbox: not privileged
+PASS sandbox: no host network_mode
+PASS sandbox: no host pid
+PASS sandbox: no host ipc
+PASS sandbox: no host uts
+PASS sandbox: no docker.sock mount
+PASS sandbox: read_only root filesystem
+PASS sandbox: mem_limit set
+PASS sandbox: pids_limit set
+PASS sandbox: published ports bind loopback only
+PASS smoke: cap_drop: [ALL]
+PASS smoke: no cap_add outside the allow-list
+PASS smoke: devices only from the allow-list
+PASS smoke: no-new-privileges:true
+PASS smoke: default seccomp/AppArmor/SELinux kept
+PASS smoke: not privileged
+PASS smoke: no host network_mode
+PASS smoke: no host pid
+PASS smoke: no host ipc
+PASS smoke: no host uts
+PASS smoke: no docker.sock mount
+PASS smoke: read_only root filesystem
+PASS smoke: mem_limit set
+PASS smoke: pids_limit set
+PASS smoke: published ports bind loopback only
+compose-hardening-check: 75 passed, 0 failed
+PASS gateway-relay: cap_drop: [ALL]
+PASS gateway-relay: no cap_add outside the allow-list
+PASS gateway-relay: devices only from the allow-list
+PASS gateway-relay: no-new-privileges:true
+PASS gateway-relay: default seccomp/AppArmor/SELinux kept
+PASS gateway-relay: not privileged
+PASS gateway-relay: no host network_mode
+PASS gateway-relay: no host pid
+PASS gateway-relay: no host ipc
+PASS gateway-relay: no host uts
+PASS gateway-relay: no docker.sock mount
+PASS gateway-relay: read_only root filesystem
+PASS gateway-relay: mem_limit set
+PASS gateway-relay: pids_limit set
+PASS gateway-relay: published ports bind loopback only
+PASS model-init: cap_drop: [ALL]
+PASS model-init: no cap_add outside the allow-list
+PASS model-init: devices only from the allow-list
+PASS model-init: no-new-privileges:true
+PASS model-init: default seccomp/AppArmor/SELinux kept
+PASS model-init: not privileged
+PASS model-init: no host network_mode
+PASS model-init: no host pid
+PASS model-init: no host ipc
+PASS model-init: no host uts
+PASS model-init: no docker.sock mount
+PASS model-init: read_only root filesystem
+PASS model-init: mem_limit set
+PASS model-init: pids_limit set
+PASS model-init: published ports bind loopback only
+PASS ollama: cap_drop: [ALL]
+PASS ollama: no cap_add outside the allow-list
+PASS ollama: devices only from the allow-list
+PASS ollama: no-new-privileges:true
+PASS ollama: default seccomp/AppArmor/SELinux kept
+PASS ollama: not privileged
+PASS ollama: no host network_mode
+PASS ollama: no host pid
+PASS ollama: no host ipc
+PASS ollama: no host uts
+PASS ollama: no docker.sock mount
+PASS ollama: read_only root filesystem
+PASS ollama: mem_limit set
+PASS ollama: pids_limit set
+PASS ollama: published ports bind loopback only
+PASS p2p-node: cap_drop: [ALL]
+PASS p2p-node: no cap_add outside the allow-list
+PASS p2p-node: devices only from the allow-list
+PASS p2p-node: no-new-privileges:true
+PASS p2p-node: default seccomp/AppArmor/SELinux kept
+PASS p2p-node: not privileged
+PASS p2p-node: no host network_mode
+PASS p2p-node: no host pid
+PASS p2p-node: no host ipc
+PASS p2p-node: no host uts
+PASS p2p-node: no docker.sock mount
+PASS p2p-node: read_only root filesystem
+PASS p2p-node: mem_limit set
+PASS p2p-node: pids_limit set
+PASS p2p-node: published ports bind loopback only
+compose-hardening-check: 60 passed, 0 failed
+PASS gateway-relay: cap_drop: [ALL]
+PASS gateway-relay: no cap_add outside the allow-list
+PASS gateway-relay: devices only from the allow-list
+PASS gateway-relay: no-new-privileges:true
+PASS gateway-relay: default seccomp/AppArmor/SELinux kept
+PASS gateway-relay: not privileged
+PASS gateway-relay: no host network_mode
+PASS gateway-relay: no host pid
+PASS gateway-relay: no host ipc
+PASS gateway-relay: no host uts
+PASS gateway-relay: no docker.sock mount
+PASS gateway-relay: read_only root filesystem
+PASS gateway-relay: mem_limit set
+PASS gateway-relay: pids_limit set
+PASS gateway-relay: published ports bind loopback only
+PASS model-init: cap_drop: [ALL]
+PASS model-init: no cap_add outside the allow-list
+PASS model-init: devices only from the allow-list
+PASS model-init: no-new-privileges:true
+PASS model-init: default seccomp/AppArmor/SELinux kept
+PASS model-init: not privileged
+PASS model-init: no host network_mode
+PASS model-init: no host pid
+PASS model-init: no host ipc
+PASS model-init: no host uts
+PASS model-init: no docker.sock mount
+PASS model-init: read_only root filesystem
+PASS model-init: mem_limit set
+PASS model-init: pids_limit set
+PASS model-init: published ports bind loopback only
+PASS ollama: cap_drop: [ALL]
+PASS ollama: no cap_add outside the allow-list
+PASS ollama: devices only from the allow-list
+PASS ollama: no-new-privileges:true
+PASS ollama: default seccomp/AppArmor/SELinux kept
+PASS ollama: not privileged
+PASS ollama: no host network_mode
+PASS ollama: no host pid
+PASS ollama: no host ipc
+PASS ollama: no host uts
+PASS ollama: no docker.sock mount
+PASS ollama: read_only root filesystem
+PASS ollama: mem_limit set
+PASS ollama: pids_limit set
+PASS ollama: published ports bind loopback only
+PASS p2p-node: cap_drop: [ALL]
+PASS p2p-node: no cap_add outside the allow-list
+PASS p2p-node: devices only from the allow-list
+PASS p2p-node: no-new-privileges:true
+PASS p2p-node: default seccomp/AppArmor/SELinux kept
+PASS p2p-node: not privileged
+PASS p2p-node: no host network_mode
+PASS p2p-node: no host pid
+PASS p2p-node: no host ipc
+PASS p2p-node: no host uts
+PASS p2p-node: no docker.sock mount
+PASS p2p-node: read_only root filesystem
+PASS p2p-node: mem_limit set
+PASS p2p-node: pids_limit set
+PASS p2p-node: published ports bind loopback only
+compose-hardening-check: 60 passed, 0 failed
+PASS gateway: cap_drop: [ALL]
+PASS gateway: no cap_add outside the allow-list
+PASS gateway: devices only from the allow-list
+PASS gateway: no-new-privileges:true
+PASS gateway: default seccomp/AppArmor/SELinux kept
+PASS gateway: not privileged
+PASS gateway: no host network_mode
+PASS gateway: no host pid
+PASS gateway: no host ipc
+PASS gateway: no host uts
+PASS gateway: no docker.sock mount
+PASS gateway: read_only root filesystem
+PASS gateway: mem_limit set
+PASS gateway: pids_limit set
+compose-hardening-check: 14 passed, 0 failed
+PASS gateway: cap_drop: [ALL]
+PASS gateway: no cap_add outside the allow-list
+PASS gateway: devices only from the allow-list
+PASS gateway: no-new-privileges:true
+PASS gateway: default seccomp/AppArmor/SELinux kept
+PASS gateway: not privileged
+PASS gateway: no host network_mode
+PASS gateway: no host pid
+PASS gateway: no host ipc
+PASS gateway: no host uts
+PASS gateway: no docker.sock mount
+PASS gateway: read_only root filesystem
+PASS gateway: mem_limit set
+PASS gateway: pids_limit set
+PASS gateway: published ports bind loopback only
+PASS head-check: cap_drop: [ALL]
+PASS head-check: no cap_add outside the allow-list
+PASS head-check: devices only from the allow-list
+PASS head-check: no-new-privileges:true
+PASS head-check: default seccomp/AppArmor/SELinux kept
+PASS head-check: not privileged
+PASS head-check: no host network_mode
+PASS head-check: no host pid
+PASS head-check: no host ipc
+PASS head-check: no host uts
+PASS head-check: no docker.sock mount
+PASS head-check: read_only root filesystem
+PASS head-check: mem_limit set
+PASS head-check: pids_limit set
+PASS head-check: published ports bind loopback only
+PASS model-init: cap_drop: [ALL]
+PASS model-init: no cap_add outside the allow-list
+PASS model-init: devices only from the allow-list
+PASS model-init: no-new-privileges:true
+PASS model-init: default seccomp/AppArmor/SELinux kept
+PASS model-init: not privileged
+PASS model-init: no host network_mode
+PASS model-init: no host pid
+PASS model-init: no host ipc
+PASS model-init: no host uts
+PASS model-init: no docker.sock mount
+PASS model-init: read_only root filesystem
+PASS model-init: mem_limit set
+PASS model-init: pids_limit set
+PASS model-init: published ports bind loopback only
+PASS model-tests: cap_drop: [ALL]
+PASS model-tests: no cap_add outside the allow-list
+PASS model-tests: devices only from the allow-list
+PASS model-tests: no-new-privileges:true
+PASS model-tests: default seccomp/AppArmor/SELinux kept
+PASS model-tests: not privileged
+PASS model-tests: no host network_mode
+PASS model-tests: no host pid
+PASS model-tests: no host ipc
+PASS model-tests: no host uts
+PASS model-tests: no docker.sock mount
+PASS model-tests: read_only root filesystem
+PASS model-tests: mem_limit set
+PASS model-tests: pids_limit set
+PASS model-tests: published ports bind loopback only
+PASS shard-init: cap_drop: [ALL]
+PASS shard-init: no cap_add outside the allow-list
+PASS shard-init: devices only from the allow-list
+PASS shard-init: no-new-privileges:true
+PASS shard-init: default seccomp/AppArmor/SELinux kept
+PASS shard-init: not privileged
+PASS shard-init: no host network_mode
+PASS shard-init: no host pid
+PASS shard-init: no host ipc
+PASS shard-init: no host uts
+PASS shard-init: no docker.sock mount
+PASS shard-init: read_only root filesystem
+PASS shard-init: mem_limit set
+PASS shard-init: pids_limit set
+PASS shard-init: published ports bind loopback only
+PASS tail: cap_drop: [ALL]
+PASS tail: no cap_add outside the allow-list
+PASS tail: devices only from the allow-list
+PASS tail: no-new-privileges:true
+PASS tail: default seccomp/AppArmor/SELinux kept
+PASS tail: not privileged
+PASS tail: no host network_mode
+PASS tail: no host pid
+PASS tail: no host ipc
+PASS tail: no host uts
+PASS tail: no docker.sock mount
+PASS tail: read_only root filesystem
+PASS tail: mem_limit set
+PASS tail: pids_limit set
+PASS tail: published ports bind loopback only
+compose-hardening-check: 90 passed, 0 failed

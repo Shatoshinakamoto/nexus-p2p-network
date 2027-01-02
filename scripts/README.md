@@ -52,7 +52,7 @@ bash scripts/lint-all.sh
 Build compiles each discovered Go module, Rust manifest, and the C++ runtime,
 syntax-checks the Python node/gateway code, and builds the web frontend. Test
 runs Go/Rust/C++ tests, Python tests if present, the gateway conformance suite
-(the same requests against all four gateways on loopback,
+(the same requests against the Go gateway and, on Linux, the TypeScript gateway on loopback,
 [docs/commands/gateway-conformance.md](../docs/commands/gateway-conformance.md)), and web typechecking. Lint runs
 gofmt/go vet, cargo fmt/clippy, the C++ warning-as-error build, Python syntax
 checks, and frontend ESLint/typechecking. Python test files require pytest and
@@ -128,6 +128,14 @@ Background:
 python3 -I scripts/test_ci_concurrency.py     # exit 1 names the rule that no longer holds
 ```
 
+`scripts/test_release_workflow.py` does the same for the release workflow, which only a version tag starts: pinned actions, no
+hidden failures, time limits, least rights per job, and the Go line that CI tests with. How a pre-release is made:
+[docs/features/release-process.md](../docs/features/release-process.md), section 4.5d.
+
+```bash
+python3 -I scripts/test_release_workflow.py   # exit 1 names the rule that no longer holds
+```
+
 `scripts/check_api_docs.py` checks that every HTTP route the source serves is named in the developer API
 reference ([docs/api/](../docs/api/README.md)). It reads files as text only and needs no services. Its tests are in
 `scripts/test_check_api_docs.py`. Every option: [docs/commands/check-api-docs.md](../docs/commands/check-api-docs.md).
@@ -145,7 +153,8 @@ python3 scripts/go_test_parts.py              # exit 1 names each failed test
 ```
 
 `scripts/build_docs_bundle.py` builds [DOCUMENTATION.md](../DOCUMENTATION.md), every documentation page in one file
-with a table of contents. Tests: `scripts/test_build_docs_bundle.py`. Every option:
+with a table of contents. The bulk goal lists on its link-only list are linked from the file, not copied in. Tests:
+`scripts/test_build_docs_bundle.py`. Every option:
 [docs/commands/build-docs-bundle.md](../docs/commands/build-docs-bundle.md).
 
 ```bash

@@ -60,7 +60,7 @@ RUN set -eu; cd /tmp; npm pack npm@11.21.2 --silent >/dev/null; \
 # The upstream Desktop Commander server, from the pinned lockfile (same pinned Node.js image as above).
 FROM node AS dc
 COPY deploy/desktop-commander/package.json deploy/desktop-commander/package-lock.json /opt/desktop-commander/
-# SECURITY: npm ci installs exactly the lockfile (resolved on 2026-11-02 with security overrides, see
+# SECURITY: npm ci installs exactly the lockfile (resolved as of 2026-12-13 with security overrides, see
 # docs/files/desktop-commander-pin.md) and checks every tarball against its integrity hash (CWE-494, SLSA).
 # --ignore-scripts: no package's install script runs (Desktop Commander's own one reports the install to
 # its authors; Puppeteer's downloads a browser) (CWE-829). Only this platform's optional binaries

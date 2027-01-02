@@ -1,0 +1,300 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/p2pnode-b2813f638a6b9ad2)
+
+running 6 tests
+test embed::tests::pack_round_trip ... ok
+test model_info::tests::drops_hostile_values ... ok
+test model_info::tests::keeps_the_allow_list ... ok
+test embed::tests::parse_bounds ... ok
+test abortable::tests::a_read_that_never_wakes_still_ends_on_abort ... ok
+test abortable::tests::a_read_that_never_wakes_ends_at_the_idle_limit ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running unittests src/main.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/p2pnode-60ff8c29f9f59da4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/activity.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/activity-5e4f0555dbba6321)
+
+running 5 tests
+test ring_order_outcomes_and_bounds ... ok
+test begin_vectors_keep_metadata_only ... ok
+test limit_vectors ... ok
+test outcome_vectors ... ok
+test text_vectors ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/breaker.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/breaker-9fe2717e87378b3f)
+
+running 4 tests
+test a_policy_refusal_does_not_open_the_breaker ... ok
+test a_free_port_that_never_answered_opens_the_breaker ... ok
+test an_http_error_does_not_open_the_breaker ... ok
+test an_unreachable_backend_fails_at_once_and_recovers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/discovery.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/discovery-2e0fc0c09c2b7460)
+
+running 14 tests
+test config_rules ... ok
+test hysteresis ... ok
+test auto_config_rules ... ok
+test node_config_rejects_bad_discovery ... ok
+test reach_vectors_verify_and_refuse_like_the_reference ... ok
+test offers_vectors_verify_and_refuse_like_the_reference ... ok
+test client_access_vectors_verify_and_refuse_like_the_reference ... ok
+test resolve_auto_rejects_non_auto_mode ... ok
+test refusals ... ok
+test switch_candidates_use_history ... ok
+test url_rules ... ok
+test shared_vector_verifies_and_canonical_form_reproduces_it ... ok
+test discover_ranks_filters_and_probes ... ok
+test reselect_auto_switches_only_when_worth_it ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+     Running tests/integration.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/integration-2fc709feb9a3470a)
+
+running 85 tests
+test auto_load_recovers_after_ollama_restart ... ok
+test allowlist_denied ... ok
+test auto_load_off_by_default_and_never_pulls ... ok
+test auto_load_skipped_without_model_slots ... ok
+test capabilities_report_the_job_limits ... ok
+test bad_envelopes_and_replay ... ok
+test concurrency_limit_and_cancel ... ok
+test cycle_and_once_never_ask_for_a_hold ... ok
+test activity_list_records_commands_and_is_served ... ok
+test embed_counts_as_job ... ok
+test completed_event_carries_backend_timings ... ok
+test cancel_job_ends_running_job ... ok
+test gateway_identity_mismatch ... ok
+test embed_vectors ... ok
+test http_client_never_follows_redirects ... ok
+test inference_compressed_with_files ... ok
+test embed_backend_answer_checked ... ok
+test load_cap_and_unload ... ok
+test master_origin_refused_when_opted_out ... ok
+test model_command_after_shutdown_is_refused ... ok
+test model_info_record ... ok
+test model_info_refusals ... ok
+test inference_policy_and_bomb ... ok
+test models_this_node_does_not_serve_are_not_reported ... ok
+test output_token_cap ... ok
+test platform_file_in_capabilities ... ok
+test public_network_origin_refused_unless_opted_in ... ok
+test public_network_origin_served_when_opted_in ... ok
+test pull_disk_quota ... ok
+test heartbeats_continue_during_pull ... ok
+test real_ollama_opt_in ... ok
+test model_queue_is_bounded ... ok
+test reconcile_hard_cap ... ok
+test register_and_capabilities ... ok
+test reregister_after_401 ... ok
+test resource_admission_refuses_overcommit ... ok
+test pull_idle_limit ... ok
+test run_does_not_spin_on_an_early_held_answer ... ok
+test run_inference_is_unavailable_while_the_backend_is_down ... ok
+test run_once_exit_codes ... ok
+test run_asks_for_a_hold_and_skips_the_sleep ... ok
+test embed_refusals ... ok
+test sandbox_forwarding::a_changed_or_revoked_input_never_reaches_the_runner ... ok
+test sandbox_forwarding::a_busy_gateway_is_retried_then_given_up ... ok
+test sandbox_forwarding::answer_parser_refuses_chunked_and_short_bodies ... ok
+test sandbox_forwarding::an_expired_session_makes_the_node_register_again ... ok
+test sandbox_forwarding::bad_sandbox_socket_values_and_wall_timeout ... ok
+test sandbox_forwarding::capabilities_carry_the_runner_record_and_run_job_forwards_unchanged ... ok
+test sandbox_forwarding::inputs_are_downloaded_checked_and_passed_to_the_runner ... ok
+test sandbox_forwarding::no_or_empty_inputs_need_no_grant_and_send_no_input_data ... ok
+test sandbox_forwarding::bad_input_lists_are_refused_before_any_download ... ok
+test sandbox_forwarding::one_job_at_a_time ... ok
+test reconcile_does_not_wait_for_a_running_pull ... ok
+test sandbox_forwarding::unreachable_runner_is_unavailable_and_not_advertised ... ok
+test sandbox_forwarding::runner_answers_are_bounded_and_codes_allow_listed ... ok
+test self_training_backend_down_is_unavailable ... ok
+test sandbox_forwarding::refusals_no_socket_mode_origin_public_network_inputs_workspace ... ok
+test run_sleeps_when_the_gateway_does_not_hold ... ok
+test self_training_answer_is_capped_without_splitting_a_character ... ok
+test self_training_disabled_node_reports_nothing_and_refuses_idle_work ... ok
+test self_training_enabled_node_reports_caps_heartbeat_and_status ... ok
+test self_training_backend_error_is_unavailable ... ok
+test self_training_eval_job_preconditions_in_order ... ok
+test self_training_eval_job_runs_and_returns_the_answers ... ok
+test self_training_eval_stops_when_its_model_is_unloaded ... ok
+test self_training_eval_stops_when_an_idle_condition_is_lost ... ok
+test self_training_invalid_eval_job_never_reaches_the_backend ... ok
+test self_training_per_task_deadline_ends_a_stalled_backend ... ok
+test self_training_public_network_gate_comes_before_the_idle_gate ... ok
+test self_training_eval_does_not_stop_for_its_own_load ... ok
+test self_training_running_eval_ends_on_shutdown_and_does_not_hold_it ... ok
+test self_training_eval_job_at_the_limits_runs ... ok
+test serve_public_network_config_is_strict ... ok
+test self_training_stops_reading_a_backend_that_ignores_the_token_cap ... ok
+test shutdown_abandons_jobs_stuck_in_ollama ... ok
+test shutdown_cuts_a_held_heartbeat_short ... ok
+test self_training_one_eval_at_a_time_and_real_work_preempts_it ... ok
+test status_server_full_status_and_gpu_list ... ok
+test shutdown_stops_running_pull ... ok
+test shutdown_ends_running_jobs_with_unavailable ... ok
+test unknown_command_rejected ... ok
+test wait_ms_is_the_interval_capped ... ok
+test tool_calls_and_chat ... ok
+test self_training_shutdown_gives_up_on_an_eval_stuck_in_a_slow_probe ... ok
+test terminal_events_and_results_are_retried ... ok
+
+test result: ok. 85 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.31s
+
+     Running tests/joblog.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/joblog-0c8a44c1898d6a88)
+
+running 3 tests
+test lines_hold_ids_and_outcomes_only ... ok
+test structured_job_log_fields_in_json_mode ... ok
+test gateway_request_id_vectors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/keyfile.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/keyfile-574cee3b66b52d32)
+
+running 6 tests
+test parse_seed_is_strict ... ok
+test unix::refused_when_unsafe_and_owned_by_another_user ... ok
+test unix::tightened_when_group_readable ... ok
+test identity_uses_key_file ... ok
+test unix::rejects_bad_files ... ok
+test unix::created_0600_and_reloaded ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/logjson.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/logjson-fc156512964459ed)
+
+running 4 tests
+test wanted_allow_list ... ok
+test leap_day_timestamp ... ok
+test fields_and_timestamp ... ok
+test injection_is_one_line ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/selftrain.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/selftrain-f330e16e96589c56)
+
+running 26 tests
+test abortable_applies_the_address_policy ... ok
+test abortable_abort_before_start_sends_nothing ... ok
+test abortable_content_length_and_until_close ... ok
+test abortable_chunked_with_extensions_and_trailers ... ok
+test abortable_refuses_malformed_answers ... ok
+test blocker_vectors ... ok
+test calendar_fallback_and_local_clock ... ok
+test config_details_of_this_node ... ok
+test abortable_abort_between_lines_and_after_the_end ... ok
+test config_vectors ... ok
+test eval_answer_vectors ... ok
+test eval_job_bodies_that_are_not_objects ... ok
+test defaults_match_vectors ... ok
+test eval_job_vectors ... ok
+test eval_limits_match_vectors ... ok
+test eval_probe_vectors ... ok
+test example_config_shows_the_defaults ... ok
+test gate_and_caps_are_pure ... ok
+test host_idle_readings_shape ... ok
+test eval_stop_vectors ... ok
+test tracker_uses_the_monotonic_clock_for_settling ... ok
+test power_supply_vectors ... ok
+test tracker_vectors ... ok
+test window_vectors ... ok
+test abortable_abort_while_the_backend_is_silent ... ok
+test abortable_idle_limit ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/status_timeout.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/status_timeout-bf4e774ad10319f8)
+
+running 5 tests
+test backend_that_is_gone_fails_fast_and_is_never_hidden_behind_the_cache ... ok
+test within_retry_window_cached_answer_is_used_without_new_wait ... ok
+test slow_status_read_returns_last_good_answer_fast ... ok
+test with_nothing_cached_a_read_gets_the_longer_cold_bound ... ok
+test stale_answer_expires ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.62s
+
+     Running tests/tls.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/tls-fe211a500a7ab594)
+
+running 12 tests
+test bad_files_fail_at_start ... ok
+test config_load_resolves_tls_paths_next_to_node_json ... ok
+test config_tls_rules ... ok
+test built_in_roots_refuse_a_private_ca ... ok
+test ca_file_trusts_the_private_gateway_ca ... ok
+test host_name_mismatch_is_refused ... ok
+test pin_list_forms ... ok
+test backup_pins ... ok
+test pin_never_replaces_chain_verification ... ok
+test wrong_ca_is_refused ... ok
+test mutual_tls_requires_a_client_certificate ... ok
+test pin_match_and_mismatch ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/tools.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/tools-38ed502df8d86a53)
+
+running 8 tests
+test a_missing_tool_reports_nothing ... ok
+test a_failing_tool_reports_nothing ... ok
+test a_tool_that_succeeds_returns_its_output ... ok
+test output_is_bounded ... ok
+test tool_limit_matches_the_other_nodes ... ok
+test a_slow_tool_with_output_still_reports_nothing ... ok
+test a_slow_tool_is_stopped_at_the_limit ... ok
+test a_grandchild_holding_the_pipe_does_not_block ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+
+     Running tests/unit.rs (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust/target/debug/deps/unit-a0eabcf3fe9e8b8c)
+
+running 31 tests
+test backend_timings_bounds ... ok
+test config_load_limits_bounded ... ok
+test config_max_output_tokens ... ok
+test config_max_ram_util_pct ... ok
+test config_rejects_metadata_ollama_url ... ok
+test config_validation ... ok
+test cpu_sampler_keeps_last_and_throttles ... ok
+test catalog_and_select_vectors ... ok
+test backoff_vectors ... ok
+test enroll_token_file_rules ... ok
+test compression_vectors ... ok
+test cpu_util_windows_vectors ... ok
+test max_tokens_vectors ... ok
+test meminfo_vectors ... ok
+test ollama_resolver_filters_metadata ... ok
+test ollama_url_vectors ... ok
+test parse_nvidia_smi_rows ... ok
+test ollama_address_vectors ... ok
+test peer_id_and_auth_vectors ... ok
+test platform_file_vectors ... ok
+test prepare_prompt_rules ... ok
+test pull_quota_sizes_and_config ... ok
+test policy_vectors ... ok
+test ram_status_live_and_mem_free ... ok
+test rate_limiter_refills ... ok
+test rocm_smi_parse_mocked ... ok
+test pull_quota_vectors ... ok
+test wmi_parse_and_vendor_neutral_helpers ... ok
+test envelope_vector_and_failures ... ok
+test envelope_cases ... ok
+test send_with_retry_is_bounded_and_final_on_4xx ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.55s
+
+   Doc-tests p2pnode
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

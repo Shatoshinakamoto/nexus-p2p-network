@@ -753,7 +753,7 @@ func (g *Gateway) contribScore(keyID string) (Map, error) {
 		if g.attach != nil && g.attach.approvals != nil {
 			if a, ok := g.attach.approvals.get(b.PeerID); ok {
 				n["approved"] = true
-				n["trust"] = g.attach.trustFor(a).String()
+				n["trust"] = g.attach.levelOf(b.PeerID, a).String()
 			} else {
 				n["approved"] = false
 			}

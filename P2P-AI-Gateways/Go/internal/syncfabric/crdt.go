@@ -90,19 +90,25 @@ func (s *ORSet) Elements() []string {
 	return out
 }
 
-// Merge folds another replica's state in: union of tombstones, union of add tags minus tombstones.
+// Merge folds another replica's state in: union of tombstones, prune tombstoned tags,
+// then deterministic top-K union of live add tags so replicas converge regardless of map
+// iteration order or merge permutation even when MaxTagsPerElem or MaxElements is hit.
 func (s *ORSet) Merge(o *ORSet) {
-	for tag := range o.Tombstones {
-		if len(s.Tombstones) >= MaxTombstones {
-			break
+	// Merge tombstones in sorted order so truncation at MaxTombstones is deterministic.
+	if len(o.Tombstones) > 0 {
+		tombs := make([]string, 0, len(o.Tombstones))
+		for tag := range o.Tombstones {
+			tombs = append(tombs, tag)
 		}
-		s.Tombstones[tag] = true
-	}
-	for elem, tags := range o.Adds {
-		for tag := range tags {
-			s.Add(elem, tag)
+		sort.Strings(tombs)
+		for _, tag := range tombs {
+			if len(s.Tombstones) >= MaxTombstones {
+				break
+			}
+			s.Tombstones[tag] = true
 		}
 	}
+	// Prune already-tombstoned tags from s.Adds before unioning o.Adds so dead tags never crowd out live ones.
 	for elem, tags := range s.Adds {
 		for tag := range tags {
 			if s.Tombstones[tag] {
@@ -111,6 +117,52 @@ func (s *ORSet) Merge(o *ORSet) {
 		}
 		if len(tags) == 0 {
 			delete(s.Adds, elem)
+		}
+	}
+	// Collect candidate elements in sorted order for deterministic MaxElements enforcement.
+	elems := make([]string, 0, len(o.Adds))
+	for elem := range o.Adds {
+		elems = append(elems, elem)
+	}
+	sort.Strings(elems)
+	for _, elem := range elems {
+		oTags := o.Adds[elem]
+		if len(oTags) == 0 {
+			continue
+		}
+		merged := map[string]bool{}
+		for tag := range s.Adds[elem] {
+			if !s.Tombstones[tag] {
+				merged[tag] = true
+			}
+		}
+		for tag := range oTags {
+			if !s.Tombstones[tag] {
+				merged[tag] = true
+			}
+		}
+		if len(merged) == 0 {
+			delete(s.Adds, elem)
+			continue
+		}
+		if _, exists := s.Adds[elem]; !exists && len(s.Adds) >= MaxElements {
+			continue
+		}
+		// Keeping the lexicographically largest MaxTagsPerElem live tags is commutative,
+		// associative, and idempotent across set unions (bounded join-semilattice).
+		if len(merged) > MaxTagsPerElem {
+			live := make([]string, 0, len(merged))
+			for tag := range merged {
+				live = append(live, tag)
+			}
+			sort.Slice(live, func(i, j int) bool { return live[i] > live[j] })
+			trimmed := make(map[string]bool, MaxTagsPerElem)
+			for _, tag := range live[:MaxTagsPerElem] {
+				trimmed[tag] = true
+			}
+			s.Adds[elem] = trimmed
+		} else {
+			s.Adds[elem] = merged
 		}
 	}
 }

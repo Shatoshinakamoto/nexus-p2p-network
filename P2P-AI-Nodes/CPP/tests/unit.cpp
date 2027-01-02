@@ -497,6 +497,22 @@ TEST(config_pin_list) {
   }
 }
 
+// CPU, GPU and temperature limits: never negative; a value above any reading becomes the bound (CWE-1284).
+TEST(config_load_limits_bounded) {
+  std::string base = R"({"node_name":"n","gateway_url":"http://127.0.0.1:1","gateway_id":"g","gateway_public_key_hex":")" + std::string(64, '0') + "\"";
+  auto with = [&](const char* key, const char* v) { return parse_config(base + ",\"" + key + "\":" + v + "}"); };
+  CHECK(with("max_cpu_util_pct", "950").max_cpu_util_pct == 100);
+  CHECK(with("max_gpu_util_pct", "100.5").max_gpu_util_pct == 100);
+  CHECK(with("max_temp_c", "950").max_temp_c == 110);
+  CHECK(with("max_temp_c", "80").max_temp_c == 80);
+  CHECK(with("max_cpu_util_pct", "0").max_cpu_util_pct == 0);
+  for (const char* key : {"max_cpu_util_pct", "max_gpu_util_pct", "max_temp_c"}) {
+    bool threw = false;
+    try { with(key, "-1"); } catch (const std::exception&) { threw = true; }
+    CHECK(threw);
+  }
+}
+
 TEST(config_max_ram_util_pct) {
   std::string base = R"({"node_name":"n","gateway_url":"http://127.0.0.1:1","gateway_id":"g","gateway_public_key_hex":")" + std::string(64, '0') + "\"";
   CHECK(parse_config(base + "}").max_ram_util_pct == 95);

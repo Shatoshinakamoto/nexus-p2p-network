@@ -646,6 +646,7 @@ func (g *Gateway) paySessionGate(w http.ResponseWriter, r *http.Request, k *APIK
 	}
 	c.Options["num_predict"] = float64(job.MaxCompletionTokens)
 	// NSR-33b: the served record and payout split work as for a paid job; it names the deposit receipt.
+	c.paidMicro = price + fee // no overflow: checked with bits.Add64 above; shown as served.cost_micro_usd
 	c.payAttest = g.pay.newPayNonce(PayReceipt{ReceiptID: receiptID, QuoteID: "", GatewayID: g.payQuotes.gatewayID,
 		KeyID: k.ID, Model: job.Model, PriceMicro: price, FeeMicro: fee})
 	after := func(jobErr *apiErr) {

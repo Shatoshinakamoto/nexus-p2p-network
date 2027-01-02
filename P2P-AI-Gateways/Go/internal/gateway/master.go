@@ -54,7 +54,7 @@ const (
 
 // DefaultMasterURL and DefaultMasterHubKeys are the master gateway's address and command keys built into releases
 // (ADR-032 M7). Both are empty until the master is live: GATEWAY_MASTER=on is then dormant and sends nothing.
-// TODO(security): set both in the release that ships the live master, from the key ceremony in P2P-AI-Private.
+// TODO(security): set both in the release that ships the live master, from the key ceremony in the private master repository.
 var (
 	DefaultMasterURL     = ""
 	DefaultMasterHubKeys []string
@@ -125,27 +125,13 @@ func applyMaster(c *Config, g func(k, d string) string, set func(k string) bool)
 // the master, originPublicNetwork for any other open hub, "" for a hub joined with a token (the operator's own
 // federation, ordinary work).
 func fedOrigin(c *Config) string {
-	switch {
-	case c.MasterActive:
-		return originMaster
-	case c.FederationOpen:
-		return originPublicNetwork
-	}
-	return ""
+	return master.FedOrigin(c.MasterActive, c.FederationOpen, originMaster, originPublicNetwork)
 }
 
 // nodeServesOrigin reports whether n opted in to work of this origin. SECURITY: strict opt-in per origin; an
 // unknown origin is refused (deny by default, CWE-636).
 func nodeServesOrigin(n *Node, origin string) bool {
-	switch origin {
-	case "":
-		return true
-	case originPublicNetwork:
-		return n.ServesPublic
-	case originMaster:
-		return n.ServesMaster
-	}
-	return false
+	return master.NodeServesOrigin(origin, originPublicNetwork, originMaster, n.ServesPublic, n.ServesMaster)
 }
 
 // strangerOrigin reports whether code of this origin came from outside this gateway's own operator (the public

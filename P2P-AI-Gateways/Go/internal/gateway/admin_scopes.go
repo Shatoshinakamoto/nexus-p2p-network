@@ -1,6 +1,6 @@
 package gateway
 
-// admin_scopes.go — NR-13 / RS-2a (P2P-AI docs/brainstorm/18 section 5, P2P-AI-Private
+// admin_scopes.go — NR-13 / RS-2a (P2P-AI docs/brainstorm/18 section 5, the private master repository
 // docs/features/admin-scopes-threat-model.md): admin keys with a narrower scope than full admin.
 //
 // Problem: every admin route takes the one "admin" role, so a dashboard that only reads usage, or a studio that only
@@ -8,8 +8,9 @@ package gateway
 // splits the admin plane into three scopes:
 //
 //	observe  role "admin_observe": GET on an allow-list of read-only admin routes (status, usage, audit, jobs, node
-//	         state, scheduler explain, fit, engine shadow, boards, routing profiles, hub read views, catalogue,
-//	         config schema). Never keys, tokens, plans or projects.
+//	         state, fit, engine shadow, boards, routing profiles, hub read views, catalogue,
+//	         config schema), plus POST /v1/admin/scheduler/explain, which only answers a question. Never keys,
+//	         tokens, plans or projects.
 //	propose  role "admin_propose": observe, plus the dry runs that change nothing: POST
 //	         /v1/admin/routing/profiles/check and POST /v1/admin/config/validate.
 //	apply    the existing role "admin": everything, unchanged.
@@ -48,12 +49,15 @@ func (f FabricConfig) adminScopesOn() bool { return f.AdminScopes == "on" }
 var observeGETPaths = map[string]bool{
 	"/v1/status": true, "/v1/admin/usage": true, "/v1/admin/usage/history": true, "/v1/admin/usage/summary": true, "/v1/admin/audit": true,
 	"/v1/admin/jobs": true, "/v1/admin/nodes/attached": true, "/v1/admin/nodes/state": true,
-	"/v1/admin/scheduler/explain": true, "/v1/admin/fit": true, "/v1/admin/reach/stats": true, "/v1/admin/engine/shadow": true,
+	"/v1/admin/fit": true, "/v1/admin/reach/stats": true, "/v1/admin/engine/shadow": true,
 	"/v1/admin/fabric/boards": true, "/v1/admin/routing/profiles": true, "/v1/admin/models/catalog": true,
 	"/v1/admin/config/schema": true, "/v1/admin/orchestrator/slots": true, "/v1/toolkits/stats": true,
 	"/v1/admin/federation/hub": true, "/v1/admin/federation/members": true, "/v1/admin/federation/clusters": true,
 	"/v1/admin/federation/placement": true,
 }
+
+// observePOSTPaths are routes that only read but take their question as a body.
+var observePOSTPaths = map[string]bool{"/v1/admin/scheduler/explain": true}
 
 // observeGETPrefixes are routes with one allow-listed name segment after the prefix (a board, a stored preset).
 var observeGETPrefixes = []string{"/v1/admin/fabric/boards/", "/v1/admin/routing/profiles/"}
@@ -79,6 +83,9 @@ func adminScopeAllows(role, method, path string) bool {
 			}
 		}
 		return false
+	}
+	if method == http.MethodPost && observePOSTPaths[path] {
+		return true
 	}
 	return role == roleAdminPropose && method == http.MethodPost && proposePOSTPaths[path]
 }

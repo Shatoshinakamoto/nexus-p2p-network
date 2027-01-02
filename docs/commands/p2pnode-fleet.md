@@ -23,6 +23,8 @@ p2pnode --fleet-op sync    --config node.json --fleet-log FILE [--fleet-id ID] [
 p2pnode --fleet-op keep    --config node.json --fleet-log FILE (--fleet-id ID | a FILE that holds the fleet)
                            [--fleet-interval 5m] [--fleet-gateway URL]
 p2pnode --fleet-op serve   --fleet-log FILE --fleet-listen 127.0.0.1:PORT [--fleet-id ID] [--fleet-api-key-file FILE]
+p2pnode --fleet-op dispatch --config node.json --fleet-log FILE [--fleet-id ID] [--fleet-gateway URL] [--fleet-api-key-file FILE]
+                           [--fleet-model M] [--fleet-label L] [--fleet-min-vram-gb N] [--json]
 p2pnode --fleet-op genesis [--fleet-label L]                      SOURCE [--fleet-yes]
 p2pnode --fleet-op add     --fleet-device KEY [--fleet-label L]   SOURCE [--fleet-id ID] [--fleet-yes]
 p2pnode --fleet-op remove  --fleet-device KEY                     SOURCE [--fleet-id ID] [--fleet-yes]
@@ -44,6 +46,7 @@ SOURCE gateway:  --config node.json [--fleet-log FILE] [--fleet-gateway URL] [--
 | `sync` | One round with a carrier: fetch and store its removals first, then the rest (all or nothing), then send it the removals and then the other ops it lacks. Signs nothing. With an empty file and no `--fleet-id` it takes the carrier's fleet on trust and prints `NOT PINNED` |
 | `keep` | `sync` again every `--fleet-interval` until stopped (SIGINT, SIGTERM). One JSON line per round on stdout. A failed or refused round is reported and the next one still runs. **Never takes a fleet on trust**: needs `--fleet-id` or a file that already holds the fleet |
 | `serve` | Answers `GET` and `POST /v1/fleet/log` from `--fleet-log` on a loopback address, so another of your machines can `sync` against this one through a reach port forward. Prints `{"listening": "127.0.0.1:PORT"}`. Needs the shared token; takes no `--config` |
+| `dispatch` | Asks the gateway which machine of the fleet is the best place for a job now, with an ask this node signs, and prints the ranking and why the others cannot take it ([fleet-dispatch.md](../features/fleet-dispatch.md), SHP-N6). Starts nothing, changes nothing. Devices that are not in `--fleet-log` are not shown |
 | `genesis` | Starts a new fleet with this node as its first device. Refused when there is a log already |
 | `add` | Adds a device by its public key |
 | `remove` | Removes a device for good; its key can never join again |
@@ -58,6 +61,9 @@ SOURCE gateway:  --config node.json [--fleet-log FILE] [--fleet-gateway URL] [--
 | `--fleet-key` | file | none | an existing identity key file | Offline only. Never created here, so a typo cannot make a new device; the node's own file checks apply (CWE-732) |
 | `--fleet-device` | text | none | 64 lowercase hex | The device's public key, from `--fleet-op key` **on that device**. Compare it out of band: whoever holds this key becomes a member |
 | `--fleet-label` | text | empty | `work`, `personal`, `home`, `lab`, `server`, `mobile`, `shared`, empty | Not with `remove`. With `devices` it is a filter |
+| `--fleet-model` | text | empty | up to 128 of `A-Z a-z 0-9 . _ + : / -` | `dispatch` only: the machine must have this model |
+| `--fleet-min-vram-gb` | number | 0 | 0 to 4096 | `dispatch` only: least GPU memory. The value is the machine's own claim |
+| `--json` | switch | off | | `dispatch` only: one JSON object in place of the table |
 | `--fleet-interval` | duration | `5m` | `30s` to `24h` | `keep` only: time between rounds. Shorter means a removal arrives sooner; the lower bound keeps a mistake from flooding the gateway (CWE-400) |
 | `--fleet-listen` | address | none | a loopback IP literal with a port, for example `127.0.0.1:7946` (`:0` picks a free port) | `serve` only. A name, a wildcard (`0.0.0.0`, `[::]`) or any routable address is refused before anything listens (CWE-668) |
 | `--fleet-log` | file | none | `{"ops":[...]}` | This device's own copy. It pins the fleet and remembers removals, so a gateway that hides ops or offers another fleet is caught. **Recommended always.** Every action but `show` requires it to be a regular file of this user with mode 0600, not a link (`show` only reads and takes any readable file). It only ever gains ops; it is written through a unique temporary file and a rename, under a lock file `FILE.lock` (leave that file in place), so two commands at once lose nothing |
@@ -151,6 +157,10 @@ p2pnode --config node.json --fleet-op keep --fleet-log fleet.json --fleet-id <fl
 # What does this machine believe? No network.
 p2pnode --fleet-op devices --fleet-log fleet.json --fleet-label work
 
+# Where should a job with this model run?
+p2pnode --config node.json --fleet-op dispatch --fleet-log fleet.json --fleet-model qwen2.5:7b \
+        --fleet-gateway https://gw.example.org --fleet-api-key-file api-key
+
 # Two machines, no gateway. On the desktop (it also runs `p2preach serve --port-forward-ports 7946 ...`,
 # see docs/features/reach-port-forward.md); token-file is the same 0600 file on both machines:
 p2pnode --fleet-op serve --fleet-log fleet.json --fleet-id <fleet id> --fleet-listen 127.0.0.1:7946 \
@@ -176,6 +186,8 @@ curl -s -H "Authorization: Bearer $P2P_KEY" -H 'Content-Type: application/json' 
 | `refused` is `forged`, `truncated`, `oversized` or `malformed` | The carrier changed or cut the log. Your copy is unchanged apart from verified removals. Sync with another carrier |
 | `keep needs a pinned fleet` | Give `--fleet-id`, or run `sync` once by hand and compare the fleet id with another device |
 | `must not be accessible by group or others (chmod 600)` / `not owned by this user` / `a link is not followed` | The log file must be your own regular 0600 file |
+| `belongs to another account` / `this account may not use the fleet log file` (Windows) | Another account made the file. Delete it if you did not expect that, and `sync` again with `--fleet-id` |
+| `lost entries that it had before (an older copy, or deleted)` | From `p2phands serve`, `signal` or `listen`: the file is older than the one this program read before. `sync` again; the program goes on by itself |
 | `"no" belongs to no argument, so nothing was done` | A switch such as `--fleet-yes` takes no value, or a path with a space needs quotes |
 | `the fleet log file is locked by another program` | Another `p2pnode --fleet-op` held the file for 20 seconds; run it again |
 | `the fleet listener must be a loopback address` | `serve` listens on `127.0.0.1` or `::1` only; use a reach port forward to reach it from another machine |

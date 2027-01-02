@@ -42,6 +42,7 @@ package gateway
 //	offline      no heartbeat within GATEWAY_HEARTBEAT_TIMEOUT_SEC
 //	quarantined  3 consecutive request failures, for GATEWAY_NODE_QUARANTINE_SEC; or set by an admin
 //	draining     set by an admin: finishes running work, gets no new work
+//	awaiting_approval  registered over HTTP and not approved yet (node_approval_http.go): gets no work
 //	provisioning a model is being loaded onto the node (it still serves its loaded models)
 //	busy         has work in flight (routable until GATEWAY_NODE_MAX_INFLIGHT)
 //	ready        online with no work in flight
@@ -100,7 +101,8 @@ const (
 	// about unavailable shared memory reservations, so an outage does not flood the log.
 	sharedWarnEvery = 30.0
 	// Score weights. Tier order is applied before the score (see Candidates), so these only
-	// order nodes inside one tier. They add up to 100 for a perfect node.
+	// order nodes inside one tier. The first five add up to 100 and wLatency
+	// adds up to 20 more, so a perfect node scores 120.
 	// Affinity is worth less than an empty queue: a warm node with several requests queued
 	// loses to an idle node that has to load the model first.
 	wAffinity = 25.0 // model already resident: no load time, no eviction
@@ -206,7 +208,7 @@ func (r *Registry) AddInflight(n *Node, d int) {
 // SECURITY: fail-safe (NIST SI-17): a failing or drained node leaves every list at once.
 func (r *Registry) inServiceLocked(n *Node, now float64) bool {
 	switch r.stateLocked(n, now) {
-	case StateOffline, StateQuarantined, StateDraining:
+	case StateOffline, StateAwaiting, StateQuarantined, StateDraining:
 		return false
 	}
 	return true
@@ -254,6 +256,8 @@ func (r *Registry) stateLocked(n *Node, now float64) string {
 	switch {
 	case !r.online(n):
 		return StateOffline
+	case n.held:
+		return StateAwaiting
 	case r.admin[n.Name] == StateQuarantined || n.sched.QuarantinedUntil > now || r.repQuarantinedLocked(n):
 		return StateQuarantined
 	case r.admin[n.Name] == StateDraining:
@@ -396,8 +400,11 @@ func (r *Registry) usedOn(n *Node, d int) float64 {
 // Caller holds r.mu.
 func (r *Registry) excludeReason(n *Node, model string, now float64) string {
 	switch st := r.stateLocked(n, now); st {
-	case StateOffline, StateQuarantined, StateDraining:
+	case StateOffline, StateAwaiting, StateQuarantined, StateDraining:
 		return "node is " + st
+	}
+	if n.modeRefuses {
+		return "node takes no model work from this gateway (its mode)"
 	}
 	if r.sched.MaxInflight > 0 && n.Inflight >= r.sched.MaxInflight {
 		return "node is at GATEWAY_NODE_MAX_INFLIGHT"
@@ -643,11 +650,11 @@ func (r *Registry) Saturated(model string, minTrust Trust) []*Node {
 	now := r.clock()
 	var out []*Node
 	for _, n := range r.Nodes {
-		if n.Cluster == "distributed" || !n.Trust().Meets(minTrust) || !n.hasModel(model) {
+		if n.Cluster == "distributed" || !n.Trust().Meets(minTrust) || !n.hasModel(model) || n.modeRefuses {
 			continue
 		}
 		switch r.stateLocked(n, now) {
-		case StateOffline, StateQuarantined, StateDraining:
+		case StateOffline, StateAwaiting, StateQuarantined, StateDraining:
 			continue
 		}
 		if (r.sched.MaxInflight > 0 && n.Inflight >= r.sched.MaxInflight) ||
@@ -1262,7 +1269,7 @@ func (g *Gateway) writeSchedulerMetrics(b *strings.Builder, family func(name, ty
 	for _, n := range r.Nodes {
 		st := r.stateLocked(n, now)
 		byState[st]++
-		if st == StateOffline || n.Cluster == "distributed" {
+		if st == StateOffline || st == StateAwaiting || n.Cluster == "distributed" {
 			continue
 		}
 		for d, size := range n.devices() {
@@ -1274,7 +1281,7 @@ func (g *Gateway) writeSchedulerMetrics(b *strings.Builder, family func(name, ty
 	noRoom, unavailable, sharedMode := r.sharedNoRoom, r.sharedUnavailable, r.shared != nil
 	r.mu.Unlock()
 	family("p2p_gateway_scheduler_nodes", "gauge", "Nodes known to this replica, by scheduler state.")
-	for _, st := range []string{StateReady, StateBusy, StateProvisioning, StateDraining, StateQuarantined, StateOffline} {
+	for _, st := range []string{StateReady, StateBusy, StateProvisioning, StateDraining, StateQuarantined, StateAwaiting, StateOffline} {
 		fmt.Fprintf(b, "p2p_gateway_scheduler_nodes{state=%q} %d\n", st, byState[st])
 	}
 	family("p2p_gateway_scheduler_device_memory_gb", "gauge", "Device memory of online nodes, total and held by resident or reserved models (per-device sums; a model never spans devices).")

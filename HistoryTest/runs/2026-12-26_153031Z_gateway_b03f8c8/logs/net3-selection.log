@@ -1,0 +1,22 @@
+=== RUN   TestTierListForAnyKey
+--- PASS: TestTierListForAnyKey (0.01s)
+=== RUN   TestComboListForAnyKey
+--- PASS: TestComboListForAnyKey (0.00s)
+=== RUN   TestClusterHeaderKeepsTheTier
+--- PASS: TestClusterHeaderKeepsTheTier (0.01s)
+=== RUN   TestPeerPick
+--- PASS: TestPeerPick (0.02s)
+=== RUN   TestPeerNotPickable
+--- PASS: TestPeerNotPickable (0.00s)
+=== RUN   TestBestAuto
+--- PASS: TestBestAuto (0.00s)
+=== RUN   TestModelAuto
+--- PASS: TestModelAuto (0.01s)
+=== RUN   TestServedOnEveryDialect
+--- PASS: TestServedOnEveryDialect (0.01s)
+=== RUN   TestServedEngineOnChatAnswers
+--- PASS: TestServedEngineOnChatAnswers (0.01s)
+=== RUN   TestServedEngineNexusNode
+--- PASS: TestServedEngineNexusNode (0.03s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.164s

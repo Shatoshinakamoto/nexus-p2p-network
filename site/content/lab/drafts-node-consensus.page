@@ -1,6 +1,6 @@
 ---
 title: Bringing file changes from another computer back into a project
-description: A node is another computer that works on a copy of your project. When its changes come back, the gateway checks every changed file. If you changed the same file in another way since the copy was made, there is a conflict. One conflict stops the whole return, so nothing is half done.
+description: A node is another computer that works on a copy of your project. When its changes come back, the gateway checks every changed file. One file that you changed in another way since the copy is a conflict and stops the whole return. So does a changed instruction file that the owner did not confirm.
 group: Projects and agent work
 order: 702
 scene: drafts-node-consensus

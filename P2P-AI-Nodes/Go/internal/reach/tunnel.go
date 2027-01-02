@@ -54,7 +54,11 @@ type TunnelConfig struct {
 	RootCAs  *x509.CertPool // nil = system roots
 	Key      ed25519.PrivateKey
 	// Forward maps each port that dialers may ask for to the local host:port it reaches. Any other port is refused.
-	Forward     map[int]string
+	Forward map[int]string
+	// Targets (fleetway), when set, is asked for every connection instead of Forward: the local host:port that a port
+	// reaches right now, or false for a port that is not offered. It must return addresses the operator chose, never
+	// something made of the port number alone (CWE-441).
+	Targets     func(port int) (target string, ok bool)
 	MaxConns    int           // forwarded connections at once (default 64)
 	DialTimeout time.Duration // to the relay and to local targets (default 10 s)
 	IdleTimeout time.Duration // a forwarded stream silent this long is closed (default 5 min)
@@ -154,8 +158,11 @@ func tunnelDefaults(cfg TunnelConfig) (TunnelConfig, error) {
 	if len(cfg.Key) != ed25519.PrivateKeySize {
 		return cfg, errors.New("reach: tunnel needs the gateway's Ed25519 key")
 	}
-	if len(cfg.Forward) == 0 {
+	if len(cfg.Forward) == 0 && cfg.Targets == nil {
 		return cfg, errors.New("reach: tunnel needs at least one forwarded port")
+	}
+	if cfg.Targets != nil && (len(cfg.Forward) > 0 || cfg.Punch) { // the direct path knows Forward only
+		return cfg, errors.New("reach: changing targets are used alone, and with relays only")
 	}
 	for p, t := range cfg.Forward {
 		if p < 1 || p > 65535 {
@@ -373,6 +380,7 @@ func tunnelOnce(ctx context.Context, cfg TunnelConfig, sem chan struct{}, ps *pu
 	if ch.DialAllow && cfg.DialAllow == nil {
 		// The relay enforces allow-lists and this agent sends none: nobody can dial it there (deny by default).
 		cfg.Logf("reach tunnel kind=register note=relay_dial_allow_list_empty")
+		cfg.Logf("WARNING: nobody can reach this computer through this relay: it only lets listed devices dial, and no list was given (p2preach serve --dial-allow or --dial-allow-fleet)")
 	}
 	if cfg.DialAllow != nil {
 		// SHP-N2: send the list now, then every change at once (a removal closes that device's sessions).
@@ -430,6 +438,9 @@ func tunnelOnce(ctx context.Context, cfg TunnelConfig, sem chan struct{}, ps *pu
 		case "pong":
 		case "connect":
 			target, allowed := cfg.Forward[m.Port]
+			if cfg.Targets != nil {
+				target, allowed = cfg.Targets(m.Port)
+			}
 			// SECURITY: only an id of the right shape and a port the operator allowed (CWE-441, CWE-20).
 			if !connIDRe.MatchString(m.ID) || !allowed {
 				cfg.Logf("reach tunnel kind=connect port=%d outcome=refused:port", m.Port)

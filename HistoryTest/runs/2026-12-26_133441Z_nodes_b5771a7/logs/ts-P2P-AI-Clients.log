@@ -1,0 +1,90 @@
+
+added 3 packages, and audited 4 packages in 627ms
+
+found 0 vulnerabilities
+
+> p2pai-client@0.1.0 test
+> tsc -p . && node --test dist/test/client.test.js
+
+TAP version 13
+# Subtest: constructor checks
+ok 1 - constructor checks
+  ---
+  duration_ms: 5.885756
+  type: 'test'
+  ...
+# Subtest: headers and base path
+ok 2 - headers and base path
+  ---
+  duration_ms: 16.453149
+  type: 'test'
+  ...
+# Subtest: API errors
+ok 3 - API errors
+  ---
+  duration_ms: 5.195532
+  type: 'test'
+  ...
+# Subtest: redirects are not followed
+ok 4 - redirects are not followed
+  ---
+  duration_ms: 5.603719
+  type: 'test'
+  ...
+# Subtest: response cap and bad JSON
+ok 5 - response cap and bad JSON
+  ---
+  duration_ms: 4.284614
+  type: 'test'
+  ...
+# Subtest: chat: typed fields win over extra
+ok 6 - chat: typed fields win over extra
+  ---
+  duration_ms: 3.308044
+  type: 'test'
+  ...
+# Subtest: chat stream
+ok 7 - chat stream
+  ---
+  duration_ms: 19.883168
+  type: 'test'
+  ...
+# Subtest: ids are checked before sending
+ok 8 - ids are checked before sending
+  ---
+  duration_ms: 5.003498
+  type: 'test'
+  ...
+# Subtest: upload
+ok 9 - upload
+  ---
+  duration_ms: 5.114007
+  type: 'test'
+  ...
+# Subtest: download
+ok 10 - download
+  ---
+  duration_ms: 4.805898
+  type: 'test'
+  ...
+# Subtest: projects, runs, embeddings, usage, job
+ok 11 - projects, runs, embeddings, usage, job
+  ---
+  duration_ms: 4.866675
+  type: 'test'
+  ...
+# Subtest: TLS: private CA, unknown CA, TLS 1.1 refused
+ok 12 - TLS: private CA, unknown CA, TLS 1.1 refused
+  ---
+  duration_ms: 31.67349
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 198.170409

@@ -37,8 +37,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence"
 )
 
 const (
@@ -316,20 +314,37 @@ func (g *Gateway) createForemanGrant(w http.ResponseWriter, r *http.Request, k *
 	if testRuns > 0 {
 		body["max_test_runs"] = testRuns // the node offers run_tests to its model only then (node foreman.go)
 	}
-	_, _, queued := a.enqueueLocked(best, foremanGrantField, body, false)
 	toolsNode := best.node
 	a.mu.Unlock()
-	if !queued {
-		e := newErr(503, "the tools node's command queue is full; retry shortly", "busy")
-		e.retry = 5
-		return e
-	}
+	// The grant is known and its board task is claimed before the node hears of it: a fast node's report must find both, and
+	// a task that somebody else took in the meantime is never started (CWE-367, NIST AC-4).
 	foremen.mu.Lock()
 	foremen.grants[fg.ID] = fg
 	v := fg.view(now)
 	foremen.mu.Unlock()
+	drop := func() {
+		foremen.mu.Lock()
+		delete(foremen.grants, fg.ID)
+		foremen.mu.Unlock()
+	}
+	if !g.foremanBoardClaim(fg) { // NR-11 step 3 (foreman_boards.go)
+		drop()
+		return newErr(409, "the task is already claimed", "task_claimed")
+	}
+	a.mu.Lock()
+	queued := false
+	if a.peers[best.peerID] == best { // the node may have left while the locks were free
+		_, _, queued = a.enqueueLocked(best, foremanGrantField, body, false)
+	}
+	a.mu.Unlock()
+	if !queued {
+		g.foremanBoardUnclaim(fg)
+		drop()
+		e := newErr(503, "the tools node left or its command queue is full; retry shortly", "busy")
+		e.retry = 5
+		return e
+	}
 	g.seedForemanHome(fg.ID, toolsNode) // NR-10 follow-up: start in the model shard paired with the tools node (foreman_pairing.go)
-	g.foremanBoardClaim(fg)             // NR-11 step 3 (foreman_boards.go); no-op without a board task
 	g.coordLinkGrant(ticket, fg.ID)     // CWF-11: releasing or losing the ticket revokes this grant
 	send(w, http.StatusCreated, v, nil)
 	return nil
@@ -416,10 +431,24 @@ func (a *nodeAttach) nodeModelCall(w http.ResponseWriter, r *http.Request, ip st
 		release(0, true)
 		return e
 	}
+	// SECURITY: the licence rule of the grant's project holds for the foreman's own model calls as it does for the
+	// steps of a run (CWE-863); a project that is gone, or a flow that cannot be read, stops the call (NIST SC-24).
+	var lic parsedLicencePolicy
+	if fg.ProjectID != "" {
+		pr, _, err := g.projects.Get(owner, fg.ProjectID)
+		if err != nil {
+			release(0, true)
+			return projectErr(err)
+		}
+		if lic, e = g.projectLicencePolicy(pr); e != nil {
+			release(0, true)
+			return e
+		}
+	}
 	ctx, cancel := context.WithDeadline(r.Context(), now.Add(foremanMaxTTL))
 	defer cancel()
 	res, jobID, _, pt, ct, e := g.completeOnceEngine(withRunID(ctx, id), key, stricterTrust(need, g.Keys.TrustOf(key)), model, "",
-		c.Messages, c.Tools, c.Options, nil, true, nil, licence.Accepted{})
+		c.Messages, c.Tools, c.Options, nil, true, lic)
 	release(pt+ct, e != nil && jobID == "")
 	if e != nil {
 		return e

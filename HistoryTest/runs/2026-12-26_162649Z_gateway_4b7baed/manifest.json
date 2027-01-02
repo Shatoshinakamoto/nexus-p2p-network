@@ -1,0 +1,86 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8ec230c161a861ab0641ae7a3d5a3dee36d04f435ac5dc0203b66e6c4456fb13",
+   "size": 2413
+  },
+  "command.txt": {
+   "sha256": "c2e42aec49f84331ce9e398345482a5111e685887c9989071bef1e8e8ee8f83b",
+   "size": 75
+  },
+  "environment.md": {
+   "sha256": "9a97f3bcd9cec6029c80bdf41042699aad7496add6d4145fd285cf88d534e877",
+   "size": 126
+  },
+  "logs/desk.log": {
+   "sha256": "6b9316d982ad0108e8926daaa21a9d1daac110aa2e779a9999f6e86d019f90d5",
+   "size": 24647
+  },
+  "logs/leaks.log": {
+   "sha256": "ca2ddc53ebe08d8cb0099467298cf647c1fb7579838aa5443d03cb015bb8833b",
+   "size": 196
+  },
+  "logs/pynode.log": {
+   "sha256": "246ef2d6f1029571a1d9d16b40f620837599c11fe1c826d3213398ac948cd6bb",
+   "size": 3770
+  },
+  "logs/sast.log": {
+   "sha256": "dc939ad3b703b69809bcaf833ff8e8a71e56de4ac2147ef756f7b11dcb08a6ad",
+   "size": 1198
+  },
+  "logs/scripts2.log": {
+   "sha256": "1c197cc457f30df16c1a3d6d389e6a823bcba937c1aeb227a830ea1f27d131d8",
+   "size": 955
+  },
+  "logs/web.log": {
+   "sha256": "95d1d70ab25b8fa0292f5918c7a8669bb1466e13cd48148032b969be057f0ddb",
+   "size": 7330
+  },
+  "results/go-tests.txt": {
+   "sha256": "e04b5f65f21786cf8931d7d1df718fc6bfcf76302202d866f99555635d777787",
+   "size": 346529
+  },
+  "results/summary.txt": {
+   "sha256": "2a950888961dc7f522dda7b571b2a755532317c206069e828830da0766d936fc",
+   "size": 300
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f615cfe6438b1328a00a17ce937d34b9852a73796b085d6a9a83004a0bdbfb3f",
+  "run_id": "2026-12-26_155718Z_sast_1ae939f"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "PR 817",
+  "collected_utc": "2026-12-26T16:26:49Z",
+  "commit": "4b7baed91",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:26:49Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_162649Z_gateway_4b7baed",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 4507,
+  "record": "imported",
+  "redactions": {
+   "results/go-tests.txt": {
+    "email": 1
+   }
+  },
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": 37,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "All local checks after merging main ec2e4480b (training board)",
+  "verdict": "pass",
+  "verdict_reason": "Everything passes after the repair of the test and the update of the reference checkout."
+ },
+ "schema": 1
+}

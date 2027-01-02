@@ -1,0 +1,11 @@
+id: 2026-12-26_154729Z_gateway-embodied_4092e21
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1803
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.0
+commit: 4092e21159e0bb6d1839acbf60c15ea7fa85ab7c
+machine: cloud

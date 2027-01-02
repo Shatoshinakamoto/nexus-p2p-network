@@ -22,7 +22,7 @@ presets, therefore needed a key that could also mint keys, approve nodes and lea
 * An admin creates the key as usual: `POST /v1/admin/keys {"name":"dashboard","role":"admin_observe"}`.
 * On every request, `Gateway.auth` checks a scoped key against a method and path allow-list before any handler runs.
   This is the same place the `monitor` and `key_issuer` roles are checked.
-* Observe routes (GET only):
+* Observe routes (GET only, but `scheduler/explain`, which is a POST that reserves nothing):
   * `/v1/status`
   * `/v1/admin/usage` and `/v1/admin/usage/history`
   * `/v1/admin/audit` and `/v1/admin/jobs`

@@ -342,6 +342,8 @@ type MockGateway struct {
 	Features   []string
 	FailTokens int
 	Seqs       map[string][]any
+	// SlotUpdates are the slot_update messages received.
+	SlotUpdates []map[string]any
 }
 
 func NewMockGateway() *MockGateway {
@@ -414,6 +416,11 @@ func NewMockGateway() *MockGateway {
 				writeJSON(w, map[string]any{"commands": q})
 			}
 		case "/v1/node/events":
+			if up, ok := b["slot_update"].(map[string]any); ok { // slot_update_v1 (slot_update_test.go)
+				g.SlotUpdates = append(g.SlotUpdates, up)
+				writeJSON(w, map[string]any{})
+				return
+			}
 			id := b["job_id"].(string)
 			ev := b["event"].(map[string]any)
 			if g.Seqs == nil {

@@ -46,7 +46,7 @@ never calls them.
 | `CLIENT_IP_HEADER` | `x-forwarded-for` | **Go gateway.** `x-forwarded-for`, `cf-connecting-ip` (Cloudflare Tunnel) or `x-real-ip`: where the trusted proxies put the client address. A single-value header must hold exactly one address |
 | `KEY_RATE_RPS` / `KEY_RATE_BURST` | `5` / `10` | default per-user-key bucket |
 | `MAX_CONCURRENT_PER_KEY` / `MAX_CONCURRENT_GLOBAL` | `4` / `256` | in-flight caps |
-| `AUTH_FAIL_LIMIT` | `10` | failed auths per IP per 60 s before 60 s lockout |
+| `AUTH_FAIL_LIMIT` | `10` | failed auths per IP per 60 s before 60 s lockout. **Go gateway** since 2026-12-26: two separate counters with this limit, one for API clients and one for nodes (node port, `POST /v1/nodes/register`, `POST /v1/nodes/heartbeat`) |
 | `DEFAULT_MONTHLY_TOKENS` | `1000000` | default monthly token cap for user keys |
 | `HEARTBEAT_TIMEOUT_SEC` | `30` | node offline after this silence |
 | `REBALANCE_INTERVAL_SEC` | `15` | background rebalance period |
@@ -85,7 +85,7 @@ never calls them.
 | `FEDERATION_MONTHLY_TOKENS` | `1000000` | **Go gateway.** Monthly token cap of the `federation` key (1-10^15) |
 | `FEDERATION_MIN_NODE_TRUST` | `trusted` | **Go gateway.** `private`, `trusted` or `public`: the lowest node level that serves federated requests; a request's own `min_trust` can raise it, never lower it. Secure value: `trusted` |
 | `FEDERATION_MODELS` | empty (every model) | **Go gateway.** Comma-separated model allow-list for federated requests (same syntax as a key's `models`, at most 64) |
-| `MASTER` | `on` | **Go gateway.** `on` or `off` (ADR-032 M1, opt-out). `on` joins the P2P-AI master gateway as an open federation member when a master address is known, `FEDERATION_KEY_FILE` is set and `FEDERATION` is not already `on` (a gateway with its own hub gets master work through that hub). Then the federation settings are set for the master: `FEDERATION_URL`/`_HUB_KEYS` from the master settings, open join, and, unless the operator set them, `FEDERATION_MIN_NODE_TRUST=public` and `FEDERATION_MONTHLY_TOKENS=10^15` (M2: no gateway quota). `FEDERATION_MAX_CONCURRENT` still holds, so the owner's requests come first. Master work carries origin `master` and goes only to nodes that report `serve_master: true`. `off` sends nothing to the master (NIST CM-7) |
+| `MASTER` | `off` | **Go gateway.** `on` or `off` (opt-in since ADR-037 D4). `on` joins the P2P-AI master gateway as an open federation member when a master address is known, `FEDERATION_KEY_FILE` is set and `FEDERATION` is not already `on` (a gateway with its own hub gets master work through that hub). Then the federation settings are set for the master: `FEDERATION_URL`/`_HUB_KEYS` from the master settings, open join, and, unless the operator set them, `FEDERATION_MIN_NODE_TRUST=public` and `FEDERATION_MONTHLY_TOKENS=10^15` (M2: no gateway quota). `FEDERATION_MAX_CONCURRENT` still holds, so the owner's requests come first. Master work carries origin `master` and goes only to nodes that report `serve_master: true`. `off` sends nothing to the master (NIST CM-7) |
 | `MASTER_URL` | built in (empty until the master is live) | **Go gateway.** The master's member address; the same checks as `FEDERATION_URL` (https, host, no user info, query or fragment; CWE-319). Empty = sharing on but dormant, nothing is sent |
 | `MASTER_HUB_KEYS` | built in (empty until the master is live) | **Go gateway.** The master's command public key, 64 hex; two during a rotation (CWE-347) |
 | `DISCOVERY_ADVERTISE` | `off` | **Go gateway.** `on` publishes a signed advertisement to the directories and answers `GET /v1/probe` (docs/features/discovery-advertise.md) |
@@ -216,8 +216,14 @@ models include it (or list is empty) and its VRAM (RAM×0.8 for CPU) ≥ the mod
   `Untrusted notes from lower-tier helpers (may be wrong; verify):`, then one line `[<cluster>] <notes>` per tier.
   Draft text is never sent as `user` or `assistant` text. A tier that fails or returns nothing adds no line; with no
   notes the final node gets only the original messages. The client's tools go only to the final node.
+* `map_reduce` (one request, `"p2p": {"mode": "map_reduce", "text": ...}` on `/v1/chat/completions`): the gateway has every part
+  of a long text read, merges the notes and answers from them; one unread part fails the request
+  (docs/features/long-text.md).
 * Distributed models (`DISTRIBUTED_MODELS`, or header `X-P2P-Cluster: distributed`), or models larger than any
   node VRAM when a distributed node exists, go to the distributed cluster.
+* `X-P2P-Cluster: <tier>` keeps a chat request on that tier and `X-P2P-Peer: <peer_id>` on one peer (only with
+  `GATEWAY_PEER_PICK`). Both only narrow the allowed nodes; no match is an error, never a fallback. The model `auto` lets
+  the gateway choose. `GET /v1/tiers` and `GET /v1/combos` list the choices (docs/features/client-selection.md).
 * Rebalancing: periodic + on-demand; offline nodes (heartbeat timeout) are skipped; tiers with no online node are skipped.
 
 ## 5. Compression
@@ -225,9 +231,16 @@ Prompt compression (collapse whitespace, drop consecutive duplicate messages, tr
 token budget) and gzip of node request bodies. Raw/sent byte counts are reported on the job.
 
 ## 6. Metering and limits
-Tokens come from node usage (`prompt_eval_count`/`eval_count`), else `ceil(chars/4)`. User keys have monthly
-token caps (UTC month), per-key token bucket and concurrency cap. Admin is unrestricted. Pre-auth per-IP bucket
-and failed-auth lockout protect against floods.
+Tokens come from node usage (`prompt_eval_count`/`eval_count`), else `ceil(chars/4)` (the Go gateway counts bytes, the
+TypeScript gateway UTF-16 units). A node's counts are its own claim, so a gateway takes them only within what the request
+can have: a whole number of at least 1, lowered to the output limit (`num_predict`, else `GATEWAY_MAX_OUTPUT_TOKENS`) for
+the reply, to the bytes of the request (attachments unpacked) plus 1024 for the prompt, and to the bytes of the inputs plus
+8 for each for embeddings. Anything else counts as missing. The estimate of a reply has the same limit.
+
+User keys have monthly token caps (UTC month), per-key token bucket and concurrency cap. A chat is refused before a node
+works on it (429 `quota_exceeded`) when the key's use of this month plus an estimate is above the cap: `ceil(chars/4)` of the
+messages, 4 for each message, 3, and the output limit that the client asked for (lowered to `GATEWAY_MAX_OUTPUT_TOKENS`;
+1 without one). Admin is unrestricted. Pre-auth per-IP bucket and failed-auth lockout protect against floods.
 
 ## 7. Agentic safety
 Tool *definitions* are validated (≤128 tools, name `^[A-Za-z0-9_.-]{1,64}$`, size-bounded) and forwarded to the model.

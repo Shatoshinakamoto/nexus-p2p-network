@@ -33,6 +33,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/ownfile"
 )
 
 // Upstream kinds (the advert `role` values of ADR-039 M0).
@@ -246,7 +248,7 @@ func loadUpstreamsFile(c *Config, baseDir string) error {
 	if err != nil || len(data) > maxUpstreamsFileBytes {
 		return cfgErr("upstreams_file must be at most 64 KiB")
 	}
-	dec := json.NewDecoder(bytes.NewReader(data))
+	dec := json.NewDecoder(bytes.NewReader(ownfile.NoBOM(data)))
 	dec.DisallowUnknownFields()
 	var list []UpstreamConfig
 	if err := dec.Decode(&list); err != nil || dec.More() {
@@ -297,7 +299,9 @@ func upstreamConfig(main Config, u UpstreamConfig, workspaceRoot string) Config 
 	}
 	// SECURITY: a sibling of the main root, never inside it: inside, the main gateway could name the folder as a
 	// workspace id (it matches the id pattern) and read or prune another upstream's copies (CWE-22, CWE-200).
-	c.WorkspaceRoot = filepath.Join(workspaceRoot+".upstreams", u.Name)
+	if workspaceRoot != "" { // "" = no project copies, for no gateway
+		c.WorkspaceRoot = filepath.Join(workspaceRoot+".upstreams", u.Name)
+	}
 	c.StatusListen, c.Discovery = "", "off"
 	c.SandboxSocket, c.SandboxAddr, c.WebSocket, c.ComposeSocket = "", "", "", ""
 	c.Upstreams = nil

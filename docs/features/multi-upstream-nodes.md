@@ -41,7 +41,8 @@ flowchart LR
 - Parallel: each upstream's share is `ceil(cap * weight / total weight)`. It may run more than its share only while no
   other upstream is waiting. Waiters are started in turn (round robin).
 - `AllowLoad(up)`: a model load for a standby upstream is refused while the main upstream is running or waiting, so a
-  standby request cannot evict the main model.
+  standby request cannot evict the main model. Since 2026-12-26 `unload_model` from a standby upstream is refused in the
+  same way (`resource_exhausted` / `main upstream busy`), checked on receipt and again when the command runs.
 - `executor.go`: `Submit(up, id, start, expire)` checks rate limit, duplicates and shutdown first, then asks the
   scheduler. `Release` frees the slot when `Run` ends; `Cancel` removes a queued job. `Shutdown` expires every queued
   job (`unavailable`).
@@ -95,7 +96,7 @@ sequenceDiagram
 |---|---|---|
 | A busy upstream (or many upstreams) exhausts CPU, RAM or GPU | One global cap for all upstreams; per-upstream queues bounded (0-16) and timed (1-300 s) | CWE-400, CWE-770, NIST SC-5 |
 | A standby upstream starves the main one | main-first: reserve slots, main jobs first, standby only while main idle | NIST SC-5, AC-6 (least privilege for secondary upstreams) |
-| A standby request evicts the main model | `AllowLoad` refuses standby loads while main is busy | CWE-400 |
+| A standby request evicts the main model | `AllowLoad` refuses standby loads and unloads while main is busy | CWE-400 |
 | An unknown upstream name gets slots | `Submit` refuses names the scheduler was not built with | CWE-20, deny by default |
 | Bad config values (huge queues, waits) | `validateUpstreamPolicy` allow-lists every key; out of range is a config error at start | CWE-20, ASVS V5.1 |
 | Jobs lost or leaked on shutdown | Queued jobs expire with `unavailable` and leave the drain wait group | CWE-404 |

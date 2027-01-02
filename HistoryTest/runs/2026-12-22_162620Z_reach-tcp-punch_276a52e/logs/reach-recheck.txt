@@ -1,0 +1,239 @@
+=== RUN   TestAddrScope
+--- PASS: TestAddrScope (0.00s)
+=== RUN   TestPortForwardFetchListAndClose
+--- PASS: TestPortForwardFetchListAndClose (0.02s)
+=== RUN   TestPortForwardRefusals
+--- PASS: TestPortForwardRefusals (0.07s)
+=== RUN   TestPortForwardLoopbackOnly
+--- PASS: TestPortForwardLoopbackOnly (0.00s)
+=== RUN   TestPortForwardConfigFailsClosed
+--- PASS: TestPortForwardConfigFailsClosed (0.00s)
+=== RUN   TestPortForwardRevocationAndIdle
+--- PASS: TestPortForwardRevocationAndIdle (0.51s)
+=== RUN   TestPortForwardDeviceStopAndServerShutdown
+--- PASS: TestPortForwardDeviceStopAndServerShutdown (0.02s)
+=== RUN   TestPortForwardThroughRelay
+=== RUN   TestPortForwardThroughRelay/allow_list_relay=false
+=== RUN   TestPortForwardThroughRelay/allow_list_relay=true
+--- PASS: TestPortForwardThroughRelay (0.08s)
+    --- PASS: TestPortForwardThroughRelay/allow_list_relay=false (0.04s)
+    --- PASS: TestPortForwardThroughRelay/allow_list_relay=true (0.04s)
+=== RUN   TestPortForwardAdminSocket
+    portforward_test.go:611: POSIX file modes
+--- SKIP: TestPortForwardAdminSocket (0.00s)
+=== RUN   TestPortMapTCP
+    portmap.go:189: reach portmap kind=map transport=tcp outcome=ok proto=pcp lifetime=600s
+    portmap.go:227: reach portmap kind=delete transport=tcp outcome=ok
+    portmap.go:189: reach portmap kind=map transport=tcp outcome=ok proto=natpmp lifetime=600s
+    portmap.go:227: reach portmap kind=delete transport=tcp outcome=ok
+--- PASS: TestPortMapTCP (1.79s)
+=== RUN   TestPortMapPCPMapsAndDeletes
+    portmap.go:189: reach portmap kind=map transport=udp outcome=ok proto=pcp lifetime=600s
+    portmap.go:227: reach portmap kind=delete transport=udp outcome=ok
+--- PASS: TestPortMapPCPMapsAndDeletes (0.02s)
+=== RUN   TestPortMapNATPMPFallback
+    portmap.go:189: reach portmap kind=map transport=udp outcome=ok proto=natpmp lifetime=600s
+    portmap.go:227: reach portmap kind=delete transport=udp outcome=ok
+--- PASS: TestPortMapNATPMPFallback (0.02s)
+=== RUN   TestPortMapClampsLongGrantAndRefusesShort
+--- PASS: TestPortMapClampsLongGrantAndRefusesShort (0.00s)
+=== RUN   TestPortMapNoRouterFailsClosed
+--- PASS: TestPortMapNoRouterFailsClosed (3.50s)
+=== RUN   TestPortMapCheckExt
+--- PASS: TestPortMapCheckExt (0.00s)
+=== RUN   TestParsePortMap
+--- PASS: TestParsePortMap (0.00s)
+=== RUN   TestDefaultRouter
+--- PASS: TestDefaultRouter (0.03s)
+=== RUN   TestPortMapCandidateFirst
+    portmap.go:189: reach portmap kind=map transport=udp outcome=ok proto=pcp lifetime=600s
+--- PASS: TestPortMapCandidateFirst (0.04s)
+=== RUN   TestInterfaceCandsIPv6
+--- PASS: TestInterfaceCandsIPv6 (0.00s)
+=== RUN   TestSocketTakesIPv6
+    punch_ipv6_test.go:62: default bind [::]:53016 takes IPv6: true
+--- PASS: TestSocketTakesIPv6 (0.00s)
+=== RUN   TestPunchTargetsIPv6
+--- PASS: TestPunchTargetsIPv6 (0.00s)
+=== RUN   TestPunchAnswerOnePublicPerFamily
+--- PASS: TestPunchAnswerOnePublicPerFamily (0.01s)
+=== RUN   TestPunchTCPPathWhenUDPBlocked
+--- PASS: TestPunchTCPPathWhenUDPBlocked (0.28s)
+=== RUN   TestPunchTCPOffStaysQUIC
+--- PASS: TestPunchTCPOffStaysQUIC (0.06s)
+=== RUN   TestTCPHelpersTakeAnotherNumber
+--- PASS: TestTCPHelpersTakeAnotherNumber (0.01s)
+=== RUN   TestPunchTCPRefusesWrongKeyAndALPN
+--- PASS: TestPunchTCPRefusesWrongKeyAndALPN (5.01s)
+=== RUN   TestPunchTCPConfigNeedsPunch
+--- PASS: TestPunchTCPConfigNeedsPunch (0.00s)
+=== RUN   TestPunchTCPMappedCandidate
+--- PASS: TestPunchTCPMappedCandidate (0.03s)
+=== RUN   TestTCPFirstErrorNamesNoAddress
+--- PASS: TestTCPFirstErrorNamesNoAddress (0.00s)
+=== RUN   TestPunchUpgradesToQUIC
+--- PASS: TestPunchUpgradesToQUIC (0.27s)
+=== RUN   TestPunchOffKeepsRelay
+--- PASS: TestPunchOffKeepsRelay (5.03s)
+=== RUN   TestCheckAnswer
+--- PASS: TestCheckAnswer (0.00s)
+=== RUN   TestCandidatesAndTargets
+--- PASS: TestCandidatesAndTargets (0.00s)
+=== RUN   TestPunchRefusals
+--- PASS: TestPunchRefusals (0.01s)
+=== RUN   TestPythonDialerInterop
+    pyinterop_test.go:28: set P2P_PY_DIALER to a Python with the node requirements and aioquic
+--- SKIP: TestPythonDialerInterop (0.00s)
+=== RUN   TestParseRFC5769Vectors
+--- PASS: TestParseRFC5769Vectors (0.00s)
+=== RUN   TestBuildAndParseRoundTrip
+--- PASS: TestBuildAndParseRoundTrip (0.00s)
+=== RUN   TestParseRejectsHostileInput
+--- PASS: TestParseRejectsHostileInput (0.00s)
+=== RUN   TestParseServers
+--- PASS: TestParseServers (0.00s)
+=== RUN   TestAddrAllowed
+--- PASS: TestAddrAllowed (0.00s)
+=== RUN   TestCheckClassifies
+--- PASS: TestCheckClassifies (4.51s)
+=== RUN   TestCheckRefusesPrivateServerByDefault
+--- PASS: TestCheckRefusesPrivateServerByDefault (0.00s)
+=== RUN   TestCheckIgnoresAnswerFromWrongSource
+--- PASS: TestCheckIgnoresAnswerFromWrongSource (1.50s)
+=== RUN   TestResponderAnswersAndLimits
+--- PASS: TestResponderAnswersAndLimits (1.00s)
+=== RUN   TestRelayEndToEnd
+--- PASS: TestRelayEndToEnd (0.03s)
+=== RUN   TestRelayRefusals
+--- PASS: TestRelayRefusals (0.73s)
+=== RUN   TestRegistrationForgeryAndReplay
+--- PASS: TestRegistrationForgeryAndReplay (0.00s)
+=== RUN   TestRelayAllowListAndNewestWins
+--- PASS: TestRelayAllowListAndNewestWins (0.01s)
+=== RUN   TestRelayDialRateLimit
+--- PASS: TestRelayDialRateLimit (0.01s)
+=== RUN   TestStrictControlMessages
+--- PASS: TestStrictControlMessages (0.00s)
+=== RUN   TestParseRelayURLAndNames
+--- PASS: TestParseRelayURLAndNames (0.00s)
+=== RUN   TestTunnelConfigValidation
+--- PASS: TestTunnelConfigValidation (0.00s)
+=== RUN   TestRelayAnswersTimeoutCleanly
+--- PASS: TestRelayAnswersTimeoutCleanly (0.92s)
+=== RUN   TestDialAllowAllowDenyAndNoOracle
+--- PASS: TestDialAllowAllowDenyAndNoOracle (0.04s)
+=== RUN   TestDialAllowPunchRefusedInAllowMode
+--- PASS: TestDialAllowPunchRefusedInAllowMode (0.01s)
+=== RUN   TestDialAllowRevocationClosesLiveSession
+--- PASS: TestDialAllowRevocationClosesLiveSession (0.03s)
+=== RUN   TestDialAllowBadProofs
+--- PASS: TestDialAllowBadProofs (0.05s)
+=== RUN   TestDialAllowCaps
+=== RUN   TestDialAllowCaps/per_source
+=== RUN   TestDialAllowCaps/per_route
+=== RUN   TestDialAllowCaps/dials_per_minute
+=== RUN   TestDialAllowCaps/bandwidth
+=== RUN   TestDialAllowCaps/idle
+--- PASS: TestDialAllowCaps (2.37s)
+    --- PASS: TestDialAllowCaps/per_source (0.02s)
+    --- PASS: TestDialAllowCaps/per_route (0.02s)
+    --- PASS: TestDialAllowCaps/dials_per_minute (0.00s)
+    --- PASS: TestDialAllowCaps/bandwidth (2.02s)
+    --- PASS: TestDialAllowCaps/idle (0.32s)
+=== RUN   TestDialAllowMemoryOnly
+--- PASS: TestDialAllowMemoryOnly (0.04s)
+=== RUN   TestDialAllowGatewayRefusesOpenRelay
+--- PASS: TestDialAllowGatewayRefusesOpenRelay (0.00s)
+=== RUN   TestDialAllowStrictLists
+--- PASS: TestDialAllowStrictLists (0.00s)
+=== RUN   TestDialAllowBadListEndsRegistration
+--- PASS: TestDialAllowBadListEndsRegistration (0.01s)
+=== RUN   TestParsePinnedRelayURL
+--- PASS: TestParsePinnedRelayURL (0.00s)
+=== RUN   TestRelayCertPersistsAndChecksName
+--- PASS: TestRelayCertPersistsAndChecksName (0.02s)
+=== RUN   TestPinnedRelayEndToEnd
+--- PASS: TestPinnedRelayEndToEnd (0.06s)
+=== RUN   TestRelayListSignatureCoversEveryField
+--- PASS: TestRelayListSignatureCoversEveryField (0.00s)
+=== RUN   TestRelayListEntriesAreStrict
+--- PASS: TestRelayListEntriesAreStrict (0.00s)
+=== RUN   TestRelayBookRollbackAndSeenFile
+--- PASS: TestRelayBookRollbackAndSeenFile (0.07s)
+=== RUN   TestTunnelsOnEveryListedRelay
+--- PASS: TestTunnelsOnEveryListedRelay (1.20s)
+=== RUN   TestListedRelaysNeverForwardToEachOther
+--- PASS: TestListedRelaysNeverForwardToEachOther (0.01s)
+=== RUN   TestListedRelayTLSAndAddressRules
+--- PASS: TestListedRelayTLSAndAddressRules (0.03s)
+=== RUN   TestRunTunnelsRefusesOtherPaths
+--- PASS: TestRunTunnelsRefusesOtherPaths (0.01s)
+=== RUN   TestRendezvousOnlyGatewayIsReachedOverQUIC
+--- PASS: TestRendezvousOnlyGatewayIsReachedOverQUIC (0.06s)
+=== RUN   TestRendezvousCarriesThePunchWhenTheRelayCannot
+--- PASS: TestRendezvousCarriesThePunchWhenTheRelayCannot (0.09s)
+=== RUN   TestRendezvousRefusals
+--- PASS: TestRendezvousRefusals (0.20s)
+=== RUN   TestParseRendezvousURL
+--- PASS: TestParseRendezvousURL (0.00s)
+=== RUN   TestRendezvousVectors
+--- PASS: TestRendezvousVectors (0.00s)
+=== RUN   TestRendezvousConnectBudgetSurvivesFloodADR053
+--- PASS: TestRendezvousConnectBudgetSurvivesFloodADR053 (0.01s)
+=== RUN   TestTURNGatewayRelayedCandidate
+2026/12/22 10:27:49 connection doesn't allow setting of receive buffer size. Not a *net.UDPConn?. See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details.
+--- PASS: TestTURNGatewayRelayedCandidate (0.36s)
+=== RUN   TestTURNLendingOverTCP
+--- PASS: TestTURNLendingOverTCP (0.46s)
+=== RUN   TestTURNNodeOwnServer
+--- PASS: TestTURNNodeOwnServer (0.35s)
+=== RUN   TestTURNLendRefused
+--- PASS: TestTURNLendRefused (0.32s)
+=== RUN   TestTURNWrongSecret
+--- PASS: TestTURNWrongSecret (0.26s)
+=== RUN   TestTURNLendSignature
+--- PASS: TestTURNLendSignature (0.00s)
+=== RUN   TestTURNAnswerTurnCands
+--- PASS: TestTURNAnswerTurnCands (0.07s)
+=== RUN   TestParseTURNURL
+--- PASS: TestParseTURNURL (0.00s)
+=== RUN   TestResolveTURNRefusesNonPublic
+--- PASS: TestResolveTURNRefusesNonPublic (0.00s)
+=== RUN   TestMintTURNCredentialsWorkWithServer
+--- PASS: TestMintTURNCredentialsWorkWithServer (0.34s)
+=== RUN   TestReadTURNSecret
+--- PASS: TestReadTURNSecret (0.03s)
+=== RUN   TestTURNConfigChecks
+--- PASS: TestTURNConfigChecks (0.00s)
+=== RUN   FuzzReadFwdMsg
+=== RUN   FuzzReadFwdMsg/seed#0
+=== RUN   FuzzReadFwdMsg/seed#1
+=== RUN   FuzzReadFwdMsg/seed#2
+=== RUN   FuzzReadFwdMsg/seed#3
+=== RUN   FuzzReadFwdMsg/seed#4
+=== RUN   FuzzReadFwdMsg/seed#5
+=== RUN   FuzzReadFwdMsg/seed#6
+=== RUN   FuzzReadFwdMsg/seed#7
+=== RUN   FuzzReadFwdMsg/seed#8
+=== RUN   FuzzReadFwdMsg/seed#9
+--- PASS: FuzzReadFwdMsg (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#0 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#1 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#2 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#3 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#4 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#5 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#6 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#7 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#8 (0.00s)
+    --- PASS: FuzzReadFwdMsg/seed#9 (0.00s)
+=== RUN   FuzzParse
+=== RUN   FuzzParse/seed#0
+=== RUN   FuzzParse/seed#1
+=== RUN   FuzzParse/seed#2
+--- PASS: FuzzParse (0.00s)
+    --- PASS: FuzzParse/seed#0 (0.00s)
+    --- PASS: FuzzParse/seed#1 (0.00s)
+    --- PASS: FuzzParse/seed#2 (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	32.338s

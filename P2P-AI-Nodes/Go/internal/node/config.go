@@ -3,12 +3,16 @@
 package node
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"net"
+	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -106,17 +110,19 @@ type Config struct {
 	MaxModelDiskGB float64 `json:"max_model_disk_gb"`
 	// AutoLoad re-loads one allowed, already-installed model when Ollama has none loaded
 	// (e.g. after the provider Ollama restarts). Never pulls. Default false.
-	AutoLoad           bool    `json:"auto_load"`
-	MaxContextTokens   int     `json:"max_context_tokens"`
-	MaxGPUUtilPct      float64 `json:"max_gpu_util_pct"`
-	MaxCPUUtilPct      float64 `json:"max_cpu_util_pct"`
-	MaxTempC           float64 `json:"max_temp_c"`
-	MaxRAMUtilPct      float64 `json:"max_ram_util_pct"` // NODE-SPEC 4 resource admission, 1..100, default 95
-	HeartbeatIntervalS float64 `json:"heartbeat_interval_s"`
-	RateLimitPerMin    int     `json:"rate_limit_per_min"`
-	MaxConcurrentJobs  int     `json:"max_concurrent_jobs"`
-	CompressMinBytes   int     `json:"compress_min_bytes"`
-	CompressResults    bool    `json:"compress_results"`
+	AutoLoad         bool    `json:"auto_load"`
+	MaxContextTokens int     `json:"max_context_tokens"`
+	MaxGPUUtilPct    float64 `json:"max_gpu_util_pct"`
+	MaxCPUUtilPct    float64 `json:"max_cpu_util_pct"`
+	MaxTempC         float64 `json:"max_temp_c"`
+	// Notes are plain sentences about values ParseConfig had to change; the program prints them at start.
+	Notes              []string `json:"-"`
+	MaxRAMUtilPct      float64  `json:"max_ram_util_pct"` // NODE-SPEC 4 resource admission, 1..100, default 95
+	HeartbeatIntervalS float64  `json:"heartbeat_interval_s"`
+	RateLimitPerMin    int      `json:"rate_limit_per_min"`
+	MaxConcurrentJobs  int      `json:"max_concurrent_jobs"`
+	CompressMinBytes   int      `json:"compress_min_bytes"`
+	CompressResults    bool     `json:"compress_results"`
 	// CompressZstd (PRC-G-12, default false): advertise zstd in capabilities, accept zstd prompts/files and send zstd
 	// result copies to a gateway whose command lists it. gzip is unchanged.
 	CompressZstd bool `json:"compress_zstd"`
@@ -220,6 +226,11 @@ type Config struct {
 	MediaVoice   string         `json:"media_voice"`
 	StatusListen string         `json:"status_listen"`
 	Hardware     HardwareConfig `json:"hardware"`
+	// LinkBandwidth and LinkLatency (OMS-N2, optional, default empty = not stated): this node's line speed and its round
+	// trip to the gateway, as numbers with a unit ("12.5MB/s", "20ms"). Sent as capabilities `quantities`; the gateway
+	// shows them to its operator and never uses them to give a node more work.
+	LinkBandwidth string `json:"link_bandwidth"`
+	LinkLatency   string `json:"link_latency"`
 	// MCPHost configures the workspace tool host (toolhost.go). Go node extension.
 	MCPHost MCPHostConfig `json:"mcp_host"`
 	// ServePublicNetwork (default false) lets this node run requests that came from the public network
@@ -330,6 +341,10 @@ type Config struct {
 	// WorkflowWorker (WFR-8, default nil/off): opt-in configuration allowing this node to accept signed
 	// workflow-v1 leased task commands (`run_workflow_task`, `cancel_workflow_task`) with local policy ceilings.
 	WorkflowWorker *WorkflowWorkerConfig `json:"workflow_worker,omitempty"`
+	// FleetUsageFile (SHP-N11, fleet_usage.go, default "" = off): the file in which this node counts its model jobs,
+	// tokens and agent loops per day and model, for the owner's own machines (`p2pnode --view-op usage-show`).
+	// SECURITY: numbers and model names only, never a prompt, answer, goal or file name (CWE-532).
+	FleetUsageFile string `json:"fleet_usage_file"`
 }
 
 var ErrConfig = errors.New("config error")
@@ -407,14 +422,48 @@ func parsePins(raw string) ([]string, error) {
 	return pins, nil
 }
 
-// ParseConfig decodes and validates a JSON config. Unknown keys are ignored.
+// jsonProblem says what is wrong with a config that cannot be decoded: the setting and the type it needs, or the line
+// where the JSON breaks. SECURITY: never the value, which may be a secret on the wrong line (CWE-532).
+func jsonProblem(data []byte, err error) string {
+	var wrong *json.UnmarshalTypeError
+	if errors.As(err, &wrong) && wrong.Field != "" {
+		want := "another type"
+		switch wrong.Type.Kind() {
+		case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+			reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+			want = "a whole number without quotes"
+		case reflect.Float32, reflect.Float64:
+			want = "a number without quotes"
+		case reflect.Bool:
+			want = "true or false without quotes"
+		case reflect.String:
+			want = "text in quotes"
+		case reflect.Slice:
+			want = "a list in [ ]"
+		case reflect.Struct, reflect.Map:
+			want = "an object in { }"
+		}
+		return wrong.Field + " must be " + want
+	}
+	var syntax *json.SyntaxError
+	if errors.As(err, &syntax) {
+		at := min(max(int(syntax.Offset), 0), len(data))
+		return fmt.Sprintf("invalid json near line %d", 1+bytes.Count(data[:at], []byte("\n")))
+	}
+	return "invalid json"
+}
+
 // labModelRe is the allow-list for lab_infer_model (ADR-063). RE2, anchored (CWE-1333).
 var labModelRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$`)
 
+// ParseConfig decodes and validates a JSON config. Unknown keys are ignored.
 func ParseConfig(data []byte) (Config, error) {
 	c := Defaults()
 	if err := json.Unmarshal(data, &c); err != nil {
-		return c, cfgErr("invalid json")
+		return c, cfgErr("%s", jsonProblem(data, err))
+	}
+	if err := validateLink(&c); err != nil { // OMS-N2: numbers with units, fail closed (CWE-1284)
+		return c, err
 	}
 	c.GatewayPublicKeyHex = strings.ToLower(c.GatewayPublicKeyHex)
 	// SECURITY: reach mode first, so every later check sees only the reach settings it allows (reach_mode.go, CM-7).
@@ -440,6 +489,9 @@ func ParseConfig(data []byte) (Config, error) {
 		return c, cfgErr("node_name, gateway_url and gateway_id are required")
 	} else if !strings.HasPrefix(c.GatewayURL, "http://") && !strings.HasPrefix(c.GatewayURL, "https://") {
 		return c, cfgErr("gateway_url must be http(s)")
+	} else if plainToOtherComputer(c.GatewayURL) {
+		// SECURITY-WARNING: kept working for networks that rely on it, but said at every start (CWE-319, NIST SC-8).
+		c.Notes = append(c.Notes, "gateway_url is plain http to another computer: the node's session and the prompts can be read on the way. Use https.")
 	}
 	if c.OllamaURL == "" {
 		return c, cfgErr("ollama_url must not be empty")
@@ -528,6 +580,9 @@ func ParseConfig(data []byte) (Config, error) {
 	// disable the RAM check that refuses gateway overcommit (NODE-SPEC section 4; CWE-1287, CWE-770). 100 turns it off.
 	if !(c.MaxRAMUtilPct >= 1 && c.MaxRAMUtilPct <= 100) {
 		return c, cfgErr("max_ram_util_pct must be a number from 1 to 100")
+	}
+	if err := c.boundLoadLimits(); err != nil {
+		return c, err
 	}
 	// SECURITY: the model disk quota bounds what a gateway can make the node download (NODE-SPEC section 4.1;
 	// CWE-400, CWE-770). encoding/json already refuses strings and booleans for a float64 field; the range check
@@ -761,6 +816,9 @@ func LoadConfig(file string) (Config, error) {
 	if c.NexusRuntimeTokenFile != "" && !filepath.IsAbs(c.NexusRuntimeTokenFile) {
 		c.NexusRuntimeTokenFile = filepath.Join(baseDir, c.NexusRuntimeTokenFile) // NR-8 native_lane.go
 	}
+	if c.FleetUsageFile != "" && !filepath.IsAbs(c.FleetUsageFile) {
+		c.FleetUsageFile = filepath.Join(baseDir, c.FleetUsageFile) // SHP-N11 fleet_usage.go
+	}
 	if c.NexusParityList != "" && !filepath.IsAbs(c.NexusParityList) {
 		c.NexusParityList = filepath.Join(baseDir, c.NexusParityList)
 	}
@@ -783,4 +841,47 @@ func LoadConfig(file string) (Config, error) {
 		return c, err
 	}
 	return c, nil
+}
+
+// maxTempLimitC is the highest useful max_temp_c: processors protect themselves around this temperature, so a higher
+// limit would never refuse anything. The Manager's settings page has the same bound (config_edit.py).
+const maxTempLimitC = 110
+
+// boundLoadLimits checks max_cpu_util_pct, max_gpu_util_pct and max_temp_c (NODE-SPEC section 4 resource admission).
+// A negative value is an error. A value above the highest reading (100 %, 110 °C) becomes that bound and adds a line to
+// c.Notes.
+//
+// SECURITY: a typo such as 950 used to switch the check off without a word, so a gateway could overload the machine
+// (CWE-1284, CWE-770). It is corrected and reported instead of refused, so a node with such a file still starts after
+// an update; 100 % stays the documented way to switch a check off.
+func (c *Config) boundLoadLimits() error {
+	for _, l := range []struct {
+		name string
+		v    *float64
+		max  float64
+	}{{"max_cpu_util_pct", &c.MaxCPUUtilPct, 100}, {"max_gpu_util_pct", &c.MaxGPUUtilPct, 100}, {"max_temp_c", &c.MaxTempC, maxTempLimitC}} {
+		if !(*l.v >= 0) {
+			return cfgErr("%s must be a number from 0 to %g", l.name, l.max)
+		}
+		if *l.v > l.max {
+			c.Notes = append(c.Notes, fmt.Sprintf("%s is above %g, which no reading reaches; using %g. Please correct the config file.", l.name, l.max, l.max))
+			*l.v = l.max
+		}
+	}
+	return nil
+}
+
+// plainToOtherComputer reports whether raw is a plain http address of another computer. Not reported: this computer,
+// names without a dot and host.docker.internal (a container network of one computer), and reach names, which travel
+// inside the reach tunnel. It only chooses a note; it does not decide what is allowed.
+func plainToOtherComputer(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "http" || isReachHost(raw) {
+		return false
+	}
+	h := strings.ToLower(u.Hostname())
+	if ip := net.ParseIP(h); ip != nil {
+		return !ip.IsLoopback()
+	}
+	return strings.Contains(h, ".") && h != "host.docker.internal" && !strings.HasSuffix(h, ".localhost")
 }

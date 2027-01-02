@@ -143,8 +143,8 @@ FileReadError read_checked_file(const std::string& path, size_t max_bytes, FileR
 
 const char* permission_fix(FileRule rule) {
   return rule == FileRule::OwnerOnly
-             ? "must be accessible only by this account, SYSTEM and Administrators (icacls FILE /inheritance:r /grant:r %USERNAME%:F)"
-             : "must be writable only by this account, SYSTEM and Administrators (icacls FILE /inheritance:r /grant:r %USERNAME%:F)";
+             ? "must be accessible only by this account, SYSTEM and Administrators (Command Prompt: icacls FILE /reset, then icacls FILE /inheritance:r /grant:r \"%USERNAME%:F\"; PowerShell: the same with \"${env:USERNAME}:F\"; then icacls FILE must list only your account)"
+             : "must be writable only by this account, SYSTEM and Administrators (Command Prompt: icacls FILE /reset, then icacls FILE /inheritance:r /grant:r \"%USERNAME%:F\"; PowerShell: the same with \"${env:USERNAME}:F\"; then icacls FILE must list only your account)";
 }
 
 #else  // POSIX
