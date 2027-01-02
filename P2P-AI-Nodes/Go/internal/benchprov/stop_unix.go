@@ -6,13 +6,11 @@ package benchprov
 // script would leave its model server or Python harness running after the job (CWE-404; owner rule: providers keep
 // nothing). The runner gets its own process group: first SIGTERM so that it can clean up, then SIGKILL.
 //
-// Dependencies: Go standard library, golang.org/x/sys/unix (priority of a process group).
+// Dependencies: Go standard library.
 
 import (
 	"os/exec"
 	"syscall"
-
-	"golang.org/x/sys/unix"
 )
 
 // lowNice is how far a runner with low priority steps back: it gets what the computer's other programs leave over.
@@ -23,11 +21,12 @@ const lowNice = 10
 func startGroup(cmd *exec.Cmd, low bool) (end func(), err error) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM) }
-	if err := cmd.Start(); err != nil {
-		return nil, err
+	start := cmd.Start
+	if low { // nice_linux.go and nice_other.go; the runner's children inherit the priority
+		start = func() error { return startLow(cmd) }
 	}
-	if low { // the runner's children inherit it; a system that refuses runs the job at normal priority
-		_ = unix.Setpriority(unix.PRIO_PGRP, cmd.Process.Pid, lowNice)
+	if err := start(); err != nil {
+		return nil, err
 	}
 	return func() {
 		if cmd.Process.Pid > 1 { // SECURITY: never signal group 0 or 1 (our own, or everybody)

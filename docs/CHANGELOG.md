@@ -1,3 +1,12 @@
+## 2027-01-02 - A low-priority benchmark runner is low from its start (Linux)
+
+### Fixed
+
+- `p2pbench --low-priority`: on Linux a runner worked at normal priority for a moment after its start, because the
+  priority was lowered afterwards. It is now started from a thread that already has the lower priority. macOS and other
+  systems cannot do that and still lower it right after the start; Windows already started it low. The test of this no
+  longer races the change.
+
 ## 2026-12-26 - Receipt lookup, checked commands and loop limits for the desktop core (`P2P-NEXT-*`)
 
 Work of 2026-12-23 that had stayed on one computer, merged with what `main` had gained since.
