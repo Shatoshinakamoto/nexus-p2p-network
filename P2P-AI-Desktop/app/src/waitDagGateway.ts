@@ -7,8 +7,9 @@
  *   - POST /v1/governance/openlife-eval
  *   - POST /v1/governance/canary-probe
  *   - POST /v1/governance/residency-hhi
+ *   - GET  /v1/p2p/ledger/dual
  *
- * Parity: matches Go P2P-AI-Gateways/Go/internal/gateway/wave4_api.go,
+ * Parity: matches Go P2P-AI-Gateways/Go/internal/gateway/{wave4_api,dual_ledger}.go,
  * internal/waitboard/{waitdag,dag,mcp_dag}.go, and internal/wave4gov/governance.go.
  *
  * Trust boundary & security:
@@ -28,13 +29,20 @@
  *   - CWE-117: ASCII control characters are stripped from error text.
  *   - CCR-5: zero polling timers or background loops.
  *
- * Dependencies: none at runtime (type-only import from ./components/WaitDagPhysicsModel.ts).
+ * Dependencies: pure ./dualLedger.ts (zero DOM/network deps) and type-only import
+ *   from ./components/WaitDagPhysicsModel.ts.
  */
 import type {
   SubtaskKind,
   WaitDagSubtask,
   WaitDagTimer,
 } from "./components/WaitDagPhysicsModel.ts";
+import {
+  DUAL_LEDGER_CHAINS,
+  DUAL_LEDGER_EXCHANGES,
+  validateReceiptShape,
+  type DualReceipt,
+} from "./dualLedger.ts";
 
 export const WAIT_STATE_SCHEMA_V1 = "nexus.wait_state.v1" as const;
 
@@ -43,6 +51,7 @@ export const WAIT_DAG_EXPORT_PATH = "/v1/agent/waits/dag/export" as const;
 export const OPENLIFE_EVAL_PATH = "/v1/governance/openlife-eval" as const;
 export const CANARY_PROBE_PATH = "/v1/governance/canary-probe" as const;
 export const RESIDENCY_HHI_PATH = "/v1/governance/residency-hhi" as const;
+export const DUAL_LEDGER_PATH = "/v1/p2p/ledger/dual" as const;
 
 export const MAX_DAG_ID_LEN = 128;
 export const MAX_DAG_TIMER_SECS = 900;
@@ -60,6 +69,10 @@ export const MAX_QUARANTINED_TOKENS = 64;
 export const MAX_CANARY_FAILED_PROBES = 2;
 export const MAX_CANARY_DRIFT = 10.0;
 export const MAX_PROVIDER_SHARES = 256;
+export const MAX_DUAL_LEDGER_RECEIPTS = 2000;
+export const MAX_DUAL_LEDGER_RESPONSE_BYTES = 2 * 1024 * 1024;
+export const DUAL_LEDGER_RHO_SHED_THRESHOLD = 0.8;
+export const DUAL_LEDGER_MIN_FREE_RAM_MIB = 1024;
 
 /** Uniform user-visible message for HTTP 404 (never leaks session or tenant existence). */
 export const UNIFORM_NOT_FOUND_MESSAGE = "Session not found" as const;
@@ -243,6 +256,33 @@ export interface ResidencyHhiResultWire {
 export interface ResidencyHhiResponseWire {
   ok: true;
   evaluation: ResidencyHhiResultWire;
+}
+
+/** Matches `GET /v1/p2p/ledger/dual` wire JSON plus optional physics telemetry fields. */
+export interface DualLedgerSyncResult {
+  supportedChains: string[];
+  supportedExchanges: string[];
+  chainParityOk: boolean;
+  exchangeParityOk: boolean;
+  chainCount: bigint;
+  exchangeCount: bigint;
+  receiptCount: number;
+  receiptsAdminVisible: boolean;
+  receipts: DualReceipt[];
+  totalCreditsDelta: bigint;
+  totalCryptoMicroUsd: bigint;
+  freeByDefault: true;
+  defaultWallets: 0;
+  utilizationRho: number | null;
+  rhoLoadShed: boolean;
+  freeOsRamMiB: number | null;
+  flm05LowRam: boolean;
+}
+
+export interface BuiltGetRequest {
+  ok: true;
+  method: "GET";
+  path: string;
 }
 
 export interface BuiltJsonRequest {
@@ -1079,17 +1119,200 @@ export function mapIpcOutcomeError(errorText: string): GatewayClientError {
   };
 }
 
-function decodeBody(raw: unknown): { ok: true; value: unknown } | { ok: false; error: GatewayClientError } {
+const EXPECTED_CHAIN_IDS = new Set(DUAL_LEDGER_CHAINS.map((c) => c.id));
+const EXPECTED_EXCHANGE_IDS = new Set(DUAL_LEDGER_EXCHANGES.map((e) => e.id));
+const DUAL_LEDGER_KEYS = new Set([
+  "supported_chains",
+  "supported_exchanges",
+  "receipt_count",
+  "receipts",
+  "utilization_rho",
+  "free_os_ram_mib",
+]);
+
+function decodeBodyWithCap(
+  raw: unknown,
+  maxBytes: number,
+  capLabel: string,
+): { ok: true; value: unknown } | { ok: false; error: GatewayClientError } {
   if (typeof raw !== "string") return { ok: true, value: raw };
   if (raw.length === 0) return { ok: false, error: invalidResponse("Empty gateway response") };
-  if (UTF8_ENCODER.encode(raw).byteLength > MAX_DAG_ENVELOPE_BYTES) {
-    return { ok: false, error: invalidResponse("Gateway response exceeds 64 KiB cap") };
+  if (UTF8_ENCODER.encode(raw).byteLength > maxBytes) {
+    return { ok: false, error: invalidResponse(`Gateway response exceeds ${capLabel} cap`) };
   }
   try {
     return { ok: true, value: JSON.parse(raw) };
   } catch {
     return { ok: false, error: invalidResponse("Malformed JSON in gateway response") };
   }
+}
+
+function decodeBody(raw: unknown): { ok: true; value: unknown } | { ok: false; error: GatewayClientError } {
+  return decodeBodyWithCap(raw, MAX_DAG_ENVELOPE_BYTES, "64 KiB");
+}
+
+function checkUniqueRegistry(
+  raw: unknown,
+  expected: ReadonlySet<string>,
+  label: string,
+): { ok: true; items: string[]; parityOk: boolean } | { ok: false; error: GatewayClientError } {
+  if (!isStringArray(raw)) {
+    return { ok: false, error: invalidResponse(`${label} must be an array of strings`) };
+  }
+  if (raw.length > 128) {
+    return { ok: false, error: invalidResponse(`${label} exceeds 128-entry cap`) };
+  }
+  const seen = new Set<string>();
+  const items: string[] = [];
+  for (const item of raw) {
+    const clean = item.trim().toLowerCase();
+    if (clean.length === 0 || clean.length > 64 || seen.has(clean)) {
+      return { ok: false, error: invalidResponse(`${label} contains invalid or duplicate entry`) };
+    }
+    seen.add(clean);
+    items.push(clean);
+  }
+  const parityOk = seen.size === expected.size && Array.from(expected).every((id) => seen.has(id));
+  return { ok: true, items, parityOk };
+}
+
+/** Builds a validated `GET /v1/p2p/ledger/dual` manual-sync request (zero polling, CCR-5). */
+export function buildDualLedgerRequest(): BuiltGetRequest {
+  return { ok: true, method: "GET", path: DUAL_LEDGER_PATH };
+}
+
+/**
+ * Validates a `GET /v1/p2p/ledger/dual` HTTP response:
+ * - Enforces exact 13-chain / 12-exchange parity against dualLedger.ts.
+ * - Sums admin-visible receipt deltas with BigInt (zero floating-point drift).
+ * - Flags optional utilization_rho >= 0.8 (load-shed) and free_os_ram_mib < 1024 (FLM-05).
+ * - Rejects unknown keys, oversized receipt lists (> 2000), and malformed receipt shapes.
+ */
+export function parseDualLedgerResponse(
+  status: number,
+  body: unknown,
+  retryAfter?: unknown,
+): GatewayResult<DualLedgerSyncResult> {
+  if (status !== 200) {
+    return { ok: false, error: mapGatewayHttpError(status, body, retryAfter) };
+  }
+  const decoded = decodeBodyWithCap(body, MAX_DUAL_LEDGER_RESPONSE_BYTES, "2 MiB");
+  if (!decoded.ok) return decoded;
+  const obj = decoded.value;
+  if (!isPlainObject(obj)) {
+    return { ok: false, error: invalidResponse("Dual ledger response must be an object") };
+  }
+  const extraKey = hasOnlyKeys(obj, DUAL_LEDGER_KEYS);
+  if (extraKey !== null) {
+    return { ok: false, error: invalidResponse(`Unknown dual ledger field: ${extraKey}`) };
+  }
+  const chains = checkUniqueRegistry(obj.supported_chains, EXPECTED_CHAIN_IDS, "supported_chains");
+  if (!chains.ok) return chains;
+  if (!chains.parityOk) {
+    return {
+      ok: false,
+      error: invalidResponse(`Dual ledger chain parity mismatch: expected exact ${EXPECTED_CHAIN_IDS.size} chains`),
+    };
+  }
+  const exchanges = checkUniqueRegistry(obj.supported_exchanges, EXPECTED_EXCHANGE_IDS, "supported_exchanges");
+  if (!exchanges.ok) return exchanges;
+  if (!exchanges.parityOk) {
+    return {
+      ok: false,
+      error: invalidResponse(`Dual ledger exchange parity mismatch: expected exact ${EXPECTED_EXCHANGE_IDS.size} exchanges`),
+    };
+  }
+  if (!isNonNegativeSafeInt(obj.receipt_count)) {
+    return { ok: false, error: invalidResponse("receipt_count must be a non-negative integer") };
+  }
+
+  let receiptsAdminVisible = false;
+  const receipts: DualReceipt[] = [];
+  let totalCreditsDelta = 0n;
+  let totalCryptoMicroUsd = 0n;
+
+  if ("receipts" in obj && obj.receipts !== undefined) {
+    receiptsAdminVisible = true;
+    if (obj.receipts !== null) {
+      if (!Array.isArray(obj.receipts)) {
+        return { ok: false, error: invalidResponse("receipts must be an array or null") };
+      }
+      if (obj.receipts.length > MAX_DUAL_LEDGER_RECEIPTS) {
+        return { ok: false, error: invalidResponse(`receipts exceeds ${MAX_DUAL_LEDGER_RECEIPTS} cap`) };
+      }
+      const seenIds = new Set<string>();
+      for (const item of obj.receipts) {
+        if (!isPlainObject(item)) {
+          return { ok: false, error: invalidResponse("Each receipt must be an object") };
+        }
+        const candidate = item as unknown as DualReceipt;
+        const shape = validateReceiptShape(candidate);
+        if (!shape.ok) {
+          return { ok: false, error: invalidResponse(`Invalid receipt in response: ${shape.error}`) };
+        }
+        if (seenIds.has(candidate.receipt_id)) {
+          return { ok: false, error: invalidResponse(`Duplicate receipt_id in response: ${candidate.receipt_id}`) };
+        }
+        seenIds.add(candidate.receipt_id);
+        totalCreditsDelta += BigInt(candidate.credits_delta);
+        totalCryptoMicroUsd += BigInt(candidate.crypto_micro_usd);
+        receipts.push({
+          receipt_id: candidate.receipt_id,
+          mode: candidate.mode,
+          provider_pubkey_hex: candidate.provider_pubkey_hex,
+          consumer_pubkey_hex: candidate.consumer_pubkey_hex,
+          prompt_tokens: candidate.prompt_tokens,
+          completion_tokens: candidate.completion_tokens,
+          credits_delta: candidate.credits_delta,
+          crypto_micro_usd: candidate.crypto_micro_usd,
+          ...(typeof candidate.chain === "string" && candidate.chain ? { chain: candidate.chain } : {}),
+          ...(typeof candidate.exchange === "string" && candidate.exchange ? { exchange: candidate.exchange } : {}),
+          ...(typeof candidate.tx_hash === "string" && candidate.tx_hash ? { tx_hash: candidate.tx_hash } : {}),
+          provider_sig_hex: candidate.provider_sig_hex,
+          consumer_sig_hex: candidate.consumer_sig_hex,
+        });
+      }
+    }
+  }
+
+  let utilizationRho: number | null = null;
+  if ("utilization_rho" in obj && obj.utilization_rho !== undefined && obj.utilization_rho !== null) {
+    if (typeof obj.utilization_rho !== "number" || !Number.isFinite(obj.utilization_rho) || obj.utilization_rho < 0) {
+      return { ok: false, error: invalidResponse("utilization_rho must be a finite number >= 0") };
+    }
+    utilizationRho = obj.utilization_rho;
+  }
+
+  let freeOsRamMiB: number | null = null;
+  if ("free_os_ram_mib" in obj && obj.free_os_ram_mib !== undefined && obj.free_os_ram_mib !== null) {
+    if (!isNonNegativeSafeInt(obj.free_os_ram_mib)) {
+      return { ok: false, error: invalidResponse("free_os_ram_mib must be a non-negative integer") };
+    }
+    freeOsRamMiB = obj.free_os_ram_mib;
+  }
+
+  return {
+    ok: true,
+    value: {
+      supportedChains: chains.items,
+      supportedExchanges: exchanges.items,
+      chainParityOk: chains.parityOk,
+      exchangeParityOk: exchanges.parityOk,
+      chainCount: BigInt(chains.items.length),
+      exchangeCount: BigInt(exchanges.items.length),
+      receiptCount: obj.receipt_count,
+      receiptsAdminVisible,
+      receipts,
+      totalCreditsDelta,
+      totalCryptoMicroUsd,
+      freeByDefault: true,
+      defaultWallets: 0,
+      utilizationRho,
+      rhoLoadShed: utilizationRho !== null && utilizationRho >= DUAL_LEDGER_RHO_SHED_THRESHOLD,
+      freeOsRamMiB,
+      flm05LowRam: freeOsRamMiB !== null && freeOsRamMiB < DUAL_LEDGER_MIN_FREE_RAM_MIB,
+    },
+  };
 }
 
 /** Validates a `POST /v1/agent/waits/dag/import` HTTP response. */
