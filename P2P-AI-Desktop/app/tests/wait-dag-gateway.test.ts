@@ -12,6 +12,7 @@ import {
   buildWaitDagExportRequest,
   buildWaitDagImportRequest,
   CANARY_PROBE_PATH,
+  invokeCheckpointFileRoute,
   invokeGatewayRoute,
   IPC_UNAVAILABLE_MESSAGE,
   isValidDagId,
@@ -334,6 +335,84 @@ test("mapIpcOutcomeError and invokeGatewayRoute degrade cleanly when bridge is a
     assert.equal(envelope404.error.kind, "not_found");
     assert.equal(envelope404.error.message, UNIFORM_NOT_FOUND_MESSAGE);
   }
+});
+
+test("invokeCheckpointFileRoute handles export/restore, cancel, uniform 404, malformed replies, and missing bridge", async () => {
+  const snap = WAIT_DAG_FIXTURE_PRESETS[0].snapshot;
+
+  const cancelled = await invokeCheckpointFileRoute(
+    async () => ({ ok: true, value: { cancelled: true } }),
+    parseWaitDagExportResponse,
+  );
+  assert.deepEqual(cancelled, { ok: true, cancelled: true });
+
+  const exported = await invokeCheckpointFileRoute(
+    async () => ({ ok: true, value: { cancelled: false, reply: { status: 200, body: snap } } }),
+    parseWaitDagExportResponse,
+  );
+  assert.equal(exported.ok, true);
+  if (exported.ok && !exported.cancelled) {
+    assert.equal(exported.value.session_id, snap.session_id);
+    assert.equal(exported.value.timers.length, 2);
+  }
+
+  const restored = await invokeCheckpointFileRoute(
+    async () => ({
+      ok: true,
+      value: {
+        cancelled: false,
+        reply: {
+          status: 200,
+          body: {
+            ok: true,
+            session_id: snap.session_id,
+            schema: WAIT_STATE_SCHEMA_V1,
+            snapshot: snap,
+            schedule: {
+              selected_subtask_id: "sub-ready-docs",
+              active_timer_count: 2,
+              skipped_interrupting: 1,
+              ready_subtask_ids: ["sub-ready-docs"],
+            },
+            interrupts_foreground: false,
+          },
+        },
+      },
+    }),
+    parseWaitDagImportResponse,
+  );
+  assert.equal(restored.ok, true);
+  if (restored.ok && !restored.cancelled) {
+    assert.equal(restored.value.schedule.skipped_interrupting, 1);
+    assert.equal(restored.value.interrupts_foreground, false);
+  }
+
+  const denied404 = await invokeCheckpointFileRoute(
+    async () => ({
+      ok: true,
+      value: { cancelled: false, reply: { status: 404, body: { error: { message: "tenant secret" } } } },
+    }),
+    parseWaitDagExportResponse,
+  );
+  assert.equal(denied404.ok, false);
+  if (!denied404.ok) {
+    assert.equal(denied404.error.kind, "not_found");
+    assert.equal(denied404.error.message, UNIFORM_NOT_FOUND_MESSAGE);
+  }
+
+  const malformed = await invokeCheckpointFileRoute(
+    async () => ({ ok: true, value: { cancelled: false } }),
+    parseWaitDagExportResponse,
+  );
+  assert.equal(malformed.ok, false);
+  if (!malformed.ok) assert.equal(malformed.error.kind, "invalid_response");
+
+  const missingCmd = await invokeCheckpointFileRoute(
+    async () => ({ ok: false, error: "Command wait_dag_restore_checkpoint_file not found" }),
+    parseWaitDagImportResponse,
+  );
+  assert.equal(missingCmd.ok, false);
+  if (!missingCmd.ok) assert.equal(missingCmd.error.kind, "unavailable");
 });
 
 test("preview WaitDAG state round-trips through nexus.wait_state.v1 wire format", () => {

@@ -17,6 +17,7 @@ import type {
   GatewayHttpReply,
   OpenLifeEvalRequestWire,
   ResidencyHhiRequestWire,
+  WaitDagCheckpointFileReply,
   WaitDagSnapshotWire,
 } from "./waitDagGateway.ts";
 
@@ -688,6 +689,12 @@ export const waitDagImport = (dir: string, snapshot: WaitDagSnapshotWire) =>
 /** Exports a tenant-owned nexus.wait_state.v1 snapshot via GET /v1/agent/waits/dag/export?session_id=. */
 export const waitDagExport = (dir: string, sessionId: string) =>
   call<GatewayHttpReply>("wait_dag_export", { dir, sessionId });
+/** Exports a validated checkpoint file via the OS save picker (zero path strings cross IPC; CCR-3, CWE-22). */
+export const waitDagExportCheckpointFile = (dir: string, sessionId: string) =>
+  call<WaitDagCheckpointFileReply>("wait_dag_export_checkpoint_file", { dir, sessionId });
+/** Restores a validated checkpoint file via the OS open picker (zero path strings cross IPC; CCR-3, CWE-22). */
+export const waitDagRestoreCheckpointFile = (dir: string) =>
+  call<WaitDagCheckpointFileReply>("wait_dag_restore_checkpoint_file", { dir });
 /** Evaluates OpenLife autonomous guardrails via POST /v1/governance/openlife-eval. */
 export const openLifeEval = (dir: string, request: OpenLifeEvalRequestWire) =>
   call<GatewayHttpReply>("openlife_eval", { dir, request });

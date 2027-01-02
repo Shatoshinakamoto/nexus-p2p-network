@@ -96,6 +96,17 @@ export interface GatewayHttpReply {
   retry_after?: string;
 }
 
+/** Reply envelope returned by picker-first native checkpoint file IPC commands (no path crosses IPC). */
+export interface WaitDagCheckpointFileReply {
+  cancelled: boolean;
+  reply?: GatewayHttpReply;
+}
+
+export type CheckpointFileResult<T> =
+  | { ok: true; cancelled: true }
+  | { ok: true; cancelled: false; value: T }
+  | { ok: false; error: GatewayClientError };
+
 /** Matches Go `waitboard.WaitTimerSpec` wire JSON. */
 export interface WaitTimerWire {
   timer_id: string;
@@ -1329,4 +1340,39 @@ export async function invokeGatewayRoute<T>(
     return parse(value.status, value.body, retry);
   }
   return parse(200, value);
+}
+
+/**
+ * Unwraps a picker-first checkpoint file IPC command (`Outcome<WaitDagCheckpointFileReply>`),
+ * handling user cancellation cleanly, preserving uniform HTTP 404 responses, and keeping all
+ * filesystem paths out of the webview (`CCR-3`, `CWE-22`, `CWE-209`).
+ */
+export async function invokeCheckpointFileRoute<T>(
+  callIpc: () => Promise<{ ok: true; value: unknown } | { ok: false; error: string }>,
+  parse: (status: number, body: unknown, retryAfter?: unknown) => GatewayResult<T>,
+): Promise<CheckpointFileResult<T>> {
+  let outcome: { ok: true; value: unknown } | { ok: false; error: string };
+  try {
+    outcome = await callIpc();
+  } catch (err) {
+    return { ok: false, error: mapIpcOutcomeError(String(err)) };
+  }
+  if (!outcome.ok) {
+    return { ok: false, error: mapIpcOutcomeError(outcome.error) };
+  }
+  const value = outcome.value;
+  if (!isPlainObject(value) || typeof value.cancelled !== "boolean") {
+    return { ok: false, error: invalidResponse("Malformed checkpoint file IPC reply") };
+  }
+  if (value.cancelled) {
+    return { ok: true, cancelled: true };
+  }
+  const reply = value.reply;
+  if (!isPlainObject(reply) || typeof reply.status !== "number" || !("body" in reply)) {
+    return { ok: false, error: invalidResponse("Missing checkpoint gateway reply envelope") };
+  }
+  const retry = "retry_after_secs" in reply ? reply.retry_after_secs : reply.retry_after;
+  const parsed = parse(reply.status, reply.body, retry);
+  if (!parsed.ok) return parsed;
+  return { ok: true, cancelled: false, value: parsed.value };
 }
