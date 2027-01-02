@@ -1696,6 +1696,32 @@
       ]
     },
     {
+      "id": "spaces-packages",
+      "flag": "--spaces-packages",
+      "type": "bool",
+      "group": "environments",
+      "default": false,
+      "label": "Let workspaces install packages",
+      "hint": "A workspace whose owner asks for it may fetch packages from the usual registries only. Downloads leave from your internet address.",
+      "roles": [
+        "both",
+        "node"
+      ],
+      "experimental": true,
+      "opens": null,
+      "profiles": [],
+      "needs": [
+        "linux-engine",
+        "docker-26"
+      ],
+      "requires": [
+        {
+          "option": "spaces",
+          "not": 0
+        }
+      ]
+    },
+    {
       "id": "serve-spaces",
       "flag": "--serve-spaces",
       "type": "bool",
