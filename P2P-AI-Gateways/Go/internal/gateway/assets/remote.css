@@ -1,0 +1,8 @@
+/* remote.css: layout of the SHP-N9 phone page. Own origin only (CSP style-src 'self'). */
+body { font-family: system-ui, sans-serif; margin: 1rem auto; max-width: 40rem; padding: 0 .75rem; }
+label { display: block; margin: .75rem 0; }
+input, button { font-size: 1rem; padding: .6rem; }
+button { margin: .25rem .5rem .25rem 0; }
+.check { font-size: 2.5rem; letter-spacing: .3rem; font-variant-numeric: tabular-nums; }
+.run { border: 1px solid #888; border-radius: .5rem; padding: .75rem; margin: .75rem 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 20rem; overflow: auto; background: #8882; padding: .5rem; }

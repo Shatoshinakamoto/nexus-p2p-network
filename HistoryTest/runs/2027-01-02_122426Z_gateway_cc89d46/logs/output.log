@@ -1,0 +1,242 @@
+=== RUN   TestRemoteControlOffByDefault
+2027/01/02 12:25:42 master gateway sharing on but dormant: no master address is published yet
+2027/01/02 12:25:42 INFO request request_id=req-0212072256ae8b63 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:42 WARN request request_id=req-5359da9dec2fcb76 method=GET route=other path=/remote status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2027/01/02 12:25:42 WARN request request_id=req-e3dfffa423bb9b4e method=GET route=other path=/remote/remote.js status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2027/01/02 12:25:42 WARN request request_id=req-aaebaba9bf7d842f method=POST route=other path=/remote/api/claim status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2027/01/02 12:25:42 WARN request request_id=req-665004d4867ebc75 method=POST route=other path=/v1/remote/pairings status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2027/01/02 12:25:42 WARN request request_id=req-b470d58715743879 method=GET route=other path=/v1/remote/devices status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestRemoteControlOffByDefault (0.02s)
+=== RUN   TestRemotePageHeadersAndTransport
+2027/01/02 12:25:42 master gateway sharing on but dormant: no master address is published yet
+2027/01/02 12:25:42 INFO request request_id=req-77a28eb00118a224 method=GET route=other path=/remote status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:42 INFO request request_id=req-408b2e2062409320 method=GET route=other path=/remote/remote.js status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:42 INFO request request_id=req-f3fb6f0d248ad9a7 method=GET route=other path=/remote/remote.css status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:42 WARN request request_id=req-f6049467350719b1 method=GET route=other path=/remote/../config status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2027/01/02 12:25:43 WARN request request_id=req-5f822b130334fa37 method=GET route=other path=/remote status=403 duration_ms=0 client_ip=192.0.2.9 error_code=https_required
+2027/01/02 12:25:43 WARN request request_id=req-c3535db95c24df25 method=GET route=other path=/remote status=403 duration_ms=0 client_ip=2001:db8::1 error_code=https_required
+--- PASS: TestRemotePageHeadersAndTransport (0.01s)
+=== RUN   TestRemotePairingNeedsBothSides
+2027/01/02 12:25:43 master gateway sharing on but dormant: no master address is published yet
+2027/01/02 12:25:43 INFO request request_id=req-02b2fc6039bd6994 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 INFO request request_id=req-bc03493b34be38dc method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 WARN request request_id=req-1874998559dd2049 method=POST route=other path=/v1/remote/pairings status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2027/01/02 12:25:43 remote control: key kbbdab111ad opened pairing rdv_5413479ab4669d64701aa21a4fde5bc4
+2027/01/02 12:25:43 INFO request request_id=req-8cefede6bbe451ec method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kbbdab111ad
+2027/01/02 12:25:43 WARN request request_id=req-c9811a190780c5d1 method=POST route=other path=/v1/remote/pairings/rdv_5413479ab4669d64701aa21a4fde5bc4/confirm status=409 duration_ms=0 client_ip=127.0.0.1 key_id=kbbdab111ad error_code=not_claimed
+2027/01/02 12:25:43 remote control: a browser entered the code of pairing rdv_5413479ab4669d64701aa21a4fde5bc4 (key kbbdab111ad)
+2027/01/02 12:25:43 INFO request request_id=req-11fdb50d742a7fc2 method=POST route=other path=/remote/api/claim status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 WARN request request_id=req-8d747589bd1eba66 method=POST route=other path=/remote/api/claim status=401 duration_ms=0 client_ip=127.0.0.1 error_code=bad_code
+2027/01/02 12:25:43 INFO request request_id=req-92f3c00e7f197102 method=GET route=other path=/v1/remote/pairings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbbdab111ad
+2027/01/02 12:25:43 INFO request request_id=req-d9726eb7ee78fe51 method=GET route=other path=/v1/remote/pairings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k33e18196b6
+2027/01/02 12:25:43 WARN request request_id=req-79ed353860758afa method=POST route=other path=/v1/remote/pairings/rdv_5413479ab4669d64701aa21a4fde5bc4/confirm status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k33e18196b6 error_code=not_found
+2027/01/02 12:25:43 WARN request request_id=req-2ce98a0a2fdaf5fe method=DELETE route=other path=/v1/remote/pairings/rdv_5413479ab4669d64701aa21a4fde5bc4 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k33e18196b6 error_code=not_found
+2027/01/02 12:25:43 INFO request request_id=req-32c14e99fe3f09af method=POST route=other path=/v1/remote/pairings/rdv_5413479ab4669d64701aa21a4fde5bc4/confirm status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbbdab111ad
+2027/01/02 12:25:43 INFO request request_id=req-d6871c789ce28575 method=GET route=other path=/remote/api/state status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 WARN request request_id=req-190e4143470c09aa method=POST route=other path=/remote/api/decide status=403 duration_ms=0 client_ip=127.0.0.1 error_code=not_paired
+2027/01/02 12:25:43 remote control: key kbbdab111ad paired device rdv_5413479ab4669d64701aa21a4fde5bc4 (allow_publish=false)
+2027/01/02 12:25:43 INFO request request_id=req-7cf4f350b94fc9db method=POST route=other path=/remote/api/confirm status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 INFO request request_id=req-6bd9573b85e99b11 method=GET route=other path=/remote/api/state status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 INFO request request_id=req-dd1604d3e55b05fd method=GET route=other path=/v1/remote/devices status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbbdab111ad
+--- PASS: TestRemotePairingNeedsBothSides (0.02s)
+=== RUN   TestRemoteCheckNumberTriesAndExpiry
+2027/01/02 12:25:43 master gateway sharing on but dormant: no master address is published yet
+2027/01/02 12:25:43 INFO request request_id=req-d730368ed25ec5d3 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 remote control: key k52feee4408 opened pairing rdv_1cb523f49def225f7cc08ee03a3304f5
+2027/01/02 12:25:43 INFO request request_id=req-a1802adb3faf992a method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k52feee4408
+2027/01/02 12:25:43 remote control: a browser entered the code of pairing rdv_1cb523f49def225f7cc08ee03a3304f5 (key k52feee4408)
+2027/01/02 12:25:43 INFO request request_id=req-d94589c4c685e8e8 method=POST route=other path=/remote/api/claim status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 WARN request request_id=req-6060d2dad2f116e1 method=POST route=other path=/v1/remote/pairings/rdv_1cb523f49def225f7cc08ee03a3304f5/confirm status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k52feee4408 error_code=invalid_request
+2027/01/02 12:25:43 WARN request request_id=req-c840e7461793bd75 method=POST route=other path=/v1/remote/pairings/rdv_1cb523f49def225f7cc08ee03a3304f5/confirm status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k52feee4408 error_code=invalid_request
+2027/01/02 12:25:43 WARN request request_id=req-a98dba0758240591 method=POST route=other path=/v1/remote/pairings/rdv_1cb523f49def225f7cc08ee03a3304f5/confirm status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k52feee4408 error_code=invalid_request
+2027/01/02 12:25:43 WARN request request_id=req-98ac39c8dafe7951 method=POST route=other path=/v1/remote/pairings/rdv_1cb523f49def225f7cc08ee03a3304f5/confirm status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k52feee4408 error_code=check_mismatch
+2027/01/02 12:25:43 WARN request request_id=req-0740373f88b3982f method=POST route=other path=/v1/remote/pairings/rdv_1cb523f49def225f7cc08ee03a3304f5/confirm status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k52feee4408 error_code=check_mismatch
+2027/01/02 12:25:43 remote control: key k52feee4408 pairing rdv_1cb523f49def225f7cc08ee03a3304f5 dropped after wrong check numbers
+2027/01/02 12:25:43 WARN request request_id=req-6e640d22bf92ee39 method=POST route=other path=/v1/remote/pairings/rdv_1cb523f49def225f7cc08ee03a3304f5/confirm status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k52feee4408 error_code=pairing_cancelled
+2027/01/02 12:25:43 WARN request request_id=req-05424367672ec969 method=POST route=other path=/v1/remote/pairings/rdv_1cb523f49def225f7cc08ee03a3304f5/confirm status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k52feee4408 error_code=not_found
+2027/01/02 12:25:43 WARN request request_id=req-29824b630fcd521c method=GET route=other path=/remote/api/state status=401 duration_ms=0 client_ip=127.0.0.1 error_code=not_paired
+2027/01/02 12:25:43 remote control: key k52feee4408 opened pairing rdv_d24b6b12cd198da4199fd0f511be6eae
+2027/01/02 12:25:43 INFO request request_id=req-768f00f5f8b48b05 method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k52feee4408
+2027/01/02 12:25:43 WARN request request_id=req-36d249226c40968e method=POST route=other path=/remote/api/claim status=401 duration_ms=0 client_ip=127.0.0.1 error_code=bad_code
+--- PASS: TestRemoteCheckNumberTriesAndExpiry (0.02s)
+=== RUN   TestRemoteCodeGuessingIsLimited
+2027/01/02 12:25:43 master gateway sharing on but dormant: no master address is published yet
+2027/01/02 12:25:43 INFO request request_id=req-95e7fcc35c7969ea method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 remote control: key k4cb05890b6 opened pairing rdv_516f6908bcc9e3b2dc9b1866657d3048
+2027/01/02 12:25:43 INFO request request_id=req-72262597134a0ffb method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k4cb05890b6
+2027/01/02 12:25:43 WARN request request_id=req-ed14dff167c7237b method=POST route=other path=/remote/api/claim status=401 duration_ms=0 client_ip=127.0.0.1 error_code=bad_code
+2027/01/02 12:25:43 WARN request request_id=req-dad376f4866c34ab method=POST route=other path=/remote/api/claim status=401 duration_ms=0 client_ip=127.0.0.1 error_code=bad_code
+2027/01/02 12:25:43 WARN request request_id=req-a20de72d9cc0356e method=POST route=other path=/remote/api/claim status=401 duration_ms=0 client_ip=127.0.0.1 error_code=bad_code
+2027/01/02 12:25:43 WARN request request_id=req-b79ade353b013e34 method=POST route=other path=/remote/api/claim status=401 duration_ms=0 client_ip=127.0.0.1 error_code=bad_code
+2027/01/02 12:25:43 WARN request request_id=req-79beb20c6173714d method=POST route=other path=/remote/api/claim status=401 duration_ms=0 client_ip=127.0.0.1 error_code=bad_code
+2027/01/02 12:25:43 WARN request request_id=req-cdf7b4faa728ca0b method=POST route=other path=/remote/api/claim status=429 duration_ms=0 client_ip=127.0.0.1 error_code=rate_limit_exceeded
+--- PASS: TestRemoteCodeGuessingIsLimited (0.01s)
+=== RUN   TestRemoteCSRFAndHostileInput
+2027/01/02 12:25:43 master gateway sharing on but dormant: no master address is published yet
+2027/01/02 12:25:43 INFO request request_id=req-bc2612cb375c3fb9 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 remote control: key k7fab28f220 opened pairing rdv_596236e705179f6699999643f45e5652
+2027/01/02 12:25:43 INFO request request_id=req-51e9df14c9bd3664 method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7fab28f220
+2027/01/02 12:25:43 WARN request request_id=req-aa4b051fbd6f10da method=POST route=other path=/remote/api/claim status=403 duration_ms=0 client_ip=127.0.0.1 error_code=csrf
+2027/01/02 12:25:43 WARN request request_id=req-370cb46a9a99d7e7 method=POST route=other path=/remote/api/claim status=403 duration_ms=0 client_ip=127.0.0.1 error_code=csrf
+2027/01/02 12:25:43 WARN request request_id=req-655f067869bb4928 method=POST route=other path=/remote/api/claim status=403 duration_ms=0 client_ip=127.0.0.1 error_code=csrf
+2027/01/02 12:25:43 WARN request request_id=req-29b71367becea000 method=POST route=other path=/remote/api/claim status=403 duration_ms=0 client_ip=127.0.0.1 error_code=csrf
+2027/01/02 12:25:43 WARN request request_id=req-b87a211523a51c92 method=POST route=other path=/remote/api/claim status=403 duration_ms=0 client_ip=127.0.0.1 error_code=csrf
+2027/01/02 12:25:43 WARN request request_id=req-6fb502c9bf98c5c5 method=POST route=other path=/remote/api/claim status=400 duration_ms=0 client_ip=127.0.0.1 error_code=invalid_request
+2027/01/02 12:25:43 WARN request request_id=req-7c32177434895a9c method=POST route=other path=/remote/api/claim status=400 duration_ms=0 client_ip=127.0.0.1 error_code=invalid_request
+2027/01/02 12:25:43 WARN request request_id=req-88a95b709dc27de5 method=POST route=other path=/remote/api/claim status=413 duration_ms=0 client_ip=127.0.0.1 error_code=too_large
+2027/01/02 12:25:43 WARN request request_id=req-487b96fc839f9cb0 method=GET route=other path=/remote/api/claim status=405 duration_ms=0 client_ip=127.0.0.1 error_code=method_not_allowed
+2027/01/02 12:25:43 remote control: key k7fab28f220 opened pairing rdv_0c6c0b811054433c12c365640625f051
+2027/01/02 12:25:43 INFO request request_id=req-e55885a6dff1c6ea method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7fab28f220
+2027/01/02 12:25:43 remote control: a browser entered the code of pairing rdv_0c6c0b811054433c12c365640625f051 (key k7fab28f220)
+2027/01/02 12:25:43 INFO request request_id=req-c5555ede7500557b method=POST route=other path=/remote/api/claim status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 INFO request request_id=req-77603a79541b2563 method=POST route=other path=/remote/api/confirm status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 remote control: key k7fab28f220 paired device rdv_0c6c0b811054433c12c365640625f051 (allow_publish=false)
+2027/01/02 12:25:43 INFO request request_id=req-11c53975e339d1f8 method=POST route=other path=/v1/remote/pairings/rdv_0c6c0b811054433c12c365640625f051/confirm status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7fab28f220
+2027/01/02 12:25:43 WARN request request_id=req-e654b92764050137 method=POST route=other path=/remote/api/forget status=403 duration_ms=0 client_ip=127.0.0.1 error_code=csrf
+2027/01/02 12:25:43 WARN request request_id=req-c1aed607f8157759 method=GET route=other path=/remote/api/state status=401 duration_ms=0 client_ip=127.0.0.1 error_code=not_paired
+2027/01/02 12:25:43 WARN request request_id=req-29f1a135c6452379 method=GET route=agents path=/v1/agents/runs status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2027/01/02 12:25:43 WARN request request_id=req-20259e6559d15839 method=GET route=other path=/v1/remote/devices status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2027/01/02 12:25:43 remote control: device rdv_0c6c0b811054433c12c365640625f051 of key k7fab28f220 unpaired itself
+2027/01/02 12:25:43 INFO request request_id=req-b852500ee96e5078 method=POST route=other path=/remote/api/forget status=200 duration_ms=0 client_ip=127.0.0.1
+--- PASS: TestRemoteCSRFAndHostileInput (0.02s)
+=== RUN   TestRemoteDecideFollowsScopeAndOwner
+2027/01/02 12:25:43 master gateway sharing on but dormant: no master address is published yet
+2027/01/02 12:25:43 node attach: peer 6f6d3e6257a4b5ed6bba2b3683a01c2512cbc674 authenticated from 127.0.0.1
+2027/01/02 12:25:43 node attach: peer 6f6d3e6257a4b5ed6bba2b3683a01c2512cbc674 routed as docker-live-node-6f6d3e (cluster edge)
+2027/01/02 12:25:43 workspace sync: keep-list of 0 copy(ies) sent to peer 6f6d3e6257a4b5ed6bba2b3683a01c2512cbc674
+2027/01/02 12:25:43 INFO request request_id=req-41e03034a50d7c80 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 INFO request request_id=req-f4adc7665a696cdc method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 projects: key k2f87beea0f created project 0b503a6e37fcf810ad33f412ec4f1069
+2027/01/02 12:25:43 INFO request request_id=req-45836e6519f6fd5f method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 projects: key k2f87beea0f set member k7e7e2abbf7 of project 0b503a6e37fcf810ad33f412ec4f1069 to viewer
+2027/01/02 12:25:43 INFO request request_id=req-7d50afdab03c4b26 method=PATCH route=projects path=/v1/projects/0b503a6e37fcf810ad33f412ec4f1069 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 INFO request request_id=req-be9241ad92210b2b method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 projects: key k2f87beea0f committed 1 change(s) to project 0b503a6e37fcf810ad33f412ec4f1069 (version 1, flow files changed: false)
+2027/01/02 12:25:43 INFO request request_id=req-ad4f097b26129258 method=POST route=projects path=/v1/projects/0b503a6e37fcf810ad33f412ec4f1069/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 workspace sync: key k2f87beea0f started copy of project 0b503a6e37fcf810ad33f412ec4f1069 version 1 draft "" (1 file(s), 6 byte(s)) on peer 6f6d3e6257a4b5ed6bba2b3683a01c2512cbc674
+2027/01/02 12:25:43 INFO request request_id=req-436a442789590303 method=POST route=projects path=/v1/projects/0b503a6e37fcf810ad33f412ec4f1069/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 INFO request request_id=req-4339b55b9ca73158 method=GET route=projects path=/v1/projects/0b503a6e37fcf810ad33f412ec4f1069/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 workspace sync: project 0b503a6e37fcf810ad33f412ec4f1069 version 1 ready on peer 6f6d3e6257a4b5ed6bba2b3683a01c2512cbc674 (1 fetched, 0 reused)
+2027/01/02 12:25:43 INFO request request_id=req-48a8e880b56aa0a4 method=GET route=projects path=/v1/projects/0b503a6e37fcf810ad33f412ec4f1069/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 remote control: key k2f87beea0f opened pairing rdv_714eef87dac272d2b5c3791ff4c5505a
+2027/01/02 12:25:43 INFO request request_id=req-a3ef06ec006d56ed method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 remote control: a browser entered the code of pairing rdv_714eef87dac272d2b5c3791ff4c5505a (key k2f87beea0f)
+2027/01/02 12:25:43 INFO request request_id=req-0f0e89f6add4fcf2 method=POST route=other path=/remote/api/claim status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 INFO request request_id=req-557cf5dcdfc71f5a method=POST route=other path=/remote/api/confirm status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 remote control: key k2f87beea0f paired device rdv_714eef87dac272d2b5c3791ff4c5505a (allow_publish=false)
+2027/01/02 12:25:43 INFO request request_id=req-0d575da2b28702de method=POST route=other path=/v1/remote/pairings/rdv_714eef87dac272d2b5c3791ff4c5505a/confirm status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 INFO request request_id=req-6cc887bc143ea611 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 remote control: key ka04605c2dd opened pairing rdv_468ec795e3645415b958dc3dd6968e43
+2027/01/02 12:25:43 INFO request request_id=req-cc17af20fa00648f method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ka04605c2dd
+2027/01/02 12:25:43 remote control: a browser entered the code of pairing rdv_468ec795e3645415b958dc3dd6968e43 (key ka04605c2dd)
+2027/01/02 12:25:43 INFO request request_id=req-d04e45958d46e3c4 method=POST route=other path=/remote/api/claim status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 INFO request request_id=req-250c4badca244e00 method=POST route=other path=/remote/api/confirm status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 remote control: key ka04605c2dd paired device rdv_468ec795e3645415b958dc3dd6968e43 (allow_publish=true)
+2027/01/02 12:25:43 INFO request request_id=req-00c2fa30fc2933b2 method=POST route=other path=/v1/remote/pairings/rdv_468ec795e3645415b958dc3dd6968e43/confirm status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka04605c2dd
+2027/01/02 12:25:43 agent runs: key k2f87beea0f started run_af01784f16ff20ee3392c0df19138a44 on project 0b503a6e37fcf810ad33f412ec4f1069 with 1 tool(s), 8 step(s)
+2027/01/02 12:25:43 INFO request request_id=req-7df877fbee324906 method=POST route=agents path=/v1/agents/runs status=202 duration_ms=2 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 agent runs: run_af01784f16ff20ee3392c0df19138a44 step 1: model call started (model m, 2 messages)
+2027/01/02 12:25:43 INFO request request_id=req-d9875959216c2055 method=GET route=agents path=/v1/agents/runs/run_af01784f16ff20ee3392c0df19138a44/approvals status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 INFO request request_id=req-7abd35d0f575f585 method=GET route=agents path=/v1/agents/runs/run_af01784f16ff20ee3392c0df19138a44/approvals status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 agent runs: run_af01784f16ff20ee3392c0df19138a44 step 1: model call ended after 8ms (ok)
+2027/01/02 12:25:43 INFO request request_id=req-c66384c8fdb08a70 method=GET route=agents path=/v1/agents/runs/run_af01784f16ff20ee3392c0df19138a44/approvals status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 INFO request request_id=req-32119d851e340eb5 method=GET route=other path=/remote/api/state status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 INFO request request_id=req-322fee466e19fe2c method=GET route=other path=/remote/api/state status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 WARN request request_id=req-8ee02e0244f19463 method=POST route=other path=/remote/api/decide status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2027/01/02 12:25:43 WARN request request_id=req-1e6734c2b9e64f9d method=POST route=other path=/remote/api/decide status=409 duration_ms=0 client_ip=127.0.0.1 error_code=arguments_mismatch
+2027/01/02 12:25:43 WARN request request_id=req-2467f67a938ff716 method=POST route=other path=/remote/api/decide status=400 duration_ms=0 client_ip=127.0.0.1 error_code=invalid_request
+2027/01/02 12:25:43 remote control: device rdv_714eef87dac272d2b5c3791ff4c5505a of key k2f87beea0f approved call 1 (write_file) of run_af01784f16ff20ee3392c0df19138a44
+2027/01/02 12:25:43 INFO request request_id=req-72a72bc5ed2e587b method=POST route=other path=/remote/api/decide status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 INFO request request_id=req-64f9c94524ba52b0 method=GET route=agents path=/v1/agents/runs/run_af01784f16ff20ee3392c0df19138a44 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 workspace tools: key k2f87beea0f ran write_file on project 0b503a6e37fcf810ad33f412ec4f1069 for run_af01784f16ff20ee3392c0df19138a44: ok in 10 ms
+2027/01/02 12:25:43 agent runs: run_af01784f16ff20ee3392c0df19138a44 did not keep the file of call 1.1: the node's answer does not match the call
+2027/01/02 12:25:43 INFO request request_id=req-ac14cc9e6aa03408 method=GET route=agents path=/v1/agents/runs/run_af01784f16ff20ee3392c0df19138a44 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 agent runs: run_af01784f16ff20ee3392c0df19138a44 step 2: model call started (model m, 4 messages)
+2027/01/02 12:25:43 INFO request request_id=req-d3f58cf21eb7b2eb method=GET route=agents path=/v1/agents/runs/run_af01784f16ff20ee3392c0df19138a44 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 agent runs: run_af01784f16ff20ee3392c0df19138a44 step 2: model call ended after 14ms (ok)
+2027/01/02 12:25:43 INFO request request_id=req-7600c75eff42f7b7 method=GET route=agents path=/v1/agents/runs/run_af01784f16ff20ee3392c0df19138a44 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2f87beea0f
+2027/01/02 12:25:43 WARN request request_id=req-29b9da6f405da413 method=POST route=other path=/remote/api/decide status=409 duration_ms=0 client_ip=127.0.0.1 error_code=approval_not_pending
+--- PASS: TestRemoteDecideFollowsScopeAndOwner (0.11s)
+=== RUN   TestRemoteMayApproveIsAnAllowList
+--- PASS: TestRemoteMayApproveIsAnAllowList (0.00s)
+=== RUN   TestRemoteConnectorCallNeedsOptInAndCanBeRejected
+2027/01/02 12:25:43 master gateway sharing on but dormant: no master address is published yet
+2027/01/02 12:25:43 node attach: peer 0c523cdba2b3ffc37deb315115a2aeb8464b1e78 authenticated from 127.0.0.1
+2027/01/02 12:25:43 node attach: peer 0c523cdba2b3ffc37deb315115a2aeb8464b1e78 routed as docker-live-node-0c523c (cluster edge)
+2027/01/02 12:25:43 workspace sync: keep-list of 0 copy(ies) sent to peer 0c523cdba2b3ffc37deb315115a2aeb8464b1e78
+2027/01/02 12:25:43 INFO request request_id=req-125b28dea422d5c1 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 INFO request request_id=req-18e7ea50a634230f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 projects: key k3c9812d521 created project ac3f89b5d312be46abcc0c036113faca
+2027/01/02 12:25:43 INFO request request_id=req-9ab4fee38f79f5db method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 projects: key k3c9812d521 set member kc181440b10 of project ac3f89b5d312be46abcc0c036113faca to viewer
+2027/01/02 12:25:43 INFO request request_id=req-7c23fb60e6865ce6 method=PATCH route=projects path=/v1/projects/ac3f89b5d312be46abcc0c036113faca status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 INFO request request_id=req-bf4dc1c2e8b32109 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 projects: key k3c9812d521 committed 1 change(s) to project ac3f89b5d312be46abcc0c036113faca (version 1, flow files changed: false)
+2027/01/02 12:25:43 INFO request request_id=req-66401365133541f6 method=POST route=projects path=/v1/projects/ac3f89b5d312be46abcc0c036113faca/workspace/commit status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 workspace sync: key k3c9812d521 started copy of project ac3f89b5d312be46abcc0c036113faca version 1 draft "" (1 file(s), 6 byte(s)) on peer 0c523cdba2b3ffc37deb315115a2aeb8464b1e78
+2027/01/02 12:25:43 INFO request request_id=req-2f8fb116eb9f5d36 method=POST route=projects path=/v1/projects/ac3f89b5d312be46abcc0c036113faca/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 INFO request request_id=req-2690f5723096da85 method=GET route=projects path=/v1/projects/ac3f89b5d312be46abcc0c036113faca/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 workspace sync: project ac3f89b5d312be46abcc0c036113faca version 1 ready on peer 0c523cdba2b3ffc37deb315115a2aeb8464b1e78 (1 fetched, 0 reused)
+2027/01/02 12:25:43 INFO request request_id=req-22d5d78ab08b2237 method=GET route=projects path=/v1/projects/ac3f89b5d312be46abcc0c036113faca/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 remote control: key k3c9812d521 opened pairing rdv_910b2ca4047593af9dd5803a0153c9d2
+2027/01/02 12:25:43 INFO request request_id=req-8703faa8f7b9162e method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 remote control: a browser entered the code of pairing rdv_910b2ca4047593af9dd5803a0153c9d2 (key k3c9812d521)
+2027/01/02 12:25:43 INFO request request_id=req-2bca62704f6f5e3c method=POST route=other path=/remote/api/claim status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 INFO request request_id=req-2569c6f0c3d90e8f method=POST route=other path=/remote/api/confirm status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 remote control: key k3c9812d521 paired device rdv_910b2ca4047593af9dd5803a0153c9d2 (allow_publish=false)
+2027/01/02 12:25:43 INFO request request_id=req-d89eaa10fd64b751 method=POST route=other path=/v1/remote/pairings/rdv_910b2ca4047593af9dd5803a0153c9d2/confirm status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 agent runs: key k3c9812d521 started run_58ce495ef4eff97699f7ddce84782a70 on project ac3f89b5d312be46abcc0c036113faca with 1 tool(s), 8 step(s)
+2027/01/02 12:25:43 INFO request request_id=req-e502ac9645892ac8 method=POST route=agents path=/v1/agents/runs status=202 duration_ms=1 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 agent runs: run_58ce495ef4eff97699f7ddce84782a70 step 1: model call started (model m, 2 messages)
+2027/01/02 12:25:43 INFO request request_id=req-cc5808b5ab157d0a method=GET route=agents path=/v1/agents/runs/run_58ce495ef4eff97699f7ddce84782a70/approvals status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 INFO request request_id=req-d0ba3ca8cad392e6 method=GET route=agents path=/v1/agents/runs/run_58ce495ef4eff97699f7ddce84782a70/approvals status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 agent runs: run_58ce495ef4eff97699f7ddce84782a70 step 1: model call ended after 7ms (ok)
+2027/01/02 12:25:43 INFO request request_id=req-1eac8bdbb565356e method=GET route=agents path=/v1/agents/runs/run_58ce495ef4eff97699f7ddce84782a70/approvals status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 remote control: device rdv_910b2ca4047593af9dd5803a0153c9d2 refused approval of write_file in run_58ce495ef4eff97699f7ddce84782a70 (outside its scope)
+2027/01/02 12:25:43 WARN request request_id=req-8fdd986fa8268d92 method=POST route=other path=/remote/api/decide status=403 duration_ms=0 client_ip=127.0.0.1 error_code=outside_scope
+2027/01/02 12:25:43 remote control: device rdv_910b2ca4047593af9dd5803a0153c9d2 of key k3c9812d521 rejected call 1 (write_file) of run_58ce495ef4eff97699f7ddce84782a70
+2027/01/02 12:25:43 INFO request request_id=req-5fe594e64d7ee7dd method=POST route=other path=/remote/api/decide status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 INFO request request_id=req-db6f26696434f1ed method=GET route=agents path=/v1/agents/runs/run_58ce495ef4eff97699f7ddce84782a70 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 agent runs: run_58ce495ef4eff97699f7ddce84782a70 step 2: model call started (model m, 4 messages)
+2027/01/02 12:25:43 INFO request request_id=req-e1da6f440b60e891 method=GET route=agents path=/v1/agents/runs/run_58ce495ef4eff97699f7ddce84782a70 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3c9812d521
+2027/01/02 12:25:43 agent runs: run_58ce495ef4eff97699f7ddce84782a70 step 2: model call ended after 14ms (ok)
+2027/01/02 12:25:43 INFO request request_id=req-7156f76bf5602965 method=GET route=agents path=/v1/agents/runs/run_58ce495ef4eff97699f7ddce84782a70 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3c9812d521
+--- PASS: TestRemoteConnectorCallNeedsOptInAndCanBeRejected (0.10s)
+=== RUN   TestRemoteRevokeAndKeyDeletion
+2027/01/02 12:25:43 master gateway sharing on but dormant: no master address is published yet
+2027/01/02 12:25:43 INFO request request_id=req-f083f5c81dfb7282 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 remote control: key kf7a3059cd0 opened pairing rdv_d8c3cc7717a9c6e512a7737593a59c21
+2027/01/02 12:25:43 INFO request request_id=req-3f9eced88bc3dcb2 method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kf7a3059cd0
+2027/01/02 12:25:43 remote control: a browser entered the code of pairing rdv_d8c3cc7717a9c6e512a7737593a59c21 (key kf7a3059cd0)
+2027/01/02 12:25:43 INFO request request_id=req-317540dbf4f4e173 method=POST route=other path=/remote/api/claim status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 INFO request request_id=req-094accdd127c59ea method=POST route=other path=/remote/api/confirm status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 remote control: key kf7a3059cd0 paired device rdv_d8c3cc7717a9c6e512a7737593a59c21 (allow_publish=false)
+2027/01/02 12:25:43 INFO request request_id=req-068fc2941de00bf4 method=POST route=other path=/v1/remote/pairings/rdv_d8c3cc7717a9c6e512a7737593a59c21/confirm status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf7a3059cd0
+2027/01/02 12:25:43 INFO request request_id=req-d9fc01084fe21793 method=GET route=other path=/remote/api/state status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 remote control: key kf7a3059cd0 revoked device rdv_d8c3cc7717a9c6e512a7737593a59c21
+2027/01/02 12:25:43 INFO request request_id=req-7f6359f28d499565 method=DELETE route=other path=/v1/remote/devices/rdv_d8c3cc7717a9c6e512a7737593a59c21 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf7a3059cd0
+2027/01/02 12:25:43 WARN request request_id=req-8f6c8dac3b26642e method=GET route=other path=/remote/api/state status=401 duration_ms=0 client_ip=127.0.0.1 error_code=not_paired
+2027/01/02 12:25:43 WARN request request_id=req-f9071bd231a88667 method=POST route=other path=/remote/api/decide status=401 duration_ms=0 client_ip=127.0.0.1 error_code=not_paired
+2027/01/02 12:25:43 INFO request request_id=req-db737ca9ad475aa7 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 remote control: key k624d14d9d9 opened pairing rdv_82a1dc0a703ca2b1ceb599952ae02fc2
+2027/01/02 12:25:43 INFO request request_id=req-a65a0692aac0bdb0 method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k624d14d9d9
+2027/01/02 12:25:43 remote control: a browser entered the code of pairing rdv_82a1dc0a703ca2b1ceb599952ae02fc2 (key k624d14d9d9)
+2027/01/02 12:25:43 INFO request request_id=req-59ab6212098dad83 method=POST route=other path=/remote/api/claim status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 INFO request request_id=req-793e3cf5d7f989e9 method=POST route=other path=/remote/api/confirm status=200 duration_ms=0 client_ip=127.0.0.1
+2027/01/02 12:25:43 remote control: key k624d14d9d9 paired device rdv_82a1dc0a703ca2b1ceb599952ae02fc2 (allow_publish=false)
+2027/01/02 12:25:43 INFO request request_id=req-5003a33fba7b6c50 method=POST route=other path=/v1/remote/pairings/rdv_82a1dc0a703ca2b1ceb599952ae02fc2/confirm status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k624d14d9d9
+2027/01/02 12:25:43 WARN request request_id=req-f632513df1cad357 method=GET route=other path=/remote/api/state status=401 duration_ms=0 client_ip=127.0.0.1 error_code=not_paired
+--- PASS: TestRemoteRevokeAndKeyDeletion (0.02s)
+=== RUN   TestRemoteLimits
+2027/01/02 12:25:43 master gateway sharing on but dormant: no master address is published yet
+2027/01/02 12:25:43 INFO request request_id=req-afe69a42df0ea4d9 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2027/01/02 12:25:43 remote control: key k868c948b47 opened pairing rdv_afd3ad4a5a46945fbdcfcc73e9cea27e
+2027/01/02 12:25:43 INFO request request_id=req-26ca64f7d4bf377c method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k868c948b47
+2027/01/02 12:25:43 remote control: key k868c948b47 opened pairing rdv_99bdfab30c46a457913f90a8ca705538
+2027/01/02 12:25:43 INFO request request_id=req-7f5e9e765144a0f6 method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k868c948b47
+2027/01/02 12:25:43 remote control: key k868c948b47 opened pairing rdv_179cdaa2491c450420a6401362746efa
+2027/01/02 12:25:43 INFO request request_id=req-22389cc85c587084 method=POST route=other path=/v1/remote/pairings status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k868c948b47
+2027/01/02 12:25:43 WARN request request_id=req-d302f096afc2325d method=POST route=other path=/v1/remote/pairings status=429 duration_ms=0 client_ip=127.0.0.1 key_id=k868c948b47 error_code=too_many_pairings
+--- PASS: TestRemoteLimits (0.01s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.705s

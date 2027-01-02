@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ## 2027-01-02 — Lending sandbox boxes to other machines of the fleet (SHP-N8): new surface and accepted risks
 - **Type:** hardening | accepted risk
 - **CVE / CWE / advisory:** none; controls for CWE-78, CWE-306, CWE-639, CWE-693, CWE-863, CWE-400, CWE-613, CWE-1188
@@ -11,6 +12,21 @@
   files and keys (needs a second explicit key); disk is measured, not reserved.
 - **Verification:** `go test -race`, `go vet` (3 systems), gosec with `sast_gate.py` (pass), gitleaks:
   [2027-01-02_121952Z_fleet_9871470](../HistoryTest/runs/2027-01-02_121952Z_fleet_9871470/RUN.md), 432 passed, 0 failed, 7 skipped.
+=======
+## 2027-01-02 — Phone remote control: a new unauthenticated surface, off by default (SHP-N9)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-287, CWE-307, CWE-352, CWE-79, CWE-384, CWE-639, CWE-319
+- **Severity:** not scored (new feature, no known vulnerability)
+- **Affected:** gateway `remote_control.go`, `assets/remote.*`; Go client `p2pai remote`.
+- **What changed:** routes under `/remote` can be reached without an API key: pairing by one-time code with dual
+  approval, then a cookie session that answers held approvals of one key.
+- **Why it is secure now:** off by default; limits on code guesses; CSRF checks; strict CSP; HTTPS required off this
+  machine; a phone approves only project file writes unless the host opts in (NIST AC-3, AC-6, AC-7, CM-7).
+- **Accepted risk:** whoever holds the unlocked phone can decide within its scope until revoked; `allow_publish` is all
+  or nothing; pairings are per process.
+- **Verification:** Go tests with hostile input and a headless Chrome run; HistoryTest run folders are listed in the
+  SHP-N9 plan row. No real phone, HTTPS certificate or proxy was tested.
+>>>>>>> claude/shp-n9
 
 ## 2026-12-30 — Lockfile patch bumps for `zbus` and `zvariant` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`)
 - **Type:** CVE remediation

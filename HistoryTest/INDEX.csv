@@ -2449,3 +2449,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
 2027-01-02_121952Z_fleet_9871470,2027-01-02T12:19:52Z,fleet,9871470,claude/shp-n8,cloud container,pass,432,0,7,"SHP-N8 borrow a sandbox box: fleetci, fleetway, p2pnode, hostapi, sandbox, reach with race detector, vet, gosec"
+2027-01-02_121954Z_gateway_cc89d46,2027-01-02T12:19:54Z,gateway,cc89d46,claude/shp-n9,cloud container,pass,121,0,5,SHP-N9 gateway Go tests (whole module)
+2027-01-02_122424Z_client-go_cc89d46,2027-01-02T12:24:24Z,client-go,cc89d46,claude/shp-n9,cloud container,pass,33,0,0,SHP-N9 Go client tests (p2pai remote)
+2027-01-02_122426Z_gateway_cc89d46,2027-01-02T12:24:26Z,gateway,cc89d46,claude/shp-n9,cloud container,pass,11,0,0,SHP-N9 remote control tests with the race detector
+2027-01-02_122545Z_remote-e2e_cc89d46,2027-01-02T12:25:45Z,remote-e2e,cc89d46,claude/shp-n9,cloud container,pass,1,0,0,SHP-N9 headless Chrome pairing and approval
