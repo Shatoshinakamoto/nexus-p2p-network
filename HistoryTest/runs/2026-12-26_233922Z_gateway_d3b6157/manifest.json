@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8078f289b5707515622bdac9b520d6b67d8403d39829baeb93b7897d1ee29503",
+   "size": 1451
+  },
+  "command.txt": {
+   "sha256": "530dfa5c9442a64eff68fa096a0b0f66e5550a9ce70648be219864411a50039e",
+   "size": 25
+  },
+  "environment.md": {
+   "sha256": "ed74fe93f265c7f99a870abef309c156f44350a71c27a62403d28dfa7c8f45d9",
+   "size": 126
+  },
+  "results/sum.txt": {
+   "sha256": "a1145bd0b0ca12da1c94b24184ab3cc9b90d60535bb3cf6ce6399ec560a6030c",
+   "size": 383
+  },
+  "results/summary.txt": {
+   "sha256": "650b3934f5f7ead68f9b9db17c00ba63bafc699fa9aab410d3c2e3d0a032b707",
+   "size": 281
+  }
+ },
+ "previous": {
+  "manifest_sha256": "063ec9dae6293ff3e3b5f354ed9e4fc53a26be79776a48791f8942acadcc4117",
+  "run_id": "2026-12-26_230539Z_ci-replay_d5436a7"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "context pool test repair",
+  "collected_utc": "2026-12-26T23:39:22Z",
+  "commit": "d3b6157a5",
+  "count_unit": "",
+  "date_utc": "2026-12-26T23:39:22Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_233922Z_gateway_d3b6157",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Cause and repair of the unsteady TestContextPoolEmbeddings",
+  "verdict": "pass",
+  "verdict_reason": "Cause reproduced; repeats pass on Linux."
+ },
+ "schema": 1
+}

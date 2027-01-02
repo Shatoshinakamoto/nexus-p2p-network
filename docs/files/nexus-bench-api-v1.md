@@ -63,6 +63,8 @@ There is no URL field: the gateway only ever asks the fixed host `https://huggin
 | Field | Type | Meaning |
 |---|---|---|
 | `value_micro` | int | The shard's score |
+| `se_micro` | int or null | Standard error of that score over its questions, calculated by this gateway from the signed item scores. Null when the record has fewer than two items or no usable item list: unknown, not zero |
+| `text` | string | The score with its standard error, `0.510(50)` = 0.510 with an error of 0.050; without a known error only the value |
 | `ci_low_micro`, `ci_high_micro` | int or null | 95 % interval stated by the producer; both null when the record has none |
 | `n_items` | int | Questions or tasks scored |
 | `benchmark_version`, `data_sha256` | string | Which version and which exact item set |
@@ -70,10 +72,15 @@ There is no URL field: the gateway only ever asks the fixed host `https://huggin
 | `created_at` | string | UTC time in the record |
 | `post_quantum` | bool | Signed with Ed25519 and ML-DSA-65, not Ed25519 alone |
 
-Top-level `score`: `{value_micro, n_items, benchmark, benchmark_version, data_sha256, method}`. `method` is `item_mean`:
+`results[].repeats` (only when a second provider ran the same shard again and agreed, OMS-N3): `{runs, mean_micro,
+se_micro, text}`, the mean and standard error over those independent runs. `se_micro` of the score says how much another
+set of questions would move it; `repeats.se_micro` says how much another run moves it. A run that the tie-break found
+wrong is not counted, so the shown spread is a lower bound. Shards in doubt have no `repeats`.
+
+Top-level `score`: `{value_micro, se_micro, text, n_items, benchmark, benchmark_version, data_sha256, method}`. `method` is `item_mean`:
 the mean over every item of every shard. It stays null when a shard is missing, a verdict puts a record in doubt
 (`pending`, `disputed`, `needs_attention`, `calibration_failed`), the shards used another benchmark version or item set,
-or a record's value is not the mean of its items. It has no interval.
+or a record's value is not the mean of its items. It has no interval; `se_micro` is the standard error over all items.
 
 **What a score proves.** The signature proves who made the record and that nobody changed it. It does not prove that the
 run was honest: look at `verified`, and only `verified` or `corrected` mean that a second provider got the same answers.
@@ -130,12 +137,12 @@ curl -s -H "Authorization: Bearer $KEY" -d '{"repo":"HuggingFaceTB/SmolLM2-135M-
   "queue": {"position": null, "eta_s": null},
   "results": [{"benchmark": "gsm8k", "tier": "quick", "shard": 0, "result_sha256": "9e1d...", "result_bytes": 5321,
                "verified": "unverified", "signer_key": "5c1a...", "score_status": "ok",
-               "score": {"value_micro": 510000, "ci_low_micro": 413478, "ci_high_micro": 605782, "n_items": 100,
+               "score": {"value_micro": 510000, "se_micro": 50242, "text": "0.510(50)", "ci_low_micro": 413478, "ci_high_micro": 605782, "n_items": 100,
                          "benchmark_version": "1", "data_sha256": "65ec5cf4...", "hardware": "cpu-cloud",
                          "created_at": "2026-12-22T08:00:00Z", "post_quantum": true},
                "record_url": "/v1/bench/jobs/bj_0f3c.../shards/0/result"}],
   "shards": {"total": 1, "finished": 1},
-  "score": {"value_micro": 510000, "n_items": 100, "benchmark": "gsm8k", "benchmark_version": "1",
+  "score": {"value_micro": 510000, "se_micro": 50242, "text": "0.510(50)", "n_items": 100, "benchmark": "gsm8k", "benchmark_version": "1",
             "data_sha256": "65ec5cf4...", "method": "item_mean"},
   "refusals": 0,
   "imported": [],

@@ -1,0 +1,11 @@
+id: 2026-12-26_221923Z_train-board_593fe71
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 18.9
+commit: 593fe716576f710fad70380d619ee3d09dfc1eac
+machine: cloud

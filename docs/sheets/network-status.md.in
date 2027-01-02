@@ -1,0 +1,40 @@
+<!-- page: ../features/network-status-report.md -->
+<!-- nxs: network-status.nxs -->
+# Network status report
+
+Report date: {{ Now }}. Test runs from {{ Span.Day[0] }} to {{ Span.Day[1] }}, both days included.
+
+This page is made by a program from [the sheet](../sheets/network-status.nxs) and
+[its template](../sheets/network-status.md.in); don't edit it by hand. How to make a new one:
+[network-status](../commands/network-status.md).
+
+- Test runs archived: **{{ Days.Runs.sum() }}**
+- Passed: **{{ Days.Passed.sum() }}** ({{ round(to(Days.Passed.sum() / Days.Runs.sum(), '%'), 1) }})
+- Partly passed: **{{ Days.Partial.sum() }}**, failed: **{{ Days.Failed.sum() }}**, set aside as invalid: **{{ Days.Invalid.sum() }}**
+
+A failed run is not a fault in the released code by itself: runs are archived when a change is still being worked on
+too, and a later run of the same area shows whether it was repaired. Each run is in [HistoryTest](../../HistoryTest/README.md).
+
+## By day
+
+Days without archived runs are left out.
+
+{{ table Days }}
+
+## By area
+
+The areas with the most runs first.
+
+{{ table Areas }}
+
+## Nodes
+
+From one saved status answer of a gateway, when the maker of the report gave one: cluster names and counts only.
+
+{{ table Clusters }}
+
+## Security
+
+The sheet is data: `nexus-sheet` reads its formulas with its own small parser and runs nothing in it as code (CWE-94).
+Text from the test index enters a cell only if it matches a list of plain characters (CWE-1236, NIST SI-10, OWASP ASVS
+V5), and no node name, address or key is taken from the status answer (CWE-200).

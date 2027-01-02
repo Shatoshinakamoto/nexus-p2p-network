@@ -20,6 +20,7 @@ trademarks of their owners, and none of them endorses P2P-AI.
 | [FocusQueue](https://github.com/haelyra/FocusQueue) by haelyra | **No licence published.** All rights reserved by its author, so we use ideas only: no code, assets, text or screenshots | Projects → tasks → agents; **one central plan per task** that every agent reads; a git worktree, branch and terminal pane per agent; Today's Focus ordering; a context view; "clean finish" that archives unmerged work | [03 MP-3](docs/brainstorm/03-mid-prompt-and-long-horizon-agents.md), [08 section 3](docs/brainstorm/08-private-frontend-and-routing-studio.md) |
 | [arena-nexus-engine](https://github.com/Shatoshinakamoto/arena-nexus-engine) `P2P-AI/` research package (project-owned) | Project-owned research notes; no licence change | Engine classes as separate measured execution modes, host-level resource groups so two engines on one volunteer are not counted twice, model-only + tool-only pairing, automatic mixed cells; FocusQueue credited there too | [restructure plan](docs/restructure/NEXUS-NODES-RESTRUCTURE.md), [engine routing and auto clusters](docs/features/engine-routing-and-auto-clusters.md) (2026-12-05) |
 | [Sheprd](https://github.com/sheprd-labs/sheprd) by Fabien Penso and contributors | Apache-2.0 (checked 2026-12-21) | Personal fleet as one workspace: signed membership log, blind relay with a dial allow-list, person-first machine leases (Human > Agent > Automation), smart dispatch, teleport; ideas only, no code copied | [Sheprd concepts plan section 4.7](docs/roadmap/SHEPRD-CONCEPTS-PLAN.md) (2026-12-21) |
+| [omasheet](https://github.com/librasteve/omasheet) by librasteve | MIT (checked 2026-12-21) | Numbers that carry their unit and their uncertainty, exact money, reports calculated from plain-text sheets; ideas only, no code copied | [Omasheet concepts rows](docs/roadmap/OMASHEET-CONCEPTS.md) (2026-12-26) |
 | [NEXUS Engine](https://github.com/Shatoshinakamoto/nexus-engine) | MIT OR Apache-2.0 | The `Brainstormed.md` notebook structure; mid-prompt injection modes (MPX), sweep modes, ternary kernels, sliced swarms, ToolCards and Airlock, its P2P-AI profile | Every brainstorm page; also in [NOTICE](NOTICE) |
 | [google-research/era](https://github.com/google-research/era) | Apache-2.0 | LLM plus tree search over candidates scored by a sandboxed evaluator | [03 MP-5](docs/brainstorm/03-mid-prompt-and-long-horizon-agents.md), [08](docs/brainstorm/08-private-frontend-and-routing-studio.md) `search` |
 | [google-research/paper-orchestra](https://github.com/google-research/paper-orchestra) | Apache-2.0 | Role-specialised agent "orchestra" with separate writer and reflection models | [03](docs/brainstorm/03-mid-prompt-and-long-horizon-agents.md) |
@@ -86,6 +87,18 @@ trademarks of their owners, and none of them endorses P2P-AI.
 
 The full list of sources, with what each changed, is in
 [docs/brainstorm/research-sources.md](docs/brainstorm/research-sources.md).
+
+## 2026-12-31 Research Wave Additions (ideas only, no code copied)
+
+Full 32-video & repo attribution table: [`Nexus-Mono-Repo/CREDITS.md`](https://github.com/Shatoshinakamoto/Nexus-Mono-Repo/blob/main/CREDITS.md). Added concepts:
+- **OpenLife** (`arXiv:2606.31046`, CC BY 4.0) — adaptive wakes, anti-slop caps, CAPTCHA honesty, unsolicited-token quarantine, quote-only escrow (`internal/openlife`).
+- **StrideKV** (`iPPLab/StrideKV`, Apache-2.0, `arXiv:2612.35527`) — uniform `s=2` batch-sync refresh (`internal/stridekv`).
+- **HorizonKV** (`ashhart/HKV`, MIT, `issues/1`) — honest 4-bucket KV accounting (`internal/kvreceipt`).
+- **Rattle** (`anthropics/rattle`, Apache-2.0) — `requires`/`ensures` leaf contracts (`internal/rattlecheck`).
+- **SmolSwarm** (`huggingface/smol-swarm`, Apache-2.0) — async shared board protocol (`internal/smolswarm`).
+- **Blood** (`anomalyco/blood`, MIT) / **BloodV2** / **FTLC** (`rysana-os/ftlc`, MIT + runtime exception; FTLC trademark respected) — fast inner-loop toolchains (`internal/toolchains`).
+- **Heretic** (`p-e-w/heretic`, **AGPL-3.0-or-later**) — opt-in arm's-length CLI-only descriptor (`internal/heretic`, zero code copied/linked).
+- **Dory 2.0** (`arXiv:2610.12582`), **Magnitude** / `llama.cpp #33698`, **LittleBit** (non-commercial math ref only), **Octopus OS** (`miuuyy/octopus-os`, MIT), **Smith Chart** Möbius `Γ`, **EHT/VLBI** (Black-Hole Whitepaper), and **20-PU** taxonomy (`internal/hwtier`, `internal/umfs`).
 
 ## Adding a credit
 

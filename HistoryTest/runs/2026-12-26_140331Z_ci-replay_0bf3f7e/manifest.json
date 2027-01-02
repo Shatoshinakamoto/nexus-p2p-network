@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e92130b944207d48d92ece36ddf76e7e4e414a710c3ee0c244a516c413198318",
+   "size": 2231
+  },
+  "artifacts/replay.sh": {
+   "sha256": "41e8a028105746cbf31d062b10d20d75a6a637ef227db3cdb743aa7a6085d0fc",
+   "size": 2636
+  },
+  "artifacts/replay_ci.py": {
+   "sha256": "7495d726a987473ddda4ca5f60d1034f7faad185068f3b5a32bad865294a8c40",
+   "size": 3477
+  },
+  "command.txt": {
+   "sha256": "e3068b7ffd789a8ee8c1391fa9b0d86326494cd2fe46ada0031d84595b4de9d5",
+   "size": 95
+  },
+  "environment.md": {
+   "sha256": "391ab2043b9a0dd2720adb4a2f4ba5675825553bf9184c242baace0ff6009af2",
+   "size": 279
+  },
+  "logs/output.log": {
+   "sha256": "a43fec042a8dbdddf2465ebd2405d21b92b9261dcc8187dcf25b59ea7dfc1f98",
+   "size": 3965
+  },
+  "results/summary.txt": {
+   "sha256": "1c64a712adaa1b5ca0851ecc4d295dfeb8cdff84a4589221c42094de2a4e58ee",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3516906b5065c881548b70fc9acdc4d49c4f36b18ff30370e62f09baa541a7b2",
+  "run_id": "2026-12-26_135543Z_ci-secret-scan_bced16d"
+ },
+ "run": {
+  "area": "ci-replay",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0bf3f7e0767ffc26c1994b3ec947cdf90fe3468c",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T14:03:31Z",
+  "dirty": false,
+  "duration_s": 818.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_140331Z_ci-replay_0bf3f7e",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The affected parts of the CI workflow once more after merging main (gateway stop and file locks, pull request 773)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

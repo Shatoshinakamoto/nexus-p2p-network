@@ -502,20 +502,48 @@ func (b *payPriceBook) fetch(s PayPriceSource) (*big.Rat, string) {
 	return p, ""
 }
 
-// usdPrice is the USD price of one whole token for a feed: the median of fresh answers, or an error when fewer
-// than min_sources are fresh or they disagree by more than max_spread_bps (fail closed).
-func (b *payPriceBook) usdPrice(f *PayPriceFeed) (*big.Rat, int, error) {
-	cutoff := b.now().Add(-time.Duration(f.MaxAgeS) * time.Second)
-	var ps []*big.Rat
+// payRates is a dated copy of every price the book holds at one moment (OMS-N1). All options of a quote are converted
+// from the same payRates, so a refresh that lands in the middle of a quote cannot mix old and new rates in it.
+type payRates struct {
+	taken  time.Time
+	points map[string]payPricePoint
+}
+
+// payRate is one conversion rate and the moment it stands for.
+type payRate struct {
+	usd     *big.Rat  // exact USD price of one whole token
+	sources int       // how many fresh exchange answers it is the median of
+	asOf    time.Time // when the OLDEST of those answers was read: the rate is no newer than this
+}
+
+// snapshot copies the book's prices. The *big.Rat values are never changed after they are stored, so sharing them is
+// safe.
+func (b *payPriceBook) snapshot() payRates {
 	b.mu.RLock()
+	defer b.mu.RUnlock()
+	r := payRates{taken: b.now(), points: make(map[string]payPricePoint, len(b.points))}
+	for k, p := range b.points {
+		r.points[k] = p
+	}
+	return r
+}
+
+// usd is the USD price of one whole token for a feed: the median of the snapshot's fresh answers, or an error when
+// fewer than min_sources are fresh or they disagree by more than max_spread_bps (fail closed).
+func (r payRates) usd(f *PayPriceFeed) (payRate, error) {
+	cutoff := r.taken.Add(-time.Duration(f.MaxAgeS) * time.Second)
+	var ps []*big.Rat
+	var asOf time.Time
 	for _, s := range f.Sources {
-		if p, ok := b.points[s.key()]; ok && !p.at.Before(cutoff) {
+		if p, ok := r.points[s.key()]; ok && !p.at.Before(cutoff) {
 			ps = append(ps, p.price)
+			if asOf.IsZero() || p.at.Before(asOf) {
+				asOf = p.at
+			}
 		}
 	}
-	b.mu.RUnlock()
 	if len(ps) < f.MinSources {
-		return nil, 0, fmt.Errorf("%d fresh prices, %d needed", len(ps), f.MinSources)
+		return payRate{}, fmt.Errorf("%d fresh prices, %d needed", len(ps), f.MinSources)
 	}
 	sort.Slice(ps, func(i, j int) bool { return ps[i].Cmp(ps[j]) < 0 })
 	med := new(big.Rat).Set(ps[len(ps)/2])
@@ -527,9 +555,9 @@ func (b *payPriceBook) usdPrice(f *PayPriceFeed) (*big.Rat, int, error) {
 	spread := new(big.Rat).Sub(ps[len(ps)-1], ps[0])
 	spread.Quo(spread, med)
 	if spread.Cmp(big.NewRat(int64(f.MaxSpreadBPS), 10000)) > 0 {
-		return nil, 0, errors.New("prices disagree")
+		return payRate{}, errors.New("prices disagree")
 	}
-	return med, len(ps), nil
+	return payRate{usd: med, sources: len(ps), asOf: asOf}, nil
 }
 
 // payAtomicFromUSD converts micro-USD to atomic units of a token priced at usdPerToken, rounding up so the payee

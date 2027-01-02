@@ -42,7 +42,6 @@ import (
 	"net/http"
 	"os"
 	"regexp"
-	"strconv"
 	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
@@ -202,11 +201,7 @@ func (g *Gateway) startRunFromBody(r *http.Request, k *APIKey, body Map) (*agent
 	var e *apiErr
 	bad := func(msg string) *apiErr { return newErr(400, msg, "invalid_request") }
 	for key := range body {
-		switch key {
-		case "project_id", "model", "messages", "tools", "bundle", "max_steps", "max_tool_calls", "timeout_s", "approval_timeout_s", "keep_artifacts",
-			"temperature", "max_tokens", "context", "os", "model_engine", "licence",
-			"connectors", "connector_trust", "connector_approvals", "max_connector_calls", "parent_run", "tool_shares", "tools_run_on":
-		default:
+		if !agent.AllowedRunBodyKey(key) {
 			return nil, bad("unknown field " + safeField(key))
 		}
 	}
@@ -586,16 +581,9 @@ func readAgentEvents(br *bufio.Reader, n int, fn func(line []byte, seq int, typ 
 // streamAgentEvents serves GET /v1/agents/runs/{id}/events: the events after Last-Event-ID
 // (or ?after=), then new ones as they happen, until the run ends.
 func (g *Gateway) streamAgentEvents(w http.ResponseWriter, r *http.Request, k *APIKey, run *agentRun) *apiErr {
-	after, src := 0, r.Header.Get("Last-Event-ID")
-	if src == "" {
-		src = r.URL.Query().Get("after")
-	}
-	if src != "" {
-		n, err := strconv.Atoi(src)
-		if err != nil || n < 0 || n > agentMaxEvents {
-			return newErr(400, fmt.Sprintf("Last-Event-ID and after must be a whole number from 0 to %d", agentMaxEvents), "invalid_request")
-		}
-		after = n
+	after, okCursor := agent.ParseEventCursor(r.Header.Get("Last-Event-ID"), r.URL.Query().Get("after"), agentMaxEvents)
+	if !okCursor {
+		return newErr(400, fmt.Sprintf("Last-Event-ID and after must be a whole number from 0 to %d", agentMaxEvents), "invalid_request")
 	}
 	release, err := g.agents.openStream(k)
 	if err != nil {

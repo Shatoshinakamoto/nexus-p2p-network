@@ -1,0 +1,10 @@
+without its switch the gateway has no board
+two providers signed their offers; another account cannot post one of them
+both claimed the job, the requester's program chose one; 500 credits are held
+the sealed data is there for the chosen provider only, and no row is readable on the board
+Traceback (most recent call last):
+  File "<stdin>", line 274, in <module>
+  File "<stdin>", line 190, in <lambda>
+  File "<stdin>", line 69, in tool
+  File "<stdin>", line 65, in run
+AssertionError: ('nexus-runtime', ['lora-provider', '--config'], -9, '', "[nexus-runtime] loaded 'qwen2.5-0.5b-instruct-q4_k_m.gguf' directly (gguf-direct): 134 of 291 tensors used in place, 499 MiB transcoded into RAM\n[nexus-runtime] loaded 'qwen2.5-0.5b-instruct-q4_k_m.gguf' directly (gguf-direct): 134 of 291 tensors used in place, 499 MiB transcoded into RAM\n[nexus-runtime] lora-provider: step 10/40\n")

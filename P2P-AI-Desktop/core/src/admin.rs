@@ -382,4 +382,23 @@ impl Admin {
         )
         .map(|_| ())
     }
+
+    /// Dispatches a Wave N4/N7 WaitDAG or governance request while keeping `self.key` private to `admin`.
+    /// Security: hardcodes `allow_http_loopback = false` so production calls strictly require HTTPS loopback (`CWE-918`).
+    pub(crate) fn call_wait_dag(
+        &self,
+        method: &str,
+        route_path: &str,
+        body: Option<String>,
+    ) -> Result<crate::wait_dag::GatewayHttpReply, crate::wait_dag::WaitDagError> {
+        crate::wait_dag::send_with_agent(
+            &self.agent,
+            &self.base,
+            &self.key,
+            method,
+            route_path,
+            body,
+            false,
+        )
+    }
 }

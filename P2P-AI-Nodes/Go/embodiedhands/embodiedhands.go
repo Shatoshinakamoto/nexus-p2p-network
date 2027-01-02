@@ -172,7 +172,12 @@ type Provider struct {
 	// Revocations returns the newest verified revocation list, or nil. Called for every task, before every step
 	// and at every watch read (watch.go), never by two goroutines at once.
 	Revocations func() *embodiedscope.Revocations
-	Executor    Executor
+	// Requesters, when set, returns the requester keys that may send tasks right now, for an owner whose list can
+	// change while the provider runs (ENW-37, requesters.go). It is asked like Revocations. A key that is not in the
+	// answer is refused, or stopped before the next step; an error or an empty answer allows nobody.
+	// Policy.Requesters counts as well when both are set.
+	Requesters func() ([]string, error)
+	Executor   Executor
 	// HTTP is the client to use; nil = a client with a 40 s timeout.
 	HTTP *http.Client
 	// Now is the clock; nil = time.Now. While a task runs it is called from two goroutines (the executor's gate
@@ -563,6 +568,11 @@ func (p *Provider) handle(ctx context.Context, wt wireTask) {
 		if err == nil {
 			err = embodiedscope.ErrNotOffered
 		}
+		p.report(ctx, wt.ID, "refused", word(err), "", 0)
+		return
+	}
+	// SECURITY: the owner's own list decides last, on the key whose signature was checked above (ENW-37, NIST AC-3).
+	if err := p.requesterAllowed(s.Requester); err != nil {
 		p.report(ctx, wt.ID, "refused", word(err), "", 0)
 		return
 	}

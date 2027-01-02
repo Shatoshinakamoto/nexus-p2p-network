@@ -1,0 +1,72 @@
+vet: ok for linux and windows
+--- PASS: TestHTTPRefusedAndNodeMatch (0.00s)
+--- PASS: TestWordsAreFixed (0.00s)
+--- PASS: TestReportReceiptReused (0.00s)
+--- PASS: TestNewExecutorScore (0.01s)
+--- PASS: TestRequestersAtTheStart (0.02s)
+--- PASS: TestRequesterRemovedDuringATask (0.11s)
+--- PASS: TestPollOnceSaysGone (0.01s)
+--- PASS: TestServeRegistersAgain (0.09s)
+--- PASS: TestServeKeepsTheOwnersTTL (0.01s)
+--- PASS: TestServeEndsWithTheOffer (0.07s)
+--- PASS: TestPullTakesOnlyTheListsOwnSignals (0.05s)
+--- PASS: TestProviderTakesASignalOnce (0.02s)
+--- PASS: TestPullUsesTheListOfTheMoment (0.00s)
+--- PASS: TestSignalsNeedAGoodList (0.00s)
+--- PASS: TestPullEndsWithAGatewayThatNeverDoes (0.02s)
+--- PASS: TestSendReachesEveryMachineOnce (0.13s)
+--- PASS: TestWatchEvery (0.00s)
+--- PASS: TestGateRefusalIsNeverDone (0.21s)
+--- PASS: TestWatchReadWithoutAnswer (0.62s)
+--- PASS: TestLapsedLeaseStaysLapsed (0.21s)
+--- PASS: TestWatchReadsUntilExecutorReturns (0.90s)
+--- PASS: TestWatchSilentGatewayCannotHoldAPause (2.10s)
+--- PASS: TestWatchReadWait (0.00s)
+--- PASS: TestHTTPSCheckerGuardAndKinds (0.02s)
+--- PASS: TestWitnessSetup (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	5.631s
+--- PASS: TestOwnMachinesFlags (0.01s)
+--- PASS: TestOwnMachinesFollowTheList (0.04s)
+--- PASS: TestServeOfferRange (0.00s)
+--- PASS: TestDryExecWaits (0.30s)
+--- PASS: TestPresenceFrom (0.00s)
+--- PASS: TestMinScoreFrom (0.00s)
+--- PASS: TestProgExecResync (1.04s)
+--- PASS: TestSignalAndListen (0.08s)
+--- PASS: TestSignalsRefuseABadList (0.02s)
+--- PASS: TestSignalFlags (0.01s)
+--- PASS: TestListenLoop (0.19s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	2.705s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	7.814s
+== 1. one device list for three machines, made with p2pnode
+ok: laptop synced: '3'
+ok: phone synced: '3'
+== 2. the phone listens, the laptop looks once, the PC signals
+build.finished sent to 2 machine(s); the gateway keeps it for 10 minutes
+ok: the laptop heard: 'build.finished/home'
+ok: the laptop heard again: ''
+ok: the phone heard: 'build.finished/home'
+== 3. a stranger with a list of its own that names the phone
+door.unlocked sent to 1 machine(s); the gateway keeps it for 10 minutes
+== 4. remote hands only for the machines on the list (ENW-37): a task of the laptop runs, a stranger's is refused
+ok: a task of the laptop: 'status=done steps=1 error=<nil>'
+ok: a task of a stranger: 'status=refused steps=0 error=requester_not_allowed'
+== 5. the laptop is removed; the phone syncs, the thief does not
+ok: the phone knows of removed machines: '1'
+all.quiet sent to 2 machine(s); the gateway keeps it for 10 minutes
+alarm.armed sent to 1 machine(s); the gateway keeps it for 10 minutes
+ok: the laptop heard after its removal: ''
+ok: a task of the removed laptop: 'status=refused steps=0 error=requester_not_allowed'
+ok: what serve said about the list: 'p2phands: tasks only from machines on the device list: 3 now, this one included'
+ok: the phone heard in all: 'build.finished/home alarm.armed/home'
+ok: listen ended by Ctrl-C with exit code 0
+ok: listen reported trouble: ''
+a line of listen, without the id: {"event": "build.finished", "from": "88d734a33e6443abdd1e3e42ad3c115efe2eb5b7", "label": "home", "sent": "2026-12-26T14:22:50Z", "age_s": 3}
+what the gateway wrote about signals:
+  embodied body: key ... sent a signal to 2 nodes, 2 kept
+  embodied body: key ... sent a signal to 1 nodes, 0 kept
+  embodied body: key ... sent a signal to 2 nodes, 2 kept
+  embodied body: key ... sent a signal to 1 nodes, 1 kept
+== smoke passed

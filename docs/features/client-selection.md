@@ -13,6 +13,7 @@ A client can now find out what the network offers, say where a chat request shou
 | Which combos did the owner set up? | `GET /v1/combos` |
 | Run on one tier | header `X-P2P-Cluster: mid` |
 | Run on one peer | header `X-P2P-Peer: peer-...` (the operator must allow it) |
+| Exclude peers (consumer block-list, `NXR-05`) | header `X-P2P-Exclude-Peers: peer-...,peer-...` (up to 64 public `peer_id` values) |
 | Let the gateway pick the model | `"model": "auto"` |
 | What answered? | `served` in the answer, headers `X-P2P-Served-Model` and `X-P2P-Served-Tier` |
 
@@ -87,7 +88,10 @@ None added. Go standard library only.
   chosen public peer. A client cannot switch this check off.
 - `peer_id` of an attached peer stays the same when it reconnects. A node that registers over HTTP gets a new one when it
   registers again. Someone who already knows a peer's internal id can compute its `peer_id`.
-- A model with an approved split plan is not run by its split driver when a tier or a peer is chosen.
+- `X-P2P-Exclude-Peers` (`NXR-05`) accepts up to 64 comma-separated `peer-[0-9a-f]{24}` public `peer_id` values and
+  works even when `GATEWAY_PEER_PICK=off` (narrowing only, uniform 503 `no_eligible_peer` when all candidates are
+  excluded). Fresh `peer_id` discovery in `GET /v1/peers/capabilities` still requires `GATEWAY_PEER_PICK` enabled.
+- A model with an approved split plan is not run by its split driver when a tier, peer or exclusion header is sent.
 
 ## 7. Troubleshooting
 

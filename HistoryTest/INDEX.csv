@@ -2334,7 +2334,10 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_184220Z_sandbox-job-env_be37089,2026-12-22T18:42:20Z,sandbox-job-env,be37089,,cloud container,pass,150,0,9,"Sandbox runner: a job's variables stay with its command (Go and Rust, Linux and Windows programs under Wine)"
 2026-12-22_184731Z_sast_be37089,2026-12-22T18:47:31Z,sast,be37089,,cloud container,pass,4,0,0,"SAST gate: gosec for Linux, Windows and macOS, with the workflow's own steps"
 2026-12-22_184736Z_teleport_314b1c0,2026-12-22T18:47:36Z,teleport,314b1c0,,cloud container,pass,72,0,14,"Teleport (SHP-N7), follow-up for other versions of git and for Windows: CI replay (Go, Python, scripts, DCO, SAST) and t"
+2026-12-22_190052Z_embodied-irreversible_a4b1722,2026-12-22T19:00:52Z,embodied-irreversible,a4b1722,,cloud container,pass,64,0,0,"Embodied commons: the rule for steps that send, pay, publish or delete (ENW-12), Go and the gateway"
+2026-12-22_191030Z_release-workflow_8436541,2026-12-22T19:10:30Z,release-workflow,8436541,,cloud container,pass,18,0,0,"Release workflow: five programs built, and the cases in which a job must stop"
 2026-12-22_191531Z_gateway_bec3b7e,2026-12-22T19:15:31Z,gateway,bec3b7e,claude/net-windows-gateway-files-1797948600,cloud container,pass,2029,0,20,"Go gateway module on Linux with the race detector, after the review of the Windows repair (pull request 773)"
+2026-12-26_125016Z_ci-replay_6f8a978,2026-12-26T12:50:16Z,ci-replay,6f8a978,,cloud container,pass,12,0,0,"The parts of the CI workflow that this change can affect, run before the pull request, and the offline lab with its new"
 2026-12-26_125300Z_sast_271869e,2026-12-26T12:53:00Z,sast,271869e,claude/net-windows-gateway-files-1797948600,cloud container,pass,4,0,,"SAST gate on pull request 773 (gateway stop, paid jobs, queue files), with the workflow's own steps"
 2026-12-26_125917Z_gateway_271869e,2026-12-26T12:59:17Z,gateway,271869e,claude/net-windows-gateway-files-1797948600,cloud container,pass,2169,0,20,"Go gateway module on Linux with the race detector, with main of 2026-12-26 merged in (pull request 773)"
 2026-12-26_130214Z_gateway_271869e,2026-12-26T13:02:14Z,gateway,271869e,claude/net-windows-gateway-files-1797948600,cloud container,partial,1872,14,54,"The gateway's Windows build under Wine, with main of 2026-12-26 merged in (pull request 773)"
@@ -2345,31 +2348,43 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_132538Z_ci-replay_5ab818c,2026-12-26T13:25:38Z,ci-replay,5ab818c,,cloud container,pass,248,0,1,GitHub job 'Script and Compose validation' run on a cloud machine
 2026-12-26_132601Z_site_5ab818c,2026-12-26T13:26:01Z,site,5ab818c,,cloud container,pass,64,0,0,"Documentation site: guides, tutorials, examples and API pages in a real browser"
 2026-12-26_133131Z_gateway_687b0be,2026-12-26T13:31:31Z,gateway,687b0be,claude/net-windows-gateway-files-1797948600,cloud container,pass,180,0,0,The test of the queue log no longer depends on how busy the computer is (pull request 773)
+2026-12-26_133427Z_ci-replay_e2a4b95,2026-12-26T13:34:27Z,ci-replay,e2a4b95,,cloud container,pass,10,0,0,"Token counts of nodes limited, monthly cap in the TypeScript gateway: the affected parts of the CI workflow, run before"
 2026-12-26_133440Z_gateway_23597fd,2026-12-26T13:34:40Z,gateway,23597fd,claude/project-thread-asvsel,cloud container,pass,2489,0,19,Whole gateway module with the race detector after the safety and trust fixes
 2026-12-26_133441Z_nodes_b5771a7,2026-12-26T13:34:41Z,nodes,b5771a7,claude/project-thread-asvsel,cloud container,pass,3620,0,29,All five node programs and the clients after the load limit and unload fixes
 2026-12-26_133441Z_sast_23597fd,2026-12-26T13:34:41Z,sast,23597fd,claude/project-thread-asvsel,cloud container,pass,1,0,,Code scan after the review: no new finding
 2026-12-26_133441Z_sast_b5771a7,2026-12-26T13:34:41Z,sast,b5771a7,claude/project-thread-asvsel,cloud container,fail,0,1,,Code scan before the review of one new finding: the gate stops
 2026-12-26_133442Z_ci-checks_23597fd,2026-12-26T13:34:42Z,ci-checks,23597fd,claude/project-thread-asvsel,cloud container,pass,187,0,,"Script job, web app, component stack, protocol and secret scan"
+2026-12-26_135335Z_sandbox-label_303b039,2026-12-26T13:53:35Z,sandbox-label,303b039,,cloud container,pass,1,0,0,Windows job runner: a refused workspace label says which right is missing
 2026-12-26_135400Z_spaces_34ba26e,2026-12-26T13:54:00Z,spaces,34ba26e,,cloud container,pass,30,0,0,"Workspaces end to end, with a kernel in a virtual machine and the website in a browser"
 2026-12-26_135431Z_spaces_34ba26e,2026-12-26T13:54:31Z,spaces,34ba26e,,cloud container,pass,,,,Website unit tests
 2026-12-26_135457Z_spaces_34ba26e,2026-12-26T13:54:57Z,spaces,34ba26e,,cloud container,pass,,,,"Website: choose where tools run, before and during a run"
 2026-12-26_135510Z_spaces_34ba26e,2026-12-26T13:55:10Z,spaces,34ba26e,,cloud container,pass,534,0,5,Compose broker and node: unit tests and workspaces on a real engine
 2026-12-26_135543Z_ci-secret-scan_bced16d,2026-12-26T13:55:43Z,ci-secret-scan,bced16d,,cloud container,pass,20,0,0,The secret scan judges the change under test and warns about other branches
 2026-12-26_135607Z_gateway_34ba26e,2026-12-26T13:56:07Z,gateway,34ba26e,,cloud container,pass,25,0,6,Go gateway: the full test suite with workspaces and tool places
+2026-12-26_140331Z_ci-replay_0bf3f7e,2026-12-26T14:03:31Z,ci-replay,0bf3f7e,,cloud container,pass,10,0,0,"The affected parts of the CI workflow once more after merging main (gateway stop and file locks, pull request 773)"
 2026-12-26_140918Z_spaces_34ba26e,2026-12-26T14:09:18Z,spaces,34ba26e,,cloud container,pass,,,,Static analysis and Dockerfile pins
 2026-12-26_141315Z_gateway_8c4f450,2026-12-26T14:13:15Z,gateway,8c4f450,PR 817,cloud container,pass,2576,0,20,"Gateway race tests, code scan, script checks and secret scan after merging main 1c9a22df5"
 2026-12-26_141417Z_site_12ac6df,2026-12-26T14:14:17Z,site,12ac6df,,cloud container,pass,66,0,0,"Public site: all 64 Visual Labs, page checks and a browser check of every lab"
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
+2026-12-26_142133Z_sandbox-windows_ad3b94a,2026-12-26T14:21:33Z,sandbox-windows,ad3b94a,,user PC (Windows),pass,80,0,3,"Windows job runner after the job-variable fix: Go and Rust halves, long paths, refusals (PC)"
+2026-12-26_142146Z_embodied-own-machines_6fb645c,2026-12-26T14:21:46Z,embodied-own-machines,6fb645c,,cloud container,pass,36,0,0,Remote hands only for the owner's own machines (ENW-37)
+2026-12-26_142324Z_ci-replay_ba30c5c,2026-12-26T14:23:24Z,ci-replay,ba30c5c,,cloud container,pass,,,,"CI steps for the Go node, the scripts and the code scan with ENW-37 merged in"
+2026-12-26_143459Z_gateway_1251931,2026-12-26T14:34:59Z,gateway,1251931,,cloud container,pass,3368,0,37,"Exact money, run-to-run spread, node quantities and the network status report (OMS-N1 to N4)"
 2026-12-26_143528Z_site_b95c441,2026-12-26T14:35:28Z,site,b95c441,,cloud container,pass,68,0,0,"Public site: site map, page heads and all pages in a browser"
+2026-12-26_143622Z_fleet-file_112b6c5,2026-12-26T14:36:22Z,fleet-file,112b6c5,,cloud container,pass,72,0,1,"Device list file: owner-only on Windows, older copies refused"
 2026-12-26_143637Z_node-go_728d9d0,2026-12-26T14:36:37Z,node-go,728d9d0,PR 817,cloud container,pass,1,0,,Lab tests after the repair of the Windows file name
 2026-12-26_143637Z_nodes-windows_ccabe37,2026-12-26T14:36:37Z,nodes-windows,ccabe37,PR 817,CI runner,fail,2731,1,,Windows job of pull request 817: a test used a file name that Windows does not allow
+2026-12-26_143732Z_embodied-signals-windows_ad3b94a,2026-12-26T14:37:32Z,embodied-signals-windows,ad3b94a,,user PC (Windows),fail,6,1,0,ENW-PC-7: signals between own machines on Windows; rights of the device list file
+2026-12-26_143748Z_ci-replay_a71dfdb,2026-12-26T14:37:48Z,ci-replay,a71dfdb,,cloud container,pass,,,,Code scan and its gate with the owner-only device list file
 2026-12-26_143933Z_gateway_9e07525,2026-12-26T14:39:33Z,gateway,9e07525,claude/project-thread-asvsel,cloud container,pass,2628,0,20,Gateway and Go client race tests: sections B to E of the fault list
 2026-12-26_143933Z_nodes_8aa3518,2026-12-26T14:39:33Z,nodes,8aa3518,claude/project-thread-asvsel,cloud container,pass,1860,0,17,"Node, client, desktop and web suites: sections B to E of the fault list"
 2026-12-26_143934Z_ci-checks_8aa3518,2026-12-26T14:39:34Z,ci-checks,8aa3518,claude/project-thread-asvsel,cloud container,pass,56,0,0,"Code scan, script checks and container stack: sections B to E of the fault list"
+2026-12-26_145959Z_gateway-gaps_2eda616,2026-12-26T14:59:59Z,gateway-gaps,2eda616,,cloud container,pass,15,0,0,Gap rows have one order
 2026-12-26_150205Z_gateway_1bfe773,2026-12-26T15:02:05Z,gateway,1bfe773,,cloud container,pass,31,0,0,"Policy file guard, package updates and test recorder: checks before the pull request"
 2026-12-26_153031Z_gateway_b03f8c8,2026-12-26T15:30:31Z,gateway,b03f8c8,,cloud container,pass,28,0,0,"Client selection: tiers, combos, peers, auto and the served record"
 2026-12-26_153818Z_ci-checks_92b79ee,2026-12-26T15:38:18Z,ci-checks,92b79ee,PR 817,cloud container,pass,20,0,0,Script checks and secret scan after merging main ee32cb1c5
 2026-12-26_154544Z_train-board_9b5c8eb,2026-12-26T15:45:44Z,train-board,9b5c8eb,,cloud container,pass,,,,"Training board end to end with a real model: job, choice, sealed data, training, own check, credits, ledger exchange"
+2026-12-26_154729Z_gateway-embodied_4092e21,2026-12-26T15:47:29Z,gateway-embodied,4092e21,,cloud container,pass,1803,0,,"NXDB-68: the gap board and NXDB's own server agree, from a vector nexus-database writes"
 2026-12-26_155349Z_go_53d5fe2,2026-12-26T15:53:49Z,go,53d5fe2,,cloud container,pass,70,0,13,"Go modules with the race detector: gateway, node, client, with the training board"
 2026-12-26_155403Z_web_53d5fe2,2026-12-26T15:54:03Z,web,53d5fe2,,cloud container,pass,77,0,0,"Web app and desktop view: lint, types, tests, production build"
 2026-12-26_155718Z_sast_1ae939f,2026-12-26T15:57:18Z,sast,1ae939f,,cloud container,pass,,,,"SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0"
@@ -2384,16 +2399,22 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_162254Z_fuzz_dd9ccf1,2026-12-26T16:22:54Z,fuzz,dd9ccf1,claude/network-9router-sign-in-1798300428,cloud container,pass,36,0,0,"All 36 Go fuzz tests, ten seconds each"
 2026-12-26_162543Z_fleet-ci_bfef2ce,2026-12-26T16:25:43Z,fleet-ci,bfef2ce,claude/shp-net-ci,cloud container,pass,42,0,8,My fleet as local CI runners (SHP-N14) and the dispatch client (SHP-N6)
 2026-12-26_162649Z_gateway_4b7baed,2026-12-26T16:26:49Z,gateway,4b7baed,PR 817,cloud container,pass,4507,0,37,All local checks after merging main ec2e4480b (training board)
+2026-12-26_163020Z_fleet-signals-windows_ad3b94a,2026-12-26T16:30:20Z,fleet-signals-windows,ad3b94a,,user PC (Windows),partial,4,1,0,"ENW-PC-7: signals between own machines, raw log"
+2026-12-26_163020Z_shared-api-windows_ad3b94a,2026-12-26T16:30:20Z,shared-api-windows,ad3b94a,,user PC (Windows),partial,256,2,0,Shared API cases against both gateways on Windows
+2026-12-26_163024Z_ci-replay_9097911,2026-12-26T16:30:24Z,ci-replay,9097911,,cloud container,pass,10,0,0,The affected CI steps with pull requests 817 and 827 merged in
 2026-12-26_163844Z_fleet-ci_e2d27f8,2026-12-26T16:38:44Z,fleet-ci,e2d27f8,claude/shp-net-ci,cloud container,pass,42,0,8,"My fleet as local CI runners (SHP-N14) and the dispatch client (SHP-N6), final code"
 2026-12-26_164205Z_gateway_afd3dca,2026-12-26T16:42:05Z,gateway,afd3dca,claude/project-thread-asvsel,cloud container,pass,5785,0,45,All local checks of the second fault branch on main d1981e10a
 2026-12-26_164423Z_gateway_76a855a,2026-12-26T16:44:23Z,gateway,76a855a,,cloud container,pass,48,0,0,An error answer leaves a fully read request alone; main (817) merged
+2026-12-26_164502Z_release-workflow_9b3d917,2026-12-26T16:45:02Z,release-workflow,9b3d917,,cloud container,pass,2,0,0,"Rules of the release workflow, with the installer list"
 2026-12-26_165518Z_gateway_74c250e,2026-12-26T16:55:18Z,gateway,74c250e,PR 829,cloud container,pass,2132,0,18,"Context pool vectors after a passing read error, and the lab's gosec test"
 2026-12-26_172839Z_fleet_09b59ed,2026-12-26T17:28:39Z,fleet,09b59ed,,cloud container,fail,13,1,1,"Fleet rows SHP-N6, N7, N11, N12, N14 joined with main: full local replay"
 2026-12-26_175633Z_web_97719ad,2026-12-26T17:56:33Z,web,97719ad,,cloud container,fail,,,,"Website: tools in the chat, with the choice of where they run"
 2026-12-26_175757Z_web_ffb12c7,2026-12-26T17:57:57Z,web,ffb12c7,,cloud container,pass,,,,"Website: tools in the chat, browser tests again after the heading was corrected"
 2026-12-26_181341Z_go_8d1ee0c,2026-12-26T18:13:41Z,go,8d1ee0c,,cloud container,pass,70,0,13,"All three Go modules with the race detector: carry command, repeat and effect records"
+2026-12-26_182144Z_ci-replay_f236262,2026-12-26T18:21:44Z,ci-replay,f236262,,cloud container,pass,10,0,0,The affected CI steps with the screen map check of the pack commons
 2026-12-26_182305Z_train-board_8d1ee0c,2026-12-26T18:23:05Z,train-board,8d1ee0c,,cloud container,pass,,,,"Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits"
 2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
+2026-12-26_183952Z_sast_62900df,2026-12-26T18:39:52Z,sast,62900df,,cloud container,pass,,,,SAST gate for the training board batch
 2026-12-26_184828Z_gateway_ae1b7ea,2026-12-26T18:48:28Z,gateway,ae1b7ea,PR 829,cloud container,fail,2133,1,18,"GitHub's Windows job on PR 829, and the gateway suite with the fix"
 2026-12-26_185709Z_gateway_68a9b5d,2026-12-26T18:57:09Z,gateway,68a9b5d,PR 829,cloud container,pass,4285,0,35,The second fault branch with main 543e46957
 2026-12-26_191633Z_fleet_020dea0,2026-12-26T19:16:33Z,fleet,020dea0,,cloud container,fail,0,4,0,"Fleet rows SHP-N6, N7, N10 to N14 joined with main: full local replay"
@@ -2401,13 +2422,44 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_195758Z_go_7b7dfcc,2026-12-26T19:57:58Z,go,7b7dfcc,,cloud container,pass,30,0,,Both Go modules of the 9router sign-in branch after merging main
 2026-12-26_195759Z_ci-checks_7b7dfcc,2026-12-26T19:57:59Z,ci-checks,7b7dfcc,,cloud container,pass,4,0,,SAST gate replay and script checks of the 9router sign-in branch
 2026-12-26_200314Z_fleet_115d4e3,2026-12-26T20:03:14Z,fleet,115d4e3,,cloud container,fail,2,2,0,"Fleet rows: the steps that failed in 2026-12-26_191633Z_fleet_020dea0, after the fixes"
+2026-12-26_200412Z_train-board_e4438ed,2026-12-26T20:04:12Z,train-board,e4438ed,,cloud container,fail,,,,"Training board: one provider, one data key, two jobs"
 2026-12-26_200720Z_site_0e4da15,2026-12-26T20:07:20Z,site,0e4da15,,cloud container,pass,40,0,0,"Whole P2P site after the comparison with main of 26 December, 20:00 UTC"
 2026-12-26_200737Z_gateway_2eb600f,2026-12-26T20:07:37Z,gateway,2eb600f,PR 829,cloud container,pass,2630,0,20,The second fault branch with main 6b7836c25
+2026-12-26_201144Z_train-board_1cbd66a,2026-12-26T20:11:44Z,train-board,1cbd66a,,cloud container,pass,,,,"Training board: two jobs, the same providers and data keys (part before the training)"
 2026-12-26_201445Z_gateway_a195a9d,2026-12-26T20:14:45Z,gateway,a195a9d,PR 829,cloud container,pass,2866,0,20,The second fault branch with main 52c2b70c3
+2026-12-26_201518Z_go_c30cba9,2026-12-26T20:15:18Z,go,c30cba9,,cloud container,pass,70,0,13,All Go tests with the race detector
+2026-12-26_202142Z_ci-replay_09cef36,2026-12-26T20:21:42Z,ci-replay,09cef36,,cloud container,pass,10,0,0,"The affected CI steps with pull requests 825, 831 and 832 merged in"
+2026-12-26_202257Z_sast_c30cba9,2026-12-26T20:22:57Z,sast,c30cba9,,cloud container,pass,,,,Static analysis as in CI
 2026-12-26_202329Z_site_6cfcd0e,2026-12-26T20:23:29Z,site,6cfcd0e,,cloud container,pass,40,0,0,"Whole P2P site after the comparison with main of 26 December, 20:30 UTC"
 2026-12-26_202336Z_fleet_3d14fe2,2026-12-26T20:23:36Z,fleet,3d14fe2,,cloud container,pass,3,0,0,"Fleet rows after joining main: Go packages with the race detector, bundle list, scanners"
+2026-12-26_202848Z_ci-checks_b8948b3,2026-12-26T20:28:48Z,ci-checks,b8948b3,,cloud container,pass,69,0,1,"Script checks, API docs, licence mirrors and secret scan for the training board repair"
 2026-12-26_203013Z_gateway_8388b18,2026-12-26T20:30:13Z,gateway,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,2219,0,,Gateway tests with the long text mode
 2026-12-26_203014Z_desktop_8388b18,2026-12-26T20:30:14Z,desktop,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,7,0,,File tool tests with the plain path form
 2026-12-26_203015Z_sast_8388b18,2026-12-26T20:30:15Z,sast,8388b18,claude/network-files-test-windows-1798315852,cloud container,pass,4,0,,Static scan of the long text branch
+2026-12-26_203020Z_gateway_95a45be,2026-12-26T20:30:20Z,gateway,95a45be,third fault branch,cloud container,pass,4761,0,37,"Check commands of a project, settings check, node messages, lab report"
+2026-12-26_203830Z_train-board_fac2b22,2026-12-26T20:38:30Z,train-board,fac2b22,,cloud container,pass,1,0,,Training board: one provider trains two jobs with one data key
+2026-12-26_205649Z_go_1f3be89,2026-12-26T20:56:49Z,go,1f3be89,,cloud container,pass,2,0,0,Go client: the state file of p2pai train without a hard link
+2026-12-26_205800Z_go_d8b823f,2026-12-26T20:58:00Z,go,d8b823f,,user PC (Windows),pass,80,0,,The state file of p2pai train on Windows
+2026-12-26_205858Z_fleet_709f06d,2026-12-26T20:58:58Z,fleet,709f06d,,cloud container,pass,3,0,0,"Shared folders keep away from what the machine runs: changed packages, three systems, bundle, DCO, secrets, SAST gate"
 2026-12-26_212024Z_test-all_ec506d6,2026-12-26T21:20:24Z,test-all,ec506d6,PR 829,user PC (Windows),partial,,,,Windows job of PR 829 on the owner's PC (report)
 2026-12-26_212025Z_gateway_e6fca78,2026-12-26T21:20:25Z,gateway,e6fca78,PR 829,cloud container,pass,4647,0,39,"Final tree of the second fault branch, main fdd4e6554 merged"
+2026-12-26_212559Z_gateway_413c012,2026-12-26T21:25:59Z,gateway,413c012,third fault branch,cloud container,pass,4650,0,39,Third fault branch on main 2d880ac4c
+2026-12-26_214627Z_node-go_166146a,2026-12-26T21:46:27Z,node-go,166146a,PR 837,cloud container,pass,42,0,0,Lab package after the Windows path repair
+2026-12-26_215737Z_test-all_43f552a,2026-12-26T21:57:37Z,test-all,43f552a,PR 837,user PC (Windows),partial,,,,Windows job of PR 837 on the owner's PC (report)
+2026-12-26_220140Z_go_593fe71,2026-12-26T22:01:40Z,go,593fe71,,cloud container,pass,76,0,14,All Go tests with the race detector after merging main 9eac6e7c
+2026-12-26_220248Z_fleet_058f6f4,2026-12-26T22:02:48Z,fleet,058f6f4,,cloud container,fail,4,0,0,"Node: Windows repairs and shared folders on main with 837; changed packages, three systems, bundle, DCO, secrets, SAST g"
+2026-12-26_220314Z_node-go_ee29e62,2026-12-26T22:03:14Z,node-go,ee29e62,windows command fix,cloud container,partial,,,,Shard package and syntax checks after the command text change
+2026-12-26_220653Z_node-go_0fe2211,2026-12-26T22:06:53Z,node-go,0fe2211,PR 838,cloud container,partial,,,,Shard package and the PC report after the two-shell commands
+2026-12-26_220910Z_scripts_34b5258,2026-12-26T22:09:10Z,scripts,34b5258,PR 838,cloud container,partial,,,,Script tests after the access-list repair
+2026-12-26_221025Z_ci-checks_593fe71,2026-12-26T22:10:25Z,ci-checks,593fe71,,cloud container,pass,69,0,1,"Script checks, API docs, licence mirrors and secret scan for the training board repair"
+2026-12-26_221036Z_sast_593fe71,2026-12-26T22:10:36Z,sast,593fe71,,cloud container,pass,,,,Code scan and its gate after merging main 9eac6e7c
+2026-12-26_221923Z_train-board_593fe71,2026-12-26T22:19:23Z,train-board,593fe71,,cloud container,pass,,,,"Training board up to the training, after merging main 9eac6e7c"
+2026-12-26_222408Z_ci_9003c61,2026-12-26T22:24:08Z,ci,9003c61,,cloud container,pass,76,0,14,Workflow replay: node folder repair merged with main
+2026-12-26_223022Z_site_243805f,2026-12-26T22:30:22Z,site,243805f,PR 838,cloud container,pass,,,,"Page checks after the media jobs correction, main merged"
+2026-12-26_230539Z_ci-replay_d5436a7,2026-12-26T23:05:39Z,ci-replay,d5436a7,,cloud container,pass,10,0,0,The workflow on the merged tree before the merge of pull request 819
+2026-12-26_231153Z_ci_c169228,2026-12-26T23:11:53Z,ci,c169228,,cloud container,fail,0,3,0,Workflow replay: teleport and byte-order mark repairs
+2026-12-26_233716Z_reach_c169228,2026-12-26T23:37:16Z,reach,c169228,,cloud container,pass,2,0,0,The reach tests again after one timing failure in the workflow replay
+2026-12-26_233922Z_gateway_d3b6157,2026-12-26T23:39:22Z,gateway,d3b6157,context pool test repair,cloud container,pass,,,,Cause and repair of the unsteady TestContextPoolEmbeddings
+2026-12-27_000537Z_ci_cdbab59,2026-12-27T00:05:37Z,ci,cdbab59,,cloud container,pass,76,0,14,Workflow replay: teleport batch with the hang repair
+2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"
+2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5cc345677cb35b5c1d6720276d469b9554a6229f5115b9f68ba4c2ea9a8f1985",
+   "size": 1556
+  },
+  "command.txt": {
+   "sha256": "c5d2d3aaf858f644623edab39e4506d5cde5219c75854a76b32c4e1313086fd6",
+   "size": 86
+  },
+  "environment.md": {
+   "sha256": "3d04fc3012af123e3d21904f3ddec329e308b83ff1380bea9bf5c82d41663084",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "9d02f12711b3973c1c47960eb5098492e1fdf5506e196ef03c2100a7d3a4a67c",
+   "size": 6630
+  },
+  "results/summary.txt": {
+   "sha256": "0a04270ffa4300876a2469f35a3ee4f00fcfc91eeae3c115c425e5804934369e",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c9e029dda5a450069c344b38ff787636ff13695183e794a95b16b3a8305e76be",
+  "run_id": "2026-12-26_215737Z_test-all_43f552a"
+ },
+ "run": {
+  "area": "go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "593fe716576f710fad70380d619ee3d09dfc1eac",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T22:01:40Z",
+  "dirty": false,
+  "duration_s": 514.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_220140Z_go_593fe71",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 76,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "All Go tests with the race detector after merging main 9eac6e7c",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

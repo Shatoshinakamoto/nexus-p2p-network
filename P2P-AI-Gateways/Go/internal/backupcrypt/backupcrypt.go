@@ -33,6 +33,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -74,8 +75,8 @@ func header(keyID string, chunk uint32) []byte {
 	return binary.BigEndian.AppendUint32(h, chunk)
 }
 
-func aad(h []byte, idx uint64, final bool) []byte {
-	a := append([]byte(nil), h...)
+func appendAAD(dst, h []byte, idx uint64, final bool) []byte {
+	a := append(dst[:0], h...)
 	a = binary.BigEndian.AppendUint64(a, idx)
 	if final {
 		return append(a, 1)
@@ -85,22 +86,40 @@ func aad(h []byte, idx uint64, final bool) []byte {
 
 // chunkWriter encrypts what is written to it in ChunkSize pieces.
 type chunkWriter struct {
-	w    io.Writer
-	g    cipher.AEAD
-	h    []byte
-	buf  []byte
-	idx  uint64
-	size int
+	w        io.Writer
+	g        cipher.AEAD
+	h        []byte
+	buf      []byte
+	aadBuf   []byte
+	nonceBuf []byte
+	frameBuf []byte
+	idx      uint64
+	size     int
 }
 
 func (c *chunkWriter) emit(final bool) error {
-	nonce := make([]byte, c.g.NonceSize())
-	if _, err := rand.Read(nonce); err != nil { // SECURITY: CSPRNG nonce, fresh per chunk
+	nonceSize := c.g.NonceSize()
+	if len(c.nonceBuf) != nonceSize {
+		c.nonceBuf = make([]byte, nonceSize)
+	}
+	if _, err := rand.Read(c.nonceBuf); err != nil { // SECURITY: CSPRNG nonce, fresh per chunk
 		return err
 	}
-	ct := c.g.Seal(nil, nonce, c.buf, aad(c.h, c.idx, final))
-	out := binary.BigEndian.AppendUint32(append([]byte(nil), nonce...), uint32(len(ct)))
-	if _, err := c.w.Write(append(out, ct...)); err != nil {
+	c.aadBuf = appendAAD(c.aadBuf, c.h, c.idx, final)
+	hdrLen := nonceSize + 4
+	if cap(c.frameBuf) < hdrLen+len(c.buf)+c.g.Overhead() {
+		c.frameBuf = make([]byte, hdrLen, hdrLen+c.size+c.g.Overhead())
+	} else {
+		c.frameBuf = c.frameBuf[:hdrLen]
+	}
+	copy(c.frameBuf[:nonceSize], c.nonceBuf)
+	c.frameBuf = c.g.Seal(c.frameBuf[:hdrLen], c.nonceBuf, c.buf, c.aadBuf)
+	ctLen := len(c.frameBuf) - hdrLen
+	if ctLen < 0 || ctLen > math.MaxUint32 {
+		return errors.New("backupcrypt: chunk ciphertext exceeds uint32")
+	}
+	binary.BigEndian.PutUint32(c.frameBuf[nonceSize:hdrLen], uint32(ctLen))
+	if _, err := c.w.Write(c.frameBuf); err != nil {
 		return err
 	}
 	c.idx++
@@ -224,7 +243,7 @@ func (c *chunkReader) Read(p []byte) (int, error) {
 		} else if err != nil && err != io.EOF {
 			return 0, ErrOpen
 		}
-		pt, err := c.g.Open(nil, nonce, ct, aad(c.h, c.idx, final))
+		pt, err := c.g.Open(ct[:0], nonce, ct, appendAAD(nil, c.h, c.idx, final))
 		if err != nil {
 			return 0, ErrOpen
 		}

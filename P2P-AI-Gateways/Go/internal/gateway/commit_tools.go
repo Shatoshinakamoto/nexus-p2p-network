@@ -157,8 +157,8 @@ func commitTool(g *Gateway, c *toolCall) (Map, bool, *apiErr) {
 	default:
 		if reason == codeFlowNeedsOwner || reason == codeFlowNeedsConfirm {
 			// SECURITY: a tool call never carries the owner's confirmation (flow_guard.go; OWASP LLM06).
-			return commitRefusal(pid, reason, "the changes touch the project's flow or instruction files (P2P-AI.md, AGENTS.md, "+
-				".p2p-ai/ or the flow's instructions file); nothing was saved. Undo those edits, or ask the project owner to collect "+
+			return commitRefusal(pid, reason, "the changes touch the project's flow, instruction or check files (P2P-AI.md, AGENTS.md, "+
+				".p2p-ai/, .p2p/checks.json or the flow's instructions file); nothing was saved. Undo those edits, or ask the project owner to collect "+
 				"the copy with confirm_flow_change: true", counts)
 		}
 		if reason == "" {

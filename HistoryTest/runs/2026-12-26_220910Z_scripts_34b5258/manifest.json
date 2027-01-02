@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "956baa2960d3792d9e6dbe6b4ff620733f421ea801212a0d19cd34386cc158ab",
+   "size": 1392
+  },
+  "command.txt": {
+   "sha256": "4a0cb3084c3b59250f7cc26d36add276cee88e5f1aa46babaeffcf193a3fa9a5",
+   "size": 38
+  },
+  "environment.md": {
+   "sha256": "5753e65059a901bbfe5f3c73ddf3cf7f784f9a00ead097b87e46af6a50a5faa9",
+   "size": 126
+  },
+  "results/sum3.txt": {
+   "sha256": "8fecf3d9ec7e88283ce2627e184cd3b9be0f4439923f7f1b58e639ed534790a3",
+   "size": 532
+  },
+  "results/summary.txt": {
+   "sha256": "24a7ae92cd873daa0def4ac021454b791e6432e6db62d296444948cedae40069",
+   "size": 263
+  }
+ },
+ "previous": {
+  "manifest_sha256": "363b82d84d90eb7d87d1ba91e0a61ecc42de0005e71b70827fc3f1cf1228b26d",
+  "run_id": "2026-12-26_220653Z_node-go_0fe2211"
+ },
+ "run": {
+  "area": "scripts",
+  "branch_or_pr": "PR 838",
+  "collected_utc": "2026-12-26T22:09:10Z",
+  "commit": "34b525811",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:09:10Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_220910Z_scripts_34b5258",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "Fix P2P-AI network safety and trust faults thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Script tests after the access-list repair",
+  "verdict": "partial",
+  "verdict_reason": "Not run on Windows."
+ },
+ "schema": 1
+}

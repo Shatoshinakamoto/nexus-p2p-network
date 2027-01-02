@@ -19,8 +19,8 @@ Status: 2026-12-26 (SHP-N10). Read by `P2P-AI-Nodes/Go/internal/hostapi/access.g
 | `devices[].terminal` | yes/no | `false` | | no | **A login to this account.** Needs `--host-terminal on` as well (NIST AC-6, AC-17) |
 | `folders` | list | none | up to 32 | no | |
 | `folders[].name` | text | | 1 to 40 of `a-z 0-9 - _` | yes | What other machines see |
-| `folders[].path` | text | | full path of an existing folder | yes | Not the whole disk; not a folder that holds this program's key, fleet log, sessions or access file (CWE-552) |
-| `folders[].write` | yes/no | `false` | | no | Not for a folder that holds your home folder |
+| `folders[].path` | text | | full path of an existing folder | yes | Not the whole disk; not a folder that holds this program's key, config, fleet log, relay list, sessions or access file, or that holds or lies in the files of the CI runner (`--ci-checks`, `--ci-dir`) or this program's configuration folder (CWE-552, CWE-94) |
+| `folders[].write` | yes/no | `false` | | no | Not for a folder that holds your home folder, or that holds or lies in a program the CI runner or the terminal starts (also the folders of `path` in the checks file), and not inside `.git` |
 | `chats` | list | none | up to 32, `name` and `path` as above, never `write` | no | Folders with `.json` and `.jsonl` conversations |
 | `terminal.shell` | list | `$SHELL`, else `/bin/sh` | program with full path, then its arguments | no | Never chosen by the other machine (CWE-78, CWE-426) |
 | `terminal.folder` | text | home folder | full path | no | Where the shell starts. **No limit:** the shell can go anywhere |

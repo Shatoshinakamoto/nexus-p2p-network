@@ -15,16 +15,6 @@
       "tool": "gosec",
       "rule": "G115",
       "file": "P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
-      "line_sha256": "422d93e0652ab112",
-      "line_at_review": 102,
-      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
-      "reviewed_by": "CI SAST audit 2026-12-18",
-      "date": "2026-12-18"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
       "line_sha256": "be2aebd79b64d1b9",
       "line_at_review": 72,
       "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
@@ -2220,6 +2210,126 @@
       "reason": "The terminal of host access starts the shell that the machine's owner wrote in their own access file, never text from the other machine. There is no shell string to inject into, and the terminal is off by default (CWE-78).",
       "reviewed_by": "Brainstorm Sheprd ideas thread (approved by the project owner on 2026-12-26)",
       "date": "2026-12-26"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Gateways/Go/internal/shellsession/manager.go",
+      "line_sha256": "506ad804010c8120",
+      "line_at_review": 232,
+      "reason": "Argv-only process launcher (CCR-6): exec.CommandContext invokes argv[0] directly with no shell, and isShellBinary rejects sh/bash/zsh/fish/dash/ksh/csh/tcsh/cmd/powershell/pwsh; bounded concurrent sessions, ring-buffer output caps, idle reaping, and tenant isolation enforced (CWE-78, CWE-400).",
+      "reviewed_by": "Batch 58-61 SAST review (2027-01-01)",
+      "date": "2027-01-01"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/paydual/paydual.go",
+      "line_sha256": "006741ce66b234a2",
+      "line_at_review": 412,
+      "reason": "Bounded integer conversion: values are validated/capped (timestamps, lengths, token budgets, voter counts, wire sizes) well inside target unsigned width before conversion (CWE-190, batch58-65 SAST review).",
+      "reviewed_by": "Batch 58-65 SAST review (2027-01-01)",
+      "date": "2027-01-01"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/wanaware/wanaware.go",
+      "line_sha256": "955121101916ac2e",
+      "line_at_review": 220,
+      "reason": "Bounded integer conversion: values are validated/capped (timestamps, lengths, token budgets, voter counts, wire sizes) well inside target unsigned width before conversion (CWE-190, batch58-65 SAST review).",
+      "reviewed_by": "Batch 58-65 SAST review (2027-01-01)",
+      "date": "2027-01-01"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/mapred/mapred.go",
+      "line_sha256": "cda819e8e8c03284",
+      "line_at_review": 412,
+      "reason": "Bounded integer conversion: values are validated/capped (timestamps, lengths, token budgets, voter counts, wire sizes) well inside target unsigned width before conversion (CWE-190, batch58-65 SAST review).",
+      "reviewed_by": "Batch 58-65 SAST review (2027-01-01)",
+      "date": "2027-01-01"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/mapred/mapred.go",
+      "line_sha256": "c3fafc0d224435eb",
+      "line_at_review": 411,
+      "reason": "Bounded integer conversion: values are validated/capped (timestamps, lengths, token budgets, voter counts, wire sizes) well inside target unsigned width before conversion (CWE-190, batch58-65 SAST review).",
+      "reviewed_by": "Batch 58-65 SAST review (2027-01-01)",
+      "date": "2027-01-01"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/loopcouncil/loopcouncil.go",
+      "line_sha256": "a8c4abe722780ef3",
+      "line_at_review": 531,
+      "reason": "Bounded integer conversion: values are validated/capped (timestamps, lengths, token budgets, voter counts, wire sizes) well inside target unsigned width before conversion (CWE-190, batch58-65 SAST review).",
+      "reviewed_by": "Batch 58-65 SAST review (2027-01-01)",
+      "date": "2027-01-01"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/protohello/protohello.go",
+      "line_sha256": "82ea0d04d7ccf52b",
+      "line_at_review": 581,
+      "reason": "Bounded integer conversion: values are validated/capped (timestamps, lengths, token budgets, voter counts, wire sizes) well inside target unsigned width before conversion (CWE-190, batch58-65 SAST review).",
+      "reviewed_by": "Batch 58-65 SAST review (2027-01-01)",
+      "date": "2027-01-01"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/peerdrift/peerdrift.go",
+      "line_sha256": "82ea0d04d7ccf52b",
+      "line_at_review": 538,
+      "reason": "Bounded integer conversion: values are validated/capped (timestamps, lengths, token budgets, voter counts, wire sizes) well inside target unsigned width before conversion (CWE-190, batch58-65 SAST review).",
+      "reviewed_by": "Batch 58-65 SAST review (2027-01-01)",
+      "date": "2027-01-01"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/peerdrift/peerdrift.go",
+      "line_sha256": "0a4ce3ea5e4de064",
+      "line_at_review": 167,
+      "reason": "Bounded integer conversion: values are validated/capped (timestamps, lengths, token budgets, voter counts, wire sizes) well inside target unsigned width before conversion (CWE-190, batch58-65 SAST review).",
+      "reviewed_by": "Batch 58-65 SAST review (2027-01-01)",
+      "date": "2027-01-01"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/paydual/paydual.go",
+      "line_sha256": "82ea0d04d7ccf52b",
+      "line_at_review": 723,
+      "reason": "Bounded integer conversion: values are validated/capped (timestamps, lengths, token budgets, voter counts, wire sizes) well inside target unsigned width before conversion (CWE-190, batch58-65 SAST review).",
+      "reviewed_by": "Batch 58-65 SAST review (2027-01-01)",
+      "date": "2027-01-01"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/loopcouncil/loopcouncil.go",
+      "line_sha256": "82ea0d04d7ccf52b",
+      "line_at_review": 548,
+      "reason": "Bounded integer conversion: values are validated/capped (timestamps, lengths, token budgets, voter counts, wire sizes) well inside target unsigned width before conversion (CWE-190, batch58-65 SAST review).",
+      "reviewed_by": "Batch 58-65 SAST review (2027-01-01)",
+      "date": "2027-01-01"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/embodiedpack/embodiedpack.go",
+      "line_sha256": "ac0a0e5241f4c4da",
+      "line_at_review": 558,
+      "reason": "Bounded integer conversion: values are validated/capped (timestamps, lengths, token budgets, voter counts, wire sizes) well inside target unsigned width before conversion (CWE-190, batch58-65 SAST review).",
+      "reviewed_by": "Batch 58-65 SAST review (2027-01-01)",
+      "date": "2027-01-01"
     },
     {
       "tool": "gosec",

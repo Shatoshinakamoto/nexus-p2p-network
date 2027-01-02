@@ -88,7 +88,7 @@ func Prepare(ctx context.Context, o Options) (*Pack, error) {
 	p := &Pack{private: private, done: done, RemoteKept: true}
 	if err := p.fill(ctx, o); err != nil {
 		p.Close()
-		return nil, err
+		return nil, stoppedInstead(ctx, err)
 	}
 	return p, nil
 }

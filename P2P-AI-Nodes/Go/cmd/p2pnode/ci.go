@@ -42,6 +42,7 @@ import (
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetci"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetway"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/hostapi"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/teleport"
 )
@@ -277,6 +278,10 @@ func (c *ciCall) offer(ctx context.Context, conf *fleetci.Config) error {
 	audit := func(line string) { fmt.Fprintln(c.err, time.Now().UTC().Format(time.RFC3339), line) }
 	r := &fleetci.Runner{Key: c.id.Priv, Fleet: c.keeper, Config: conf, Dir: filepath.Join(c.dir, "runner"), Now: time.Now, Audit: audit}
 	if err := r.Prepare(); err != nil {
+		return err
+	}
+	// SECURITY: CWE-94; the host server of this account (--host-op serve) gives none of this to another machine.
+	if err := hostapi.NoteRunner(c.fleet.log, hostapi.Runner{Checks: c.checks, Dir: c.dir, Programs: conf.Programs()}); err != nil {
 		return err
 	}
 	ln, err := c.way.listen(c.listen)

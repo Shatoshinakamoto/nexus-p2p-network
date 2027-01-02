@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7ac4a268d29cf9bf111e2fc630a80f3e2381bb53f43ea8d8c229baaff3c696ee",
+   "size": 2313
+  },
+  "artifacts/check.sh": {
+   "sha256": "111804e83580def10bb6c0985d6ab639f598e1e484ef6b9e12b5cbb1c0f44490",
+   "size": 752
+  },
+  "artifacts/release_step_check.py": {
+   "sha256": "ff431c71489d87ae222be8ae9d520c33ba0c075e11a3ff21c23681b3ca9f0e40",
+   "size": 5339
+  },
+  "command.txt": {
+   "sha256": "596a9a1b9f7a679ad4fcb93bca325334617848aa090d24b5b67c22b086c9a6d6",
+   "size": 90
+  },
+  "environment.md": {
+   "sha256": "db2814e928ddb3d24d880b97026e99cd02780868e78f251596166ace901f22d9",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "b0c8d5faf261ac51c4647ec0230ba201a39af7213bd7853d2381c6ee8f03133f",
+   "size": 4636
+  },
+  "results/summary.txt": {
+   "sha256": "f5b398c1703e8fc8ef48073b8f811c5e8d587c13e764eabc2c18cedfe9f7b061",
+   "size": 258
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6994ce8dca058c156724d707b1380751feff0449b217130fde45b3fca1afd803",
+  "run_id": "2026-12-22_190052Z_embodied-irreversible_a4b1722"
+ },
+ "run": {
+  "area": "release-workflow",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "84365415108ca24470859e65d1e3acf82aa07e33",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T19:10:30Z",
+  "dirty": false,
+  "duration_s": 83.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_191030Z_release-workflow_8436541",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": 18,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Release workflow: five programs built, and the cases in which a job must stop",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
