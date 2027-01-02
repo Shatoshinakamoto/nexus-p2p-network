@@ -119,9 +119,7 @@ pub fn parse_payments(body: &str) -> Result<Payments, AdminError> {
 
 /// Reads the page from this setup's gateway (one admin GET, read-only).
 pub fn payments(a: &Admin) -> Result<Payments, AdminError> {
-    let body = a
-        .send("GET", "/v1/p2p/ledger/dual", None)
-        .map_err(older)?;
+    let body = a.send("GET", "/v1/p2p/ledger/dual", None).map_err(older)?;
     parse_payments(&body)
 }
 
@@ -164,7 +162,10 @@ mod tests {
         let p = parse_payments(&body.to_string()).unwrap();
         assert_eq!(p.receipts.len(), 1);
         assert_eq!((p.refused, p.held, p.chains), (2, 3, 1));
-        assert_eq!((p.crypto_micro_usd, p.credits, p.completion_tokens), (7, 3, 20));
+        assert_eq!(
+            (p.crypto_micro_usd, p.credits, p.completion_tokens),
+            (7, 3, 20)
+        );
         assert_eq!(p.receipts[0].mode, "internal_credits");
         assert_eq!(p.receipts[0].provider.len(), 16);
     }
@@ -172,7 +173,10 @@ mod tests {
     #[test]
     fn an_answer_without_the_list_fails_closed_and_an_empty_one_is_empty() {
         assert_eq!(parse_payments("no"), Err(AdminError::Answer));
-        assert_eq!(parse_payments(r#"{"receipt_count":1}"#), Err(AdminError::Answer));
+        assert_eq!(
+            parse_payments(r#"{"receipt_count":1}"#),
+            Err(AdminError::Answer)
+        );
         let p = parse_payments(r#"{"receipts":null,"receipt_count":0}"#).unwrap();
         assert!(p.receipts.is_empty());
     }
