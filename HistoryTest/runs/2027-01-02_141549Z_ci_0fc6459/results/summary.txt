@@ -1,0 +1,11 @@
+id: 2027-01-02_141549Z_ci_0fc6459
+verdict: fail
+verdict_reason: not recorded
+passed: 129
+failed: 1
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 0fc6459a
+machine: ci

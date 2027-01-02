@@ -1,0 +1,11 @@
+id: 2027-01-02_120735Z_ci-checks_57cfac3
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 73
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 43.0
+commit: 57cfac397c39fbee18d818ed9e14f1f1658ec77e
+machine: cloud

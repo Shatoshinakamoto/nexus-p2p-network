@@ -207,8 +207,47 @@ func TestBenchCompactGoesOnWhenTheSwitchFails(t *testing.T) {
 	}
 }
 
-// When the switch fails on Windows because somebody has the file open, its new second name cannot be removed either, so
-// that name stays behind for the next compaction.
+// The same with a copy as the archive, which is what Windows gets (and a disk that knows no second names).
+func TestBenchCompactKeepsACopy(t *testing.T) {
+	was := benchLinkArchive
+	benchLinkArchive = false
+	defer func() { benchLinkArchive = was }()
+	e, b, _, path := compactEnv(t)
+	archive := path + ".to-" + strconv.FormatInt(b.n, 10) + ".archived"
+	old := readText(t, path)
+	b.rename = func(string, string) error { return errors.New("refused") }
+	if r := e.call("POST", "/v1/bench/compact", adminKey, nil); r.status != 409 || readText(t, path) != old {
+		t.Fatalf("compact: %d %s", r.status, r.text)
+	}
+	if _, err := os.Lstat(archive); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("the copy stays behind: %s", folder(t, path))
+	}
+	// A complete copy from a compaction that stopped before the switch is used.
+	if err := os.WriteFile(archive, []byte(old), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	b.rename = os.Rename
+	if r := e.call("POST", "/v1/bench/compact", adminKey, nil); r.status != 200 {
+		t.Fatalf("compact beside a copy: %d %s", r.status, r.text)
+	}
+	a, errA := os.Stat(archive)
+	q, errQ := os.Stat(path)
+	if errA != nil || errQ != nil || os.SameFile(a, q) || readText(t, archive) != old {
+		t.Fatalf("the archive: %s", folder(t, path))
+	}
+	// SECURITY: a file of the same length with other content is evidence (NIST AU-11): it is never touched.
+	e, b, _, path = compactEnv(t)
+	archive = path + ".to-" + strconv.FormatInt(b.n, 10) + ".archived"
+	other := strings.Repeat("x", len(readText(t, path)))
+	if err := os.WriteFile(archive, []byte(other), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if r := e.call("POST", "/v1/bench/compact", adminKey, nil); r.status != 409 || readText(t, archive) != other {
+		t.Fatalf("compact over another file: %d %s", r.status, r.text)
+	}
+}
+
+// A compaction that stopped before the switch leaves the second name of the file behind. The next one uses it.
 func TestBenchCompactUsesAnOldSecondName(t *testing.T) {
 	e, b, _, path := compactEnv(t)
 	archive := path + ".to-" + strconv.FormatInt(b.n, 10) + ".archived"

@@ -1,0 +1,11 @@
+id: 2026-12-26_230547Z_web-trim_7c6d08d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 2
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 214.1
+commit: 7c6d08dc3c7e98f519467b05f2a6fe6475dbc456
+machine: cloud

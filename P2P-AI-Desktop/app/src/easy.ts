@@ -29,8 +29,8 @@ const SIMPLE: ReadonlySet<PageId> = new Set<PageId>(["home", "models", "activity
 
 export interface PageGroup { label: string; pages: PageDef[] }
 const GROUPS: readonly [string, readonly PageId[]][] = [
-  ["This computer", ["home", "models", "activity", "files", "coding"]],
-  ["Your gateway", ["overview", "nodes", "keys", "usage", "jobs", "tools", "catalog", "explain", "audit", "federation", "gwsettings"]],
+  ["This computer", ["home", "models", "activity", "files", "pages", "hosting", "coding"]],
+  ["Your gateway", ["overview", "nodes", "keys", "usage", "payments", "jobs", "tools", "catalog", "explain", "audit", "federation", "gwsettings"]],
   ["Automation", ["agents", "waits", "missions", "experimental"]],
   ["Connection and safety", ["network", "connectivity", "security", "containers"]],
 ];

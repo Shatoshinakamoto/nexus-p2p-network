@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c5a5925a5dbdbb67b8aeb582b4aafeab417f0cdfa168aa4974078d1de34f55ee",
+   "size": 1443
+  },
+  "command.txt": {
+   "sha256": "9522adf3f419b0b05080f89a881cbf6a0ebd17daefc7fdb52f3639c7fafc8413",
+   "size": 193
+  },
+  "environment.md": {
+   "sha256": "c76863feff7d2946a561228ddaf2933cd4069e7075e052684e7f76c837ce12a7",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "ae7faeda1cc66b90693cbf810c0bd8839dfe0ef9593ec60b01a3bce9cb9f0678",
+   "size": 74
+  },
+  "results/summary.txt": {
+   "sha256": "68f5ffd69c4e77fcc1fb531be5cfd8762078db07b0e22fe7e836a39400d49519",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "713bc7225fa2ce6a5422fbc6019381afa435eff9637d3865797feb743a4ab84b",
+  "run_id": "2026-12-26_230547Z_web-trim_7c6d08d"
+ },
+ "run": {
+  "area": "peerhost",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "fea6339401cb6eabe104ee385ac336029356bb8e",
+  "count_unit": "packages",
+  "date_utc": "2026-12-27T00:05:33Z",
+  "dirty": false,
+  "duration_s": 7.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_000533Z_peerhost_fea6339",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Shared page leak check run 30 times",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

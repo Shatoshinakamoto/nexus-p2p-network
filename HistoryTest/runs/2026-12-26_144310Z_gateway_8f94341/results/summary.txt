@@ -1,0 +1,11 @@
+id: 2026-12-26_144310Z_gateway_8f94341
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 45
+failed: 1
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 70.6
+commit: 8f94341cd7ef3847ef6bfb939c86a0ad32f7bb11
+machine: cloud

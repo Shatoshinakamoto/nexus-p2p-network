@@ -2,6 +2,13 @@
 
 Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Project B), **P2P-AI-Web** (`P2P-AI-Web/TypeScript/`, was `p2p-ai-model-network/web/`).
 
+## Building the open goals
+
+| Document | Description |
+|---|---|
+| [roadmap/BUILD-GUIDE.md](roadmap/BUILD-GUIDE.md) | Step-by-step guide to the open goals and how each is checked |
+| [roadmap/BUILD-GUIDE-ROWS.md](roadmap/BUILD-GUIDE-ROWS.md) | Every open table row with its source line (generated 2027-01-02) |
+
 ## Start here
 
 | Document | Description |
@@ -65,10 +72,14 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/toolchain-packs.md](features/toolchain-packs.md) | Toolchain packs for the built-in native sandbox (ADR-057 NB5): pinned Node.js/Python downloaded with SHA-256 checks and put read-only on job PATH (added 2026-12-07) |
 | [features/native-web-tools.md](features/native-web-tools.md) | Web tools on native nodes (ADR-057 NB7): brokered `p2pweb` inside `p2p-nativebox` with a host-side egress proxy, Off, or an INSECURE unsandboxed opt-in (added 2026-12-07) |
 | [features/gateway-tool-executor-design.md](features/gateway-tool-executor-design.md) | Design (2026-12-15, PRC-H-12): a later gateway-side tool executor that would run a separately sandboxed copy of a job (fixed argv from a pinned manifest, no network, non-root, read-only root) with its own `GATEWAY_EXEC_GATEWAY` gate — R-023 stays 📄, nothing built |
+| [features/gateway-tool-executor.md](features/gateway-tool-executor.md) | Gateway tool executor (ADR-064, built 2026-12-26, off by default): compose files are read in a confined process without files, network or programs |
 | [files/toolchain-packs-manifest.md](files/toolchain-packs-manifest.md) | The embedded toolchain pack pins (`internal/packs/manifest.json`): every entry, why, and how to change it (added 2026-12-07) |
 | [commands/p2p-codexbox-linux.md](commands/p2p-codexbox-linux.md) | `p2p-codexbox-linux`: `exec`, `probe`, `version`; every flag, the bubblewrap rules, exit codes (ADR-039 M11) |
 | [commands/p2p-nativebox.md](commands/p2p-nativebox.md) | `p2p-nativebox`: `exec`, `probe`, `run`, `check`, `version`; every flag, the JSON contract, exit codes |
 | [commands/native-bin.md](commands/native-bin.md) | `scripts/native_bin.py`: build and check the built-in sandbox programs the desktop installers ship |
+| [features/benchmark-desktop-kit.md](features/benchmark-desktop-kit.md) | The desktop app's Benchmark provider: this computer scores public Hugging Face models for a gateway with programs from the installer (NBS-40, NBS-42) |
+| [configuration/desktop-benchmark-provider.md](configuration/desktop-benchmark-provider.md) | The Benchmark provider's settings, key files and work folder in the setup folder |
+| [commands/bench-kit.md](commands/bench-kit.md) | `scripts/bench_kit.py`: make the signed test packs and build and check the benchmark kit that the desktop installers can ship |
 | [commands/p2plab.md](commands/p2plab.md) | `p2plab`: the native offline-security-lab engine (ADR-063) — runs as a lab job's single step with no network, scans your own code, writes a SARIF + Markdown report |
 | [commands/p2plab-artex.md](commands/p2plab-artex.md) | `p2plab-artex`: the ARTEX offline-security-lab engine driver (ADR-063) — brings up ARTEX + PostgreSQL + the broker bridge on loopback inside the no-network lab and drives one task |
 | [commands/offline-lab-artex-e2e.md](commands/offline-lab-artex-e2e.md) | `scripts/offline_lab_artex_e2e.py`: full gateway→node→lab-runner container e2e of the ARTEX engine (uploads a target, runs a lab, checks canaries + signed report) |
@@ -99,6 +110,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/setup-bundle.md](commands/setup-bundle.md) | `scripts/setup_bundle.py update` and `check`: keep the embedded file list current |
 | [features/desktop-app.md](features/desktop-app.md) | The desktop app's Node view (phase 1): one window to set up, start and watch the volunteer Docker setup; Gateway, Node and Connectivity pages (NAT check, relays, punch state) |
 | [features/desktop-easy-use.md](features/desktop-easy-use.md) | **Desktop app, easy to use**: fields that offer choices and still take typing, Browse for files, a short page list, and Search (Ctrl+K) |
+| [features/desktop-page-package.md](features/desktop-page-package.md) | The desktop pages as a package for another program, with a host of its own (PRC-F-16a) |
 | [commands/desktop-app.md](commands/desktop-app.md) | npm scripts of the desktop app |
 | [features/desktop-file-tool.md](features/desktop-file-tool.md) | Desktop app: folders for AI apps. The file tool that Claude Code, Cursor and others can use, with a rule per folder |
 | [commands/files-mcp.md](commands/files-mcp.md) | `p2p-desktop files-mcp`: starts that file tool for an AI app; option, exit codes, examples |
@@ -154,6 +166,8 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/admin-pickers-check.md](commands/admin-pickers-check.md) | `scripts/admin_pickers_check.mjs`: browser check that the gateway admin pages work by picking from lists as well as by typing |
 | [commands/admin-replicas-e2e.md](commands/admin-replicas-e2e.md) | `scripts/admin_replicas_e2e.py` and `scripts/admin_phone_check.mjs`: two Go gateways on a real Redis (shared audit, usage history, job list, outage fallback), the admin allow-list on the Go and Rust binaries, and the admin page at 390 px in a real browser |
 | [commands/client-sdk-e2e.md](commands/client-sdk-e2e.md) | `scripts/client_sdk_e2e.py`: the `p2pai` CLI (or, with `--client typescript` or `--client python`, that library) against a real Go gateway and node over TLS with a CA made per run; every call and the failure paths |
+| [features/payment-receipts.md](features/payment-receipts.md) | P2P-AI Desktop's page for signed usage receipts; nothing is paid from it |
+| [commands/media-flow-e2e.md](commands/media-flow-e2e.md) | `scripts/media_flow_e2e.py`: media tool jobs through a real gateway, node and NEXUS runtime |
 | [commands/embed-e2e.md](commands/embed-e2e.md) | `scripts/embed_e2e.py`: real Go gateway, a real node and the mock Ollama; embeddings through an attached node that lists `embed_v1`, on all three embeddings routes |
 | [commands/redis-modes-e2e.md](commands/redis-modes-e2e.md) | `scripts/redis_modes_e2e.sh`: the Go gateway's shared replica state on real local Redis servers in single, Sentinel (with a forced failover) and Cluster mode |
 | [commands/selftrain-e2e.md](commands/selftrain-e2e.md) | `scripts/selftrain_e2e.py`: native end-to-end check of idle evaluation jobs (real Go gateway, a real node in any of the five languages, mock Ollama, no Docker) |
@@ -161,6 +175,11 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [files/toolcall-tasks.md](files/toolcall-tasks.md) | `deploy/toolcall-tasks.json`: the scorecard's fixed tasks and tool copies, format and how to change them |
 | [features/node-net-compose-desktop-design.md](features/node-net-compose-desktop-design.md) | Design (2026-11-11): internet tools on volunteer nodes kept off the LAN (`net` toolkit, egress proxy), Docker compose testing behind an allow-list sanitizer (`compose-lab`), and Desktop Commander style sessions and bundles per operating system |
 | [features/compose-broker.md](features/compose-broker.md) | Compose broker (experimental, off by default): `p2pcompose` runs a gateway-signed `compose_up_test` on the volunteer's own Docker engine, on internal networks without a host address, with tmpfs volumes and limits, one check, bounded logs and full clean-up; the only holder of the engine socket, with no network |
+| [features/peer-spaces.md](features/peer-spaces.md) | Workspaces on a provider's machine (`GATEWAY_SPACES`, `setup.sh --spaces`): containers, Compose projects and virtual machines for people and programs, with files, commands, saved copies and a web preview |
+| [files/spaces-packages-allowlist.md](files/spaces-packages-allowlist.md) | Which package hosts a workspace may reach when a provider allows installs, and why |
+| [features/tool-places.md](features/tool-places.md) | Choose where the tools of an agent run or a chat message work (a provider, your own computer, both), before and during the run |
+| [commands/peer-spaces-e2e.md](commands/peer-spaces-e2e.md) | `scripts/peer_spaces_e2e.py`: a real gateway, node, broker and engine, from opening a workspace to a page in a browser |
+| [roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md](roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md) | Plan: workspaces on peers and control over where tools run (PSB-1..19, TRC-1..9) |
 | [features/compose-lab.md](features/compose-lab.md) | `compose-lab` toolkit 0.1.0: `compose_check` lists what a volunteer's node would refuse in a Docker compose file (host mounts, the Docker socket, published ports, host networking, privileges) and returns a safe version; read only |
 | [features/code-nav.md](features/code-nav.md) | `code-nav` toolkit 0.1.0: `find_definition` tells a model which file and line define a function, class, type or variable, from the current files, so small models edit the right file; read only |
 | [features/offline-docs.md](features/offline-docs.md) | `offline-docs` toolkit 0.1.0: `lookup_docs` gives the signature and help text of a Python or Go name from the sandbox image, without the internet; read only, never runs project code |
@@ -201,6 +220,19 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/node-workspace-sync.md](features/node-workspace-sync.md) | Go gateway and Go node: copy a project's workspace version to an attached node with signed commands, fetch grants and digest checks, delete copies the gateway no longer lists, and bring the node's changes back as a new version with version checks; policy gate on node workspace commands |
 | [features/settings-shares-relay.md](features/settings-shares-relay.md) | Go gateway: opt-in relay for NEXUS settings share codes (end-to-end encrypted, expiry, use limit, revoke; `GATEWAY_SETTINGS_SHARES`) |
 | [features/tool-shares.md](features/tool-shares.md) | Go gateway: N6 tool shares, a member lends picked local tools to a project's agent runs (`peer` tools, `GATEWAY_TOOL_SHARES`) |
+| [features/peer-hosting.md](features/peer-hosting.md) | Peer hosting (DSV batch 1, 2026-12-26): static sites and encrypted private files on other people's computers, through relays, inside each provider's limits |
+| [features/shared-pages.md](features/shared-pages.md) | Shared pages (DSV-30, 2026-12-26): several people write a page, also offline; providers carry sealed copies; invite codes, roles, export |
+| [features/shared-tables.md](features/shared-tables.md) | Shared tables (DSV-31, 2026-12-26): columns with types, boards, calendars, galleries, CSV, and forms whose answers only the owner can read |
+| [features/shared-canvas.md](features/shared-canvas.md) | Shared canvas (DSV-32 and DSV-35, 2026-12-26): shapes, notes, pen, frames and comments; SVG picture, web page or site |
+| [files/shared-page-formats.md](files/shared-page-formats.md) | Files, records, document formats, invite and form codes of shared pages, tables and canvases; guests and inboxes of an owner at a provider |
+| [features/file-buckets.md](features/file-buckets.md) | File buckets (DSV batch 2, 2026-12-26): encrypted storage for apps over HTTP with API keys, signed links, resumable uploads, copies on peers |
+| [features/web-research.md](features/web-research.md) | Web research through peers (DSV batch 3, 2026-12-26): read, extract, map, crawl, watch and research, with a source for every value |
+| [features/provider-directory.md](features/provider-directory.md) | Directory of providers: service, age and reach as measured by the gateway, no scores |
+| [configuration/lend-limits.md](configuration/lend-limits.md) | `limits.json`: one file of limits for every program that lends this computer |
+| [commands/p2phost.md](commands/p2phost.md) | `p2phost`: publish, preview, roll back, push, check and recover for owners; `key` and `serve` for providers |
+| [configuration/p2phost-provider.md](configuration/p2phost-provider.md) | Settings of a hosting provider: folders, free space, upload, hours, owners, followed sites, the web side |
+| [files/peer-hosting-formats.md](files/peer-hosting-formats.md) | The signed head, the release list, encrypted blocks, and every file `p2phost` writes |
+| [roadmap/DECENTRALIZED-SERVICES-PLAN.md](roadmap/DECENTRALIZED-SERVICES-PLAN.md) | Plan DSV (A-10): what popular services offer, what we have, build and leave out, provider limits, money, rows and build order |
 | [features/community-hub.md](features/community-hub.md) | Go gateway: community sharing hub (CSH-14): signed nexus-share listings, search, node sync, provider leases, benchmark hook (`GATEWAY_HUB`), federation between trusted members (CSH-15), Go node seeding (CSH-16), verified publisher badge (CSH-17) |
 | [features/embodied-commons.md](features/embodied-commons.md) | Go gateway: embodied skill and atlas commons (EMB-40..42): signed NEXUS packs, replay votes, app-update warnings (`GATEWAY_EMBODIED_COMMONS`) |
 | [commands/p2pnode-fleet.md](commands/p2pnode-fleet.md) | `p2pnode --fleet-op` (SHP-N1, 2026-12-22): sign your fleet's membership log with the node identity key (genesis, add, remove, label), keep this machine's own verified copy (`devices`, `sync`, `keep`), exchange it with another machine with no gateway (`serve`), offline use |
@@ -209,6 +241,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/p2pnode-share.md](commands/p2pnode-share.md) | `p2pnode --share-op` (SHP-N13, 2026-12-26): show a conversation with an agent to a guest, read-only: prepare, start, list, revoke, view, guest-key |
 | [commands/p2pnode-view.md](commands/p2pnode-view.md) | `p2pnode --view-op` (SHP-N11, SHP-N12, 2026-12-26): show, change and watch the workspaces and agent tabs of a machine, and show and exchange the sessions and token use of your machines; every argument, exit codes, examples |
 | [commands/p2pnode-ci.md](commands/p2pnode-ci.md) | `p2pnode --ci-op` (SHP-N14, 2026-12-26): run a check for a commit on another machine of your fleet: `offer`, `run`, `list`, `fetch`, `cancel`, `verify`; every argument and exit code |
+| [commands/p2pnode-box.md](commands/p2pnode-box.md) | `p2pnode --box-op`: claim, run, release, list, lend |
 | [commands/p2pshare.md](commands/p2pshare.md) | `p2pshare`: Go node seeding of community sharing packages, block exchange answers and provider leases within operator caps (CSH-16) |
 | [commands/p2phands.md](commands/p2phands.md) | `p2phands`: remote-hands keys, provider (dry or exec executor) and requester from a terminal (EMB-43, ENW-6); `signal` and `listen` between your own machines (ENW-26) |
 | [features/embodied-hands.md](features/embodied-hands.md) | Go gateway + provider helper: remote hands relay, body directory, lease heartbeats and dead-man stop (EMB-43, ENW-2, ENW-6; `GATEWAY_EMBODIED_HANDS`) |
@@ -233,6 +266,10 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [language-roadmap.md](language-roadmap.md) | Which languages and why |
 | [security/history-scan-2026-12-05.md](security/history-scan-2026-12-05.md) | RS-5 full-history secret scan of the public repositories (2026-12-05) and what is still open |
 | [roadmap/UNIVERSAL-ROADMAP.md](roadmap/UNIVERSAL-ROADMAP.md) | Universal roadmap: every roadmap and to-do in one index, with generated totals and the 2026-12-05 owner goal map |
+| [roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md](roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md) | Next-gen roadmap (`P2P-NEXT-*`): RustyFiles MCP, Loop Engineering, multi-chain/12-exchange dual-ledger crypto payments, and polyglot zero-trust fallback ladders |
+| [roadmap/UNIVERSAL-500K-WAVE2-ECOSYSTEM-INDEX.md](roadmap/UNIVERSAL-500K-WAVE2-ECOSYSTEM-INDEX.md) | Wave-2 510,000-goal ecosystem interop & decentralized failsafe TSV index (`universal-500k-wave2/E01.tsv`..`E12.tsv`) |
+| [roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md](roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md) | Partial-row closure and residual tracker (`PRC-A`..`PRC-H` pages [A](roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md)..[H](roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md)) |
+| [project-memory/README.md](project-memory/README.md) | Synced NexusEngine project memory & standing rules (`--privacy public` redacted copy, verified by `sync_project_memory.py check`) |
 | [platform-roadmap.md](platform-roadmap.md) | Plan: language-aware peers, 4-container dev stacks, bundled images, gateway of gateways, MCP toolkits |
 | [gui-roadmap.md](gui-roadmap.md) | Nodes and Gateways GUIs |
 | [latency-roadmap.md](latency-roadmap.md) | Latency plan |
@@ -274,6 +311,9 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/gateway-plan-signing.md](features/gateway-plan-signing.md) | Go gateway: signed execution plans for the distributed runtime, the plan key, and the shared Go/C++ test vector |
 | [features/gateway-head-driver.md](features/gateway-head-driver.md) | Go gateway starts and supervises the C++ head driver and routes models with approved signed plans to it (opt-in) |
 | [features/split-sessions.md](features/split-sessions.md) | Split (sharded) model sessions started by the gateway: pipelines file, signed per-request plans, the p2pshard head node, native Windows stages, and the desktop app's split helper |
+| [features/pipeline-chains.md](features/pipeline-chains.md) | Chains of 3 to 64 stages, checkpoints and failover, fair queueing, link probe and planner (2026-12-26) |
+| [features/split-pipeline-benchmarks.md](features/split-pipeline-benchmarks.md) | Measured: activation codecs and data types, prompt chunk size, key-value cache, weight quantization of split inference |
+| [features/tensor-parallel-evaluation.md](features/tensor-parallel-evaluation.md) | Tensor parallelism between machines: measured collectives and why the split by layers stays |
 | [features/gateway-structured-logs.md](features/gateway-structured-logs.md) | Go gateway: per-request access log, request ids (`X-Request-Id`) and JSON log format |
 | [features/node-hardware-claims.md](features/node-hardware-claims.md) | How a node reports its hardware today (`hardware` in `/status`, `devices[]` in capabilities): self-reported and labelled, the gateway's clamping/approval limits, and what real TPM/GPU attestation would need (PRC-B-54 HW) |
 | [files/node-hardware-claims.md](files/node-hardware-claims.md) | The `hardware` config block (`0`/empty means probe) and the exact `/status` and capabilities field names for CPU cores, RAM and each GPU |
@@ -311,8 +351,10 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [files/toolchain-manifest.md](files/toolchain-manifest.md) | The signed toolchain manifest of the official sandbox images and its cosign bundle: format, who changes it, risks |
 | [features/probe-jobs.md](features/probe-jobs.md) | Go gateway: toolchain probe jobs check a runner's claimed toolchains before runs with requirements go to it (`GATEWAY_RUN_PROBE`) |
 | [commands/p2pai-train.md](commands/p2pai-train.md) | `p2pai train`: post LoRA training jobs, send sealed data, fetch adapters, work for a training board as a provider, share the distillation ledger |
+| [commands/p2pwitness.md](commands/p2pwitness.md) | `p2pwitness`: public time stamps for the training ledger from a receipt log, and the check that no chain was written anew (DST-11) |
 | [commands/train-board-e2e.md](commands/train-board-e2e.md) | `scripts/real/train_board_e2e.sh`: the training board with the real programs of nexus-engine and a real model |
 | [commands/p2pai.md](commands/p2pai.md) | `p2pai`: the command-line client; every global flag, command, variable and exit code (no `--key` flag by design) |
+| [commands/p2pai-remote.md](commands/p2pai-remote.md) | `p2pai remote`: pair a phone or browser with an API key, confirm, list and revoke |
 | [commands/p2p-accounts.md](commands/p2p-accounts.md) | `p2p-accounts`: the universal account service; every `ACCOUNTS_*` variable, exit codes, audit events, examples |
 | [commands/account-passkey-browser.md](commands/account-passkey-browser.md) | `scripts/account_passkey_browser.mjs`: passkey sign-in on the real account service in headless Chromium with a virtual authenticator |
 | [commands/account-service-smoke.md](commands/account-service-smoke.md) | `scripts/account_service_smoke.py`: builds and drives the real account service through sign-in, tokens, replay, restart and disable |
@@ -322,6 +364,8 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/tandemforge-accounts-e2e.md](commands/tandemforge-accounts-e2e.md) | `scripts/tandemforge_accounts_e2e.mjs`: TandemForge signs in with a real account service through its UI and reaches a real gateway with the account token (23 checks) |
 | [commands/hub-accounts-e2e.md](commands/hub-accounts-e2e.md) | `scripts/hub_accounts_e2e.py`: a federation hub announces its account service to a member and passes revocations on (13 checks) |
 | [commands/p2psandbox.md](commands/p2psandbox.md) | `p2psandbox`: the sandbox runner; every flag, variable, socket route and exit code |
+| [features/any-project-audit.md](features/any-project-audit.md) | Audit any project: a plan for 51 kinds of project from web apps to Linux kernel patches (`POST /v1/audits/plan`), and the wider first result of the offline lab (2026-12-26) |
+| [roadmap/ANY-PROJECT-AUDIT-ROADMAP.md](roadmap/ANY-PROJECT-AUDIT-ROADMAP.md) | Rows and interface ideas for audits of any project. |
 | [features/offline-security-lab.md](features/offline-security-lab.md) | Offline security lab (ADR-063, EXPERIMENTAL): no-network pentests of your own code; section 2.1 is the tool catalogue, profiler and explained tool selection (2026-12-12) |
 | [features/offline-security-lab-design.md](features/offline-security-lab-design.md) | Offline security lab design and ADR-063 decisions L1-L7 |
 | [commands/p2plab.md](commands/p2plab.md) | `p2plab`: the lab driver; `scan`, `plan`, `catalog` and `replica` modes, every variable, how tools are chosen and run, redaction, exit codes |
@@ -329,6 +373,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/tool-reducer-bench.md](commands/tool-reducer-bench.md) | Capture the tool-output reducer corpus from real tool runs and count its tokens with a real tokenizer (keep-or-drop gate, development only) |
 | [commands/offline-lab-e2e.md](commands/offline-lab-e2e.md) | `scripts/offline_lab_e2e.py`: end-to-end check of the lab engine (report files, redaction, tool plan, `--offline` no-network run, `--require-tools`) and the fail-closed runner guard |
 | [commands/lab-replica-e2e.md](commands/lab-replica-e2e.md) | `scripts/lab_replica_e2e.py`: records a live local app with a real browser, then replays it with `p2plab replica` in a no-network namespace (cookie redacted, CSP kept, 404 for the rest) (B5) |
+| [files/audit-playbooks-catalog.md](files/audit-playbooks-catalog.md) | The audit catalogue shared with nexus-engine: kinds of project, checks, line rules, review questions, and how to change it |
 | [files/pentest-tools-catalog.md](files/pentest-tools-catalog.md) | The lab tool catalogue JSON: every field, vocabulary and validation rule, all 30 entries with why and when they were added |
 | [files/lab-rea-lockfile.md](files/lab-rea-lockfile.md) | The REA (rea-agents 7.1.0) npm lock of the lab toolbox image: how its hashes cover the bundled packages, why optional packages are left out, advisories checked |
 | [files/lab-semgrep-rules.md](files/lab-semgrep-rules.md) | The lab's own Apache-2.0 semgrep rule pack (14 rules) and why Semgrep Registry rules are not bundled |
@@ -355,6 +400,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [configuration/local-ci.md](configuration/local-ci.md) | `scripts/local-ci.json`: repositories, allowed authors and checks for the local checker, key by key |
 | [configuration/host-access.md](configuration/host-access.md) | The access file of `p2pnode --host-op serve` (SHP-N10): every key, what it opens |
 | [configuration/fleet-ci-checks.md](configuration/fleet-ci-checks.md) | The checks file of a fleet CI runner (SHP-N14): which commands the devices of your fleet may run on this machine, in which sandbox and with which limits, key by key |
+| [configuration/fleet-box-rules.md](configuration/fleet-box-rules.md) | The owner's rules for sandbox boxes and borrowers (SHP-N8) |
 | [features/project-instructions.md](features/project-instructions.md) | Web app: project instructions and defaults on the OpenAI- and Ollama-compatible APIs (`X-P2P-Project`) |
 | [features/onboarding.md](features/onboarding.md) | Web app: the Getting started page for new accounts and its progress API |
 | [features/support-page.md](features/support-page.md) | Web app: the public "Support the network" page for compute contributors |
@@ -372,6 +418,9 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/p2pbench.md](commands/p2pbench.md) | `p2pbench`: opt-in benchmark provider (NBS-17): measures free disk/RAM, claims the oldest fitting shard, runs the operator's runner in a workspace deleted afterwards, submits the result |
 | [commands/p2pbench-nexus-hf-runner.md](commands/p2pbench-nexus-hf-runner.md) | Runner for `p2pbench` that serves a downloaded Hugging Face model with the native runtime and signs its benchmark result (NBS-41), and its real end-to-end check |
 | [commands/nbs-swarm-work-e2e.md](commands/nbs-swarm-work-e2e.md) | `scripts/real/nbs_swarm_work_e2e.sh`: `p2pbench swarm-work` against a real nexus-runtime and a real model, checked by the real `nexus-bench` |
+| [commands/nbs-swarm-offer-e2e.md](commands/nbs-swarm-offer-e2e.md) | `scripts/real/nbs_swarm_offer_e2e.sh`: a model listed in the gateway's hub, offered to peers without a gateway, run in two shards by an own provider and a peer, and scored once by the real `nexus-bench` |
+| [commands/nbs-fed-queue-e2e.md](commands/nbs-fed-queue-e2e.md) | `scripts/real/nbs_fed_queue_e2e.sh`: a real hub and two gateways share one benchmark queue; a check and a two-shard job cross between them |
+| [commands/nbs-bench-kit-e2e.md](commands/nbs-bench-kit-e2e.md) | `scripts/real/nbs_bench_kit_e2e.sh`: the desktop app's Benchmark provider with a real kit, gateway and model, stopped and killed in the middle of a job |
 | [commands/nbs-swarm-relay-e2e.md](commands/nbs-swarm-relay-e2e.md) | `scripts/real/nbs_swarm_relay_e2e.sh`: the benchmark swarm relay and `p2pbench swarm-publish` against a real nexus-runtime |
 | [commands/nbs-own-score-e2e.md](commands/nbs-own-score-e2e.md) | `scripts/real/nbs_own_score_e2e.sh`: real gateway, two nodes and a real model for own-model scoring and minimum-score routing |
 | [commands/nbs-min-score-tests.md](commands/nbs-min-score-tests.md) | `scripts/real/nbs_min_score_tests.sh`: full Go suites, race and fuzz checks for minimum-score routing |
@@ -400,6 +449,8 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/build-node-windows.md](commands/build-node-windows.md) | `packaging/windows/build.ps1`: build, test, sign and package the node installer; every parameter and output |
 | [commands/make-tiny-qwen3moe.md](commands/make-tiny-qwen3moe.md) | `make_tiny_qwen3moe.py`: write a tiny random Qwen3 MoE GGUF test fixture for the sharded runtime |
 | [commands/p2p-stage-worker.md](commands/p2p-stage-worker.md) | `p2p_stage_worker`: serve the tail stage of a sharded model over mTLS; every flag, exit code and log event |
+| [commands/p2p-stage-plan.md](commands/p2p-stage-plan.md) | `p2p_stage_plan`: chooses machines, order and layers of a split model from measured links |
+| [commands/p2p-stage-bench.md](commands/p2p-stage-bench.md) | `p2p_stage_bench`: measures split inference options and ring collectives |
 | [configuration/docker-compose.md](configuration/docker-compose.md) | Root `docker-compose.yml`: every service, variable and security setting |
 | [configuration/volunteer-compose.md](configuration/volunteer-compose.md) | `deploy/volunteer/compose.yml`, overlays and `.env`: profiles, networks, every setting and secret |
 | [configuration/nexus-fabric.md](configuration/nexus-fabric.md) | `GATEWAY_ENGINE_ROUTING`, `GATEWAY_AUTO_CLUSTERS`, `GATEWAY_CLUSTER_*` and the `X-P2P-Engine-Policy` / `X-P2P-Route` headers |
@@ -447,7 +498,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/sched-replay.md](features/sched-replay.md) | EV-1 offline replay of a trace against scheduler weights: p50/p95 latency, wait, utilisation, fairness; EV-2 search stub (PRC-G-29, 2026-12-12) |
 | [commands/sched-replay.md](commands/sched-replay.md) | `sched-replay --trace --weights [--fleet --baseline --json]` |
 | [features/sync-fabric.md](features/sync-fabric.md) | Sync fabric building blocks (NR-11, built 2026-12-05, not wired yet): hybrid logical clocks, CRDT task boards with claims, Merkle anti-entropy digests, signed replay-checked envelopes |
-| [features/licence-routing.md](features/licence-routing.md) | Licence selection, detection and routing (ADR-046/047, page 12): registry, 17-licence/11-flag vocabulary, flow file `licence` block (built 2026-12-04), routing outcomes, CLI flags, checkbox UI, project licence auto-detect (LIC-8) and per-project licence blocks (LIC-9, 2026-12-05) |
+| [features/licence-routing.md](features/licence-routing.md) | Licence selection, detection and routing (ADR-046/047/056, page 12): registry (26 licences, 15 flags), flow file `licence` block, `mnpl-0.1`/`no-host` rule, routing outcomes, CLI flags, checkbox UI, project licence auto-detect (LIC-8) and licence pools (LIC-10) |
 | [features/service-lists.md](features/service-lists.md) | Service lists (A-10, off by default): catalogue, signed capacity offers, reservations, preview and usage records; what the gateway does and does not do |
 | [features/network-capabilities-brainstorm.md](features/network-capabilities-brainstorm.md) | Brainstorm (2026-11-23): further network capabilities with and without Nexus Engine (community CI, attestations, remote dev environments, agent teams, batch API, ToolCards per stage, task contracts) |
 | [brainstorm/Brainstormed.md](brainstorm/Brainstormed.md) | **Deep-research brainstorm (2026-12-03, Pass 5)**: index of ideas D1-D30 and EV-1 to EV-4, north star, evidence labels, experiment queue; links pages 01-12 (proposed ADR-040 to ADR-047) |
@@ -500,8 +551,10 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/node-output-checks.md](features/node-output-checks.md) | Rank 9b: known-answer canaries and duplicate checks of public nodes' output, strikes into reputation. |
 | [features/contributor-accounts.md](features/contributor-accounts.md) | PRC-B-31..33: contributor accounts with MFA bound to node keys (`GATEWAY_CONTRIBUTOR_ACCOUNTS`, off by default), combined score, credits ledger shared by replicas in Redis. |
 | [features/fleet-membership-log.md](features/fleet-membership-log.md) | SHP-N1: my fleet as a signed membership log (Ed25519 add/remove/label ops, hash chain, removals win), gateway carrier `/v1/fleet/log` and label-filtered `/v1/fleet/devices` (`GATEWAY_FLEET_LOG`, off by default); node keeper (every Go node keeps a verified copy: no rollback, removals first, fixed refusal words), sync, and machine-to-machine exchange. |
+| [features/remote-control.md](features/remote-control.md) | SHP-N9: phone and browser remote control of agent runs: dual-confirmed pairing, the `/remote` page, approvals, revoke (off by default) |
 | [features/fleet-dispatch.md](features/fleet-dispatch.md) | SHP-N6 (2026-12-22, read-only slice): `POST /v1/fleet/dispatch` ranks my fleet's machines for a job from free slots, hardware claims, fit card and session path; only a live member's signed ask is answered, other fleets' machines never appear; starts nothing. `p2pnode --fleet-op dispatch` asks (2026-12-26). |
 | [features/fleet-ci-runners.md](features/fleet-ci-runners.md) | SHP-N14 (2026-12-26): my fleet as local CI runners: another of my machines runs a check from its own allow-list for my commit and signs the result; off by default; what a check may do there with each sandbox |
+| [features/fleet-borrow-box.md](features/fleet-borrow-box.md) | SHP-N8: claim a sandbox box here, or borrow one on another machine of the fleet |
 | [features/contributor-credits.md](features/contributor-credits.md) | Rank 9c: contributor credits with no money (ledger, holding period, voided by strikes, spent past the cap) and the contributor terms version in approvals. |
 | [features/node-reputation.md](features/node-reputation.md) | Rank 9a: reputation of public nodes, slow start and quarantine of a bad record (`GATEWAY_REPUTATION`, off by default). |
 | [features/open-enrollment.md](features/open-enrollment.md) | Phase 3a: nodes may attach without the enrollment token, at public trust only and capped (off by default). |
@@ -517,8 +570,9 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/training-board.md](features/training-board.md) | Training board on the gateway (DST-10b, DST-10c, LTS-6, `GATEWAY_TRAIN_BOARD`, off by default): LoRA training on other machines with sealed data, signed records and credits, the shared distillation ledger, demand per task class |
 | [features/benchmark-queue.md](features/benchmark-queue.md) | Durable first-in-first-out benchmark queue on the gateway (NBS-15, 2026-12-21): signed receipts, signed hash-chained log, original-place leases, resource-fit claims; NBS-16 scheduler: crypto-random provider offers, signed capability adverts, automatic Quick jobs by posting time; `GATEWAY_BENCH=on` |
 | [features/benchmark-hf-provider.md](features/benchmark-hf-provider.md) | Benchmark provider: fetch a Hugging Face model pinned by commit and SHA-256, licence and file checks, run, keep nothing (NBS-41) |
-| [features/benchmark-swarm-work.md](features/benchmark-swarm-work.md) | Providers take benchmark jobs straight from the peer network, with no gateway: witness, claim, run, publish (`p2pbench swarm-work`, NBS-36) |
-| [features/benchmark-swarm-relay.md](features/benchmark-swarm-relay.md) | Gateway as an optional relay to the benchmark peer network, and `p2pbench swarm-publish` (NBS-35, NBS-36 first part, `GATEWAY_BENCH_SWARM`) |
+| [features/benchmark-swarm-work.md](features/benchmark-swarm-work.md) | Providers take benchmark jobs straight from the peer network, with no gateway: witness, claim, run, publish (`p2pbench swarm-work`, NBS-36), also for models that are only listed as a catalog package |
+| [features/benchmark-swarm-relay.md](features/benchmark-swarm-relay.md) | Gateway as an optional relay to the benchmark peer network: records both ways, jobs of peers, its own waiting jobs offered to peers (`GATEWAY_BENCH_SWARM`, `GATEWAY_BENCH_SWARM_OFFER_MIN`), and `p2pbench swarm-publish` (NBS-35, NBS-36) |
+| [features/host-score-sources.md](features/host-score-sources.md) | Send providers' signed scores to any servers that keep them, and fetch and check them (NBS-52, `p2pbench hosts`, `own --source`) |
 | [features/minimum-score-routing.md](features/minimum-score-routing.md) | Choose a peer by a minimum benchmark score on its own hardware, per request or per tier (NBS-45, `GATEWAY_BENCH_HOSTS`) |
 | [features/network-map.md](features/network-map.md) | The whole network drawn from the Federation Hub site down to hubs, clusters, gateways, the five node types and each node's services, with the trust level and the data on every link |
 | [features/federation-hub.md](features/federation-hub.md) | Federation hub in the Go gateway (phase 7b): member listener, enrollment tokens, approval, routing to members by effective trust, re-validated answers, admin routes |

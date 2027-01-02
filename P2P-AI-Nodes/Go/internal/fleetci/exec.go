@@ -59,6 +59,7 @@ type execution struct {
 	config  *Config
 	minFree int64
 	log     *os.File
+	stdin   string // file the steps read, or ""
 }
 
 // outcome is how a check ended.
@@ -203,7 +204,8 @@ func (e *execution) step(ctx context.Context, argv []string, w *logWriter) (*rep
 		return nil, errors.New("the supervisor cannot be started")
 	}
 	spec, err := json.Marshal(order{Folder: e.folder, Dir: dir, Bin: bin, Argv: argv, Env: e.environ(), Self: self, Sandbox: e.config.Sandbox,
-		Helper: e.config.SandboxHelper, Read: e.config.Read, Procs: e.check.MaxProcs, MemoryMB: e.check.MemoryMB, FileMB: e.check.MaxDiskMB})
+		Helper: e.config.SandboxHelper, Read: e.config.Read, Procs: e.check.MaxProcs, MemoryMB: e.check.MemoryMB, FileMB: e.check.MaxDiskMB,
+		Stdin: e.stdin})
 	if err != nil {
 		return nil, errors.New("the supervisor cannot be started")
 	}

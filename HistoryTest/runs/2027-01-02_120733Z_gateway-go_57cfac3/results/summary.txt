@@ -1,0 +1,11 @@
+id: 2027-01-02_120733Z_gateway-go_57cfac3
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 121
+failed: 0
+skipped: 5
+count_unit: packages
+exit_code: 0
+duration_s: 552.9
+commit: 57cfac397c39fbee18d818ed9e14f1f1658ec77e
+machine: cloud

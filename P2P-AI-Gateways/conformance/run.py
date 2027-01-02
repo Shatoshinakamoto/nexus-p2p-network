@@ -70,7 +70,7 @@ NPM = shutil.which("npm") or "npm"
 
 # Allowed keys in cases.json (SECURITY: allow-list the fixture format, so a typo is an error and not a skipped check).
 CASE_KEYS = {"id", "profile", "spec", "why", "gateways", "skip_reason", "request", "expect", "save", "save_headers",
-             "retry", "mock_expect"}
+             "retry", "mock_expect", "needs"}
 REQUEST_KEYS = {"method", "path", "key", "headers", "body", "body_size"}
 EXPECT_KEYS = {"status", "json", "present", "absent", "types", "len", "ge", "headers", "headers_absent",
                "body_contains", "body_not_contains", "format", "content", "find"}
@@ -120,6 +120,11 @@ def load_suite(path: Path) -> dict:
             raise SuiteError(f"case id {cid!r} is missing or not [a-z0-9.-]")
         if (c.get("profile"), cid) in seen:  # ids are unique within a profile
             raise SuiteError(f"duplicate case id {cid} in profile {c.get('profile')}")
+        # A case may name the cases whose effect on the gateway it checks. Only earlier cases of the same profile can be
+        # named, so --only can never be left waiting for a case that runs later or on another gateway instance.
+        needs = c.get("needs", [])
+        if not isinstance(needs, list) or not all(isinstance(n, str) and (c.get("profile"), n) in seen for n in needs):
+            raise SuiteError(f"{cid}: needs must list earlier cases of the same profile")
         seen.add((c.get("profile"), cid))
         for keys, obj, what in ((CASE_KEYS, c, "case"), (REQUEST_KEYS, c.get("request", {}), "request"),
                                 (EXPECT_KEYS, c.get("expect", {}), "expect")):
@@ -153,6 +158,24 @@ def load_suite(path: Path) -> dict:
         if c.get("gateways") and not c.get("skip_reason"):
             raise SuiteError(f"{cid}: a case limited to some gateways needs skip_reason")
     return suite
+
+
+def select_cases(cases: list, only: str | None) -> list:
+    """Return the cases of one profile that a run sends, in file order.
+
+    cases: the profile's cases as load_suite accepted them. only: the --only text, or None for all of them.
+    With `only`, the cases whose id contains it run, plus setup cases, cases that save a value for later cases, and
+    every case that one of these names in "needs" (and what that one needs), so a case picked alone still passes.
+    """
+    if not only:
+        return list(cases)
+    wanted: set = set()
+    # Backwards, because "needs" only ever names earlier cases: one pass follows the whole chain.
+    for c in reversed(cases):
+        if c["id"] in wanted or only in c["id"] or c["id"].startswith("setup.") or c.get("save") or c.get("save_headers"):
+            wanted.add(c["id"])
+            wanted.update(c.get("needs", []))
+    return [c for c in cases if c["id"] in wanted]
 
 
 # ---------------------------------------------------------------------------------------------- small utilities
@@ -582,14 +605,10 @@ def run_gateway(lang: str, suite: dict, cmd, cwd, work: Path, only: str | None, 
         log_path = work / f"{lang}-{pname}.log"
         try:
             with Gateway(cmd, cwd, env, log_path, port) as gw:
-                for c in cases:
+                for c in select_cases(cases, only):
                     if c.get("gateways") and ("ts" if lang == "dts" else lang) not in c["gateways"]:
                         results.append({"gateway": lang, "profile": pname, "id": c["id"], "status": "SKIP",
                                         "detail": c["skip_reason"], "ms": 0})
-                        continue
-                    # --only keeps setup cases and every case that saves a value later cases use.
-                    if only and only not in c["id"] and not (c["id"].startswith("setup.") or c.get("save")
-                                                             or c.get("save_headers")):
                         continue
                     t0 = time.monotonic()
                     problems = run_case(c, port, variables, mocks, redact, timeout)
@@ -624,7 +643,7 @@ def main(argv=None) -> int:
     ap.add_argument("-g", "--gateway", default=",".join(ALL_GATEWAYS),
                     help="comma-separated: go, dts (default: go)")
     ap.add_argument("--cases", type=Path, default=HERE / "cases.json", help="suite file (default: cases.json here)")
-    ap.add_argument("--only", metavar="TEXT", help="run only cases whose id contains TEXT (plus setup cases and "
+    ap.add_argument("--only", metavar="TEXT", help="run only cases whose id contains TEXT (plus setup cases, the cases they need and "
                     "cases that save values for later ones)")
     ap.add_argument("--no-build", action="store_true", help="use existing builds instead of building first")
     ap.add_argument("--report", type=Path, metavar="FILE", help="write a JSON report (secrets redacted)")

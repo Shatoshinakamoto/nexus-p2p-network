@@ -1,0 +1,11 @@
+id: 2026-12-26_135338Z_desktop_bec0678
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 79
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 4.6
+commit: bec06785ce6f7147600491f4a11ee993aa1c4d7b
+machine: cloud

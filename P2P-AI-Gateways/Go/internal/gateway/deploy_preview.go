@@ -17,7 +17,10 @@ import (
 const (
 	DeployPreviewSchema = "nexus-deploy-preview/v1"
 	maxDeployReleases   = 5000
-	maxDeployArtifactB  = int64(2 << 30) // 2 GiB cap per static/app bundle
+	maxDeployPerTenant  = 200
+	// declaredGates is what every record says about the scan fields: the publisher set them, nobody here looked.
+	declaredGates      = "declared by the publisher, not checked by this gateway"
+	maxDeployArtifactB = int64(2 << 30) // 2 GiB cap per static/app bundle
 )
 
 var (
@@ -83,13 +86,14 @@ type DeployPreviewRecord struct {
 	PreviousID   string             `json:"previous_id,omitempty"`
 	Active       bool               `json:"active"`
 	RecordDigest string             `json:"record_digest"`
+	Gates        string             `json:"gates"` // what secret_scan_ok and license_gate_ok are worth
 }
 
 // DeployPreviewRegistry manages tenant-scoped immutable preview releases with instant rollback.
 type DeployPreviewRegistry struct {
 	mu      sync.Mutex
-	byID    map[string]*DeployPreviewRecord
-	current map[string]string // tenant_id + ":" + project_id -> active deployment_id
+	byID    map[string]*DeployPreviewRecord // tenant_id + "/" + deployment_id: ids of others are neither blocked nor revealed
+	current map[string]string               // tenant_id + ":" + project_id -> active deployment_id
 }
 
 func NewDeployPreviewRegistry() *DeployPreviewRegistry {
@@ -117,16 +121,26 @@ func (r *DeployPreviewRegistry) Publish(spec DeployArtifactSpec) (DeployPreviewR
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if _, dup := r.byID[spec.DeploymentID]; dup {
+	key := spec.TenantID + "/" + spec.DeploymentID
+	if _, dup := r.byID[key]; dup {
 		return DeployPreviewRecord{}, errors.New("immutable deployment_id already exists")
 	}
 	if len(r.byID) >= maxDeployReleases {
 		return DeployPreviewRecord{}, errors.New("deploy preview registry full")
 	}
+	held := 0
+	for _, rec := range r.byID {
+		if rec.Spec.TenantID == spec.TenantID {
+			held++
+		}
+	}
+	if held >= maxDeployPerTenant { // SECURITY: one key cannot fill the table for everybody (CWE-770)
+		return DeployPreviewRecord{}, errors.New("this API key has too many previews")
+	}
 	projKey := spec.TenantID + ":" + spec.ProjectID
 	prevID := r.current[projKey]
 	if prevID != "" {
-		if prev := r.byID[prevID]; prev != nil {
+		if prev := r.byID[spec.TenantID+"/"+prevID]; prev != nil {
 			prev.Active = false
 		}
 	}
@@ -137,8 +151,9 @@ func (r *DeployPreviewRegistry) Publish(spec DeployArtifactSpec) (DeployPreviewR
 		PreviousID:   prevID,
 		Active:       true,
 		RecordDigest: hex.EncodeToString(sum[:]),
+		Gates:        declaredGates,
 	}
-	r.byID[spec.DeploymentID] = rec
+	r.byID[key] = rec
 	r.current[projKey] = spec.DeploymentID
 	return *rec, nil
 }
@@ -147,16 +162,16 @@ func (r *DeployPreviewRegistry) Publish(spec DeployArtifactSpec) (DeployPreviewR
 func (r *DeployPreviewRegistry) Rollback(tenantID, projectID, targetDeploymentID string) (DeployPreviewRecord, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	target, ok := r.byID[targetDeploymentID]
+	target, ok := r.byID[tenantID+"/"+targetDeploymentID]
 	if !ok {
 		return DeployPreviewRecord{}, errors.New("deployment not found")
 	}
-	if target.Spec.TenantID != tenantID || target.Spec.ProjectID != projectID {
-		return DeployPreviewRecord{}, errors.New("cross-tenant or cross-project rollback refused")
+	if target.Spec.ProjectID != projectID {
+		return DeployPreviewRecord{}, errors.New("cross-project rollback refused")
 	}
 	projKey := tenantID + ":" + projectID
 	if curID := r.current[projKey]; curID != "" {
-		if cur := r.byID[curID]; cur != nil {
+		if cur := r.byID[tenantID+"/"+curID]; cur != nil {
 			cur.Active = false
 		}
 	}

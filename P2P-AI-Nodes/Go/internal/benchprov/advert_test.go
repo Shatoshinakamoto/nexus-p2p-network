@@ -48,7 +48,7 @@ func TestAdvertPostedBeforeClaimAndBoundLease(t *testing.T) {
 	defer ts.Close()
 	srv := ts.URL
 	_, priv, _ := ed25519.GenerateKey(nil)
-	c, _ := newCfg(t, srv, script(t, `printf '{}' > result.json`))
+	c, _ := newCfg(t, srv, standin(t, "result"))
 	c.AdvertKey = priv
 	if o := c.RunOnce(context.Background()); !o.Idle || o.Err != nil {
 		t.Fatalf("idle run: %+v", o)

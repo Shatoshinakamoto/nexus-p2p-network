@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "9edd8ab2fea0955b50a9850788192b8e4af85da93ab4df59cb9ab0593126e867",
+   "size": 1365
+  },
+  "command.txt": {
+   "sha256": "1e51dd96561c1223660f83fd95de8bafba6310b0670ff849f85cf89cd458a140",
+   "size": 137
+  },
+  "environment.md": {
+   "sha256": "cf5ee0e329da7bb8ae100179d324a0ccfc73cc85194e6300f6e31379b76de7ca",
+   "size": 216
+  },
+  "logs/output.log": {
+   "sha256": "ec922cbc7521ab5542c521e3ae900b4be4a97a24067e98fd188fd45f53df4d92",
+   "size": 2973
+  },
+  "results/summary.txt": {
+   "sha256": "73b567352a3802a06db4c30658d05c6fd9b81896120181ae0c6b7de7df461005",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d655fc50168c65757487702b17db5719f815f943bc2e7ca612fd5356942cd333",
+  "run_id": "2027-01-02_121954Z_gateway_cc89d46"
+ },
+ "run": {
+  "area": "client-go",
+  "branch_or_pr": "claude/shp-n9",
+  "collected_utc": "",
+  "commit": "cc89d466957292c3e251d0a0906cf211e816dff0",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T12:24:24Z",
+  "dirty": false,
+  "duration_s": 1.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_122424Z_client-go_cc89d46",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 33,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "SHP-N9",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N9 Go client tests (p2pai remote)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

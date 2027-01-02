@@ -1,0 +1,11 @@
+id: 2026-12-27_002052Z_go_fb04ea6
+verdict: pass
+verdict_reason: not recorded
+passed: not recorded
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: fb04ea64461855b258c40ac38a267e04cfb7fe57
+machine: cloud

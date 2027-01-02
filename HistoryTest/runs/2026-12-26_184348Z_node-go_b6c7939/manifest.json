@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "623bc0d8c69b8f7673cc389ccc89e603eba6223ca9bfd85afabf6b6d0d947804",
+   "size": 1575
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "b4d916d03ce08c36485ec7cc93fc382f215eb95a7994eaf5e980475f92b13532",
+   "size": 126
+  },
+  "logs/wine.log": {
+   "sha256": "49d9145eb85b3f49586bd3fef4bf00921cad2c3b75e49b57ead40a752c13496f",
+   "size": 8924
+  },
+  "results/summary.txt": {
+   "sha256": "1bfff48182b9f998cfde453a1c8453789c23b2dc7bfa7d42f74e0f49014eddd0",
+   "size": 267
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e1f3bfded1f032fe8971b3f7737bb884f07451e83086c0c83961036a16e36f41",
+  "run_id": "2026-12-26_184239Z_security-scan_b6c7939"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/project-thread-teq3go,PR815",
+  "collected_utc": "2026-12-26T18:43:48Z",
+  "commit": "b6c7939071bf7dcc678f80f14c211b18045637c2",
+  "count_unit": "",
+  "date_utc": "2026-12-26T18:43:48Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 2,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_184348Z_node-go_b6c7939",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 151,
+  "record": "imported",
+  "redactions": {
+   "logs/wine.log": {
+    "username": 1
+   }
+  },
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows builds under Wine after the repairs",
+  "verdict": "partial",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

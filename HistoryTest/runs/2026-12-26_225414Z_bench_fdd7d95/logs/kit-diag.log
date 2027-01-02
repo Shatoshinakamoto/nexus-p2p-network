@@ -1,0 +1,31 @@
+benchmark kit OK: gsm8k (8) - TEST BUILD
+DIAG job:
+{"id":"bj_f82ac75dd72d816b7d5234810b1d8a83","model_cid":"bafkreif5brd76kx2p5zbqb7gsxz2ljlcl23vzcmwgudjipnvqbopp46cyy","needs":{"disk_mb":1538,"ram_mb":309,"modality":"text"},"object":"bench.job","order_at":1798324117971,"position":0,"receipt":{"domain":"NEXUS-BENCH-RECEIPT-v1","gateway_id":"gw-1","key_id":"k67b1caecf6","public_key":"[REDACTED:keylike-7ea88631]","signature":"521391fa515a94d162ff52c1339aaefbde03ec287d428e2011c41fd09608661590b38b8e0ef69033ddaa35c2137f427e542538531b33206e9e24b929b9b2ba0f"},"request_id":"hf-07667bbe230dea2cff71d8bd68d49322","seq":1,"shard_states":{"queued":1},"shards":1,"state":"queued","suite":"gsm8k","tier":"quick"}
+DIAG gateway:
+2026/12/26 22:28:37 master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master
+2026/12/26 22:28:37 p2p-gateway listening on 127.0.0.1:26277
+2026/12/26 22:28:37 tls certificate loaded (subject="gateway" not_after=2026-12-28T22:28:37Z)
+2026/12/26 22:28:37 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/26 22:28:37 bench: hf job bj_f82ac75dd72d816b7d5234810b1d8a83 queued by key k67b1caecf6 for HuggingFaceTB/SmolLM2-135M-Instruct@12fd25f77366fa6b3b4b768ec3050bf629380bac
+2026/12/26 22:28:38 bench: advert from key k95a0741e03 until 2026-12-26T23:28:38Z
+2026/12/26 22:28:37 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/26 22:28:37 bench: hf job bj_f82ac75dd72d816b7d5234810b1d8a83 queued by key k67b1caecf6 for HuggingFaceTB/SmolLM2-135M-Instruct@12fd25f77366fa6b3b4b768ec3050bf629380bac
+2026/12/26 22:28:37 INFO request request_id=req-8a1ae1fcfed2e76d method=POST route=other path=/v1/bench/hf status=201 duration_ms=431 client_ip=127.0.0.1 key_id=k67b1caecf6
+2026/12/26 22:28:38 INFO request request_id=req-4bcf52be5c225a10 method=GET route=other path=/v1/bench/adverts status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k95a0741e03
+2026/12/26 22:28:38 bench: advert from key k95a0741e03 until 2026-12-26T23:28:38Z
+2026/12/26 22:28:38 INFO request request_id=req-bd5ab68f42456786 method=POST route=other path=/v1/bench/adverts status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k95a0741e03
+2026/12/26 22:28:38 INFO request request_id=req-9be381dde25ee13a method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k95a0741e03
+2026/12/26 22:29:08 INFO request request_id=req-b1d86f9987cb9f99 method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k95a0741e03
+2026/12/26 22:30:08 INFO request request_id=req-965aeb21ecea51af method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k95a0741e03
+2026/12/26 22:30:09 INFO request request_id=req-65a50cd4b51526c3 method=GET route=other path=/v1/bench/jobs/bj_f82ac75dd72d816b7d5234810b1d8a83 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k67b1caecf6
+DIAG app:
+app: the kit is checked after 170 ms; results are signed with 8fc3ac0ced1c0b3256377fc30279a125769e2e837391ffc48cc9f0d2a8b40ed4
+2026/12/26 22:28:38 bench: connected; the gateway has no work for this computer now
+FAILED: the provider did not say "submitted"
+app: the kit is checked after 170 ms; results are signed with 8fc3ac0ced1c0b3256377fc30279a125769e2e837391ffc48cc9f0d2a8b40ed4
+2026/12/26 22:28:38 bench: connected; the gateway has no work for this computer now
+2026/12/26 22:28:38 INFO request request_id=req-bd5ab68f42456786 method=POST route=other path=/v1/bench/adverts status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k95a0741e03
+2026/12/26 22:28:38 INFO request request_id=req-9be381dde25ee13a method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k95a0741e03
+2026/12/26 22:29:08 INFO request request_id=req-b1d86f9987cb9f99 method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k95a0741e03
+2026/12/26 22:30:08 INFO request request_id=req-965aeb21ecea51af method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k95a0741e03
+2026/12/26 22:30:09 INFO request request_id=req-65a50cd4b51526c3 method=GET route=other path=/v1/bench/jobs/bj_f82ac75dd72d816b7d5234810b1d8a83 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k67b1caecf6

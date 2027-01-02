@@ -1,0 +1,73 @@
+#!/bin/sh
+# vmrun -- runs one command under a Linux kernel in QEMU, inside a space (docs/features/peer-spaces.md, kind vm).
+#
+# Usage: vmrun [--kernel builtin|FILE] [--memory MB] [--timeout S] [--params "..."] -- COMMAND [ARG...]
+#
+#   --kernel   builtin (this image's Linux) or a bzImage in /workspace. A kernel of your own needs these built in:
+#              BLK_DEV_INITRD, SERIAL_8250_CONSOLE, DEVTMPFS, VIRTIO_PCI, NET_9P, NET_9P_VIRTIO, 9P_FS
+#   --memory   memory of the machine in MB (default 512)
+#   --timeout  seconds until the machine is stopped (default 60)
+#   --params   more kernel parameters
+#
+# Output: what the machine printed from the start of the command on, then one line
+#   NEXUS-VM-RESULT exit CODE | panic | timeout | no_boot
+# The whole console, boot messages included, stays in /workspace/.space/console.log.
+# Exit code: 0 when the command ended by itself, 1 for panic, timeout and no_boot, 2 for wrong arguments.
+#
+# SECURITY: QEMU runs as the space's ordinary user, without network, without a monitor and with its own system-call
+# filter (-sandbox); it uses no /dev/kvm, so the provider's kernel gives the machine nothing (NIST SC-39). The command
+# is stored as quoted words, never pasted into a script (CWE-78). The broker limits the kernel parameters
+# (P2P-AI-Nodes/Go/internal/composebroker/space_vm.go).
+set -eu
+kernel=builtin memory=512 limit=60 params=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --kernel) kernel=$2; shift 2 ;;
+    --memory) memory=$2; shift 2 ;;
+    --timeout) limit=$2; shift 2 ;;
+    --params) params=$2; shift 2 ;;
+    --help) sed -n '2,20p' "$0"; exit 0 ;;
+    --) shift; break ;;
+    *) echo "vmrun: unknown option" >&2; exit 2 ;;
+  esac
+done
+[ $# -gt 0 ] || { echo "vmrun: a command is missing" >&2; exit 2; }
+case "$memory$limit" in *[!0-9]*) echo "vmrun: --memory and --timeout take whole numbers" >&2; exit 2 ;; esac
+[ "$kernel" = builtin ] && kernel=/usr/share/nexus-vm/vmlinuz
+[ -r "$kernel" ] || { echo "vmrun: the kernel file cannot be read" >&2; exit 2; }
+
+work=$(mktemp -d /tmp/vmrun.XXXXXX)
+trap 'rm -rf "$work"' EXIT
+mkdir -p /workspace/.space
+log=/workspace/.space/console.log
+: >"$log"
+# Each argument becomes one single-quoted word.
+{
+  printf 'exec'
+  for a in "$@"; do printf " '"; printf '%s' "$a" | sed "s/'/'\\\\''/g"; printf "'"; done
+  printf '\n'
+} >"$work/command"
+# The kernel unpacks archives one after the other: the image's own, then this one with the command.
+cp /usr/share/nexus-vm/initrd.gz "$work/initrd"
+(cd "$work" && echo command | cpio -o -H newc 2>/dev/null | gzip -1 >>initrd)
+
+code=0
+timeout -k 5 "$limit" qemu-system-x86_64 -accel tcg,thread=multi -cpu max -smp 2 -M q35 -m "$memory" \
+  -nodefaults -no-user-config -display none -monitor none -nic none -no-reboot -serial stdio \
+  -sandbox on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny \
+  -kernel "$kernel" -initrd "$work/initrd" \
+  -append "console=ttyS0 panic=-1 rdinit=/init $params" \
+  -fsdev local,id=root,path=/,security_model=none,readonly=on,multidevs=remap \
+  -device virtio-9p-pci,fsdev=root,mount_tag=root \
+  -fsdev local,id=ws,path=/workspace,security_model=none,multidevs=remap \
+  -device virtio-9p-pci,fsdev=ws,mount_tag=workspace \
+  </dev/null 2>&1 | tr -d '\r' >"$log" || true
+grep -q '^NEXUS-VM-START$' "$log" && sed '1,/^NEXUS-VM-START$/d' "$log" | grep -v '^NEXUS-VM-EXIT ' || tail -n 60 "$log"
+end=$(sed -n 's/^NEXUS-VM-EXIT \([0-9]\{1,3\}\)$/\1/p' "$log" | tail -n 1)
+if [ -n "$end" ]; then result="exit $end"
+elif grep -q 'Kernel panic - not syncing' "$log"; then result=panic code=1
+elif [ -s "$log" ] && grep -q 'Linux version' "$log"; then result=timeout code=1
+else result=no_boot code=1
+fi
+echo "NEXUS-VM-RESULT $result"
+exit "$code"

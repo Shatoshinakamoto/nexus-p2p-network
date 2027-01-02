@@ -1,0 +1,173 @@
+######## go  12:10Z  free   22G
+PASS     go[P2P-AI-Gateways/Go] / Check Go formatting (0 s)
+PASS     go[P2P-AI-Gateways/Go] / go vet ./... (18 s)
+PASS     go[P2P-AI-Gateways/Go] / go test -race ./... (472 s)
+PASS     go[P2P-AI-Gateways/Go] / go build ./... (3 s)
+FAIL     go[P2P-AI-Nodes/Go] / Check Go formatting (0 s)
+PASS     go[P2P-AI-Nodes/Go] / go vet ./... (4 s)
+PASS     go[P2P-AI-Nodes/Go] / go test -race ./... (246 s)
+PASS     go[P2P-AI-Nodes/Go] / go build ./... (4 s)
+PASS     go[P2P-AI-Clients/Go] / Check Go formatting (0 s)
+PASS     go[P2P-AI-Clients/Go] / go vet ./... (0 s)
+PASS     go[P2P-AI-Clients/Go] / go test -race ./... (3 s)
+PASS     go[P2P-AI-Clients/Go] / go build ./... (1 s)
+steps: 11 passed, 1 failed, 0 not run
+## go exit 1
+######## test-all  12:23Z  free   21G
+FAIL     test-all[ubuntu-latest] / Install Python test dependencies (6 s)
+PASS     test-all[ubuntu-latest] / Install native build dependencies (Linux) (14 s)
+PASS     test-all[ubuntu-latest] / Run scripts/test-all.sh (Linux) (1117 s)
+NOT RUN  test-all[ubuntu-latest] / Run scripts/test-all.ps1 (Windows): needs PowerShell
+NOT RUN  test-all[ubuntu-latest] / Volunteer setup.ps1 launcher tests (Windows): needs PowerShell
+FAIL     test-all[windows-latest] / Install Python test dependencies (1 s)
+PASS     test-all[windows-latest] / Install native build dependencies (Linux) (3 s)
+PASS     test-all[windows-latest] / Run scripts/test-all.sh (Linux) (459 s)
+NOT RUN  test-all[windows-latest] / Run scripts/test-all.ps1 (Windows): needs PowerShell
+NOT RUN  test-all[windows-latest] / Volunteer setup.ps1 launcher tests (Windows): needs PowerShell
+steps: 4 passed, 2 failed, 4 not run
+## test-all exit 1
+######## scripts  12:49Z  free   18G
+PASS     scripts / Parse Bash scripts (0 s)
+NOT RUN  scripts / Parse PowerShell scripts: needs PowerShell
+PASS     scripts / Check the cancel rule, time limits and publish gates of this workflow (0 s)
+PASS     scripts / Check the rules of the release workflow (0 s)
+PASS     scripts / Check the runner and the limits of the fuzz job (2 s)
+PASS     scripts / Check developer API docs cover every route (1 s)
+PASS     scripts / Test the network status report (0 s)
+PASS     scripts / Test the documentation bundle generator (1 s)
+PASS     scripts / Check licence registry mirrors stay in sync (0 s)
+PASS     scripts / Check the NEXUS Engine profile contract (0 s)
+PASS     scripts / Test the benchmark runner and the benchmark kit (3 s)
+PASS     scripts / Check Python script syntax (1 s)
+PASS     scripts / Test P2P Docker network-name normalization (0 s)
+PASS     scripts / Test the runner's test reports and saved logs (4 s)
+PASS     scripts / Test the Compose mock Ollama against the node suite's handler (4 s)
+PASS     scripts / Test how the volunteer setup picks the host or bundled Ollama (2 s)
+PASS     scripts / Test the volunteer setup roles (both, node, gateway) (4 s)
+PASS     scripts / Check where the node's resolver bound applies (2 s)
+PASS     scripts / Test the volunteer hardware profile and applying it to the host Ollama (2 s)
+PASS     scripts / Check the volunteer options list against setup.sh and the Compose files (0 s)
+PASS     scripts / Check Compose hardening and resource limits (1 s)
+PASS     scripts / Validate Compose configuration (0 s)
+PASS     scripts / Validate isolated P2P Compose profile (0 s)
+PASS     scripts / Validate explicit legacy direct-Ollama overlay (0 s)
+steps: 23 passed, 0 failed, 1 not run
+## scripts exit 0
+######## protocol  12:50Z  free   18G
+PASS     protocol / npm ci --ignore-scripts --no-fund (1 s)
+PASS     protocol / npm run lint (0 s)
+PASS     protocol / Breaking-change check against main (pull requests only) (24 s)
+steps: 3 passed, 0 failed, 0 not run
+## protocol exit 0
+######## typescript  12:50Z  free   18G
+PASS     typescript[decentralized/gateway-core] / npm ci (1 s)
+PASS     typescript[decentralized/gateway-core] / npm test (3 s)
+PASS     typescript[P2P-AI-Nodes/TypeScript] / npm ci (1 s)
+PASS     typescript[P2P-AI-Nodes/TypeScript] / npm test (15 s)
+PASS     typescript[P2P-AI-Clients/TypeScript] / npm ci (1 s)
+PASS     typescript[P2P-AI-Clients/TypeScript] / npm test (2 s)
+steps: 6 passed, 0 failed, 0 not run
+## typescript exit 0
+######## python  12:51Z  free   18G
+FAIL     python[P2P-AI-Nodes/Python] / Install project and test dependencies (1 s)
+PASS     python[P2P-AI-Nodes/Python] / Syntax check (0 s)
+PASS     python[P2P-AI-Nodes/Python] / Run tests when present (196 s)
+FAIL     python[P2P-AI-Clients/Python] / Install project and test dependencies (1 s)
+PASS     python[P2P-AI-Clients/Python] / Syntax check (0 s)
+PASS     python[P2P-AI-Clients/Python] / Run tests when present (10 s)
+steps: 4 passed, 2 failed, 0 not run
+## python exit 1
+######## web  12:54Z  free   17G
+PASS     web / Install dependencies (13 s)
+PASS     web / npm run lint (7 s)
+PASS     web / npm run typecheck (2 s)
+PASS     web / npm test (24 s)
+PASS     web / npm run build (5 s)
+steps: 5 passed, 0 failed, 0 not run
+## web exit 0
+######## rust  12:55Z  free   17G
+PASS     rust / Discover and verify Rust projects (429 s)
+steps: 1 passed, 0 failed, 0 not run
+## rust exit 0
+######## desktop  13:02Z  free   12G
+PASS     desktop / System libraries for Tauri on Linux (webkit2gtk 4.1, GTK 3) (7 s)
+PASS     desktop / View (TypeScript) (9 s)
+PASS     desktop / Tauri shell (Rust) (140 s)
+steps: 3 passed, 0 failed, 0 not run
+## desktop exit 0
+######## cpp  13:05Z  free   10G
+PASS     cpp / Install native dependencies (3 s)
+PASS     cpp / Runtime via CMake + CTest (verified locally on Windows/MinGW) (100 s)
+PASS     cpp / C++ node via CMake + CTest (142 s)
+steps: 3 passed, 0 failed, 0 not run
+## cpp exit 0
+######## security-scans  13:09Z  free  9.8G
+PASS     security-scans / Install scanners (exact versions) (162 s)
+PASS     security-scans / Install trivy (pinned, SHA-256 verified) (4 s)
+FAIL     security-scans / Dockerfile pins (digest-pinned images, OS packages from a dated snapshot) (4 s)
+PASS P2P-AI-Web/TypeScript/Dockerfile
+PASS deploy/Dockerfile.build.tauri-linux
+PASS deploy/Dockerfile.compose-broker
+PASS deploy/Dockerfile.debug.gateway
+PASS deploy/Dockerfile.directory
+PASS deploy/Dockerfile.egress
+PASS deploy/Dockerfile.gateway
+PASS deploy/Dockerfile.gateway.go
+PASS deploy/Dockerfile.ingress
+PASS deploy/Dockerfile.netem
+PASS deploy/Dockerfile.node
+PASS deploy/Dockerfile.node.cpp
+PASS deploy/Dockerfile.node.go
+PASS deploy/Dockerfile.node.python
+PASS deploy/Dockerfile.node.rust
+PASS deploy/Dockerfile.node.typescript
+PASS deploy/Dockerfile.ollama-dev
+PASS deploy/Dockerfile.ollama-guard
+PASS deploy/Dockerfile.ollama-replay
+PASS deploy/Dockerfile.punch-python
+PASS deploy/Dockerfile.punch-test
+PASS deploy/Dockerfile.sandbox
+PASS deploy/Dockerfile.sandbox.desktop-commander-debian12
+PASS deploy/Dockerfile.sandbox.dev-all-debian12
+PASS deploy/Dockerfile.sandbox.dev-core-debian12
+PASS deploy/Dockerfile.sandbox.dev-core-ubi9
+PASS deploy/Dockerfile.sandbox.dev-core-ubuntu2604
+PASS deploy/Dockerfile.sandbox.dev-data-debian12
+PASS deploy/Dockerfile.sandbox.dev-data-ubi9
+PASS deploy/Dockerfile.sandbox.dev-data-ubuntu2604
+PASS deploy/Dockerfile.sandbox.dev-systems-debian12
+PASS deploy/Dockerfile.sandbox.dev-systems-ubi9
+PASS deploy/Dockerfile.sandbox.dev-systems-ubuntu2604
+PASS deploy/Dockerfile.sandbox.dev-web-debian12
+PASS deploy/Dockerfile.sandbox.lab-artex-debian12
+PASS deploy/Dockerfile.sandbox.lab-debian12
+PASS deploy/Dockerfile.sandbox.lab-toolbox-debian13
+PASS deploy/Dockerfile.sandbox.universal-lite-debian12
+PASS deploy/Dockerfile.site
+PASS deploy/Dockerfile.stage
+PASS deploy/Dockerfile.stuns
+PASS deploy/Dockerfile.web
+PASS deploy/Dockerfile.windows-vm
+FAILED (failures=1)
+FAIL     security-scans / trivy config (Dockerfile and IaC misconfigurations, high and above) (11 s)
+PASS     security-scans / npm audit (production dependencies, high and above) (1 s)
+PASS     security-scans / npm audit (every lock file, development tools included, critical) (7 s)
+PASS     security-scans / govulncheck (8 s)
+PASS     security-scans / cargo audit (9 s)
+PASS     security-scans / pip-audit (27 s)
+steps: 7 passed, 2 failed, 0 not run
+## security-scans exit 1
+######## sast  13:13Z  free  9.3G
+PASS     sast / Install scanners (exact versions) (80 s)
+PASS     sast / Gate script self-test (4 s)
+PASS     sast / Run scanners (reports only; the gate decides) (423 s)
+PASS     sast / SAST gate (new high-severity findings fail) (0 s)
+steps: 4 passed, 0 failed, 0 not run
+## sast exit 0
+######## secret-scan  13:21Z  free  7.5G
+PASS     secret-scan / Install gitleaks (pinned, SHA-256 verified) (1 s)
+FAIL     secret-scan / gitleaks (every commit in the history of this one, redacted) (79 s)
+PASS     secret-scan / gitleaks (the other branches, a warning only) (98 s)
+steps: 2 passed, 1 failed, 0 not run
+## secret-scan exit 1
+DONE

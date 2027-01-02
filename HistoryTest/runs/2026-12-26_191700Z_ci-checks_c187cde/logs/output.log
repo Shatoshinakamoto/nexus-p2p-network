@@ -1,0 +1,85 @@
+== scripts/test_ci_concurrency.py
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.008s
+
+OK
+== scripts/test_check_api_docs.py
+test_missing_pages_exit_2 (__main__.CliTest.test_missing_pages_exit_2) ... ok
+test_real_repository_is_fully_documented (__main__.CliTest.test_real_repository_is_fully_documented) ... ok
+test_unknown_service_exits_2 (__main__.CliTest.test_unknown_service_exits_2) ... ok
+test_coverage_pass_and_fail (__main__.FakeRepoTest.test_coverage_pass_and_fail) ... ok
+test_missing_doc_page_is_an_error (__main__.FakeRepoTest.test_missing_doc_page_is_an_error) ... ok
+test_nextjs_routes_need_each_method (__main__.FakeRepoTest.test_nextjs_routes_need_each_method) ... ok
+test_not_served_forms_are_dropped (__main__.FakeRepoTest.test_not_served_forms_are_dropped) ... ok
+test_oversized_file_is_refused (__main__.FakeRepoTest.test_oversized_file_is_refused) ... ok
+test_scan_finds_literals_regexes_and_sub_routes (__main__.FakeRepoTest.test_scan_finds_literals_regexes_and_sub_routes) ... ok
+test_symlink_outside_root_is_refused (__main__.FakeRepoTest.test_symlink_outside_root_is_refused) ... ok
+test_expand_regex_alternation_and_optional (__main__.PureFunctionsTest.test_expand_regex_alternation_and_optional) ... ok
+test_expand_regex_is_capped (__main__.PureFunctionsTest.test_expand_regex_is_capped) ... ok
+test_normalise (__main__.PureFunctionsTest.test_normalise) ... ok
+test_strip_rust_tests (__main__.PureFunctionsTest.test_strip_rust_tests) ... ok
+test_template_matches (__main__.PureFunctionsTest.test_template_matches) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.908s
+
+OK
+== scripts/check_api_docs.py
+gateway-go: 317 routes, 0 missing  (docs/api/gateway.md, docs/api/node-port.md)
+web: 64 routes, 0 missing  (docs/api/web.md)
+decentralized: 117 routes, 0 missing  (docs/api/decentralized.md, docs/api/node-port.md, docs/api/gateway.md)
+node-local: 56 routes, 0 missing  (docs/api/node-local.md, docs/api/node-port.md)
+deploy-services: 8 routes, 0 missing  (docs/api/node-local.md)
+total: 562 routes, 0 missing
+== scripts/test_build_docs_bundle.py
+test_build_is_deterministic_and_rebased (__main__.FakeRepoTest.test_build_is_deterministic_and_rebased) ... ok
+test_cli_link_only_page_that_cannot_be_reached (__main__.FakeRepoTest.test_cli_link_only_page_that_cannot_be_reached) ... ok
+test_cli_list_marks_link_only_pages (__main__.FakeRepoTest.test_cli_list_marks_link_only_pages) ... ok
+test_cli_real_cap_and_shipped_list (__main__.FakeRepoTest.test_cli_real_cap_and_shipped_list) ... ok
+test_cli_write_check_and_out_path (__main__.FakeRepoTest.test_cli_write_check_and_out_path) ... ok
+test_link_only_list_cannot_name_a_page_the_bundle_leaves_out (__main__.FakeRepoTest.test_link_only_list_cannot_name_a_page_the_bundle_leaves_out) ... ok
+test_link_only_listing_is_sorted_and_deterministic (__main__.FakeRepoTest.test_link_only_listing_is_sorted_and_deterministic) ... ok
+test_link_only_name_is_percent_encoded (__main__.FakeRepoTest.test_link_only_name_is_percent_encoded) ... ok
+test_link_only_page_is_linked_not_included (__main__.FakeRepoTest.test_link_only_page_is_linked_not_included) ... ok
+test_link_only_page_is_never_opened (__main__.FakeRepoTest.test_link_only_page_is_never_opened) ... ok
+test_link_only_page_outside_the_root_is_not_listed (__main__.FakeRepoTest.test_link_only_page_outside_the_root_is_not_listed) ... ok
+test_missing_link_only_page_does_not_stop_the_build (__main__.FakeRepoTest.test_missing_link_only_page_does_not_stop_the_build) ... ok
+test_order_once_and_skips (__main__.FakeRepoTest.test_order_once_and_skips) ... ok
+test_oversized_page_is_an_error (__main__.FakeRepoTest.test_oversized_page_is_an_error) ... ok
+test_oversized_page_not_on_the_list_is_still_an_error (__main__.FakeRepoTest.test_oversized_page_not_on_the_list_is_still_an_error) ... ok
+test_symlink_outside_root_is_skipped (__main__.FakeRepoTest.test_symlink_outside_root_is_skipped) ... ok
+test_with_history (__main__.FakeRepoTest.test_with_history) ... ok
+test_glob (__main__.PureTest.test_glob) ... ok
+test_rebase_link (__main__.PureTest.test_rebase_link) ... ok
+test_transform_headings_and_fences (__main__.PureTest.test_transform_headings_and_fences) ... ok
+test_transform_links (__main__.PureTest.test_transform_links) ... ok
+test_unclosed_fence_is_closed (__main__.PureTest.test_unclosed_fence_is_closed) ... ok
+test_cap_is_unchanged (__main__.ShippedListTest.test_cap_is_unchanged) ... ok
+test_link_only_pages_keep_lf_line_endings (__main__.ShippedListTest.test_link_only_pages_keep_lf_line_endings) ... ok
+test_shipped_link_only_list (__main__.ShippedListTest.test_shipped_link_only_list) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 1.762s
+
+OK
+== scripts/test_licence_mirror_sync_check.py
+OK  test_fingerprint_drift_detected
+OK  test_real_repo_passes
+OK  test_corrupted_spdx_detected
+OK  test_missing_flag_detected
+OK  test_missing_id_detected
+OK  test_extra_id_detected
+6/6 passed
+== scripts/licence_mirror_sync_check.py
+licence_mirror_sync_check: OK -- 26 ids match across 3 mirror(s)
+== scripts/nexus_profile_contract.py check
+contract matches P2P-AI (no --nexus-src given)
+== scripts/check_dco.py --range origin/main..HEAD
+check_dco: 9 commit(s) checked, 0 unsigned
+== scripts/test_sast_gate.py
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 6.379s
+
+OK

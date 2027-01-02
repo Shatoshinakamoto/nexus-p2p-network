@@ -23,6 +23,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -77,9 +78,26 @@ func (h *HeadRunner) Args(planPath, promptPath string, maxNew int) []string {
 // commonArgs are the flags both modes pass: TLS and identity files, the model pin and the stage settings.
 // SECURITY: config values only (CWE-78, CWE-88).
 func commonArgs(c *Config) []string {
-	a := []string{
-		"--connect", c.Head.Connect, "--ca", c.Head.CA, "--cert", c.Head.Cert, "--key", c.Head.Key,
-		"--peer-id", c.Head.PeerID, "--identity-seed", c.Head.IdentitySeed, "--trust", c.Head.Trust,
+	var a []string
+	if c.Head.Connect != "" {
+		a = append(a, "--connect", c.Head.Connect)
+	}
+	a = append(a,
+		"--ca", c.Head.CA, "--cert", c.Head.Cert, "--key", c.Head.Key,
+		"--peer-id", c.Head.PeerID, "--identity-seed", c.Head.IdentitySeed, "--trust", c.Head.Trust)
+	peers := make([]string, 0, len(c.Head.Next))
+	for p := range c.Head.Next {
+		peers = append(peers, p)
+	}
+	sort.Strings(peers) // a stable command line
+	for _, p := range peers {
+		a = append(a, "--next", p+"="+c.Head.Next[p])
+	}
+	if codec := c.Head.ActivationCodec; codec != "" && codec != "none" {
+		a = append(a, "--activation-codec", codec)
+		if codec == "f16" { // half-size activations exist from stage protocol 2 on
+			a = append(a, "--protocol-range", "1:2")
+		}
 	}
 	for _, g := range c.Head.TrustedGateways {
 		a = append(a, "--trusted-gateway", g)

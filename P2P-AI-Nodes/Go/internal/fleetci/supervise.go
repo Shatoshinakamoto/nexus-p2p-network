@@ -47,6 +47,9 @@ type order struct {
 	Procs    int      `json:"procs"`
 	MemoryMB int      `json:"memory_mb"`
 	FileMB   int      `json:"file_mb"`
+	// Stdin is a file of the runner that the step reads as its standard input (SHP-N8); "" is no input. Never a field of
+	// a request: the runner writes the file itself, outside the folder the step may write to.
+	Stdin string `json:"stdin,omitempty"`
 }
 
 // report says how it ended.
@@ -96,6 +99,14 @@ func supervise(in io.Reader, out io.Writer) int {
 	}
 	cmd := sandbox.ConfinedCommand(box, o.Folder, o.Bin, o.Argv, o.Env)
 	cmd.Dir, cmd.Stdout, cmd.Stderr = o.Dir, os.Stderr, os.Stderr // files, not pipes: Wait ends with the step itself
+	if o.Stdin != "" {
+		f, err := os.Open(o.Stdin)
+		if err != nil {
+			return say(report{Error: "the input of the command cannot be read"})
+		}
+		defer f.Close()
+		cmd.Stdin = f // SECURITY: read only; the step gets the file, never the supervisor's pipe (CWE-403)
+	}
 	ownGroup(cmd)
 	lowPriority()
 	if err := cmd.Start(); err != nil {

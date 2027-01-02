@@ -72,6 +72,7 @@ case without `expect.status` stops the run with exit 2.
 | `save_headers` | object | no | `{"variable": "header-name"}`. |
 | `retry` | object | no | `{"attempts": n, "interval_s": s}` (no other keys): repeat until the expectations hold (for start-up). |
 | `mock_expect` | object | no | Checks on the newest POST a mock received: `mock` (name, required, one of the profile's mocks), `path`, `headers_present`, `headers_absent` (lower-case names), `json` (dotted path → value in the request body the node got, compared like `expect.json`; for example `{"options.num_predict": 256}` checks the output-token cap), `absent` (list of dotted paths that must not exist in that body; for example `["tools"]` for a `tiered` draft request). |
+| `needs` | list of case ids | no | Earlier cases of the same profile whose effect on the gateway this case checks (a used-up cap, a deleted key). `--only` then runs them too. Any other id stops the load. |
 
 ### Request
 

@@ -1,0 +1,11 @@
+id: 2026-12-26_161126Z_desktop_ff2c40f
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 7.3
+commit: ff2c40fb817ac7faec199590865e842de521b084
+machine: cloud

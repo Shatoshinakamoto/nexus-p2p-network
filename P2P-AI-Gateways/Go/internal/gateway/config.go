@@ -261,6 +261,9 @@ type Config struct {
 	// AgentRuns (GATEWAY_AGENT_RUNS, default false; agent_runs.go, docs/features/agent-runs.md)
 	// turns on durable agent runs (/v1/agents/runs). Tools in a run also need WorkspaceTools.
 	AgentRuns bool
+	// RemoteControl (GATEWAY_REMOTE_CONTROL, default false; remote_control.go, SHP-N9): a phone paired with a key
+	// follows that key's agent runs and answers their approvals on /remote. Needs AgentRuns.
+	RemoteControl bool
 	// AutoImprove (GATEWAY_AUTO_IMPROVE, default false; missions.go,
 	// docs/features/autopilot-and-auto-improve.md) turns on experimental Auto Improve missions:
 	// background model requests that only write proposals. It also needs the owner's per-project
@@ -490,6 +493,11 @@ type Config struct {
 	// registered "distributed" head node and the plan template (sharded_pipelines.go). The gateway then signs a
 	// fresh single-use plan for every request it sends to that head. Needs PlanKeyFile. Empty = off.
 	ShardedPipelinesFile string
+	// ShardDrift (GATEWAY_SHARD_DRIFT, default true) checks every split answer for broken output; ShardSampleShare
+	// (GATEWAY_SHARD_SAMPLE_SHARE, default 0 = off, 0..0.5) repeats that share on the pipeline's check_stages and
+	// compares with DuplicateMinSimilarity (shard_checks.go, PRC-F-37).
+	ShardDrift       bool
+	ShardSampleShare float64
 	// HeadDriver (GATEWAY_HEAD_DRIVER*, default off) starts and supervises the C++ head driver and routes chats of models
 	// with an approved signed plan to it (head_driver.go, PRC-B-21 / PRC-C-07).
 	HeadDriver HeadDriverConfig
@@ -504,7 +512,10 @@ type Config struct {
 	// request, RunMaxResultBytes (GATEWAY_RUN_MAX_RESULT_BYTES, 24 MiB) bounds a peer's result
 	// for a run it was sent, and RunMaxConcurrent (GATEWAY_RUN_MAX_CONCURRENT, 4) caps runs in
 	// flight, which bounds the memory runs can use.
-	Exec               string
+	Exec string
+	// ExecGateway (GATEWAY_EXEC_GATEWAY, off or readonly, default off) runs the gateway tools' third-party parsers in a
+	// confined process (tool_executor.go, R-023, ADR-064).
+	ExecGateway        string
 	RunMaxRequestBytes int64
 	RunMaxResultBytes  int64
 	RunMaxConcurrent   int
@@ -659,6 +670,27 @@ type Config struct {
 	// A10Marketplace (GATEWAY_A10_MARKETPLACE, default false; a10_http.go) turns on the opt-in A-10
 	// marketplace catalog, signed provider capacity registry, immutable deploy previews, and usage receipts.
 	A10Marketplace bool
+	// Buckets (GATEWAY_BUCKETS, default false; buckets_http.go, DSV-04) offers file buckets to API keys. BucketsDir
+	// (GATEWAY_BUCKETS_DIR, required) is their folder and also a p2phost home folder with the list of providers. BucketsPublic
+	// (GATEWAY_BUCKETS_PUBLIC, default false) allows buckets that everybody can read. The limits are per file, per key and in total.
+	Buckets          bool
+	BucketsDir       string
+	BucketsPublic    bool
+	BucketsFileMaxMB int
+	BucketsKeyMaxGB  int
+	BucketsMaxGB     int
+	// DirectoryFile (GATEWAY_DIRECTORY_FILE, empty = off; provider_directory.go, DSV-91) keeps how often nodes were reachable
+	// and turns on GET /v1/p2p/directory.
+	DirectoryFile string
+	// WebJobs (GATEWAY_WEB_JOBS, default false; web_jobs.go, DSV-22 to DSV-26) offers reading, extracting, crawling, watching and
+	// researching web pages through the web runners of nodes; it needs NetTools. WebJobsDir (GATEWAY_WEB_JOBS_DIR, required)
+	// keeps the jobs. WebJobsMaxPages is the most pages of one job, WebPagesPerDay of one key and day, and WebSitePaceMS
+	// the shortest time between two requests to one site over all jobs and nodes.
+	WebJobs         bool
+	WebJobsDir      string
+	WebJobsMaxPages int
+	WebPagesPerDay  int
+	WebSitePaceMS   int
 	// PayFacilitatorURL (GATEWAY_PAY_FACILITATOR_URL; pay_settle.go, NSR-33) turns on paid chat jobs: the x402
 	// facilitator that verifies and settles payments (https). PayFacilitatorTokenFile (optional, 0600) holds its
 	// bearer token. PayLedgerFile (GATEWAY_PAY_LEDGER_FILE, required with the URL) keeps signed payment receipts.
@@ -700,6 +732,17 @@ type Config struct {
 	// owner first. SECURITY: off by default (NIST CM-7); the node and its broker each check the
 	// signed file again (NIST AC-4), so this switch only lets the gateway ask.
 	ComposeTests bool
+	// Spaces (GATEWAY_SPACES: "off" default, "admin", "all"; spaces.go, docs/features/peer-spaces.md) lets admin keys,
+	// or every key, ask attached nodes for workspaces: containers, compose stacks and virtual machines that a person or a
+	// model works in. SpacesPerKey (GATEWAY_SPACES_PER_KEY, default 2) bounds the open ones of a key. SpacesFile
+	// (GATEWAY_SPACES_FILE, optional) keeps who owns which space across a restart. SpacesPreviewListen and
+	// SpacesPreviewOrigin (GATEWAY_SPACES_PREVIEW_LISTEN, _ORIGIN) open the listener for web previews and name the
+	// address browsers use. SECURITY: off by default (NIST CM-7); a provider decides for itself what it offers.
+	Spaces       string
+	SpacesPerKey int
+	// SpacesAgents (GATEWAY_SPACES_AGENTS, default off) lets models in agent runs use workspaces (space_tools.go).
+	SpacesAgents                                         bool
+	SpacesFile, SpacesPreviewListen, SpacesPreviewOrigin string
 	// RunProbe (GATEWAY_RUN_PROBE: "on" default, "off") runs a toolchain probe job on each new
 	// sandbox record (probe.go). While on, runs with requirements go only to runners whose probe
 	// confirmed them; "off" matches the self-reported record instead.
@@ -1314,6 +1357,10 @@ func parseEnv(get func(string) string) (Config, error) {
 	case "1", "true", "yes", "on":
 		c.AgentRuns = true
 	}
+	switch strings.ToLower(g("REMOTE_CONTROL", "false")) {
+	case "1", "true", "yes", "on":
+		c.RemoteControl = true
+	}
 	switch strings.ToLower(g("AUTO_IMPROVE", "false")) {
 	case "1", "true", "yes", "on":
 		c.AutoImprove = true
@@ -1442,6 +1489,17 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.FlowLinuxBackends = splitList(g("FLOW_LINUX_BACKENDS", "container,linux-native,codex-linux"))
 	c.PlanKeyFile = strings.TrimSpace(g("PLAN_KEY_FILE", ""))
 	c.PlanJournalFile = strings.TrimSpace(g("PLAN_JOURNAL_FILE", ""))
+	switch strings.ToLower(strings.TrimSpace(g("SHARD_DRIFT", "true"))) {
+	case "true", "on", "1", "yes":
+		c.ShardDrift = true
+	case "false", "off", "0", "no":
+		c.ShardDrift = false
+	default: // SECURITY: a typo in a check's switch stops the start instead of turning the check off (CWE-636)
+		if firstErr == nil {
+			firstErr = errors.New("GATEWAY_SHARD_DRIFT must be true or false")
+		}
+	}
+	c.ShardSampleShare = num("SHARD_SAMPLE_SHARE", c.ShardSampleShare)
 	c.ShardedPipelinesFile = strings.TrimSpace(g("SHARDED_PIPELINES_FILE", ""))
 	if hd, err := loadHeadDriverConfig(g); err != nil && firstErr == nil {
 		firstErr = err
@@ -1449,6 +1507,7 @@ func parseEnv(get func(string) string) (Config, error) {
 		c.HeadDriver = hd
 	}
 	c.NexusParityListFile = strings.TrimSpace(g("NEXUS_PARITY_LIST_FILE", ""))
+	c.ExecGateway = strings.ToLower(strings.TrimSpace(g("EXEC_GATEWAY", "off")))
 	c.Exec = strings.ToLower(strings.TrimSpace(g("EXEC", c.Exec)))
 	c.RunMaxRequestBytes = int64(num("RUN_MAX_REQUEST_BYTES", float64(c.RunMaxRequestBytes)))
 	c.RunMaxResultBytes = int64(num("RUN_MAX_RESULT_BYTES", float64(c.RunMaxResultBytes)))
@@ -1518,6 +1577,20 @@ func parseEnv(get func(string) string) (Config, error) {
 	// NSR-31 paid quotes (pay_quotes.go validPayQuotesConfig checks the values).
 	c.PayQuotes = yes(g("PAY_QUOTES", "false"))
 	c.A10Marketplace = yes(g("A10_MARKETPLACE", "false"))
+	// DSV-04 file buckets (buckets_http.go validBucketsConfig checks the values).
+	c.Buckets = yes(g("BUCKETS", "false"))
+	c.BucketsDir = strings.TrimSpace(g("BUCKETS_DIR", ""))
+	c.BucketsPublic = yes(g("BUCKETS_PUBLIC", "false"))
+	c.BucketsFileMaxMB = int(num("BUCKETS_FILE_MAX_MB", 1024))
+	c.BucketsKeyMaxGB = int(num("BUCKETS_KEY_MAX_GB", 5))
+	c.BucketsMaxGB = int(num("BUCKETS_MAX_GB", 50))
+	// DSV-22 to DSV-26 web research (web_jobs.go validWebJobsConfig checks the values).
+	c.DirectoryFile = strings.TrimSpace(g("DIRECTORY_FILE", "")) // DSV-91 (provider_directory.go)
+	c.WebJobs = yes(g("WEB_JOBS", "false"))
+	c.WebJobsDir = strings.TrimSpace(g("WEB_JOBS_DIR", ""))
+	c.WebJobsMaxPages = int(num("WEB_JOBS_MAX_PAGES", 200))
+	c.WebPagesPerDay = int(num("WEB_PAGES_PER_DAY", 2000))
+	c.WebSitePaceMS = int(num("WEB_SITE_PACE_MS", 1000))
 	c.PayQuoteKeyFile = strings.TrimSpace(g("PAY_QUOTE_KEY_FILE", ""))
 	c.PayQuotesFile = strings.TrimSpace(g("PAY_QUOTES_FILE", ""))
 	c.PayQuoteTTL = int(num("PAY_QUOTE_TTL", float64(c.PayQuoteTTL)))
@@ -1543,6 +1616,17 @@ func parseEnv(get func(string) string) (Config, error) {
 	case "1", "true", "yes", "on":
 		c.ComposeTests = true
 	}
+	// SECURITY: only an explicit yes turns workspaces on (fail closed).
+	c.Spaces = strings.ToLower(strings.TrimSpace(g("SPACES", "off")))
+	c.SpacesPerKey = int(num("SPACES_PER_KEY", 2))
+	// SECURITY: only an explicit yes lends workspaces to models too (space_tools.go; fail closed).
+	switch strings.ToLower(strings.TrimSpace(g("SPACES_AGENTS", "false"))) {
+	case "1", "true", "yes", "on":
+		c.SpacesAgents = true
+	}
+	c.SpacesFile = strings.TrimSpace(g("SPACES_FILE", ""))
+	c.SpacesPreviewListen = strings.TrimSpace(g("SPACES_PREVIEW_LISTEN", ""))
+	c.SpacesPreviewOrigin = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(g("SPACES_PREVIEW_ORIGIN", ""))), "/")
 	c.ToolchainManifestFile = strings.TrimSpace(g("TOOLCHAIN_MANIFEST_FILE", ""))
 	c.ToolchainManifestBundleFile = strings.TrimSpace(g("TOOLCHAIN_MANIFEST_BUNDLE_FILE", ""))
 	c.ToolchainManifestKeyFile = strings.TrimSpace(g("TOOLCHAIN_MANIFEST_KEY_FILE", ""))
@@ -2116,6 +2200,9 @@ func (c *Config) validateRules() error {
 		c.MissionTokensPerDay < 1000 || c.MissionTokensPerDay > 1e9:
 		return errors.New("GATEWAY_MISSION_* caps are out of range (active 1-32, per key 1-8, cycles 1-1000, hours 1-720, min cycle 60-86400 s, tokens per day 1000-1e9)")
 	}
+	if c.RemoteControl && !c.AgentRuns {
+		return errors.New("GATEWAY_REMOTE_CONTROL needs GATEWAY_AGENT_RUNS")
+	}
 	if c.Autopilot && (!c.AgentRuns || !c.WorkspaceTools || c.Exec == "" || c.Exec == "off") {
 		// SECURITY: Autopilot runs code and starts agent runs; refuse to start without the policies
 		// that govern both (fail closed, NIST CM-7, CWE-1188).
@@ -2165,6 +2252,9 @@ func (c *Config) validateRules() error {
 	if err := c.Fabric.validate(); err != nil {
 		return err
 	}
+	if err := validateBenchFedQueue(c); err != nil {
+		return err
+	}
 	switch c.ToolHost {
 	case "", toolHostAny, toolHostToolsNode:
 	case toolHostGateway:
@@ -2189,6 +2279,12 @@ func (c *Config) validateRules() error {
 		return err
 	}
 	if err := validPlanConfig(c); err != nil {
+		return err
+	}
+	if err := validExecGatewayConfig(c); err != nil {
+		return err
+	}
+	if err := validShardChecksConfig(c); err != nil {
 		return err
 	}
 	if err := validPipelinesConfig(c); err != nil {
@@ -2234,6 +2330,9 @@ func (c *Config) validateRules() error {
 		return err
 	}
 	if err := validComposeConfig(c); err != nil {
+		return err
+	}
+	if err := validSpacesConfig(c); err != nil {
 		return err
 	}
 	if err := validFederationConfig(c); err != nil {
@@ -2285,6 +2384,15 @@ func (c *Config) validateRules() error {
 	}
 	// SECURITY: volunteer relay settings, fail closed (reach_relay_offer.go).
 	if _, err := validRelayOfferConfig(c); err != nil {
+		return err
+	}
+	if err := validDirectoryConfig(c); err != nil {
+		return err
+	}
+	if err := validWebJobsConfig(c); err != nil {
+		return err
+	}
+	if err := validBucketsConfig(c); err != nil {
 		return err
 	}
 	if err := validHubAccountsConfig(c); err != nil {

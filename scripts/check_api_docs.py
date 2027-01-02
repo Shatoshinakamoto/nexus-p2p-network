@@ -174,7 +174,15 @@ SERVICES: list[Service] = [
         # Nodes in discovery mode read adverts from directories, and the Python node's punch dialer asks a rendezvous
         # service for an answer (reach_quic.py POSTs /v1/reach/connect). With master_root_keys the Go node also reads
         # the master-signed /v1/adverts/verified (master_list.go, 2026-12-07). Client calls; nodes serve none of them.
-        client_only=["/v1/adverts", "/v1/adverts/verified", "/v1/reach/connect"],
+        # p2pwitness sends heads of the training ledger to the receipt log of a master and reads its signed tree head
+        # (cmd/p2pwitness/main.go, 2027-01-02); the master serves both paths, a node does not.
+        client_only=[
+            "/v1/adverts",
+            "/v1/adverts/verified",
+            "/v1/reach/connect",
+            "/v1/receipts",
+            "/v1/receipts/sth",
+        ],
     ),
     Service(
         name="deploy-services",

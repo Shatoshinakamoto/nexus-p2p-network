@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "de4ff463c7886eebedac58538e2296fdbfb2806dd9fe1a4ae103767944e696df",
+   "size": 1521
+  },
+  "command.txt": {
+   "sha256": "3f185525b756958635eb91bdfce049b3b4090b5690d010f8fe9bcf73704792ce",
+   "size": 154
+  },
+  "environment.md": {
+   "sha256": "1ff4774fb0d266235fe2e959c93e1249492ccdc9d55089421e4e1a589469d989",
+   "size": 196
+  },
+  "logs/output.log": {
+   "sha256": "8bed667a345926c67eee8dd68dd641d9ef4647c628087965b2f87f642b6f624e",
+   "size": 1302
+  },
+  "results/summary.txt": {
+   "sha256": "9ca9fbffb7c9750989053d7fee688f10e105b9800215ffc524cd8f8eadab9ec1",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e3568cc790e379204d906bd8ef52f06009c52b8f106e91a73dc72dcb84472ea8",
+  "run_id": "2026-12-26_132601Z_site_5ab818c"
+ },
+ "run": {
+  "area": "spaces",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "34ba26e042f3a4f65f6c0c82f0f8f91a7258b263",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T13:54:00Z",
+  "dirty": false,
+  "duration_s": 30.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135400Z_spaces_34ba26e",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 30,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build peer sandboxes and tool controls",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Workspaces end to end, with a kernel in a virtual machine and the website in a browser",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

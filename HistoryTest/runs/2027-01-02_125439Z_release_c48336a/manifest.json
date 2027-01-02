@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f597e52b614d3b5ff3caf4b6e385c5a0002c9ffdd1c09348aa5b14ec9ec9e3e9",
+   "size": 1427
+  },
+  "command.txt": {
+   "sha256": "bc319acb8e9a6e7a9fcd0dd2c358e78a955ac4addd8e8042a76805e56620f91c",
+   "size": 113
+  },
+  "environment.md": {
+   "sha256": "130389f9e163c61f7f58fb6f2c3a7e2ef8bd1a384e5efc6eeef7917efa0f0e53",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "b72481da21f057e3973a7efb16369d64eba0fbb9e89c451f392a29b2d6c71193",
+   "size": 109
+  },
+  "results/summary.txt": {
+   "sha256": "d0c7ed781af3ef3dc7640e0cdb578bfca57c85f249c11be90f6440fdf8a0ff30",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "df2b68dcab375b7a81506223317859471cab77ea9d30394c9a91b9e04311657b",
+  "run_id": "2027-01-02_120810Z_gateway_eb61a87"
+ },
+ "run": {
+  "area": "release",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c48336a7cc4be33ca21967f80f56f600c5d789f4",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T12:54:39Z",
+  "dirty": false,
+  "duration_s": 193.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_125439Z_release_c48336a",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": 5,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Pre-release test build at 3c489751c",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

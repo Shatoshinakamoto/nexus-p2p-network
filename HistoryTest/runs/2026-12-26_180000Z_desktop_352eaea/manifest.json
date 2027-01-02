@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "711ba7eec82c1a85228cb2700555824fd71e790df2c41b844b9a83a68ba2ac83",
+   "size": 1406
+  },
+  "command.txt": {
+   "sha256": "bba1ab9bf0fe083844a92fa5efefbf077aa8210e04015975c831b64d58291a13",
+   "size": 92
+  },
+  "environment.md": {
+   "sha256": "61ef3fae57a5e6e0ddda21cf0729129f758526d2cc8627e86ba30ef2f1728cd1",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "1fd29d3ca7b227eb106bbef890bdbe24ee7995a250a98c7acabc22c187a765f1",
+   "size": 21105
+  },
+  "results/summary.txt": {
+   "sha256": "eef63da1b6651035a9ce391cb3a858afaaef0cd42d10e6321e0850300465e123",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3054bf8df6c76384955d2717b4fe2db2fd63782545f8a55d7597df692ec5f227",
+  "run_id": "2026-12-26_175952Z_desktop_352eaea"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "claude/project-thread-teq3go,PR815",
+  "collected_utc": "",
+  "commit": "352eaea17c795848f129b7d615c61d9cfb34e101",
+  "count_unit": "",
+  "date_utc": "2026-12-26T18:00:00Z",
+  "dirty": false,
+  "duration_s": 6.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_180000Z_desktop_352eaea",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop core tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

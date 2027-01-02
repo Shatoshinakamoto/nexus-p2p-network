@@ -1,0 +1,11 @@
+id: 2027-01-02_130617Z_sast_b75693d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.2
+commit: b75693d24b8fa0d01a90ef00b2e7b2e76c111269
+machine: cloud

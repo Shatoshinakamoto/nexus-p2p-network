@@ -130,6 +130,8 @@ This is an engineering checklist, not a compliance assessment.
 | Worker operators see prompts, activations and KV state in plaintext | No confidential computing | The trust profile warning for public peers |
 | A stolen plan-signing key lets an attacker sign plans | The key is a file, not in an HSM | Owner-only file, separate from the node key, short plan lifetimes, worker-local policy; rotate on suspicion |
 | Model-file in-place rewrite: since 2026-12-12 the worker hashes and loads the same open file (a rename or replace of the path no longer matters, `verified_model.hpp`), but a user with write permission can still rewrite the same inode's bytes while it loads; `recheck()` detects this best effort | Same inode cannot be locked against writers on POSIX | Read-only model volume in the containers; keep the model directory writable only by the operator; Windows build denies writers while the handle is open (not yet run) |
+| Every stage of a chain after the head can reconstruct text from its activations | More stages mean more machines that see the prompt | Plans name each peer; use only machines you trust. Checkpoints keep token ids only on the head, encrypted |
+| A stage can return wrong but well-formed numbers | No proof of correct inference | The gateway scans every answer and can repeat a share on other machines (`docs/features/node-output-checks.md`) |
 | Logs are not tamper-evident | Out of scope for v0.2 | Forward them to an append-only store |
 | Development secrets in git history (root `.env`, commit 3a6d2fd) | History is not rewritten | Treat those values as public; rotate every deployment that used them |
 

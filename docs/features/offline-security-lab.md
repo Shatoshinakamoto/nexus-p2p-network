@@ -105,6 +105,9 @@ flowchart LR
   with the project's own rule pack, bandit, gosec with Go 1.27.5, gitleaks, flawfinder, shellcheck and checksec, all
   hash- or snapshot-pinned ([files/lab-toolbox-requirements.md](../files/lab-toolbox-requirements.md)).
 
+- **Any kind of project (2026-12-26):** the lab also applies the rules of the shared audit catalogue and its report lists what
+  a reviewer still has to answer and which checks need the owner's computer ([any-project-audit.md](any-project-audit.md)).
+
 ### 2.2 Per-run tool approvals (B5 part 2, 2026-12-12)
 
 ```mermaid

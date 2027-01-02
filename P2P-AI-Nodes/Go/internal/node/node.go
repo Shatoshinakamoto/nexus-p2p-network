@@ -65,6 +65,10 @@ type Node struct {
 	composeBusy  atomic.Bool
 	composeUp    atomic.Bool
 	composeCheck atomic.Int64
+	// spacesUp says whether the last capabilities offered spaces; spaceOps counts the space commands being forwarded
+	// (space_client.go).
+	spacesUp atomic.Bool
+	spaceOps atomic.Int64
 	// nexusCheck is when the heartbeat loop last ran the NEXUS Engine handshake (unix nanoseconds); nexusSent is the
 	// engine fingerprint (nexusCapsFingerprint) of the last capabilities sent. See refreshNexus (nexus_backend.go).
 	nexusCheck atomic.Int64
@@ -569,6 +573,7 @@ func (n *Node) Capabilities() map[string]any {
 		n.sandboxUp.Store(false)
 		n.webUp.Store(false)
 		n.composeUp.Store(false)
+		n.spacesUp.Store(false)
 		return caps
 	}
 	if n.platform != nil {
@@ -608,6 +613,7 @@ func (n *Node) Capabilities() map[string]any {
 		caps["compose"] = comp
 	}
 	n.composeUp.Store(comp != nil)
+	n.spacesUp.Store(spacesOffered(comp))
 	return caps
 }
 
@@ -640,7 +646,11 @@ func (n *Node) workerStatus() map[string]any {
 	}
 	// ADR-039 M1 (NODE-SPEC 3.4): what this upstream can send now. A gateway that understands these fields does not
 	// count a node that is busy or on standby for someone else; older gateways ignore unknown status keys.
+	n.lendCap()
 	ld := n.Exec.Sched.Load(n.Upstream())
+	if n.lendRefuses("run_inference") != "" {
+		ld.Available = 0 // the owner does not lend now (lend.go), so the gateway should not send jobs here
+	}
 	st["available_slots"], st["queued"], st["standby"] = ld.Available, ld.Queued, ld.Standby
 	if n.Cfg.SelfTraining.Enabled {
 		// Idle-time self-training (ADR-023): the node, not the gateway, decides when it is idle; the gateway may
@@ -660,10 +670,11 @@ func (n *Node) policy(extra []string) (Policy, []Tag) {
 			digests = append(digests, t.Digest)
 		}
 	}
-	c := n.Cfg
+	c, l := n.Cfg, n.Cfg.Lend.Now()
 	return Policy{Enabled: true, Mode: c.Mode, TrustedGateways: []string{c.GatewayID}, AllowedDigests: digests, MaxLoadedModels: c.MaxLoadedModels,
-		MaxContextTokens: float64(c.MaxContextTokens), MaxGPUUtilPct: c.MaxGPUUtilPct, MaxCPUUtilPct: c.MaxCPUUtilPct, MaxTempC: c.MaxTempC,
-		MaxRAMUtilPct: c.MaxRAMUtilPct}, tags
+		MaxContextTokens: float64(c.MaxContextTokens), MaxGPUUtilPct: lendPercent(c.MaxGPUUtilPct, l.MaxGPUPercent),
+		MaxCPUUtilPct: lendPercent(c.MaxCPUUtilPct, l.MaxCPUPercent), MaxTempC: c.MaxTempC,
+		MaxRAMUtilPct: lendPercent(c.MaxRAMUtilPct, l.MaxRAMPercent)}, tags
 }
 
 func (n *Node) result(id string, ok bool, code, msg string, extra map[string]any) {
@@ -748,6 +759,16 @@ func (n *Node) HandleEnvelope(e *Envelope) {
 		n.result(e.CommandID, false, "permission_denied", "role_denied", nil)
 		return
 	}
+	// SECURITY: the owner's limits for the whole computer (pause, hours, switched off), before any handler (lend.go).
+	if why := n.lendRefuses(str(cmd, "type")); why != "" {
+		typ := str(cmd, "type")
+		if typ == "run_inference" {
+			n.Exec.count("jobs_rejected")
+			n.postEvent(str(sub(cmd, typ), "job_id"), map[string]any{"type": "error", "error": map[string]any{"code": "resource_exhausted", "message": why}})
+		}
+		n.result(e.CommandID, false, "resource_exhausted", why, nil)
+		return
+	}
 	if isIdle, ok := n.idleWorkAllowed(str(cmd, "type")); isIdle && !ok {
 		n.result(e.CommandID, false, "permission_denied", "self_training_disabled", nil)
 		return
@@ -799,6 +820,11 @@ func (n *Node) HandleEnvelope(e *Envelope) {
 	case "compose_up_test":
 		// Forwarded unchanged to the compose broker, which verifies it and alone holds the engine (compose_client.go).
 		n.handleComposeTest(e, cmd)
+		n.act.Settle(actID) // the runner sends the result: recorded as forwarded unless refused here
+		return
+	case "space_open", "space_op":
+		// Container workspaces: forwarded unchanged to the compose broker, which verifies them (space_client.go).
+		n.handleSpace(e, cmd)
 		n.act.Settle(actID) // the runner sends the result: recorded as forwarded unless refused here
 		return
 	case "run_inference":

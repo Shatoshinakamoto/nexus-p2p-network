@@ -1,0 +1,74 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "25362b6b76e691c80102b4122b6211c7db404bc7b3fd229a74e951759aa296bf",
+   "size": 1715
+  },
+  "artifacts/shots/agent-runs.png": {
+   "sha256": "98187f5c7f45064ab61d78fe3a5382e3c085b5149dc0c185325e7f820ea8ee3e",
+   "size": 120972
+  },
+  "artifacts/shots/chat-tools-choose.png": {
+   "sha256": "0e2aaabda78dc5a56cffbe8678cc46ad321dbcbf9c915779c0ddd34e3792779d",
+   "size": 128327
+  },
+  "artifacts/shots/chat-tools-done.png": {
+   "sha256": "427a59692ea760750c7acda7940c585622cc964a0091eaf387e5c94136afb5d5",
+   "size": 86896
+  },
+  "artifacts/shots/chat-tools-running.png": {
+   "sha256": "c33aaf0e22bb3ddaa9c154e56845d8ff69e2a100696a694e8f5861f9cb3de0ce",
+   "size": 115410
+  },
+  "command.txt": {
+   "sha256": "63172e5bf4c98f804a9a371582da58657402b7bb542b352e30470444c64b136c",
+   "size": 197
+  },
+  "environment.md": {
+   "sha256": "ee7b517069b85b546ed19899cc8775d2942afdf70a0b9b86944b4582282f2769",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "527e36205d0f8d8061e478493af77afcc42557348046ddd4f9952646d45ed600",
+   "size": 12459
+  },
+  "results/summary.txt": {
+   "sha256": "eddb1153c59134d31725757c357c117f1ae84e03afd4089706e9c76088512f6d",
+   "size": 284
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ab9dfb03f0bd3019345fc8435e79f272dbf33ea8349b278ca574212e229ed2c8",
+  "run_id": "2026-12-26_164423Z_gateway_76a855a"
+ },
+ "run": {
+  "area": "web",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "97719ad08e2e60d757598763eb446b00a2fded2b",
+  "count_unit": "",
+  "date_utc": "2026-12-26T17:56:33Z",
+  "dirty": false,
+  "duration_s": 68.1,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_175633Z_web_97719ad",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Website: tools in the chat, with the choice of where they run",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

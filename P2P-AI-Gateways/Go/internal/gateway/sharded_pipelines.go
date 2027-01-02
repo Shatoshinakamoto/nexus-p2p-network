@@ -85,22 +85,37 @@ type shardedPipeline struct {
 	// FallbackHeadNode optionally names a second head node (same stage 0 peer role, e.g. the C++ head when
 	// HeadNode runs NEXUS). Empty = no fallback head.
 	FallbackHeadNode string `json:"fallback_head_node,omitempty"`
+	// CheckStages is an optional second stage list on other machines for redundant samples (shard_checks.go).
+	CheckStages []PlanStage `json:"check_stages,omitempty"`
+}
+
+// pipelineStage is one stage in the pipelines file.
+type pipelineStage struct {
+	PeerID      string `json:"peer_id"`
+	DeviceIndex uint32 `json:"device_index"`
+	LayerBegin  uint32 `json:"layer_begin"`
+	LayerEnd    uint32 `json:"layer_end"`
+}
+
+// planStages gives the file's stages their indexes.
+func planStages(in []pipelineStage) []PlanStage {
+	var out []PlanStage
+	for j, s := range in {
+		out = append(out, PlanStage{Index: uint16(j), PeerID: s.PeerID, DeviceIndex: s.DeviceIndex, LayerBegin: s.LayerBegin, LayerEnd: s.LayerEnd})
+	}
+	return out
 }
 
 // pipelinesFile is the JSON shape of GATEWAY_SHARDED_PIPELINES_FILE (docs/configuration/gateway-sharded-pipelines.md).
 type pipelinesFile struct {
 	Pipelines []struct {
-		HeadNode string    `json:"head_node"`
-		Model    PlanModel `json:"model"`
-		Stages   []struct {
-			PeerID      string `json:"peer_id"`
-			DeviceIndex uint32 `json:"device_index"`
-			LayerBegin  uint32 `json:"layer_begin"`
-			LayerEnd    uint32 `json:"layer_end"`
-		} `json:"stages"`
-		TTLSeconds       *int64 `json:"ttl_s"`
-		Engine           string `json:"engine"`
-		FallbackHeadNode string `json:"fallback_head_node"`
+		HeadNode         string          `json:"head_node"`
+		Model            PlanModel       `json:"model"`
+		Stages           []pipelineStage `json:"stages"`
+		CheckStages      []pipelineStage `json:"check_stages"`
+		TTLSeconds       *int64          `json:"ttl_s"`
+		Engine           string          `json:"engine"`
+		FallbackHeadNode string          `json:"fallback_head_node"`
 	} `json:"pipelines"`
 }
 
@@ -138,7 +153,7 @@ func parsePipelines(raw []byte) (map[string]*shardedPipeline, error) {
 	dec.DisallowUnknownFields()
 	var pf pipelinesFile
 	if err := dec.Decode(&pf); err != nil {
-		return nil, errors.New("the pipelines file is not valid: expected {pipelines:[{head_node, fallback_head_node, engine, model:{name,digest,layer_count}, stages:[{peer_id,device_index,layer_begin,layer_end}], ttl_s}]}")
+		return nil, errors.New("the pipelines file is not valid: expected {pipelines:[{head_node, fallback_head_node, engine, model:{name,digest,layer_count}, stages:[{peer_id,device_index,layer_begin,layer_end}], check_stages, ttl_s}]}")
 	}
 	if dec.More() {
 		return nil, errors.New("the pipelines file has data after the JSON object")
@@ -175,17 +190,23 @@ func parsePipelines(raw []byte) (map[string]*shardedPipeline, error) {
 		if pl.TTL < planMinTTL || pl.TTL > planMaxTTL {
 			return nil, fmt.Errorf("%s.ttl_s must be %d-%d", where, planMinTTL, planMaxTTL)
 		}
-		if len(p.Stages) > planMaxStages {
+		if len(p.Stages) > planMaxStages || len(p.CheckStages) > planMaxStages {
 			return nil, fmt.Errorf("%s.stages must list %d-%d stages", where, planMinStages, planMaxStages)
 		}
-		for j, s := range p.Stages {
-			pl.Stages = append(pl.Stages, PlanStage{Index: uint16(j), PeerID: s.PeerID, DeviceIndex: s.DeviceIndex,
-				LayerBegin: s.LayerBegin, LayerEnd: s.LayerEnd})
-		}
+		pl.Stages, pl.CheckStages = planStages(p.Stages), planStages(p.CheckStages)
 		// Validate with the plan rules (a stand-in window and id; sign() re-validates every real plan).
 		probe := &ExecutionPlan{Model: pl.Model, Stages: pl.Stages, GatewayID: "check", IssuedAt: 1, ExpiresAt: 1 + pl.TTL}
 		if err := probe.validate(); err != nil {
 			return nil, fmt.Errorf("%s: %v", where, err)
+		}
+		if len(pl.CheckStages) > 0 {
+			probe.Stages = pl.CheckStages
+			if err := probe.validate(); err != nil {
+				return nil, fmt.Errorf("%s.check_stages: %v", where, err)
+			}
+			if err := validCheckStages(pl.Stages, pl.CheckStages); err != nil {
+				return nil, fmt.Errorf("%s: %v", where, err)
+			}
 		}
 		if _, dup := out[pl.Model.Name]; dup {
 			return nil, fmt.Errorf("%s: model %s is listed twice", where, pl.Model.Name)
@@ -325,7 +346,11 @@ func (g *Gateway) planForRequest(n *Node, body Map, j *job) (string, error) {
 	req := &planRequest{Model: pl.Model}
 	ttl := pl.TTL
 	req.TTLSeconds = &ttl
-	for _, s := range pl.Stages {
+	stages := pl.Stages
+	if j != nil && len(j.planStages) > 0 {
+		stages = j.planStages // a redundant sample runs on the operator's check stages (shard_checks.go)
+	}
+	for _, s := range stages {
 		req.Stages = append(req.Stages, struct {
 			PeerID      string `json:"peer_id"`
 			DeviceIndex uint32 `json:"device_index"`

@@ -83,7 +83,7 @@ RunGoReport (Join-Path $reportDir "gateways-go.json") "P2P-AI-Gateways\Go"
 # Its TypeScript core lives on as a library of the decentralized gateway (decentralized\gateway-core).
 Step "Gateway core TS (decentralized)" "decentralized\gateway-core" { npm ci; if ($LASTEXITCODE -eq 0) { npm test } }
 # The gateway contract checked on 127.0.0.1 with a mock node (docs/commands/gateway-conformance.md).
-Step "Gateway conformance" "P2P-AI-Gateways\conformance" { python -m unittest test_run.py; if ($LASTEXITCODE -eq 0) { python run.py } }
+Step "Gateway conformance" "P2P-AI-Gateways\conformance" { python -m unittest test_run.py; if ($LASTEXITCODE -eq 0) { python run.py --gateway 'go,dts' } }
 # Deterministic node tests: do not probe the host GPU (NVIDIA/AMD/WMI); mocked nvidia-smi/rocm-smi/WMI output is tested.
 $env:P2P_NODE_GPU_PROBE = "0"
 RunGoReport (Join-Path $reportDir "node-go.json") "P2P-AI-Nodes\Go"

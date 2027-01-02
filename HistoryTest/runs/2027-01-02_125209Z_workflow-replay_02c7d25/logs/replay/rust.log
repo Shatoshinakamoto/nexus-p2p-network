@@ -1,0 +1,940 @@
+   Compiling p2p-desktop-core v0.1.0 (/home/user/nexus-p2p-network/P2P-AI-Desktop/core)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 36.54s
+   Compiling p2p-desktop-core v0.1.0 (/home/user/nexus-p2p-network/P2P-AI-Desktop/core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 05s
+     Running unittests src/lib.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/223ef56c22e43298/out/p2p_desktop_core-223ef56c22e43298)
+
+running 160 tests
+test account::tests::errors_name_no_secrets ... ok
+test account::tests::env_prefill ... ok
+test account::tests::pkce_and_tokens ... ok
+test account::tests::callback_parsing ... ok
+test account::tests::home_url_allow_list ... ok
+test agents::tests::claude_settings_hold_no_key_and_point_every_alias_at_the_model ... ok
+test agents::tests::codex_profile_has_marker_provider_and_auth_command ... ok
+test agents::tests::command_paths_have_no_shell_characters ... ok
+test agents::tests::launchers_start_the_agent_with_the_app_file ... ok
+test agents::tests::local_gateway_needs_a_gateway_setup ... ok
+test agents::tests::models_are_allow_listed ... ok
+test agents::tests::bad_choices_are_refused_before_any_file_is_written ... ok
+test agents::tests::a_codex_profile_the_app_did_not_write_is_never_touched ... ok
+test builtin::tests::auto_picks_builtin_without_a_fitting_container_engine ... ok
+test builtin::tests::info_reports_missing_programs ... ok
+test agents::tests::urls_are_https_or_loopback_http ... ok
+test builtin::tests::node_config_is_built_from_checked_values ... ok
+test builtin::tests::node_config_refuses_bad_values ... ok
+test agents::tests::apply_needs_a_key_then_writes_owner_only_files_and_view_reads_them_back ... ok
+test agents::tests::remove_deletes_only_what_the_app_wrote ... ok
+test builtin::tests::sums_are_strict ... ok
+test builtin::tests::prepare_then_runner_env_round_trip ... ok
+test builtin::tests::installs_bundled_programs ... ok
+test bundle::tests::default_root_shape ... ok
+test bundle::tests::edited_file_an_old_bundle_dropped_is_kept ... ok
+test bundle::tests::folder_choice_round_trip ... ok
+test bundle::tests::refuses_foreign_folder_relative_path_and_bad_paths ... ok
+test bundle::tests::first_install_then_update_keeps_generated_and_edited_files ... ok
+test bundle::tests::refuses_links_on_the_way ... ok
+test connectivity::tests::lan_path_is_told_apart ... ok
+test connectivity::tests::gateway_agent_log_becomes_state ... ok
+test builtin::tests::web_choices_set_the_node_and_the_web_runner ... ok
+test connectivity::tests::link_ids_are_checked_and_bounded ... ok
+test connectivity::tests::natcheck_args_are_fixed_and_opt_in ... ok
+test connectivity::tests::natcheck_json_is_read_and_bounded ... ok
+test connectivity::tests::node_side_log_gives_the_path ... ok
+test connectivity::tests::per_link_stats ... ok
+test connectivity::tests::reach_setup_reads_the_relay_offer_and_pinned_relays ... ok
+test connectivity::tests::setup_reads_only_allowed_values ... ok
+test connectivity::tests::named_stun_servers_alone_allow_the_check ... ok
+test connectivity::tests::tcp_direct_path_lines ... ok
+test connectivity::tests::turn_path_is_known ... ok
+test contributor::tests::actions_are_allow_listed ... ok
+test contributor::tests::contribute_scope_is_allowed_alone ... ok
+test connectivity::tests::relay_offer_counts_gateways_dials_and_keeps_only_a_pinned_url ... ok
+test contributor::tests::parse_refusals_and_junk ... ok
+test contributor::tests::parse_status_output ... ok
+test control::tests::node_names_follow_the_gateway ... ok
+test control::tests::node_state_body_allows_three_states_only ... ok
+test control::tests::pull_answer_is_bounded_and_cleaned ... ok
+test control::tests::pull_body_needs_a_target_and_valid_ids ... ok
+test control::tests::pull_inputs_follow_the_gateway ... ok
+test crypto_ledger::tests::dual_receipt_verifies_shared_gateway_vector_and_refuses_forgery ... ok
+test crypto_ledger::tests::free_tier_pairs_without_wallet_and_autopay_respects_toggle ... ok
+test crypto_ledger::tests::post_session_batch_settlement_and_distribution ... ok
+test crypto_ledger::tests::provider_rate_cards_and_consumer_range_filters ... ok
+test control::tests::rebalance_answer_is_bounded_and_cleaned ... ok
+test engine::tests::allow_list_only ... ok
+test crypto_ledger::tests::supports_12_plus_chains_and_12_public_exchanges ... ok
+test engine::tests::env_file_before_process_environment ... ok
+test engine::tests::fixed_commands ... ok
+test contributor::tests::target_reads_node_json ... ok
+test engine::tests::env_file_last_line_wins_and_bad_values_fall_back ... ok
+test experimental_control::tests::mission_ids_follow_the_gateway ... ok
+test experimental_control::tests::switch_answers_parse_and_fail_closed ... ok
+test experimental_control::tests::unknown_actions_are_refused_before_sending ... ok
+test federation::tests::bodies_are_allow_listed ... ok
+test federation::tests::lists_are_bounded_and_cleaned ... ok
+test federation::tests::token_file_holds_only_the_token ... ok
+test federation::tests::names_follow_the_gateway ... ok
+test file_history::tests::copies_keep_only_copy_ids ... ok
+test file_history::tests::ids_and_arguments_are_fixed_or_pattern_checked ... ok
+test file_history::tests::changes_are_allow_listed_cleaned_and_clamped ... ok
+test files_mcp::tests::a_session_speaks_mcp_and_every_call_is_recorded_without_contents ... ok
+test files_mcp::tests::each_rule_allows_what_it_says_and_the_deepest_one_counts ... ok
+test files_mcp::tests::hidden_names_keys_and_the_tools_own_settings_stay_closed ... ok
+test experimental_control::tests::dossiers_are_cleaned_and_bounded ... ok
+test files_mcp::tests::nothing_is_allowed_without_valid_settings ... ok
+test files_mcp::tests::odd_paths_are_refused_and_refusals_do_not_tell_what_exists ... ok
+test foreground_yield::tests::u16_foreground_yield_throttles_background_on_focus_and_input ... ok
+test files_mcp::tests::links_open_nothing_outside_and_pipes_do_not_block ... ok
+test gwsettings::tests::managed_keys_covers_the_real_compose_security_settings ... ok
+test gwsettings::tests::managed_keys_reads_only_the_gateway_block ... ok
+test gwsettings::tests::merge_sets_removes_and_refuses ... ok
+test gwsettings::tests::render_and_parse_round_trip ... ok
+test gwsettings::tests::values_that_compose_would_read_differently_are_refused ... ok
+test files_mcp::tests::writing_replaces_only_when_asked_and_edits_only_one_place ... ok
+test gwsettings::tests::read_and_write_in_a_folder ... ok
+test hardware::tests::a_default_choice_may_not_need_hardware ... ok
+test hardware::tests::baseline_blocks_everything ... ok
+test hardware::tests::choice_needs ... ok
+test hardware::tests::parsers ... ok
+test hardware::tests::unified_memory_counts_as_vram ... ok
+test hardware::tests::bad_needs_are_refused ... ok
+test hardware::tests::off_options_and_unknown_facts_never_block ... ok
+test insight::tests::agent_runs_parse_summaries ... ok
+test insight::tests::experimental_with_and_without_self_training ... ok
+test hardware::tests::virtualization_off_is_named ... ok
+test insight::tests::explain_body_checks_values ... ok
+test insight::tests::explain_parses_scores_and_reasons ... ok
+test insight::tests::federation_parts_are_optional ... ok
+test insight::tests::missions_parse_and_sort_states ... ok
+test insight::tests::model_and_setting_names_are_allow_listed ... ok
+test insight::tests::off_maps_missing_features ... ok
+test keys::tests::update_body_is_allow_listed ... ok
+test loop_engine::tests::validates_worktree_and_peer_split ... ok
+test master_list::tests::canonical_sorts_keys_and_escapes_like_json_stringify ... ok
+test insight::tests::settings_and_checks ... ok
+test master_list::tests::servers_are_shape_checked ... ok
+test master_list::tests::strict_parse_refuses_duplicates_floats_and_big_integers ... ok
+test network::tests::gateway_only_has_no_node ... ok
+test network::tests::local_setup_with_a_pin ... ok
+test network::tests::malformed_values_are_dropped_with_a_note ... ok
+test network::tests::remote_gateway_with_a_ca_file ... ok
+test master_list::tests::source_from_env ... ok
+test node_local::tests::exec_args_are_fixed ... ok
+test node_local::tests::activity_list_is_parsed_cleaned_and_bounded ... ok
+test node_local::tests::only_the_two_setup_addresses_are_asked ... ok
+test hardware::tests::vm_fits_a_big_pc_and_not_a_small_one ... ok
+test node_local::tests::served_models_are_read_from_env ... ok
+test node_local::tests::status_parses_and_fails_closed ... ok
+test observe::tests::a_404_names_an_older_gateway ... ok
+test observe::tests::jobs_and_audit_parse_and_clamp ... ok
+test observe::tests::model_catalog_parses_licence_detection ... ok
+test observe::tests::model_catalog_parses_and_fails_closed ... ok
+test observe::tests::overview_is_bounded_and_fails_closed ... ok
+test observe::tests::ps_reads_lines_and_arrays_and_drops_bad_names ... ok
+test observe::tests::service_names_are_allow_listed ... ok
+test observe::tests::tool_stats_newest_first_and_bounded ... ok
+test operator::tests::scopes_are_allow_listed ... ok
+test operator::tests::setup_reads_the_env ... ok
+test operator::tests::setup_refuses_bad_values ... ok
+test operator::tests::status_parses_only_the_operator_part ... ok
+test node_local::tests::ollama_answers_are_bounded_and_digests_checked ... ok
+test operator::tests::store_body_escapes ... ok
+test polyglot_mesh::tests::ladders_fail_over_cleanly_with_zero_trust ... ok
+test reach_ops::tests::drops_unpinned_url_and_rejects_junk ... ok
+test reach_ops::tests::parses_and_cleans ... ok
+test reach_ops::tests::reach_mode_is_checked ... ok
+test rustyfiles::tests::resolves_recursive_and_blocks_traversal ... ok
+test security::tests::egress_lines_are_read_newest_first ... ok
+test security::tests::probes_follow_the_setup ... ok
+test setup_info::tests::read_secret_takes_only_listed_names_and_plain_files ... ok
+test security::tests::probe_output_is_read_and_fails_closed ... ok
+test setup_info::tests::summary_lists_what_applies_and_never_a_secret_value ... ok
+test usage::tests::usage_fails_closed ... ok
+test usage::tests::usage_is_bounded_and_cleans_text ... ok
+test usage::tests::usage_reads_the_summary ... ok
+test virt::tests::nested_edit_keeps_other_lines ... ok
+test virt::tests::reasons_come_only_from_known_codes ... ok
+test virt::tests::unknown_and_foreign_actions_are_refused ... ok
+test wait_dag::tests::body_cap_enforces_64kib_on_request_and_response ... ok
+test wait_dag::tests::checkpoint_io_refuses_traversal_relative_oversize_and_symlinks ... ok
+test wait_dag::tests::canonical_cross_language_wait_state_vectors_and_negative_cases ... ok
+test wait_dag::tests::origin_guard_enforces_https_loopback_ip_literals ... ok
+test wait_dag::tests::session_id_validation_and_encoding_reject_traversal_and_injection ... ok
+test wait_dag::tests::uniform_404_and_sanitized_error_mapping ... ok
+test wait_dag::tests::checkpoint_export_file_read_import_roundtrip_preserves_timers_and_wake_routes ... ok
+test wait_dag::tests::loopback_roundtrip_import_export_404_429_and_oversized_response ... ok
+test bundle::tests::embedded_bundle_has_the_setup ... ok
+
+test result: ok. 160 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+     Running tests/account_live.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/2ffdb095b5868954/out/account_live-2ffdb095b5868954)
+
+running 1 test
+test native_sign_in_against_the_real_account_service ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bundle_live.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/f7784b749f836e12/out/bundle_live-f7784b749f836e12)
+
+running 1 test
+test extracted_setup_runs_and_updates_keep_its_keys ... ignored, needs bash and Docker or Podman; set P2P_BUNDLE_LIVE_DIR
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/current_setup.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/0e516bfd038e886a/out/current_setup-0e516bfd038e886a)
+
+running 14 tests
+test edited_or_foreign_files_fail_closed ... ok
+test dev_orchestrator_comes_back ... ok
+test join_auto_comes_back_without_the_old_pick ... ok
+test engine_comes_back_and_bad_values_are_dropped ... ok
+test master_opt_out_and_stun_servers_come_back ... ok
+test node_role_and_gateway_sandbox_come_back ... ok
+test roles_and_values_come_back ... ok
+test open_enrollment_comes_back_for_the_own_gateway ... ok
+test serve_public_network_comes_back ... ok
+test split_model_choices_come_back ... ok
+test windows_jobs_comes_back_and_drops_the_vm ... ok
+test windows_auto_comes_back_even_when_the_vm_was_left_out ... ok
+test stun_mode_comes_back_and_public_list_is_not_typed ... ok
+test website_and_windows_choices_come_back ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.98s
+
+     Running tests/experimental_live.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/83aa110f183128f5/out/experimental_live-83aa110f183128f5)
+
+running 1 test
+test controls ... ignored, needs a live gateway (P2P_LIVE_GATEWAY_DIR, P2P_LIVE_MISSION)
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fabric_boards.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/57da9cafd61da724/out/fabric_boards-57da9cafd61da724)
+
+running 5 tests
+test an_unknown_mode_is_shown_as_unknown ... ok
+test a_board_keeps_only_clean_tasks ... ok
+test a_list_is_read_into_fixed_types ... ok
+test board_names_follow_the_gateway_allow_list ... ok
+test a_board_with_a_bad_name_or_shape_is_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/federation_live.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/6bf79ea02d62781a/out/federation_live-6bf79ea02d62781a)
+
+running 2 tests
+test manage ... ignored, needs a live hub and member gateway (P2P_LIVE_HUB_DIR, P2P_LIVE_MEMBER_DIR)
+test setup ... ignored, needs a live hub gateway (P2P_LIVE_HUB_DIR, P2P_LIVE_TOKEN_PATH)
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_history_live.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/92ae72d670715d38/out/file_history_live-92ae72d670715d38)
+
+running 1 test
+test real_node_history_parses ... ignored, needs answers captured from a real node: P2P_LIVE_FILES_DIR
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gateway_admin.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/c0568c6f9ed30c65/out/gateway_admin-c0568c6f9ed30c65)
+
+running 4 tests
+test api_port_from_env ... ok
+test attached_answer_is_typed_and_bounded ... ok
+test peer_ids_and_bodies ... ok
+test setup_folder_checks_and_no_key_in_output ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/gateway_keys.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/b6bcb6410aa482ed/out/gateway_keys-b6bcb6410aa482ed)
+
+running 3 tests
+test keys_and_usage_are_joined_and_bounded ... ok
+test names_ids_and_bodies ... ok
+test key_file_is_new_and_owner_only ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/host_check.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/c481d8fa75deeb11/out/host_check-c481d8fa75deeb11)
+
+running 2 tests
+test versions_are_plain_and_short ... ok
+test local_listener_answers_or_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/join_file.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/6835f04fa6d1cb11/out/join_file-6835f04fa6d1cb11)
+
+running 9 tests
+test relay_fields_are_checked ... ok
+test bad_fields_are_refused_without_echoing_them ... ok
+test a_dev_orchestrator_slot_invitation_has_no_token_and_is_never_a_main_gateway ... ok
+test relays_come_with_a_relay_name_and_become_an_argument ... ok
+test the_folder_must_be_absolute_and_exist ... ok
+test rendezvous_only_gateway_is_accepted ... ok
+test utc_times ... ok
+test rendezvous_comes_with_relays_and_becomes_an_argument ... ok
+test a_good_file_becomes_node_arguments_with_the_token_in_a_private_file ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/join_issue.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/bd50bdecaf26d843/out/join_issue-bd50bdecaf26d843)
+
+running 6 tests
+test a_dev_orchestrator_issues_owner_files_and_slot_invitations ... ok
+test pin_matches_openssl ... ok
+test utc_round_trip ... ok
+test issues_a_file_the_importer_accepts ... ok
+test a_gateway_behind_nat_gets_its_relay_name_and_relay ... ok
+test refuses_what_a_volunteer_could_not_use ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/master_list_vectors.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/8edda49388dc67aa/out/master_list_vectors-8edda49388dc67aa)
+
+running 4 tests
+test time_windows_are_enforced ... ok
+test tampered_or_foreign_lists_are_refused ... ok
+test registry_signed_list_verifies ... ok
+test page_view_and_setup_preset ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/master_stuns_live.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/756709ded63e8ac6/out/master_stuns_live-756709ded63e8ac6)
+
+running 1 test
+test live_registry_list_is_fetched_and_verified ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/natcheck_live.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/6a671cb05bc27721/out/natcheck_live-6a671cb05bc27721)
+
+running 1 test
+test natcheck_runs_with_the_app_options_and_is_read ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/network_live.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/4178b0f4e862aa42/out/network_live-4178b0f4e862aa42)
+
+running 1 test
+test real_env_gives_a_complete_link ... ignored, needs a .env written by setup.sh: P2P_LIVE_ENV
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ollama.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/3205c046a7eedaab/out/ollama-3205c046a7eedaab)
+
+running 7 tests
+test lock_lines_and_comments_are_skipped_and_shape_is_checked ... ok
+test a_realistic_broken_lock_is_refused ... ok
+test entry_for_answers_by_os_name ... ok
+test every_field_shape_is_enforced ... ok
+test the_lock_matches_the_published_release ... ok
+test the_lock_parses_into_two_entries ... ok
+test the_digest_check_is_exact ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/options_list.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/22a4dbc021c408b6/out/options_list-22a4dbc021c408b6)
+
+running 13 tests
+test bools_numbers_and_requires ... ok
+test every_choice_value_becomes_its_flag ... ok
+test every_opens_option_needs_a_second_confirmation ... ok
+test force_is_added_only_when_asked ... ok
+test injection_and_option_smuggling_are_refused ... ok
+test options_are_limited_to_their_roles ... ok
+test broken_presets_fail_closed ... ok
+test shipped_list_loads_and_defaults_give_only_the_role ... ok
+test broken_lists_fail_closed ... ok
+test recommended_values_are_the_all_in_one_layout ... ok
+test master_switch_and_its_warning ... ok
+test the_token_is_passed_only_as_a_file_path ... ok
+test stun_servers_preset_and_refusals ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.07s
+
+     Running tests/pull_live.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/c802d528cb8cd7da/out/pull_live-c802d528cb8cd7da)
+
+running 3 tests
+test failed_pull_returns_each_target ... ignored, needs a live gateway (P2P_LIVE_GATEWAY_DIR)
+test second_pull_while_one_runs_gets_a_plain_message ... ignored, needs a live gateway (P2P_LIVE_GATEWAY_DIR)
+test slow_local_pull_outlasts_the_short_timeout ... ignored, needs a live gateway (P2P_LIVE_GATEWAY_DIR)
+
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/security_live.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/a86b5a697edd1ec7/out/security_live-a86b5a697edd1ec7)
+
+running 1 test
+test real_probes_and_egress_parse ... ignored, needs output captured from a real stack: P2P_LIVE_SECURITY_DIR
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/slot_board.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/6c9c4ed2ecb0eb76/out/slot_board-6c9c4ed2ecb0eb76)
+
+running 3 tests
+test a_board_is_read_into_fixed_types ... ok
+test hostile_answers_are_cut_down ... ok
+test hostile_blocked_entries_are_cut_down ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/split_info.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/23e4ece161bba113/out/split_info-23e4ece161bba113)
+
+running 6 tests
+test log_lines_keeps_the_end_and_bounds_each_line ... ok
+test reads_engine_choice_and_last_run ... ok
+test helper_path_and_args_are_fixed ... ok
+test reads_state_and_cleans_logs ... ok
+test foreign_or_damaged_state_is_ignored ... ok
+test no_state_is_not_configured ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/winjobs.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/0671191818db48ec/out/winjobs-0671191818db48ec)
+
+running 7 tests
+test action_result_is_read_strictly ... ok
+test check_answer_is_read_strictly ... ok
+test runner_settings_are_fixed_and_loopback_only ... ok
+test actions_map_to_fixed_arguments_only ... ok
+test runner_settings_refused_when_not_asked_or_unsafe ... ok
+test port_defaults_and_info ... ok
+test gateway_key_is_checked_and_own_gateway_found ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests examples/agents_config.rs (P2P-AI-Desktop/core/target/debug/build/p2p-desktop-core/6108bd7b9b75fd84/out/agents_config-6108bd7b9b75fd84)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: doc list item without indentation
+  --> src/linux.rs:31:5
+   |
+31 | //!   The seccomp rule layout (x32 aliases, socket family rules, io_uring ban) follows OpenAI Codex's
+   |     ^^
+   |
+   = help: if this is supposed to be its own paragraph, add a blank line
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#doc_lazy_continuation
+   = note: `#[warn(clippy::doc_lazy_continuation)]` on by default
+help: indent this line
+   |
+31 | //!     The seccomp rule layout (x32 aliases, socket family rules, io_uring ban) follows OpenAI Codex's
+   |       ++
+
+warning: doc list item without indentation
+  --> src/linux.rs:32:5
+   |
+32 | //!   codex-rs/linux-sandbox/src/seccomp.rs (Apache-2.0, rust-v0.174.0); see NOTICE.
+   |     ^^
+   |
+   = help: if this is supposed to be its own paragraph, add a blank line
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#doc_lazy_continuation
+help: indent this line
+   |
+32 | //!     codex-rs/linux-sandbox/src/seccomp.rs (Apache-2.0, rust-v0.174.0); see NOTICE.
+   |       ++
+
+warning: this `if` statement can be collapsed
+   --> src/linux.rs:191:13
+    |
+191 | /             if let Ok(md) = std::fs::metadata(e.path()) {
+192 | |                 if md.uid() == uid {
+193 | |                     let threads = std::fs::read_dir(e.path().join("task"))
+194 | |                         .map(|t| t.count() as u64)
+...   |
+198 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#collapsible_if
+    = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+    |
+191 ~             if let Ok(md) = std::fs::metadata(e.path())
+192 ~                 && md.uid() == uid {
+193 |                     let threads = std::fs::read_dir(e.path().join("task"))
+...
+196 |                     n = n.saturating_add(threads.max(1));
+197 ~                 }
+    |
+
+warning: `p2p-nativebox` (bin "p2p-nativebox" test) generated 3 warnings (run `cargo clippy --fix --bin "p2p-nativebox" -p p2p-nativebox --tests -- ` to apply 1 suggestion)
+warning: `p2p-nativebox` (bin "p2p-nativebox") generated 3 warnings (3 duplicates)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.26s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running unittests src/main.rs (P2P-AI-Nodes/nativebox/target/debug/build/p2p-nativebox/1d9ab29bd61c6b34/out/p2p_nativebox-1d9ab29bd61c6b34)
+
+running 21 tests
+test cmdline::tests::arguments_round_trip ... ok
+test contract::tests::cwd_must_be_inside_a_writable_root ... ok
+test contract::tests::accepts_a_normal_request ... ok
+test contract::tests::error_messages_do_not_echo_values ... ok
+test contract::tests::refuses_bad_env ... ok
+test cmdline::tests::simple_arguments_stay_unquoted ... ok
+test contract::tests::finished_cuts_streams_and_marks_them ... ok
+test contract::tests::refuses_drive_root_and_traversal_in_roots ... ok
+test contract::tests::refuses_network ... ok
+test contract::tests::refuses_bad_programs ... ok
+test contract::tests::is_within_is_case_insensitive_and_component_aware ... ok
+test contract::tests::refuses_other_backends_and_accepts_both_origins ... ok
+test contract::tests::refuses_oversized_request_before_parsing ... ok
+test contract::tests::refuses_unknown_fields_and_versions ... ok
+test contract::tests::system_env_copies_checked_values_and_derives_comspec ... ok
+test spec::tests::caps_read_roots ... ok
+test spec::tests::needs_workspace_and_absolute_program ... ok
+test spec::tests::parses_a_full_line ... ok
+test spec::tests::refuses_path_tricks ... ok
+test spec::tests::refuses_unknown_repeated_and_out_of_range ... ok
+test contract::tests::refuses_out_of_range_limits ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.02s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.09s
+     Running unittests src/main.rs (P2P-AI-Nodes/codexbox-linux/target/debug/build/p2p-codexbox-linux/4d73732cdbe6d560/out/p2p_codexbox_linux-4d73732cdbe6d560)
+
+running 15 tests
+test bwrap::tests::versions ... ok
+test bwrap::tests::bundled_places ... ok
+test bwrap::tests::refuses_a_bundled_copy_and_an_untrusted_path ... ok
+test cli::tests::path_rules ... ok
+test cli::tests::versions ... ok
+test linux::tests::job_args_stay_after_the_separator ... ok
+test spec::tests::needs_workspace_and_absolute_program ... ok
+test spec::tests::caps_read_roots ... ok
+test spec::tests::refuses_path_tricks ... ok
+test spec::tests::parses_a_full_line ... ok
+test spec::tests::refuses_unknown_repeated_and_out_of_range ... ok
+test cli::tests::group_writable_and_workspace_refused ... ok
+test tests::codex_stage_needs_a_restricted_profile ... ok
+test tests::owner_options_only_in_front ... ok
+test linux::tests::profile_is_restricted_and_parsed_by_codex ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded tiny_http v0.12.2
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+    --> src/node.rs:1032:14
+     |
+1032 |             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
+     |              ^^^^^^^^^^^^
+     |
+     = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+     |
+1032 -             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
+1032 +             .try_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
+     |
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+  --> src/pull_quota.rs:47:8
+   |
+47 |     if !(gb > 0.0) {
+   |        ^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#neg_cmp_op_on_partial_ord
+   = note: `#[warn(clippy::neg_cmp_op_on_partial_ord)]` on by default
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> src/pull_quota.rs:124:12
+    |
+124 |         if !(t >= 0.0) {
+    |            ^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: `p2pnode` (lib) generated 3 warnings (run `cargo clippy --fix --lib -p p2pnode -- ` to apply 1 suggestion)
+    Checking tiny_http v0.12.2
+    Checking p2pnode v0.1.0 (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust)
+warning: useless use of `vec!`
+   --> tests/discovery.rs:230:16
+    |
+230 |     let keys = vec![(gf.clone(), fast), (gs.clone(), slow)];
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: you can use an array directly: `[(gf.clone(), fast), (gs.clone(), slow)]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_vec
+    = note: `#[warn(clippy::useless_vec)]` on by default
+
+warning: useless use of `vec!`
+   --> tests/discovery.rs:359:16
+    |
+359 |     let keys = vec![(gf.clone(), fast), (gs.clone(), slow)];
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: you can use an array directly: `[(gf.clone(), fast), (gs.clone(), slow)]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_vec
+
+warning: `p2pnode` (test "discovery") generated 2 warnings (run `cargo clippy --fix --test "discovery" -p p2pnode -- ` to apply 2 suggestions)
+warning: very complex type used. Consider factoring parts into `type` definitions
+    --> tests/integration.rs:1607:16
+     |
+1607 |       let cases: Vec<(
+     |  ________________^
+1608 | |         &str,
+1609 | |         f64,
+1610 | |         i64,
+...    |
+1617 | |         bool,
+1618 | |     )> = vec![
+     | |______^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#type_complexity
+     = note: `#[warn(clippy::type_complexity)]` on by default
+
+warning: `p2pnode` (test "integration") generated 1 warning
+warning: `p2pnode` (lib test) generated 3 warnings (3 duplicates)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.61s
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+    --> src/node.rs:1032:14
+     |
+1032 |             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
+     |              ^^^^^^^^^^^^
+     |
+     = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+     |
+1032 -             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
+1032 +             .try_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
+     |
+
+warning: `p2pnode` (lib) generated 1 warning (run `cargo fix --lib -p p2pnode` to apply 1 suggestion)
+   Compiling tiny_http v0.12.2
+   Compiling p2pnode v0.1.0 (/home/user/nexus-p2p-network/P2P-AI-Nodes/Rust)
+warning: `p2pnode` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.49s
+     Running unittests src/lib.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/fd13b2ad7040bc1b/out/p2pnode-fd13b2ad7040bc1b)
+
+running 6 tests
+test embed::tests::parse_bounds ... ok
+test embed::tests::pack_round_trip ... ok
+test model_info::tests::keeps_the_allow_list ... ok
+test model_info::tests::drops_hostile_values ... ok
+test abortable::tests::a_read_that_never_wakes_still_ends_on_abort ... ok
+test abortable::tests::a_read_that_never_wakes_ends_at_the_idle_limit ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running unittests src/main.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/29880cbeee640b9a/out/p2pnode-29880cbeee640b9a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/activity.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/3c5b3442a27e9481/out/activity-3c5b3442a27e9481)
+
+running 5 tests
+test ring_order_outcomes_and_bounds ... ok
+test outcome_vectors ... ok
+test begin_vectors_keep_metadata_only ... ok
+test limit_vectors ... ok
+test text_vectors ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/breaker.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/82047c23d477c450/out/breaker-82047c23d477c450)
+
+running 4 tests
+test a_free_port_that_never_answered_opens_the_breaker ... ok
+test a_policy_refusal_does_not_open_the_breaker ... ok
+test an_http_error_does_not_open_the_breaker ... ok
+test an_unreachable_backend_fails_at_once_and_recovers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/discovery.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/e115d7d676dd54c3/out/discovery-e115d7d676dd54c3)
+
+running 14 tests
+test config_rules ... ok
+test hysteresis ... ok
+test node_config_rejects_bad_discovery ... ok
+test auto_config_rules ... ok
+test offers_vectors_verify_and_refuse_like_the_reference ... ok
+test client_access_vectors_verify_and_refuse_like_the_reference ... ok
+test reach_vectors_verify_and_refuse_like_the_reference ... ok
+test resolve_auto_rejects_non_auto_mode ... ok
+test refusals ... ok
+test switch_candidates_use_history ... ok
+test url_rules ... ok
+test shared_vector_verifies_and_canonical_form_reproduces_it ... ok
+test discover_ranks_filters_and_probes ... ok
+test reselect_auto_switches_only_when_worth_it ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.40s
+
+     Running tests/integration.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/a5f5768e9ef07fee/out/integration-a5f5768e9ef07fee)
+
+running 85 tests
+test auto_load_recovers_after_ollama_restart ... ok
+test allowlist_denied ... ok
+test auto_load_off_by_default_and_never_pulls ... ok
+test auto_load_skipped_without_model_slots ... ok
+test activity_list_records_commands_and_is_served ... ok
+test capabilities_report_the_job_limits ... ok
+test concurrency_limit_and_cancel ... ok
+test cycle_and_once_never_ask_for_a_hold ... ok
+test bad_envelopes_and_replay ... ok
+test completed_event_carries_backend_timings ... ok
+test embed_counts_as_job ... ok
+test cancel_job_ends_running_job ... ok
+test embed_vectors ... ok
+test gateway_identity_mismatch ... ok
+test http_client_never_follows_redirects ... ok
+test inference_compressed_with_files ... ok
+test embed_backend_answer_checked ... ok
+test load_cap_and_unload ... ok
+test master_origin_refused_when_opted_out ... ok
+test model_command_after_shutdown_is_refused ... ok
+test model_info_record ... ok
+test model_info_refusals ... ok
+test heartbeats_continue_during_pull ... ok
+test models_this_node_does_not_serve_are_not_reported ... ok
+test output_token_cap ... ok
+test platform_file_in_capabilities ... ok
+test inference_policy_and_bomb ... ok
+test public_network_origin_served_when_opted_in ... ok
+test public_network_origin_refused_unless_opted_in ... ok
+test model_queue_is_bounded ... ok
+test real_ollama_opt_in ... ok
+test pull_idle_limit ... ok
+test reconcile_hard_cap ... ok
+test register_and_capabilities ... ok
+test pull_disk_quota ... ok
+test reregister_after_401 ... ok
+test resource_admission_refuses_overcommit ... ok
+test reconcile_does_not_wait_for_a_running_pull ... ok
+test run_inference_is_unavailable_while_the_backend_is_down ... ok
+test run_asks_for_a_hold_and_skips_the_sleep ... ok
+test run_once_exit_codes ... ok
+test run_does_not_spin_on_an_early_held_answer ... ok
+test sandbox_forwarding::a_changed_or_revoked_input_never_reaches_the_runner ... ok
+test sandbox_forwarding::a_busy_gateway_is_retried_then_given_up ... ok
+test sandbox_forwarding::answer_parser_refuses_chunked_and_short_bodies ... ok
+test run_sleeps_when_the_gateway_does_not_hold ... ok
+test sandbox_forwarding::bad_sandbox_socket_values_and_wall_timeout ... ok
+test sandbox_forwarding::an_expired_session_makes_the_node_register_again ... ok
+test sandbox_forwarding::capabilities_carry_the_runner_record_and_run_job_forwards_unchanged ... ok
+test sandbox_forwarding::inputs_are_downloaded_checked_and_passed_to_the_runner ... ok
+test sandbox_forwarding::no_or_empty_inputs_need_no_grant_and_send_no_input_data ... ok
+test sandbox_forwarding::one_job_at_a_time ... ok
+test sandbox_forwarding::bad_input_lists_are_refused_before_any_download ... ok
+test sandbox_forwarding::unreachable_runner_is_unavailable_and_not_advertised ... ok
+test sandbox_forwarding::refusals_no_socket_mode_origin_public_network_inputs_workspace ... ok
+test sandbox_forwarding::runner_answers_are_bounded_and_codes_allow_listed ... ok
+test self_training_answer_is_capped_without_splitting_a_character ... ok
+test self_training_backend_down_is_unavailable ... ok
+test self_training_enabled_node_reports_caps_heartbeat_and_status ... ok
+test self_training_disabled_node_reports_nothing_and_refuses_idle_work ... ok
+test self_training_backend_error_is_unavailable ... ok
+test self_training_eval_job_preconditions_in_order ... ok
+test self_training_eval_job_runs_and_returns_the_answers ... ok
+test self_training_eval_stops_when_an_idle_condition_is_lost ... ok
+test self_training_eval_job_at_the_limits_runs ... ok
+test self_training_eval_does_not_stop_for_its_own_load ... ok
+test self_training_eval_stops_when_its_model_is_unloaded ... ok
+test self_training_per_task_deadline_ends_a_stalled_backend ... ok
+test self_training_public_network_gate_comes_before_the_idle_gate ... ok
+test embed_refusals ... ok
+test self_training_running_eval_ends_on_shutdown_and_does_not_hold_it ... ok
+test self_training_invalid_eval_job_never_reaches_the_backend ... ok
+test serve_public_network_config_is_strict ... ok
+test self_training_stops_reading_a_backend_that_ignores_the_token_cap ... ok
+test shutdown_cuts_a_held_heartbeat_short ... ok
+test shutdown_abandons_jobs_stuck_in_ollama ... ok
+test self_training_one_eval_at_a_time_and_real_work_preempts_it ... ok
+test status_server_full_status_and_gpu_list ... ok
+test shutdown_stops_running_pull ... ok
+test shutdown_ends_running_jobs_with_unavailable ... ok
+test tool_calls_and_chat ... ok
+test wait_ms_is_the_interval_capped ... ok
+test unknown_command_rejected ... ok
+test self_training_shutdown_gives_up_on_an_eval_stuck_in_a_slow_probe ... ok
+test terminal_events_and_results_are_retried ... ok
+
+test result: ok. 85 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.54s
+
+     Running tests/joblog.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/b11b3e88d2299b4a/out/joblog-b11b3e88d2299b4a)
+
+running 3 tests
+test structured_job_log_fields_in_json_mode ... ok
+test lines_hold_ids_and_outcomes_only ... ok
+test gateway_request_id_vectors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/keyfile.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/93ee06daf938aa2c/out/keyfile-93ee06daf938aa2c)
+
+running 6 tests
+test parse_seed_is_strict ... ok
+test identity_uses_key_file ... ok
+test unix::rejects_bad_files ... ok
+test unix::refused_when_unsafe_and_owned_by_another_user ... ok
+test unix::tightened_when_group_readable ... ok
+test unix::created_0600_and_reloaded ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/logjson.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/fde50c984bfc33ba/out/logjson-fde50c984bfc33ba)
+
+running 4 tests
+test fields_and_timestamp ... ok
+test injection_is_one_line ... ok
+test wanted_allow_list ... ok
+test leap_day_timestamp ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/selftrain.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/3cc5bb25b1e8c9a5/out/selftrain-3cc5bb25b1e8c9a5)
+
+running 26 tests
+test abortable_abort_before_start_sends_nothing ... ok
+test abortable_applies_the_address_policy ... ok
+test abortable_content_length_and_until_close ... ok
+test abortable_chunked_with_extensions_and_trailers ... ok
+test abortable_abort_between_lines_and_after_the_end ... ok
+test abortable_refuses_malformed_answers ... ok
+test calendar_fallback_and_local_clock ... ok
+test config_details_of_this_node ... ok
+test blocker_vectors ... ok
+test abortable_abort_while_the_backend_is_silent ... ok
+test config_vectors ... ok
+test eval_job_bodies_that_are_not_objects ... ok
+test eval_answer_vectors ... ok
+test defaults_match_vectors ... ok
+test eval_job_vectors ... ok
+test eval_limits_match_vectors ... ok
+test eval_probe_vectors ... ok
+test abortable_idle_limit ... ok
+test example_config_shows_the_defaults ... ok
+test host_idle_readings_shape ... ok
+test gate_and_caps_are_pure ... ok
+test tracker_uses_the_monotonic_clock_for_settling ... ok
+test eval_stop_vectors ... ok
+test tracker_vectors ... ok
+test power_supply_vectors ... ok
+test window_vectors ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/status_timeout.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/3d3b8530ef1a140f/out/status_timeout-3d3b8530ef1a140f)
+
+running 5 tests
+test backend_that_is_gone_fails_fast_and_is_never_hidden_behind_the_cache ... ok
+test within_retry_window_cached_answer_is_used_without_new_wait ... ok
+test slow_status_read_returns_last_good_answer_fast ... ok
+test with_nothing_cached_a_read_gets_the_longer_cold_bound ... ok
+test stale_answer_expires ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.64s
+
+     Running tests/tls.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/319cfae26690fd54/out/tls-319cfae26690fd54)
+
+running 12 tests
+test built_in_roots_refuse_a_private_ca ... ok
+test config_load_resolves_tls_paths_next_to_node_json ... ok
+test bad_files_fail_at_start ... ok
+test ca_file_trusts_the_private_gateway_ca ... ok
+test config_tls_rules ... ok
+test pin_list_forms ... ok
+test host_name_mismatch_is_refused ... ok
+test backup_pins ... ok
+test wrong_ca_is_refused ... ok
+test pin_match_and_mismatch ... ok
+test pin_never_replaces_chain_verification ... ok
+test mutual_tls_requires_a_client_certificate ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/tools.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/c528d069a54cd78e/out/tools-c528d069a54cd78e)
+
+running 8 tests
+test a_missing_tool_reports_nothing ... ok
+test a_failing_tool_reports_nothing ... ok
+test a_tool_that_succeeds_returns_its_output ... ok
+test output_is_bounded ... ok
+test tool_limit_matches_the_other_nodes ... ok
+test a_slow_tool_with_output_still_reports_nothing ... ok
+test a_slow_tool_is_stopped_at_the_limit ... ok
+test a_grandchild_holding_the_pipe_does_not_block ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+     Running tests/unit.rs (P2P-AI-Nodes/Rust/target/debug/build/p2pnode/9db1d0b105b6f625/out/unit-9db1d0b105b6f625)
+
+running 31 tests
+test backend_timings_bounds ... ok
+test config_load_limits_bounded ... ok
+test config_max_output_tokens ... ok
+test config_max_ram_util_pct ... ok
+test config_rejects_metadata_ollama_url ... ok
+test config_validation ... ok
+test cpu_sampler_keeps_last_and_throttles ... ok
+test catalog_and_select_vectors ... ok
+test enroll_token_file_rules ... ok
+test backoff_vectors ... ok
+test cpu_util_windows_vectors ... ok
+test compression_vectors ... ok
+test max_tokens_vectors ... ok
+test meminfo_vectors ... ok
+test ollama_resolver_filters_metadata ... ok
+test ollama_address_vectors ... ok
+test parse_nvidia_smi_rows ... ok
+test peer_id_and_auth_vectors ... ok
+test ollama_url_vectors ... ok
+test policy_vectors ... ok
+test prepare_prompt_rules ... ok
+test platform_file_vectors ... ok
+test pull_quota_sizes_and_config ... ok
+test envelope_vector_and_failures ... ok
+test ram_status_live_and_mem_free ... ok
+test rate_limiter_refills ... ok
+test rocm_smi_parse_mocked ... ok
+test wmi_parse_and_vendor_neutral_helpers ... ok
+test pull_quota_vectors ... ok
+test envelope_cases ... ok
+test send_with_retry_is_bounded_and_final_on_4xx ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.84s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.55s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.70s
+     Running unittests vendor/codex/command_runner/main.rs (P2P-AI-Nodes/winbox-codex/target/debug/build/p2p-winbox-codex/231ac99a46feb36f/out/codex_command_runner-231ac99a46feb36f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests vendor/codex/setup_main/main.rs (P2P-AI-Nodes/winbox-codex/target/debug/build/p2p-winbox-codex/0b1dcfa41e97f43d/out/codex_windows_sandbox_setup-0b1dcfa41e97f43d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (P2P-AI-Nodes/winbox-codex/target/debug/build/p2p-winbox-codex/90f38e63ff15394c/out/p2p_winbox_codex-90f38e63ff15394c)
+
+running 22 tests
+test contract::tests::a_normal_request_leaves_nothing_out ... ok
+test contract::tests::cwd_must_be_inside_a_writable_root ... ok
+test contract::tests::accepts_a_normal_request ... ok
+test contract::tests::error_messages_do_not_echo_values ... ok
+test contract::tests::finished_cuts_streams_and_marks_them ... ok
+test contract::tests::output_limited_marks_both_streams_and_its_own_exit_code ... ok
+test contract::tests::is_within_is_case_insensitive_and_component_aware ... ok
+test contract::tests::leaves_out_what_the_library_could_read_as_a_setting ... ok
+test contract::tests::own_settings_names_what_main_removes ... ok
+test contract::tests::refuses_drive_root_and_traversal_in_roots ... ok
+test contract::tests::refuses_network ... ok
+test contract::tests::refuses_bad_programs ... ok
+test contract::tests::refuses_restricted_for_model_but_allows_for_user ... ok
+test contract::tests::refuses_bad_env ... ok
+test contract::tests::refuses_out_of_range_limits ... ok
+test memguard::tests::budget_covers_four_caps_plus_headroom_and_saturates ... ok
+test contract::tests::system_env_copies_checked_values_and_derives_comspec ... ok
+test contract::tests::refuses_oversized_request_before_parsing ... ok
+test memguard::tests::guard_trips_once_past_budget_and_stays_tripped ... ok
+test memguard::tests::unreadable_counter_never_cancels ... ok
+test memguard::tests::over_counts_growth_only ... ok
+test contract::tests::refuses_unknown_fields_and_versions ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

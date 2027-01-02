@@ -101,6 +101,8 @@ var configPaths = map[string]string{
 	"REACH_SERVE_CA_FILE": "/certs/relay-ca.pem", "REACH_SERVE_DIAL_ALLOW_FILE": "/etc/p2p-ai/dial-allow.txt",
 	"REACH_SERVE_TURN_SECRET_FILE": "/run/secrets/turn_secret", "REACH_SERVE_TURN_CA_FILE": "/certs/turn-ca.pem",
 	"REACH_RELAY_ALLOW_IDS_FILE": "/etc/p2p-ai/relay-allow.txt", "REACH_RELAY_STATE_DIR": "/data/relay",
+	"DIRECTORY_FILE": "/data/provider-directory.json", "WEB_JOBS_DIR": "/data/web-jobs",
+	"BUCKETS_DIR": "/data/buckets", "SPACES_FILE": "/data/spaces.json",
 	"TOOLCHAIN_MANIFEST_FILE":        "/etc/p2p-ai/toolchain-manifest.json",
 	"TOOLCHAIN_MANIFEST_BUNDLE_FILE": "/etc/p2p-ai/toolchain-manifest.sigstore.json",
 	"TOOLCHAIN_MANIFEST_KEY_FILE":    "/etc/p2p-ai/cosign.pub",

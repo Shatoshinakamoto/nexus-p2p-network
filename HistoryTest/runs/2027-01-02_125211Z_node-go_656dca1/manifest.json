@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0e1749bb5749c2c959c580a41d37f67741df8b7ff4cfe3c5c0b26a5c8ffe6e3c",
+   "size": 1333
+  },
+  "command.txt": {
+   "sha256": "50f1b6215bc4abc4e2c779ae1a960d28581e37550242470956520c4597b10a85",
+   "size": 121
+  },
+  "environment.md": {
+   "sha256": "b333a5c9b67a23ae25be364b6f0a674453816a34e46096273cd620dc262d6e60",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "811b5b7e8d7115605e7bc0afca13a046542d46c3fd3b3a6dec9c3ebb89b8bd2a",
+   "size": 4140
+  },
+  "results/summary.txt": {
+   "sha256": "e2afd02911a383cdb20c6d139755ad830a664f1dc0a225ff5a1e08fac388d34c",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e2fe98a1bd006cc9781e08a4ad70222bc9e6903021169563713ae02da4b44e21",
+  "run_id": "2027-01-02_125209Z_workflow-replay_02c7d25"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "PR 823",
+  "collected_utc": "",
+  "commit": "656dca1539f28b907eda74dd4fa9a120817feae9",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T12:52:11Z",
+  "dirty": false,
+  "duration_s": 105.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_125211Z_node-go_656dca1",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 47,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 9,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go node race suite after the resident head fix",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

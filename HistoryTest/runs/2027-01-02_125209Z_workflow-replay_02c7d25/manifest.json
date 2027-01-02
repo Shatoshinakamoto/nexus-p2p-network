@@ -1,0 +1,118 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0957593969c45393dba6433a7d34ba89f22612a1917ec7d552e551f3cbd65de5",
+   "size": 2556
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "22cad64befd552b7ad84e62746a8a1ed80d280a18666c9662aaada18bb64da48",
+   "size": 134
+  },
+  "logs/replay/apt.log": {
+   "sha256": "c80dff4b7661ca04cbe558d7084cfd197d7ba2b0fbea4a1d1156a0f84da05e72",
+   "size": 33844
+  },
+  "logs/replay/deps.log": {
+   "sha256": "54bf050d93db06ad13c9eda52e942aa567451fba4e69ba92aa700b5bd978376b",
+   "size": 174
+  },
+  "logs/replay/desktop.log": {
+   "sha256": "ff2024cf7d5580774b1f1be6fbb9411cbb64579d4909a5c8600126d76dfeb8d7",
+   "size": 46310
+  },
+  "logs/replay/gitleaks.log": {
+   "sha256": "13ae2926329ff623cda4a554a05dd363502ff2df94c18959ea58640a26151b72",
+   "size": 197
+  },
+  "logs/replay/go-race-Clients.log": {
+   "sha256": "fe8bdf89d3cbfc5377826c82b3e0a40767b344bddd3b0164700a0823e4390836",
+   "size": 132
+  },
+  "logs/replay/go-race-Gateways.log": {
+   "sha256": "d6969eae61700030268aa26ec1d4d6cbefee8fbb19fab66e64e99a7f48de4b0d",
+   "size": 9281
+  },
+  "logs/replay/go-race-Nodes.log": {
+   "sha256": "390df2ff7249f2d964c39d0807a04b8579b362e07afafbec92d35d3d130b1d02",
+   "size": 4173
+  },
+  "logs/replay/protocol.log": {
+   "sha256": "8c48dcefba17a9bcf188130d8671ebcc732aa340a4039339f6533fd480f68574",
+   "size": 195
+  },
+  "logs/replay/result.txt": {
+   "sha256": "96a1f2951bc0e5afc210636ddd71642dd728c1950362d37d2e7b871092a1557c",
+   "size": 196
+  },
+  "logs/replay/rust.log": {
+   "sha256": "5389da5efd18fe012991571ca517b03cc431953f6804da1d94cd3730b7a1d659",
+   "size": 47828
+  },
+  "logs/replay/sast.log": {
+   "sha256": "7c7f8ff083e8f8e785a86e8fd91b8d33dd429b060726d248239b07f1bdb87fd9",
+   "size": 2758
+  },
+  "logs/replay/scripts.log": {
+   "sha256": "4c5d3275fce8d05595dd5b4380cd32facac4d5faa8eb81ad9a78e3116ff93003",
+   "size": 21979
+  },
+  "logs/replay/scripts2.log": {
+   "sha256": "1b1ea0238cee20d9858efafc8fe004ead8bf7e7deaf18c8230013586c90dc5f5",
+   "size": 21126
+  },
+  "logs/replay/test-all.log": {
+   "sha256": "16c5d684ead5dc724f2696693cb9c1170c579332ca21a3574b9ce5e96f6b92c3",
+   "size": 257456
+  },
+  "logs/replay/web.log": {
+   "sha256": "85d5b6c9e2f9444ae4e9794f1cf854891c2380f46e462b476479ded020f79b36",
+   "size": 7636
+  },
+  "results/summary.txt": {
+   "sha256": "5c104d7dd2f3c47c7d1960a429a7de1f1d09a04bc0b232df578d1a0759c17a0d",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "23872d51255be9cf04674a11edae30724921327800a48770377cd8d6c8832a2f",
+  "run_id": "2026-12-27_004817Z_ci_9bcafbd"
+ },
+ "run": {
+  "area": "workflow-replay",
+  "branch_or_pr": "PR 823",
+  "collected_utc": "2027-01-02T12:52:10Z",
+  "commit": "02c7d25c2",
+  "count_unit": "",
+  "date_utc": "2027-01-02T12:52:09Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_125209Z_workflow-replay_02c7d25",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "imported",
+  "redactions": {
+   "logs/replay/test-all.log": {
+    "keylike": 3
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Local replay of the GitHub workflow after merging main",
+  "verdict": "partial",
+  "verdict_reason": "One job failed; its fix is verified in the following runs."
+ },
+ "schema": 1
+}

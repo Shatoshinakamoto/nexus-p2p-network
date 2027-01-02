@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fdde29e941f8e45cb88e5e65f301540e6d11816e66a68fbb8450ce86db04b637",
+   "size": 1621
+  },
+  "command.txt": {
+   "sha256": "a7bac3f178e190712787473b4d92276446de588b82ca6ffb0b8155aa6fff54d1",
+   "size": 237
+  },
+  "environment.md": {
+   "sha256": "df09230d18f3bdb8b2b70e67c547b5c365b6e8af4c0cb37cd2782ade946a28dc",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "71cb612f8b59b9b29876a85d9d0f1b3d99eea22bd6ac53d0eac93398c069ca08",
+   "size": 737
+  },
+  "results/summary.txt": {
+   "sha256": "4118370c46e088e52b9cc70827bc55fb1bb4631eee11304d7095646ab0f0ebdf",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "182834070c7d55b31742461ace43cac23e78b64b1ba6b0245eb5ad8009bca09e",
+  "run_id": "2026-12-27_003700Z_fuzz-job_0233b93"
+ },
+ "run": {
+  "area": "media-music",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "e935d935fc62dc7bfd81c74618665906418ef986",
+  "count_unit": "",
+  "date_utc": "2027-01-02T12:25:51Z",
+  "dirty": false,
+  "duration_s": 191.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_122551Z_media-music_e935d93",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Media jobs end to end with music (MusicGen small, testing only)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

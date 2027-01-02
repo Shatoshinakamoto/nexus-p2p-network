@@ -1,0 +1,10 @@
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.005s
+
+OK
+
+Summary
+  go     129 passed, 0 failed, 0 skipped
+  dts    129 passed, 0 failed, 0 skipped
+111 case ids picked alone, 0 failed

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2702515085706c8cc6c75facf7bab1d8212399128b2e17d44285978da536730c",
+   "size": 1676
+  },
+  "artifacts/check.sh": {
+   "sha256": "f4fb9d2db75479e08bdedfcb6b4bd3c98824313e2331e7351dc8c7b9bdeb6f73",
+   "size": 822
+  },
+  "command.txt": {
+   "sha256": "d926e8d91452cb13b5800cfd5b1d448f60be4f403ee62fc0d0a99b32b7210f1c",
+   "size": 152
+  },
+  "environment.md": {
+   "sha256": "e938fc6c253c9957036195ebbe5c7f20974507e68d89b173e1764d604fc1c27f",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "bfdf6175d0b0ffe55d6ba913885f5b7ddd3c7812c21f29542be13b17436b5402",
+   "size": 63302
+  },
+  "results/summary.txt": {
+   "sha256": "4bb2b45ed164703199a6fcf9b1279697bb857c194e707bb32f1c70c6c4696eb6",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "23872d51255be9cf04674a11edae30724921327800a48770377cd8d6c8832a2f",
+  "run_id": "2026-12-27_004817Z_ci_9bcafbd"
+ },
+ "run": {
+  "area": "fleet",
+  "branch_or_pr": "claude/shp-n8",
+  "collected_utc": "",
+  "commit": "98714705bb6d53ea0d03a771a29a4899b52662d6",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T12:19:52Z",
+  "dirty": false,
+  "duration_s": 258.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_121952Z_fleet_9871470",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 432,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 7,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N8 borrow a sandbox box: fleetci, fleetway, p2pnode, hostapi, sandbox, reach with race detector, vet, gosec",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

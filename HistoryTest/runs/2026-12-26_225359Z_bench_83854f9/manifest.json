@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "bf7cb03682ae0972e8a9fbe7eb2893523d266200b469b2ad533f5ae5db583e57",
+   "size": 1501
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "ebea4bf59cb8739cd3c69037db928da433ebfd3fa14488eec755d57aab39c7cd",
+   "size": 124
+  },
+  "logs/go-gw.log": {
+   "sha256": "a75f26a6a6a1a6fa31f38fe1bdc75166413ee0f78bdeb361397787b00484ccf8",
+   "size": 2085
+  },
+  "logs/go-nodes.log": {
+   "sha256": "22da413505d09aa4c7c1b5e28efa6040ca089c926e2e1a11468d3892fe21941f",
+   "size": 3111
+  },
+  "results/summary.txt": {
+   "sha256": "afefff0c93d5849ba984ff81e621173a537452c3c3e040bc04853fec030b2aac",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c9e029dda5a450069c344b38ff787636ff13695183e794a95b16b3a8305e76be",
+  "run_id": "2026-12-26_215737Z_test-all_43f552a"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T22:53:59Z",
+  "commit": "83854f9ed",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:53:59Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225359Z_bench_83854f9",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go race tests of gateway, nodes and clients before the pull request",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

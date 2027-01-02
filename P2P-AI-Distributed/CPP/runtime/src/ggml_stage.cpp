@@ -3,6 +3,7 @@
 // StageCompute view of one slot; every graph run takes Impl::mu, because the one ggml scheduler (and its compute
 // buffers) is shared by all slots and is not thread-safe (CWE-362).
 #include "p2pgpu/ggml_stage.hpp"
+#include "p2pgpu/fair_scheduler.hpp"
 #include "p2pgpu/verified_model.hpp"
 #include <algorithm>
 #include <cmath>
@@ -213,7 +214,9 @@ struct GgmlStageExecutor::Impl {
   };
   std::vector<KvSlot> slots;
   std::vector<std::unique_ptr<GgmlStageSession>> views;  // views[i] = slot i
-  std::mutex mu;  // SECURITY: serializes reset and graph runs of all slots (shared scheduler, CWE-362)
+  // SECURITY: serializes reset and graph runs of all slots (shared scheduler, CWE-362), first come first served, so
+  // concurrent sessions take turns step by step and none can keep the device to itself (CWE-400).
+  TicketLock mu;
   struct Layer {
     // bq/bk/bv: qwen2 only; qn/kn (per-head Q/K RMS norm weights): qwen3 and qwen3moe; wg/wu/wd: dense FFN;
     // gi (router [n_embd, n_expert]) and ge/ue/de (stacked expert matrices): qwen3moe only. Unused ones stay null.
@@ -265,7 +268,7 @@ Result<StageOutput> GgmlStageExecutor::run(const StageInput& in) { return run_sl
 
 Status GgmlStageExecutor::reset_slot(uint32_t slot) {
   if (slot >= impl_->slots.size()) return Err(ErrorCode::InvalidArgument, "session slot");
-  std::lock_guard<std::mutex> lk(impl_->mu);
+  std::lock_guard<TicketLock> lk(impl_->mu);
   auto& S = impl_->slots[slot];
   S.n_past = 0;
   // SECURITY: the slot's cached keys and values (derived from the previous session's prompt) are zeroed, so
@@ -467,6 +470,14 @@ Result<std::unique_ptr<GgmlStageExecutor>> GgmlStageExecutor::load(const GgmlSta
   }
   if (I.tok_embd) I.n_vocab = static_cast<uint32_t>(I.tok_embd->ne[1]);
   if (I.out_w) I.n_vocab = static_cast<uint32_t>(I.out_w->ne[1]);
+  if (!I.head && !I.tail) {
+    // A middle stage loads neither matrix; its vocabulary size (used to range-check the token that the next stage
+    // returns) comes from the shape of the embedding table in the verified file's metadata.
+    const ggml_tensor* te = ggml_get_tensor(h.meta, "token_embd.weight");
+    if (!te || ggml_n_dims(te) != 2 || te->ne[0] != static_cast<int64_t>(m.n_embd))
+      return Err(ErrorCode::InvalidArgument, "missing or unexpected token_embd.weight");
+    I.n_vocab = static_cast<uint32_t>(std::clamp<int64_t>(te->ne[1], 0, INT32_MAX));  // range-checked below
+  }
   if (I.n_vocab == 0 || I.n_vocab > (1u << 22)) return Err(ErrorCode::InvalidArgument, "vocab size");
   if (I.head && I.tail) return Err(ErrorCode::InvalidArgument, "single-stage range; use GgufInferenceEngine");
   if (!I.tail && I.n_vocab == 0) return Err(ErrorCode::InvalidArgument, "vocab");
@@ -602,7 +613,7 @@ Result<StageOutput> GgmlStageExecutor::run_slot(uint32_t slot, const StageInput&
   if (slot >= I.slots.size()) return Err(ErrorCode::InvalidArgument, "session slot");
   // SECURITY: one graph at a time on the shared scheduler and compute buffers (CWE-362). The slot's own KV
   // tensors and position are only touched under this lock too.
-  std::lock_guard<std::mutex> lk(I.mu);
+  std::lock_guard<TicketLock> lk(I.mu);
   Impl::KvSlot& S = I.slots[slot];
   const Meta& m = I.m;
   const uint32_t nt = I.head ? static_cast<uint32_t>(in.tokens.size()) : in.n_tokens;

@@ -1,0 +1,11 @@
+id: 2027-01-02_122458Z_ci-replay_c49939b
+verdict: partial
+verdict_reason: not recorded
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: c49939b307af33e6940548bf47754c06ac509c9b
+machine: cloud

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Nodes/Go && go test -race -count=3 -timeout 8m ./internal/reach

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d36977b57cf24f83d99dd74b4dd1f60cd63561c85b529a697ff08c137b280457",
+   "size": 1333
+  },
+  "command.txt": {
+   "sha256": "4d6c2d710543e9270c645f0ebaf5b676f10b496dd784eb6539a4a5f8b86bafba",
+   "size": 204
+  },
+  "environment.md": {
+   "sha256": "253382556614cc072e3430fa0e82d4a1216333a3f0b2bb180407c1b156af852f",
+   "size": 214
+  },
+  "logs/output.log": {
+   "sha256": "dc42f8186b6c8bbbae29c5358abf3967c705d6304100429ece0305c1e1a7741c",
+   "size": 37132
+  },
+  "results/summary.txt": {
+   "sha256": "4eedfa753a7e08d0ffc35f5590f3a67af25a731a4f829146b3ce92a12a643075",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4dd86d7a01e231a9992919d87dc7799b35a615784ef7129864b09d2885406214",
+  "run_id": "2027-01-02_122424Z_client-go_cc89d46"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/shp-n9",
+  "collected_utc": "",
+  "commit": "cc89d466957292c3e251d0a0906cf211e816dff0",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T12:24:26Z",
+  "dirty": false,
+  "duration_s": 78.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_122426Z_gateway_cc89d46",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "SHP-N9",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N9 remote control tests with the race detector",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d20836c2f244d1f255c2fdb5564a7a144f64454205eba41934ef18a3dfbdcb1c",
+   "size": 1416
+  },
+  "command.txt": {
+   "sha256": "0636dbfd98da567ef260ce442c976d724c1dbae4616699ce17c57847d07d9e84",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "16203647e8fd9eacfed532ff378e0f8ba029e2b9126c7c37004aa1d866e59bdc",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "9cf26168a144705089a2110d98105093e1191add41e77e80d064df4108f6abf9",
+   "size": 151
+  },
+  "results/summary.txt": {
+   "sha256": "46ae407aa241552529ee3e6886ff95befbf3332326943d9fbae4046bb99ad0bb",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "23872d51255be9cf04674a11edae30724921327800a48770377cd8d6c8832a2f",
+  "run_id": "2026-12-27_004817Z_ci_9bcafbd"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3b0972b251047c682d56077ec9fdbb56c665b7d4",
+  "count_unit": "packages",
+  "date_utc": "2026-12-27T01:27:54Z",
+  "dirty": false,
+  "duration_s": 299.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_012754Z_node-go_3b0972b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CI job store and browser fetch after the Windows test fixes",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

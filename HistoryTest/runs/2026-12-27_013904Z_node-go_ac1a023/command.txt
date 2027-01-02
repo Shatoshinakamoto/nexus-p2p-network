@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Nodes/Go`, as an argument list (no shell)
+bash -c set -e; for o in linux windows darwin; do GOOS=$o go vet ./internal/benchprov ./cmd/p2pbench ./sharepkg; echo vet $o ok; done; go test -race -count=1 -v ./internal/benchprov ./cmd/p2pbench ./sharepkg

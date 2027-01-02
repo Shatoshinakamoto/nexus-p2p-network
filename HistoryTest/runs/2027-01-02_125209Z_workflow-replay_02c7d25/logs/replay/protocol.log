@@ -1,0 +1,12 @@
+
+added 2 packages, and audited 3 packages in 3s
+
+found 0 vulnerabilities
+
+> lint
+> buf build && buf lint
+
+
+> breaking
+> buf breaking --against ../../.git#ref=origin/main,subdir=protocol/control
+

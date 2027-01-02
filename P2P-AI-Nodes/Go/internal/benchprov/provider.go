@@ -14,9 +14,9 @@
 // set to the workspace, a run timeout and its output capped (CWE-400).
 //
 // Security controls: API key read from an owner-only file and sent only over https (or http to loopback) (CWE-319,
-// CWE-522, CWE-532); workspaces are 0700 folders with random names under the operator's scratch root, removed with
-// RemoveAll on every path and swept at start (CWE-377, CWE-459); the result file must be a regular file inside the
-// workspace (no links, CWE-59); a lost lease (409) stops the runner at once.
+// CWE-522, CWE-532); workspaces are 0700 folders with random names under the operator's scratch root, removed on every
+// path and swept at start (workspace.go; CWE-377, CWE-459); the result file must be a regular file inside the workspace
+// (no links, CWE-59); a lost lease (409) stops the runner at once.
 //
 // Dependencies: Go standard library and golang.org/x/sys (free disk space on each OS).
 package benchprov
@@ -25,7 +25,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/ed25519"
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -44,44 +43,51 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/diskfree"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 )
 
 const (
-	workspacePrefix = "nexus-bench-"
-	maxAnswerBytes  = 64 << 10
-	maxLeaseBytes   = 4 << 20 // a claim answer: a Hugging Face lease lists up to 10,000 weight files (NBS-41)
-	claimPath       = "/v1/bench/claim"
-	maxUploadBytes  = 1 << 20
-	maxRunnerLog    = 1 << 20
-	mib             = int64(1) << 20
+	maxAnswerBytes = 64 << 10
+	maxLeaseBytes  = 4 << 20 // a claim answer: a Hugging Face lease lists up to 10,000 weight files (NBS-41)
+	claimPath      = "/v1/bench/claim"
+	maxUploadBytes = 1 << 20
+	maxRunnerLog   = 1 << 20
+	mib            = int64(1) << 20
+	submitTries    = 5 // how often a finished result is sent before the shard is given back
 )
 
 var (
-	jobIDRe     = regexp.MustCompile(`^bj_[0-9a-f]{32}$`)
-	cidRe       = regexp.MustCompile(`^(b[a-z2-7]{20,120}|Qm[1-9A-HJ-NP-Za-km-z]{44})$`)
-	suiteRe     = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
-	tokenRe     = regexp.MustCompile(`^[0-9a-f]{64}$`)
-	workspaceRe = regexp.MustCompile(`^` + workspacePrefix + `[0-9a-f]{16}$`)
-	tiers       = map[string]bool{"quick": true, "standard": true, "full": true}
-	modalities  = map[string]bool{"text": true, "vision": true, "image": true, "video": true, "audio": true,
+	jobIDRe    = regexp.MustCompile(`^bj_[0-9a-f]{32}$`)
+	cidRe      = regexp.MustCompile(`^(b[a-z2-7]{20,120}|Qm[1-9A-HJ-NP-Za-km-z]{44})$`)
+	suiteRe    = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
+	tokenRe    = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	tiers      = map[string]bool{"quick": true, "standard": true, "full": true}
+	modalities = map[string]bool{"text": true, "vision": true, "image": true, "video": true, "audio": true,
 		"retrieval": true, "omni": true}
 )
 
 // Config is one provider's settings. All paths must be absolute.
 type Config struct {
-	Gateway     string        // https://host[:port] (http only to a loopback address)
-	APIKey      string        // read by the caller from an owner-only file; never logged
-	ScratchRoot string        // workspaces are created here and deleted after each job
-	FloorMB     int64         // free disk kept for the system; never offered to jobs
-	RAMMB       int64         // override of available RAM in MiB (0 = measure)
-	VRAMMB      int64         // free VRAM offered to jobs in MiB (0 = none)
-	Modalities  []string      // what the runner can benchmark
-	Runner      []string      // argv of the operator's runner; Runner[0] absolute
-	PassEnv     []string      // names of extra environment variables passed to the runner
-	RunTimeout  time.Duration // whole job
-	Heartbeat   time.Duration // between heartbeats (below the gateway's lease period)
-	Upload      bool          // also send result.json (at most 1 MiB) for the job's owner to download
-	KeepDir     string        // opt-in: copy result.json here as <sha256>.json (empty = keep nothing)
+	Gateway     string            // https://host[:port] (http only to a loopback address)
+	APIKey      string            // read by the caller from an owner-only file; never logged
+	ScratchRoot string            // workspaces are created here and deleted after each job
+	FloorMB     int64             // free disk kept for the system; never offered to jobs
+	RAMMB       int64             // override of available RAM in MiB (0 = measure)
+	VRAMMB      int64             // free VRAM offered to jobs in MiB (0 = none)
+	Modalities  []string          // what the runner can benchmark
+	Runner      []string          // argv of the operator's runner; Runner[0] absolute
+	PassEnv     []string          // names of extra environment variables passed to the runner
+	RunTimeout  time.Duration     // whole job
+	Lend        *lendlimits.Guard // the computer's limits file; nil = none
+	Heartbeat   time.Duration     // between heartbeats (below the gateway's lease period)
+	Upload      bool              // also send result.json (at most 1 MiB) for the job's owner to download
+	KeepDir     string            // opt-in: copy result.json here as <sha256>.json (empty = keep nothing)
+	// RunnerOutput also sends what the runner prints to Log (runnerout.go). Off: it can contain test questions.
+	RunnerOutput bool
+	// LowPriority runs the runner and everything it starts after the computer's other programs (stop_unix.go).
+	LowPriority bool
 	HTTP        *http.Client
 	FreeDisk    func(string) int64 // injectable for tests; nil = the OS reading
 	FreeRAM     func() int64       // bytes; nil = unknown unless RAMMB is set
@@ -92,10 +98,11 @@ type Config struct {
 	// NoHF refuses Hugging Face jobs (NBS-41, hf.go): nothing is ever downloaded from huggingface.co.
 	NoHF bool
 
-	hf                    *hfClient // nil = the real huggingface.co; tests swap in a local server
-	keyID                 string    // this provider's API key id, from the gateway (for adverts)
-	advertAt              time.Time // last advert posted
-	advertDisk, advertRAM int64     // caps in the last advert
+	hf                    *hfClient     // nil = the real huggingface.co; tests swap in a local server
+	submitPause           time.Duration // wait after the first failed submit, doubled each time (0 = 5 s)
+	keyID                 string        // this provider's API key id, from the gateway (for adverts)
+	advertAt              time.Time     // last advert posted
+	advertDisk, advertRAM int64         // caps in the last advert
 }
 
 // Lease is the gateway's answer to a claim, after validation.
@@ -121,8 +128,12 @@ type Lease struct {
 	ItemShards     int  `json:"item_shards,omitempty"`
 	UploadRequired bool `json:"upload_required,omitempty"`
 	// NBS-41: the pinned Hugging Face model behind ModelCID; nil for other jobs (the runner then finds the model).
-	HF       *HFModel `json:"hf,omitempty"`
-	modelDir string   // verified download inside the workspace, set by RunOnce
+	HF *HFModel `json:"hf,omitempty"`
+	// NBS-36: the signed record of the same job in the benchmark peer network, base64; empty for other jobs (netjob.go).
+	NetworkJob string `json:"network_job_b64,omitempty"`
+
+	modelDir string // verified download inside the workspace, set by RunOnce
+	packCID  string // the item pack that a job of the peer network names, else empty
 }
 
 // items returns the item slice (shard, shards) the runner should run.
@@ -188,6 +199,16 @@ func (c *Config) Check() error {
 	return nil
 }
 
+// refused is the error for a gateway that says no to `what`, with words where the person can do something about it.
+func refused(what string, code int) error {
+	hint := map[int]string{
+		http.StatusUnauthorized: ": the gateway does not know this API key",
+		http.StatusForbidden:    ": this API key may not take part",
+		http.StatusNotFound:     ": this gateway has no benchmark queue (GATEWAY_BENCH=on)",
+	}[code]
+	return fmt.Errorf("%s refused (HTTP %d)%s", what, code, hint)
+}
+
 func (c *Config) logf(f string, a ...any) {
 	if c.Log != nil {
 		c.Log(f, a...)
@@ -200,32 +221,13 @@ func SignalContext() (context.Context, context.CancelFunc) {
 	return signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 }
 
-// SweepStale removes workspaces a crashed earlier run left behind. Only folders whose names this package makes are
-// touched, and links are never followed (CWE-59).
-func (c *Config) SweepStale() int {
-	ents, err := os.ReadDir(c.ScratchRoot)
-	if err != nil {
-		return 0
-	}
-	n := 0
-	for _, e := range ents {
-		if !workspaceRe.MatchString(e.Name()) || e.Type()&os.ModeSymlink != 0 || !e.IsDir() {
-			continue
-		}
-		if os.RemoveAll(filepath.Join(c.ScratchRoot, e.Name())) == nil {
-			n++
-		}
-	}
-	return n
-}
-
 // caps measures what this host can offer right now (MiB).
 func (c *Config) caps() (disk, ram int64) {
 	fd := c.FreeDisk
 	if fd == nil {
-		fd = freeDiskBytes
+		fd = diskfree.Bytes
 	}
-	disk = fd(c.ScratchRoot)/mib - c.FloorMB
+	disk = fd(c.ScratchRoot)/mib - max(c.FloorMB, c.Lend.Now().KeepFreeBytes/mib)
 	if disk < 0 {
 		disk = 0
 	}
@@ -260,7 +262,10 @@ func (c *Config) do(ctx context.Context, method, path string, body any) (int, []
 	req.Header.Set("Content-Type", "application/json")
 	hc := c.HTTP
 	if hc == nil {
-		hc = &http.Client{Timeout: 60 * time.Second}
+		// SECURITY: no redirects. Go would send the API key along to the same host, also from https to http (CWE-319).
+		hc = &http.Client{Timeout: 60 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		}}
 	}
 	resp, err := hc.Do(req)
 	if err != nil {
@@ -285,6 +290,9 @@ func validLease(l *Lease) bool {
 
 // RunOnce claims at most one shard, runs it and submits. It never leaves a workspace behind.
 func (c *Config) RunOnce(ctx context.Context) Outcome {
+	if c.Lend.Refuse(lendlimits.Compute) != "" {
+		return Outcome{Idle: true} // the owner's limits for the whole computer (DSV-72): ask for nothing now
+	}
 	disk, ram := c.caps()
 	if err := c.advertise(ctx, disk, ram, time.Now()); err != nil {
 		return Outcome{Err: err}
@@ -299,7 +307,7 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 		return Outcome{Idle: true}
 	}
 	if code != http.StatusOK {
-		return Outcome{Err: fmt.Errorf("claim refused (HTTP %d)", code)}
+		return Outcome{Err: refused("claim", code)}
 	}
 	var l Lease
 	if json.Unmarshal(body, &l) != nil || !validLease(&l) {
@@ -336,15 +344,16 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 			return out
 		}
 	}
-	ws, err := makeWorkspace(c.ScratchRoot)
+	place, err := makeWorkspace(c.ScratchRoot)
 	if err != nil {
 		c.release(ref)
 		out.Err = err
 		return out
 	}
+	ws := place.dir
 	// SECURITY: the workspace is deleted on every path out of this function (owner rule: keep nothing; CWE-459).
 	defer func() {
-		if err := os.RemoveAll(ws); err != nil {
+		if err := place.remove(); err != nil {
 			c.logf("bench: could not remove the workspace of job %s; it is removed at the next start", l.Job)
 		}
 	}()
@@ -352,8 +361,8 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 
 	runCtx, stop := context.WithTimeout(ctx, c.RunTimeout)
 	defer stop()
-	lost := make(chan struct{})
-	go c.heartbeats(runCtx, ref, stop, lost)
+	lost, swarm := make(chan struct{}), c.network(&l)
+	go c.heartbeats(runCtx, ref, swarm, stop, lost)
 	var fetchErr, runErr error
 	if l.HF != nil {
 		l.modelDir, fetchErr = c.fetchHF(runCtx, ws, &l)
@@ -397,10 +406,15 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 		"result_bytes": size}
 	if (c.Upload || l.UploadRequired) && raw != nil {
 		sub["result_b64"] = base64.StdEncoding.EncodeToString(raw)
+		if swarm != nil {
+			if rec, err := swarm.part(raw, time.Now()); err != nil {
+				c.logf("bench: job %s: no statement for the peer network: %v", l.Job, err)
+			} else {
+				sub["part_b64"] = rec
+			}
+		}
 	}
-	code, _, err = c.post(ctx, "/v1/bench/leases/submit", sub)
-	if err != nil || code != http.StatusOK {
-		out.Err = fmt.Errorf("submit refused (HTTP %d)", code)
+	if out.Err = c.submit(ctx, sub, ref); out.Err != nil {
 		return out
 	}
 	if c.KeepDir != "" && raw != nil {
@@ -410,6 +424,38 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 	out.Submitted, out.Digest = true, digest
 	c.logf("bench: job %s shard %d submitted (%d bytes)", l.Job, l.Shard, size)
 	return out
+}
+
+// submit sends a finished result and returns nil once the gateway has it. The run may have taken hours, so a network
+// failure or a busy gateway (429, 5xx) is tried again while the heartbeats keep the lease. A shard whose result can't
+// be handed in is given back at once instead of waiting for the lease to end; when the gateway refused the record
+// itself, the same runner would only make it again, so this provider asks not to get the job any more.
+func (c *Config) submit(ctx context.Context, sub, ref map[string]any) error {
+	wait := c.submitPause
+	if wait <= 0 {
+		wait = 5 * time.Second
+	}
+	for try := 1; ; try++ {
+		code, _, err := c.post(ctx, "/v1/bench/leases/submit", sub)
+		switch {
+		case err == nil && code == http.StatusOK:
+			return nil
+		case err == nil && code == http.StatusConflict:
+			// Expired or cancelled; or an earlier try did arrive and only its answer was lost.
+			return errors.New("the gateway has closed this lease; the result was late, cancelled or already there")
+		case err == nil && code == http.StatusBadRequest && sub["part_b64"] != nil:
+			// Perhaps an older gateway behind the same address, which doesn't know the field. The result matters more.
+			delete(sub, "part_b64")
+			continue
+		case err == nil && code < 500 && code != http.StatusTooManyRequests:
+			c.refuse(ref)
+			return fmt.Errorf("result refused (HTTP %d); shard released", code)
+		case try >= submitTries || !pause(ctx, wait):
+			c.release(ref)
+			return fmt.Errorf("result not delivered after %d tries (last answer: HTTP %d); shard released", try, code)
+		}
+		wait *= 2
+	}
 }
 
 // release gives a shard back (at its original place in the queue). It uses its own short deadline so it still goes
@@ -438,35 +484,26 @@ func (c *Config) refuse(ref map[string]any) {
 	}
 }
 
-// heartbeats keeps the lease alive; a 409 means the lease is gone, so the runner is stopped at once.
-func (c *Config) heartbeats(ctx context.Context, ref map[string]any, stop context.CancelFunc, lost chan struct{}) {
+// heartbeats keeps the lease alive; a 409 means the lease is gone, so the runner is stopped at once. swarm is the
+// shard's side in the peer network or nil. When there is one, the first heartbeat goes out at once: it says that the
+// shard is taken.
+func (c *Config) heartbeats(ctx context.Context, ref map[string]any, swarm *netRun, stop context.CancelFunc, lost chan struct{}) {
 	t := time.NewTicker(c.Heartbeat)
 	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			code, _, err := c.post(ctx, "/v1/bench/leases/heartbeat", ref)
-			if err == nil && code == http.StatusConflict {
-				close(lost)
-				stop()
+	for now := swarm != nil; ; now = false {
+		if !now {
+			select {
+			case <-ctx.Done():
 				return
+			case <-t.C:
 			}
 		}
+		if !c.beat(ctx, ref, swarm) {
+			close(lost)
+			stop()
+			return
+		}
 	}
-}
-
-func makeWorkspace(root string) (string, error) {
-	b := make([]byte, 8)
-	if _, err := rand.Read(b); err != nil { // SECURITY: unpredictable name (CWE-377)
-		return "", errors.New("random source failed")
-	}
-	p := filepath.Join(root, workspacePrefix+hex.EncodeToString(b))
-	if err := os.Mkdir(p, 0o700); err != nil { // fails if the name exists: never reuses a folder
-		return "", errors.New("cannot create a workspace in the scratch folder")
-	}
-	return p, nil
 }
 
 // runRunner starts the operator's runner without a shell, in the workspace, with a minimal environment.
@@ -477,6 +514,8 @@ func (c *Config) runRunner(ctx context.Context, ws string, l *Lease) error {
 	env := []string{
 		"PATH=" + os.Getenv("PATH"),
 		"HOME=" + ws, "TMPDIR=" + ws, "TEMP=" + ws, "TMP=" + ws,
+		// Where programs keep their own files on Windows. Those must end up in the workspace too (nothing is kept).
+		"USERPROFILE=" + ws, "APPDATA=" + ws, "LOCALAPPDATA=" + ws,
 		"NEXUS_BENCH_WORKSPACE=" + ws,
 		"NEXUS_BENCH_JOB=" + l.Job,
 		fmt.Sprintf("NEXUS_BENCH_SHARD=%d", item),
@@ -484,6 +523,9 @@ func (c *Config) runRunner(ctx context.Context, ws string, l *Lease) error {
 		"NEXUS_BENCH_MODEL_CID=" + l.ModelCID,
 		"NEXUS_BENCH_SUITE=" + l.Suite,
 		"NEXUS_BENCH_TIER=" + l.Tier,
+	}
+	if l.packCID != "" { // checked by sharepkg.ValidCID when the job was verified
+		env = append(env, "NEXUS_BENCH_PACK_CID="+l.packCID)
 	}
 	if l.HF != nil { // values checked by pattern in HFModel.check
 		env = append(env, "NEXUS_BENCH_MODEL_DIR="+l.modelDir, "NEXUS_BENCH_HF_REPO="+l.HF.Repo,
@@ -500,12 +542,24 @@ func (c *Config) runRunner(ctx context.Context, ws string, l *Lease) error {
 		return err
 	}
 	defer logf.Close()
-	w := &capped{w: logf, left: maxRunnerLog}
-	cmd.Stdout, cmd.Stderr = w, w
+	var w io.Writer = &capped{w: logf, left: maxRunnerLog}
+	if c.RunnerOutput && c.Log != nil {
+		out := &runnerOut{log: c.Log}
+		defer out.end() // the last line may have no line break
+		w = io.MultiWriter(w, out)
+	}
+	cmd.Stdout, cmd.Stderr = w, w // one writer for both: exec then never calls it twice at the same time
 	cmd.WaitDelay = 5 * time.Second
-	ownGroup(cmd) // a stopped job also ends the runner's own children (stop_unix.go, stop_windows.go)
-	defer endGroup(cmd)
-	return cmd.Run()
+	// A stopped job, and a job that ended, also end the runner's own children (stop_unix.go, stop_windows.go).
+	end, err := startGroup(cmd, c.LowPriority)
+	if err == nil {
+		defer end()
+		err = cmd.Wait()
+	}
+	if err != nil && !c.RunnerOutput {
+		return fmt.Errorf("%w (--runner-output shows what it printed)", err)
+	}
+	return err
 }
 
 // readResult reads <workspace>/result.json: a regular file (no link), hashed in full; its bytes are returned only

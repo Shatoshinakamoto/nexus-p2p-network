@@ -6,14 +6,16 @@ package gateway
 // continues the hash chain of the archived file, so the chain from the first line ever written stays checkable across
 // the archive and the new file); NIST AU-11 (nothing is deleted: the old file is kept beside the new one as
 // <file>.to-<n>.archived); CWE-367 / CWE-362 (the new file is written under the queue lock, fsynced, replayed into a
-// scratch book and only then moved into place with an atomic rename; the old file is hard-linked first, so a crash at
-// any step leaves one complete file); CWE-20 / CWE-502 (snapshot lines are re-checked field by field like request
+// scratch book and only then moved into place with an atomic rename; the old file gets its archive name first, so a
+// crash at any step leaves one complete queue file); CWE-20 / CWE-502 (snapshot lines are re-checked field by field like request
 // input when replayed); CWE-636 (a checkpoint without its end line refuses to load; a queue file that cannot be opened
 // again after the switch stops the queue with 503); NIST AC-6 (full admin key only).
 //
 // Windows: a file cannot be replaced while it is open. The queue closes its own handle before the switch and opens the
 // file again afterwards. Somebody else's handle, for example a replica that is reading GET /v1/bench/log, makes the
-// switch fail; the queue then goes on with the old file, and the compaction can be asked for again.
+// switch fail; the queue then goes on with the old file, and the compaction can be asked for again. It was also seen to
+// refuse, now and then and for longer than a second, to replace a file that has a second name (a hard link). So the
+// archive is a copy there, and a second name of the same file on other systems.
 //
 // Purpose: the queue file grows by one line per submit, lease, release, result, verdict and so on, and a restart
 // replays every line. Compaction writes the state the gateway holds now (jobs kept in memory, their shards, provider
@@ -39,10 +41,12 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"time"
@@ -258,12 +262,11 @@ func (b *benchBook) compact() (string, int64, error) {
 	}
 	path := b.file.Name()
 	archive := path + ".to-" + strconv.FormatInt(b.n, 10) + ".archived"
-	named := false // the queue file already has its archive name as a second name
+	named := false // the archive is there already
 	if old, err := os.Lstat(archive); err == nil {
-		// An earlier compaction gave the file in use this name and then stopped before the switch, so the name is
-		// right and is used now. Any other file under it is evidence and stays as it is (NIST AU-11).
-		cur, err := os.Stat(path)
-		if named = err == nil && os.SameFile(old, cur); !named {
+		// An earlier compaction made the archive and then stopped before the switch, so it is right and is used now. Any
+		// other file under this name is evidence and stays as it is (NIST AU-11).
+		if named = benchSameContent(path, archive, old); !named {
 			return "", 0, errors.New("nothing to compact since the last compaction")
 		}
 	}
@@ -312,7 +315,7 @@ func (b *benchBook) compact() (string, int64, error) {
 	}
 	// SECURITY: keep the old file (NIST AU-11) before the atomic switch; a crash here leaves the old file in place.
 	if !named {
-		if err := os.Link(path, archive); err != nil {
+		if err := benchKeepArchive(path, archive); err != nil {
 			os.Remove(tmp)
 			return "", 0, errors.New("cannot keep the old queue file as an archive")
 		}
@@ -337,6 +340,69 @@ func (b *benchBook) compact() (string, int64, error) {
 	}
 	b.fileSize, b.logBase, b.n, b.prev, b.snapEnd = size, b.n, n, prev, n
 	return filepath.Base(archive), size, nil
+}
+
+// benchLinkArchive says whether the archive may be a second name of the queue file (see the file header). A variable, so
+// that the tests can check the copy on every system.
+var benchLinkArchive = runtime.GOOS != "windows"
+
+// benchKeepArchive keeps the queue file at path under the name archive too, which nobody uses yet: as a second name, or
+// as a copy where the system or the disk is no good for that.
+//
+// Security: a copy gets its name only when it is complete and on the disk, so a crash never leaves a part of the log
+// that looks like an archive (NIST AU-9, AU-11). It is owner-only (CWE-732).
+func benchKeepArchive(path, archive string) error {
+	if benchLinkArchive && os.Link(path, archive) == nil {
+		return nil
+	}
+	in, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	tmp := archive + ".tmp"
+	_ = os.Remove(tmp) // a leftover from a crash
+	out, err := os.OpenFile(tmp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(out, in)
+	if err = errors.Join(err, out.Sync(), out.Close()); err == nil {
+		err = replacefile.Rename(tmp, archive)
+	}
+	if err != nil {
+		os.Remove(tmp)
+	}
+	return err
+}
+
+// benchSameContent says whether the file archive, whose Lstat answer is st, is the queue file at path or a complete copy
+// of it.
+//
+// Security: a link is never followed (CWE-59).
+func benchSameContent(path, archive string, st os.FileInfo) bool {
+	cur, err := os.Stat(path)
+	if err != nil || !st.Mode().IsRegular() || st.Size() != cur.Size() {
+		return false
+	}
+	if os.SameFile(st, cur) {
+		return true
+	}
+	var sums [2][sha256.Size]byte
+	for i, name := range []string{path, archive} {
+		f, err := os.Open(name)
+		if err != nil {
+			return false
+		}
+		h := sha256.New()
+		_, err = io.Copy(h, f)
+		f.Close()
+		if err != nil {
+			return false
+		}
+		h.Sum(sums[i][:0])
+	}
+	return sums[0] == sums[1]
 }
 
 // reopen opens the queue file for appends again after compact closed it. want is the length the file must have; the

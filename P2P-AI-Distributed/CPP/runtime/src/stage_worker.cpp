@@ -1,6 +1,6 @@
-// stage_worker.cpp -- implementation of stage_worker.hpp (tail-stage worker building blocks).
+// stage_worker.cpp -- implementation of stage_worker.hpp (tail and middle stage worker building blocks).
 //
-// Purpose: argument parsing, identity-seed and trust-file loading, and the accept loop that serves two-stage
+// Purpose: argument parsing, identity-seed and trust-file loading, and the accept loop that serves
 //   sessions over MtlsListener with one long-lived StageServer. See stage_worker.hpp for the trust boundaries
 //   and the full list of controls; the SECURITY comments below mark where each one is applied.
 // Dependencies: OpenSSL (OPENSSL_cleanse for wiping the seed), secure_file.hpp for the seed and trust files (POSIX and
@@ -22,8 +22,10 @@
 #include <ctime>
 #include <fstream>
 #include <limits>
+#include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <regex>
 #include <sstream>
 #include <thread>
@@ -64,6 +66,41 @@ std::string sanitize_for_log(const std::string& s, size_t max_len) {
     out.push_back(c >= 0x20 && c < 0x7f ? static_cast<char>(c) : '?');
   }
   return out;
+}
+
+bool parse_next_peer(const std::string& v, PeerAddressBook& book) {
+  const auto eq = v.find('=');
+  PeerAddress a;
+  if (eq == std::string::npos || !valid_spiffe_peer_id(v.substr(0, eq)) ||
+      !cli::parse_ipv4_port(v.substr(eq + 1), a.host, a.port) || book.size() >= kMaxNextPeers)
+    return false;
+  return book.emplace(v.substr(0, eq), a).second;  // SECURITY: an ambiguous address book is refused
+}
+
+bool parse_activation_codec(const std::string& v, ActivationCodec& out) {
+  out = {};
+  if (v == "none") return true;
+  if (v == "lz4") { out.algorithm = CompressionAlgorithm::LZ4; return true; }
+  if (v == "zstd") { out.algorithm = CompressionAlgorithm::ZSTD; return true; }
+  if (v == "adaptive") { out.adaptive = true; return true; }
+  if (v == "f16") { out.f16 = true; return true; }
+  return false;
+}
+
+std::function<Result<Channel>(const ExecutionPlan&, const StageAssignment&)> make_mtls_next_connector(
+    MtlsTransport::Config tls, PeerAddressBook book, StageLimits limits, int connect_timeout_ms) {
+  return [=](const ExecutionPlan& plan, const StageAssignment& next) -> Result<Channel> {
+    // SECURITY: only an address the operator configured, never one from the plan or a peer (CWE-918).
+    auto it = book.find(next.peer_id);
+    if (it == book.end()) return Err(ErrorCode::NotAssigned, "no --next address for the plan's next stage");
+    MtlsTransport::Config c = tls;
+    c.verify_peer = true;                // CWE-295
+    c.expected_peer_id = next.peer_id;   // SECURITY: the certificate must name the plan's next peer (CWE-290)
+    auto t = std::make_unique<MtlsTransport>();
+    if (auto s = t->initialize(c); !s.ok()) return s.error();
+    if (auto r = t->connect(it->second.host, it->second.port, connect_timeout_ms); !r.ok()) return r.error();
+    return Channel(std::move(t), plan.session_id, stage_max_payload(limits));
+  };
 }
 
 Result<StageWorkerOptions> parse_stage_worker_args(const std::vector<std::string>& args) {
@@ -117,7 +154,7 @@ Result<StageWorkerOptions> parse_stage_worker_args(const std::vector<std::string
       uint64_t b = 0, e = 0;
       if (colon == std::string::npos || !parse_uint(v.substr(0, colon), 1, 4096, b) ||
           !parse_uint(v.substr(colon + 1), 2, 4096, e) || b >= e)
-        return bad(flag, "expected BEGIN:END with 1 <= BEGIN < END <= 4096 (a tail stage never starts at 0)");
+        return bad(flag, "expected BEGIN:END with 1 <= BEGIN < END <= 4096 (a worker never holds the first layer)");
       o.layer_begin = static_cast<uint32_t>(b);
       o.layer_end = static_cast<uint32_t>(e);
     } else if (flag == "--n-ctx") {
@@ -158,6 +195,27 @@ Result<StageWorkerOptions> parse_stage_worker_args(const std::vector<std::string
         return bad(flag, "expected MIN:MAX with 1 <= MIN <= MAX <= 1000");
       o.protocol_min = static_cast<uint16_t>(lo);
       o.protocol_max = static_cast<uint16_t>(hi);
+    } else if (flag == "--next") {
+      if (!parse_next_peer(v, o.next_peers)) return bad(flag, "expected PEER_ID=IPV4:PORT, each peer once, at most 64");
+    } else if (flag == "--next-codec") {
+      if (!parse_activation_codec(v, o.next_codec)) return bad(flag, "must be one of none, lz4, zstd, adaptive, f16");
+    } else if (flag == "--accept-compressed") {
+      if (v == "on") o.accept_compressed = true;
+      else if (v == "off") o.accept_compressed = false;
+      else return bad(flag, "must be on or off");
+    } else if (flag == "--connect-timeout-ms") {
+      if (!parse_uint(v, 100, 60000, n)) return bad(flag, "must be 100-60000");
+      o.connect_timeout_ms = static_cast<int>(n);
+    } else if (flag == "--queue") {
+      // SECURITY: bounded (CWE-770): every waiting connection holds one socket and one TLS session.
+      if (!parse_uint(v, 0, 256, n)) return bad(flag, "must be 0-256");
+      o.queue = static_cast<uint32_t>(n);
+    } else if (flag == "--queue-timeout-ms") {
+      if (!parse_uint(v, 100, 600000, n)) return bad(flag, "must be 100-600000");
+      o.queue_timeout_ms = static_cast<int>(n);
+    } else if (flag == "--sessions-per-peer") {
+      if (!parse_uint(v, 0, 16, n)) return bad(flag, "must be 0-16 (0 = no cap)");
+      o.sessions_per_peer = static_cast<uint32_t>(n);
     } else if (flag == "--accept-timeout-ms") {
       if (!parse_uint(v, 100, 60000, n)) return bad(flag, "must be 100-60000");
       o.accept_timeout_ms = static_cast<int>(n);
@@ -177,6 +235,9 @@ Result<StageWorkerOptions> parse_stage_worker_args(const std::vector<std::string
   };
   for (const auto& r : required)
     if (!r.present) return bad(r.flag, "is required");
+  if (o.sessions_per_peer != 0 && o.queue == 0) return bad("--sessions-per-peer", "needs --queue (a peer at its cap has to wait somewhere)");
+  if (o.next_codec.f16 && o.protocol_max < kStageVersionF16) return bad("--next-codec", "f16 needs --protocol-range with a maximum of 2 or more");
+  if (o.next_peers.count(o.peer_id)) return bad("--next", "names this node itself");
   // SECURITY: a worker serves exactly one model, the file it loaded and verified against --model-sha256. Plans
   // name the model by that same SHA-256, so the allow-list is that digest and nothing else: a plan for any other
   // model would run on the wrong weights (CWE-494, ADR-005 digest not name). --allow-digest stays accepted for
@@ -285,26 +346,33 @@ Result<StageWorkerStats> run_stage_worker(MtlsListener& listener, const StageSer
 Result<StageWorkerStats> run_stage_worker(MtlsListener& listener, const StageServerConfig& server_cfg,
                                           const std::vector<StageCompute*>& slots, uint32_t max_sessions,
                                           int accept_timeout_ms, const std::atomic<bool>& stop,
-                                          const std::function<void(const std::string&)>& log) {
+                                          const std::function<void(const std::string&)>& log,
+                                          const SessionScheduler::Config& queue) {
   if (server_cfg.expected_session_id != 0)
     return Err(ErrorCode::InvalidArgument, "worker takes sessions from signed plans (expected_session_id must be 0)");
   if (server_cfg.allow_plaintext_dev_only)
     return Err(ErrorCode::InvalidArgument, "worker never allows plaintext sessions");  // CWE-319
-  // SECURITY: a bounded number of distinct, non-null tail slots of one stage (CWE-20, CWE-770). A slot listed
+  if (queue.max_waiting > 256) return Err(ErrorCode::InvalidArgument, "queue longer than 256");
+  // SECURITY: a bounded number of distinct, non-null slots of one stage (CWE-20, CWE-770). A slot listed
   // twice would let two sessions share one KV cache and read each other's state (CWE-362, CWE-200).
   if (slots.empty() || slots.size() > 16) return Err(ErrorCode::InvalidArgument, "worker needs 1-16 session slots");
   for (size_t i = 0; i < slots.size(); ++i) {
-    if (!slots[i] || !slots[i]->is_tail() || slots[i]->is_head())
-      return Err(ErrorCode::InvalidArgument, "every session slot must be a tail stage");
-    if (slots[i]->layer_begin() != slots[0]->layer_begin() || slots[i]->n_layer() != slots[0]->n_layer())
+    if (!slots[i] || slots[i]->is_head() || (!slots[i]->is_tail() && !server_cfg.connect_next))
+      return Err(ErrorCode::InvalidArgument, "every session slot must be a tail stage, or a middle stage with a next stage");
+    if (slots[i]->layer_begin() != slots[0]->layer_begin() || slots[i]->layer_end() != slots[0]->layer_end() ||
+        slots[i]->n_layer() != slots[0]->n_layer())
       return Err(ErrorCode::InvalidArgument, "session slots must be the same stage");
     for (size_t k = 0; k < i; ++k)
       if (slots[k] == slots[i]) return Err(ErrorCode::InvalidArgument, "session slot listed twice");
   }
-  std::mutex mu;  // guards st, busy, live and calls of `log`
-  std::condition_variable freed;
+  std::mutex mu;  // guards st, sched, waiting, busy, quit and calls of `log`
+  std::condition_variable wake;
   auto emit = [&](const std::string& msg) {  // caller holds mu
     if (log) log(utc_now() + " " + msg);
+  };
+  auto now_ms = [] {
+    return static_cast<int64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count());
   };
   StageWorkerStats st;
   // SECURITY: ONE server for the worker's lifetime, so its replay cache (and loaded ledger) spans every
@@ -312,45 +380,64 @@ Result<StageWorkerStats> run_stage_worker(MtlsListener& listener, const StageSer
   StageServerConfig cfg = server_cfg;
   if (!cfg.compute) cfg.compute = slots[0];
   StageServer server(cfg);
-  std::vector<bool> busy(slots.size(), false);
-  std::vector<std::thread> threads;
+  struct Conn { std::unique_ptr<Transport> t; std::string id; };  // id = verified certificate identity
+  std::map<uint64_t, Conn> waiting;  // by scheduler ticket
+  SessionScheduler sched(queue);
+  size_t busy = 0;
+  bool quit = false;
   uint64_t handled = 0;
   {
     std::lock_guard<std::mutex> lk(mu);
     emit("event=listening port=" + std::to_string(listener.port()) + " slots=" + std::to_string(slots.size()));
   }
-  // One session on slot `slot`; runs on its own thread when there are several slots.
-  auto serve = [&](std::unique_ptr<Transport> t, size_t slot) {
-    const std::string peer = sanitize_for_log(t->peer_identity());
-    // Unbound channel (session 0): StageServer binds it to the signed plan's session after verification.
-    Channel ch(std::move(t), 0, stage_max_payload(server_cfg.limits));
-    uint64_t steps = 0;
-    const Status s = server.serve_session(ch, slots[slot], &steps);
-    ch.close();
-    std::lock_guard<std::mutex> lk(mu);
-    if (s.ok()) {
-      ++st.sessions_ok;
-      emit("event=session_ok peer=" + peer + " session=" + std::to_string(ch.session_id()) +
-           " steps=" + std::to_string(steps) + " slot=" + std::to_string(slot));
-    } else {
-      ++st.sessions_failed;
-      // SECURITY: the error code is logged, not the detail text, which may echo peer-controlled values.
-      emit("event=session_rejected peer=" + peer + " code=" + to_string(s.error().code) +
-           " steps=" + std::to_string(steps) + " slot=" + std::to_string(slot));
+  // One thread per slot for the worker's lifetime: takes the session the scheduler picks, serves it, repeats.
+  // SECURITY: the number of threads is fixed (CWE-770) and only thread `slot` ever touches slots[slot] (CWE-362).
+  auto slot_loop = [&](size_t slot) {
+    std::unique_lock<std::mutex> lk(mu);
+    for (;;) {
+      std::optional<uint64_t> ticket;
+      wake.wait(lk, [&] { ticket = sched.next(); return ticket.has_value() || quit; });
+      if (!ticket) return;
+      Conn c = std::move(waiting.at(*ticket));
+      waiting.erase(*ticket);
+      ++busy;
+      lk.unlock();
+      const std::string peer = sanitize_for_log(c.id);
+      // Unbound channel (session 0): StageServer binds it to the signed plan's session after verification.
+      Channel ch(std::move(c.t), 0, stage_max_payload(server_cfg.limits));
+      uint64_t steps = 0;
+      const Status s = server.serve_session(ch, slots[slot], &steps);
+      ch.close();
+      lk.lock();
+      if (s.ok()) {
+        ++st.sessions_ok;
+        emit("event=session_ok peer=" + peer + " session=" + std::to_string(ch.session_id()) +
+             " steps=" + std::to_string(steps) + " slot=" + std::to_string(slot));
+      } else {
+        ++st.sessions_failed;
+        // SECURITY: the error code is logged, not the detail text, which may echo peer-controlled values.
+        emit("event=session_rejected peer=" + peer + " code=" + to_string(s.error().code) +
+             " steps=" + std::to_string(steps) + " slot=" + std::to_string(slot));
+      }
+      --busy;
+      sched.finished(c.id);
+      wake.notify_all();
     }
-    busy[slot] = false;
-    freed.notify_all();
   };
+  std::vector<std::thread> threads;
+  for (size_t i = 0; i < slots.size(); ++i) threads.emplace_back(slot_loop, i);
   while (!stop.load() && (max_sessions == 0 || handled < max_sessions)) {
-    // SECURITY: wait for a free slot BEFORE accepting, so a busy worker never holds more connections than it
-    // can serve (CWE-400). The wait is bounded so `stop` is still seen.
-    size_t slot = slots.size();
     {
+      // SECURITY: accept only when the connection can run or wait, so a busy worker never holds more connections
+      // than slots + queue (CWE-400). The wait is bounded so `stop` is still seen.
       std::unique_lock<std::mutex> lk(mu);
-      for (size_t i = 0; i < busy.size(); ++i)
-        if (!busy[i]) { slot = i; break; }
-      if (slot == slots.size()) {
-        freed.wait_for(lk, std::chrono::milliseconds(accept_timeout_ms));
+      for (uint64_t t : sched.expire(now_ms())) {
+        emit("event=queue_expired peer=" + sanitize_for_log(waiting.at(t).id));
+        waiting.erase(t);  // closes the connection
+        ++st.queue_expired;
+      }
+      if (busy + waiting.size() >= slots.size() + queue.max_waiting) {
+        wake.wait_for(lk, std::chrono::milliseconds(accept_timeout_ms));
         continue;
       }
     }
@@ -366,18 +453,31 @@ Result<StageWorkerStats> run_stage_worker(MtlsListener& listener, const StageSer
       continue;
     }
     ++handled;
-    {
-      std::lock_guard<std::mutex> lk(mu);
-      busy[slot] = true;
-      emit("event=connection_accepted peer=" + sanitize_for_log(conn.value()->peer_identity()) +
-           " slot=" + std::to_string(slot));
+    std::lock_guard<std::mutex> lk(mu);
+    const std::string id = conn.value()->peer_identity();
+    const bool slot_free = busy + waiting.size() < slots.size();
+    // A peer at its own cap must queue even when a slot is free.
+    const bool direct = slot_free && (queue.max_per_peer == 0 || sched.active(id) < queue.max_per_peer);
+    if (sched.admit(handled, id, now_ms(), direct) != SessionScheduler::Admission::Queued) {
+      ++st.queue_refused;
+      emit("event=queue_refused peer=" + sanitize_for_log(id));
+      continue;  // the connection closes; the peer sees a dropped session and may retry with a new plan
     }
-    if (slots.size() == 1) {
-      serve(std::move(conn.value()), slot);  // one slot: serve inline, exactly one session at a time
-    } else {
-      threads.emplace_back(serve, std::move(conn.value()), slot);
-    }
+    waiting.emplace(handled, Conn{std::move(conn.value()), id});
+    emit("event=connection_accepted peer=" + sanitize_for_log(id) + " waiting=" + std::to_string(waiting.size()));
+    wake.notify_all();
   }
+  {
+    // Planned end (max_sessions): everything accepted is still served. On `stop` the waiting ones are closed.
+    std::unique_lock<std::mutex> lk(mu);
+    while (!waiting.empty() && !stop.load()) {
+      for (uint64_t t : sched.expire(now_ms())) { waiting.erase(t); ++st.queue_expired; }
+      wake.wait_for(lk, std::chrono::milliseconds(100));
+    }
+    for (uint64_t t : sched.expire(std::numeric_limits<int64_t>::max())) waiting.erase(t);
+    quit = true;
+  }
+  wake.notify_all();
   for (auto& t : threads) t.join();  // every session ends by its own deadlines (recv/send timeouts)
   st.steps = server.steps_served();
   return st;

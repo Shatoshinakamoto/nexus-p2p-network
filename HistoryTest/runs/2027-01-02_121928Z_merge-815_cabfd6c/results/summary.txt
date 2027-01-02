@@ -1,0 +1,11 @@
+id: 2027-01-02_121928Z_merge-815_cabfd6c
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 173
+failed: 0
+skipped: 16
+count_unit: packages
+exit_code: 0
+duration_s: 67.0
+commit: cabfd6c68c99020c05b8628d75629426be403a6a
+machine: cloud

@@ -1,0 +1,48 @@
+ok   /tmp/nbs57/replay/scripts.sh bash -c bash -n scripts/*.sh
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_ci_concurrency.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_fuzz_all.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_check_api_docs.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/check_api_docs.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_build_docs_bundle.py
+FAIL /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_licence_mirror_sync_check.py
+  ],
+  "fingerprint_notes": [],
+  "findings": [
+    "go-registry-vs-nexus: llama3.3 flags mismatch: nexus=['attribution', 'use-restrictions'] mirror=['attribution', 'output-naming', 'use-restrictions']",
+    "go-registry-vs-nexus: llama4 flags mismatch: nexus=['attribution', 'use-restrictions'] mirror=['attribution', 'output-naming', 'use-restrictions']"
+  ],
+  "ok": false
+}
+
+
+OK  test_corrupted_spdx_detected
+OK  test_missing_flag_detected
+OK  test_missing_id_detected
+OK  test_extra_id_detected
+1/6 FAILED
+FAIL /tmp/nbs57/replay/scripts.sh python3 -I scripts/licence_mirror_sync_check.py
+licence_mirror_sync_check: 2 finding(s)
+  - go-registry-vs-nexus: llama3.3 flags mismatch: nexus=['attribution', 'use-restrictions'] mirror=['attribution', 'output-naming', 'use-restrictions']
+  - go-registry-vs-nexus: llama4 flags mismatch: nexus=['attribution', 'use-restrictions'] mirror=['attribution', 'output-naming', 'use-restrictions']
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_p2pbench_hf_runner.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_bench_kit.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_p2p_network_check.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_p2p_runner.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_mock_ollama.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_volunteer_ollama_pick.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_volunteer_roles.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_node_dns_opt.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_volunteer_hardware.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_volunteer_options.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_compose_hardening_check.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_check_dockerfile_pins.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/check-dockerfile-pins.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_third_party_notices.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_release_app.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/test_sast_gate.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I -m unittest discover -s scripts -p test_nexus_profile_contract.py
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/nexus_profile_contract.py check
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/volunteer_options.py check
+ok   /tmp/nbs57/replay/scripts.sh python3 -I scripts/volunteer_options.py render --check
+ok   /tmp/nbs57/replay/scripts.sh python3 -I -c import ast, sys; [ast.parse(open(f, encoding='utf-8').read(), f) for f in sys.argv[1:]] scripts/account_service_smoke.py scripts/admin_replicas_e2e.py scripts/audit_traceability.py scripts/autopilot_log_replay.py scripts/backup.py scripts/bench_kit.py scripts/build_docs_bundle.py scripts/busy_heartbeat_e2e.py scripts/capacity_model.py scripts/check-dockerfile-pins.py scripts/check_api_docs.py scripts/check_autopilot_evals.py scripts/check_dco.py scripts/check_required_tests.py scripts/client_sdk_e2e.py scripts/codex_windows_e2e.py scripts/compose-hardening-check.py scripts/compose-smoke.py scripts/container_engine.py scripts/contributor_desktop_e2e.py scripts/cpu_bench.py scripts/desktop_commander_stack_e2e.py scripts/e2e-matrix.py scripts/e2e_check.py scripts/embed_e2e.py scripts/fuzz_all.py scripts/gateway_accounts_e2e.py scripts/go_test_parts.py scripts/history_test.py scripts/hub_accounts_e2e.py scripts/lab_replica_e2e.py scripts/latency_baseline.py scripts/licence_mirror_sync_check.py scripts/licence_review.py scripts/license_policy.py scripts/load_test.py scripts/local_ci.py scripts/measure_nexus_tool_savings.py scripts/native_bin.py scripts/native_sandbox_e2e.py scripts/nexus_parity_gate.py scripts/nexus_profile_contract.py scripts/offline_lab_artex_e2e.py scripts/offline_lab_e2e.py scripts/ollama_models.py scripts/p2p-network-check.py scripts/p2p.py scripts/pull_heartbeat_e2e.py scripts/punch_nat_e2e.py scripts/python_node_delta_e2e.py scripts/release.py scripts/release_app.py scripts/remote_gateway_e2e.py scripts/sast_gate.py scripts/selftrain_e2e.py scripts/setup_bundle.py scripts/shell_session_stack_e2e.py scripts/split_helper_e2e.py scripts/split_session_e2e.py scripts/sync_project_memory.py scripts/tandemforge_gateway_mission_e2e.py scripts/test_audit_traceability.py scripts/test_backup.py scripts/test_backup_runbook.py scripts/test_bench_kit.py scripts/test_build_docs_bundle.py scripts/test_capacity_model.py scripts/test_check_api_docs.py scripts/test_check_dco.py scripts/test_check_dockerfile_pins.py scripts/test_check_required_tests.py scripts/test_ci_concurrency.py scripts/test_compose_hardening_check.py scripts/test_compose_smoke.py scripts/test_container_engine.py scripts/test_cpu_bench.py scripts/test_fuzz_all.py scripts/test_go_test_parts.py scripts/test_history_test.py scripts/test_isolation_probe.py scripts/test_latency_baseline.py scripts/test_licence_mirror_sync_check.py scripts/test_licence_review.py scripts/test_license_policy.py scripts/test_load_soak_chaos.py
+ok   /tmp/nbs57/replay/scripts.sh /tmp/go-tools/actionlint .github/workflows/ci-cd.yml

@@ -1,0 +1,11 @@
+id: 2026-12-26_233653Z_release_940910b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 5
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 6.1
+commit: 940910bbb1d9ab74d94699c1238fd6a44c3bba85
+machine: cloud

@@ -1,0 +1,11 @@
+id: 2027-01-02_133638Z_peer-spaces_28f2f58
+verdict: partial
+verdict_reason: no live provider and gateway end to end, no browser test of the new checkbox, no real model
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 28f2f58fdd1130a28fcbf4b3710669b673e740a3
+machine: cloud

@@ -1,12 +1,15 @@
 "use client";
 // ChatGPT/Claude-style chat: conversation list grouped by project, model + project pickers, SSE streaming with
-// pipeline stage progress, ETA, logs and a compression/cluster summary per answer.
+// pipeline stage progress, ETA, logs and a compression/cluster summary per answer. With "Tools" on, a message starts a
+// run with tools, whose places, calls and approvals are shown in the chat (docs/features/tool-places.md).
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Plus, Send, Square, Trash2 } from "lucide-react";
+import { Plus, Send, Square, Trash2, Wrench } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { api, setCsrf, useApi, fmt, fmtBytes } from "@/lib/client";
 import { useMe } from "@/components/session";
-import { Badge, Button, ErrorText, Fill } from "@/components/ui";
+import { ChatRun, ProjectSelect, ToolPicker, isRunMessage, useToolChoice } from "@/components/agent-tools";
+import { Badge, Button, ErrorText, Field, Fill } from "@/components/ui";
+import { placeLabel } from "@/lib/places";
 import { STAGE_ORDER, type PipelineStage, type PipelineStats, type StreamEvent } from "@/lib/types";
 
 type Conv = { id: string; project_id: string | null; title: string; model: string | null; updated_at: number };
@@ -35,6 +38,12 @@ export default function ChatPage() {
   const [live, setLive] = useState<Live | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [withTools, setWithTools] = useState(false);
+  const [picking, setPicking] = useState(true); // the picker folds away when a message is sent, to leave room for the run
+  const tools = useToolChoice(withTools);
+  const useThem = withTools && !!tools.pid && tools.count > 0;
+  // The next message waits for a run with tools: its answer belongs before it.
+  const working = msgs.some((m) => isRunMessage(m.id) && !m.content);
   const abort = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +65,8 @@ export default function ChatPage() {
 
   async function send() {
     const prompt = input.trim();
-    if (!prompt || busy || !model) return;
+    if (!prompt || busy || working || !model) return;
+    if (useThem) return sendWithTools(prompt);
     setInput(""); setError(""); setBusy(true);
     setMsgs((m) => [...m, { role: "user", content: prompt }, { role: "assistant", content: "" }]);
     const ac = new AbortController();
@@ -94,6 +104,18 @@ export default function ChatPage() {
       setBusy(false); setLive(null); abort.current = null;
       void convs.reload(); void refresh();
     }
+  }
+
+  /** Sends the message as a run with tools; the empty answer below it follows the run (ChatRun). */
+  async function sendWithTools(prompt: string) {
+    setError(""); setBusy(true);
+    try {
+      const r = await api<{ conversationId: string; runId: string }>("/api/ui/chat/tools", { method: "POST", body: { conversationId: convId, projectId: convId ? null : validProject || null, model, prompt, use: tools.use } });
+      setInput(""); setPicking(false); setConvId(r.conversationId);
+      setMsgs((m) => [...m, { role: "user", content: prompt }, { id: r.runId, role: "assistant", content: "" }]);
+      void convs.reload();
+    } catch (e) { setError(e instanceof Error ? e.message : "Failed"); } // the text stays in the box, to try again
+    setBusy(false);
   }
 
   function handle(ev: StreamEvent) {
@@ -140,6 +162,7 @@ export default function ChatPage() {
             <option value="">No project</option>
             {(projects.data?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
+          <button type="button" aria-pressed={withTools} onClick={() => setWithTools(!withTools)} className={`flex items-center gap-1 rounded-lg border px-2 py-1 ${withTools ? "border-indigo-400/60 bg-indigo-500/20" : "border-white/10 bg-black/40"}`}><Wrench size={14} /> Tools</button>
           {me.limits.unlimited ? <Badge tone="indigo">Unlimited (admin)</Badge> : me.limits.monthlyTokenCap !== null && <Badge>{fmt(me.limits.monthlyTokensUsed)} / {fmt(me.limits.monthlyTokenCap)} tokens</Badge>}
         </div>
 
@@ -147,9 +170,10 @@ export default function ChatPage() {
           {msgs.length === 0 && <div className="mx-auto mt-24 max-w-md text-center text-slate-400"><h1 className="mb-2 text-2xl font-semibold text-slate-200">How can the network help?</h1><p>Pick a model, optionally a project for shared instructions, and ask anything.</p></div>}
           {msgs.map((m, i) => (
             <div key={i} className={`mx-auto max-w-3xl ${m.role === "user" ? "text-right" : ""}`}>
-              <div className={`inline-block max-w-full rounded-2xl px-4 py-2 text-left ${m.role === "user" ? "bg-indigo-500/30" : "bg-white/[0.05]"}`}>
+              {isRunMessage(m.id) && !m.content ? null : <div className={`inline-block max-w-full rounded-2xl px-4 py-2 text-left ${m.role === "user" ? "bg-indigo-500/30" : "bg-white/[0.05]"}`}>
                 <div className="prose-chat" data-testid={`msg-${m.role}`}>{m.content || (busy && i === msgs.length - 1 ? "…" : "")}</div>
-              </div>
+              </div>}
+              {isRunMessage(m.id) && <ChatRun key={m.id} id={m.id} waiting={!m.content} onError={setError} onAnswer={(content) => { setMsgs((l) => l.map((x) => (x.id === m.id ? { ...x, content } : x))); void refresh(); }} />}
               {m.stats && <Stats s={m.stats} />}
             </div>
           ))}
@@ -159,13 +183,29 @@ export default function ChatPage() {
 
         <div className="border-t border-white/10 p-3">
           <ErrorText>{error}</ErrorText>
+          {withTools && (
+            <section aria-label="Tools for the next message" data-testid="chat-tools" className="mx-auto mb-2 max-w-3xl space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm">
+              <ErrorText>{tools.error}</ErrorText>
+              {tools.off && <p className="text-amber-300">Tools are switched off on this gateway.</p>}
+              <p className="flex flex-wrap items-center gap-1" data-testid="chat-tools-summary">
+                {useThem ? <>The next message may use {tools.count} {tools.count === 1 ? "tool" : "tools"}, running only on: {[...tools.usedPlaces].map((p) => <Badge key={p} tone="indigo">{placeLabel(p)}</Badge>)}</> : "Choose a project and at least one tool. Until then the next message is sent without tools."}
+              </p>
+              <details open={picking} onToggle={(e) => setPicking(e.currentTarget.open)}>
+                <summary className="cursor-pointer text-slate-300">Choose the tools and where they run</summary>
+                <div className="mt-2 max-h-[45vh] space-y-3 overflow-y-auto pr-1">
+                  <Field label="Project the tools work on" hint="A project on the gateway, with its files. It is separate from the chat project above."><ProjectSelect c={tools} /></Field>
+                  <ToolPicker c={tools} />
+                </div>
+              </details>
+            </section>
+          )}
           <form className="mx-auto flex max-w-3xl items-end gap-2" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-            <textarea aria-label="Message" value={input} onChange={(e) => setInput(e.target.value)} rows={2} maxLength={32000} placeholder="Message the network…"
+            <textarea aria-label="Message" value={input} onChange={(e) => setInput(e.target.value)} rows={2} maxLength={32000} placeholder={working ? "The model is still working with its tools…" : "Message the network…"}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
               className="flex-1 resize-none rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm outline-none focus:border-indigo-400" />
             {busy
               ? <Button type="button" variant="ghost" aria-label="Stop" onClick={() => abort.current?.abort()}><Square size={16} /></Button>
-              : <Button type="submit" aria-label="Send" disabled={!input.trim() || !model}><Send size={16} /></Button>}
+              : <Button type="submit" aria-label="Send" disabled={!input.trim() || !model || working}><Send size={16} /></Button>}
           </form>
         </div>
       </div>

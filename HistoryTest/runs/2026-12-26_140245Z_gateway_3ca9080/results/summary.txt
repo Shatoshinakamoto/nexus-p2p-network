@@ -1,0 +1,11 @@
+id: 2026-12-26_140245Z_gateway_3ca9080
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 112
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 45.3
+commit: 3ca9080fc4f2d001b349938169a83875caeead40
+machine: cloud

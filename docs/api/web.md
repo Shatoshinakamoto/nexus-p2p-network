@@ -55,6 +55,8 @@ rate-limited per IP.
 
 | Method | Path | Auth | What it does |
 |---|---|---|---|
+| `POST` | `/api/ui/chat/tools` | user | A chat message whose model may use tools: `{conversationId, projectId, model, prompt, use: {project_id, tools, tool_shares?, tools_run_on?}}`. Starts an agent run and answers `{conversationId, runId}` ([tool-places.md](../features/tool-places.md)) |
+| `POST` | `/api/ui/chat/tools/{run}` | user, owner of the chat | Stores and returns the answer when the run has ended: `{done, content}` |
 | `POST` | `/api/ui/chat` | user | The web chat: Server-Sent Events with stage progress, ETA and tokens; saves the conversation |
 | `POST` | `/api/v1/chat/completions` | user | OpenAI-compatible chat (stream or not, tools, usage) through the gateway. Optional project via `X-P2P-Project` or `p2p_project` |
 | `GET` | `/api/v1/models` | user | OpenAI-compatible model list |
@@ -102,6 +104,18 @@ gateway instead ([node-port.md](node-port.md)).
 | `DELETE` | `/api/peers/{id}` | admin | Remove a peer |
 | `GET` | `/api/clusters` | admin | The web app's cluster list |
 | `PATCH` | `/api/clusters/{id}` | admin | Change one cluster |
+
+## Workspaces
+
+The website's own key for the signed-in person is added on the server; the browser never sees it. Only the routes below are
+passed on, and downloads are always attachments ([features/peer-spaces.md](../features/peer-spaces.md)).
+
+| Method | Path | Auth | What it does |
+|---|---|---|---|
+| `GET` | `/api/workspaces/{path}` | session | Offers, workspaces, files, folders, archives and logs of `/v1/spaces/…` |
+| `POST` | `/api/workspaces/{path}` | session, same origin | Open, exec, pause, resume, renew, snapshot, preview, make a folder |
+| `PUT` | `/api/workspaces/{path}` | session, same origin | Upload a file or an archive (streamed) |
+| `DELETE` | `/api/workspaces/{path}` | session, same origin | Close a workspace, remove a file or a saved copy |
 
 ## Administration and health
 

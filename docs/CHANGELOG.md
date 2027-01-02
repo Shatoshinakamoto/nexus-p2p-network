@@ -54,6 +54,433 @@
 ### Removed
 - Home's "Coming next" note: the Activity, Models and Usage pages show what it announced.
 
+## 2026-12-26 - Receipt lookup, checked commands and loop limits for the desktop core (`P2P-NEXT-*`)
+
+Work of 2026-12-23 that had stayed on one computer, merged with what `main` had gained since.
+
+### Added
+- Gateway: `GET /v1/p2p/receipts` for admin keys, by receipt id, by chain or all. `/v1/admin/mesh/discovery` also answers the
+  first discovery tier, the operator's opt-in per transport and the attached node counts.
+- Desktop core: `RustyFilesPolicy::validate_exec` checks a command request against the folder rules and starts nothing;
+  `ReceiptIndexCache` finds verified receipts by id, transaction or chain; `LoopTask::next_ralph_envelope` and
+  `approve_kanban_completion` apply the loop's limits and the human approval; `MeshDiscoveryStatus` reads the gateway's answer.
+
+### Changed
+- The receipt list and its index are one structure in the gateway. Both signatures are still checked and a repeated receipt id is
+  still refused with 409.
+
+### Fixed
+- `scripts/history_test.py` works when the temporary folder is on another Windows drive.
+- The README of the nodes and of the decentralized gateway, two roadmap pages and the shard routing page no longer link to
+  files that are gone, and say what is built.
+
+## 2026-12-26 - Repairs after the security review of the DSV batches 1 to 5
+
+### Changed
+- **Hosting provider:** places for requests and on the lists of sites are shared out between owners; visitors have places of their own; a
+  reader that takes nothing for 30 seconds loses its place ([features/peer-hosting.md](features/peer-hosting.md)).
+- **The owner of a site goes first:** `p2phost` shows the provider that it has the site's key. Bring providers up to date before the
+  owners ([files/peer-hosting-formats.md](files/peer-hosting-formats.md)).
+- **File buckets:** an upload that a signed link started ends with the link or the API key; one unfinished upload for each link
+  ([features/file-buckets.md](features/file-buckets.md)).
+- **Web research:** sitemaps only from the site itself, limits for robots.txt rules, for what a watch keeps and for all jobs together
+  ([features/web-research.md](features/web-research.md)).
+- **Shared canvas:** long texts are broken into lines quickly, and drawn with at most 200 lines.
+- Desktop app: closing it also stops a push or check that is under way.
+- A `provider_id` of the capacity directory stays with its key for 30 days after the last offer.
+
+### Fixed
+- The space of an upload that was removed while it was being sent is free at once.
+- [features/shared-pages.md](features/shared-pages.md) says exactly what readers and removed members can still do.
+
+## 2026-12-26 - Web research: trimming a large change is fast
+
+### Fixed
+- Cutting a long list of changed lines to size encoded the whole change again after every line left out. Each line is
+  now counted once; the result is the same.
+
+## 2026-12-26 - Video jobs (DSV-52)
+
+### Added
+- Media job kind `video`: a short clip with no sound from a description, as a GIF with NEXUS's signed mark, checked by
+  the node and again by the gateway ([features/media-jobs.md](features/media-jobs.md)). Needs a NEXUS Engine that serves
+  the video route under `--p2p-media`.
+
+## 2026-12-26 - Desktop: payment receipts page (P2P-NEXT-PAY-04)
+
+### Added
+- P2P-AI Desktop shows the signed usage receipts of its gateway, checks both signatures of each and finds one by id,
+  key, chain or transaction ([features/payment-receipts.md](features/payment-receipts.md)). Nothing is paid from it.
+
+## 2026-12-26 - Media tool jobs on provider computers (DSV-50, 51, 53 to 57)
+
+### Added
+- Media job kind `flow`: edit your uploaded recordings and pictures with NEXUS media tools on a node
+  ([features/media-jobs.md](features/media-jobs.md)). WAV and MP3 (with an ID3 header) can be uploaded.
+- `scripts/media_flow_e2e.py`: a whole run with real programs ([commands/media-flow-e2e.md](commands/media-flow-e2e.md)).
+- Web research: one key has at most a sixteenth of the space of all web jobs (DSV-93,
+  [features/web-research.md](features/web-research.md)).
+
+### Fixed
+- Picture, speech and music jobs could not work with a real NEXUS runtime, which hid their routes from nodes. Start the
+  runtime with `--p2p-media` (NEXUS Engine change of the same day).
+
+## 2026-12-26 - Shared tables, forms and a canvas (DSV batch 5)
+
+### Added
+- **Shared tables:** columns with types, and the same rows as a table, board, calendar or gallery, with sorting and conditions. CSV in and
+  out. Works offline and with the members and codes of shared pages ([features/shared-tables.md](features/shared-tables.md)).
+- **Forms:** people who are not members send a row. Only the owner of the table can read an answer, not the provider.
+- **Shared canvas:** shapes, notes, pen, frames and comments, by mouse or keyboard, with undo. Save it as an SVG picture or a web page, or
+  make a site of it ([features/shared-canvas.md](features/shared-canvas.md)).
+- `p2phost page`: `--kind`, `--part`, `form`, `fill`, and export to `.csv` and `.svg` ([commands/p2phost.md](commands/p2phost.md#shared-pages)).
+- A hosting provider keeps inboxes for forms, inside the owner's space and with caps
+  ([files/shared-page-formats.md](files/shared-page-formats.md#inboxes-of-forms-stateinboxesnamejson)).
+
+## 2026-12-26 - Shared pages, and limits by clicking (DSV batch 4)
+
+### Added
+- **Shared pages:** several people write a page of blocks together, each on their own computer, also offline. Computers of people you
+  chose carry sealed copies. Invite codes, readers and editors, Markdown in and out, and a page can become a web site. Desktop page
+  **Shared pages** and `p2phost page` ([features/shared-pages.md](features/shared-pages.md)).
+- Desktop app, page **Storage and sites**: the limits of the whole computer by clicking, with one button that pauses all lending
+  ([configuration/lend-limits.md](configuration/lend-limits.md)). `p2phost limits` checks the file.
+- A hosting provider lets an owner's shared pages into the owner's space, without a new entry in its settings
+  ([files/shared-page-formats.md](files/shared-page-formats.md)).
+
+### Changed
+- `p2pshard`, `p2psplit`, `p2pegress` and `p2phands` follow the limits file too. **All programs that lend now do.** A computer without the
+  file behaves as before.
+
+## 2026-12-26 - One limits file, takedown, prices per unit, web research and a provider directory (DSV batch 3)
+
+### Added
+- **Limits file:** one file says how much of a computer is lent, over all programs: pause, kinds, hours, free space, one upload budget
+  a day, jobs, processor, memory, graphics card ([configuration/lend-limits.md](configuration/lend-limits.md)).
+- **Reports and takedown:** visitors can report a site; a provider stops it with `p2phost refuse`, without a restart
+  ([features/peer-hosting.md](features/peer-hosting.md)).
+- **Prices per unit:** a GiB kept a day, a GiB sent, a computing minute, a page, a second of output, in the signed x402 quote
+  ([features/pay-quotes.md](features/pay-quotes.md#units)). Storage providers sign prices for each owner, and `p2phost bill` counts only
+  days on which every check passed. No money moves by itself.
+- **Web research** over HTTP with an API key: read a page, extract fields with their source, map, crawl, watch, research
+  ([features/web-research.md](features/web-research.md)). Off by default: `GATEWAY_WEB_JOBS`.
+- **Directory of providers** with the reach this gateway measured, without scores
+  ([features/provider-directory.md](features/provider-directory.md)). Off by default: `GATEWAY_DIRECTORY_FILE`.
+- Web runner 0.3.0: a page as Markdown, and up to 1000 links.
+
+## 2026-12-26 - File buckets for apps, and lending and publishing from the desktop app (DSV batch 2)
+
+### Added
+- File buckets: an app with an API key keeps encrypted files under names, over HTTP, with copies on computers the operator chose.
+  Signed links for one file and a limited time, and uploads that go on after a break (tus 1.0.0). Off by default:
+  `GATEWAY_BUCKETS` ([features/file-buckets.md](features/file-buckets.md)).
+- Desktop app, page **Storage and sites**: set how much disk, upload and which hours you lend and to whom, and publish a folder
+  as a site with a preview first ([features/peer-hosting.md](features/peer-hosting.md)).
+- `p2phost sites`, `p2phost status`, and `--with-parent` for programs that start it ([commands/p2phost.md](commands/p2phost.md)).
+- Installers built with `--native-bin` ship `p2phost` ([commands/native-bin.md](commands/native-bin.md)).
+
+### Changed
+- `p2phost`: only one program at a time changes a home folder; a second one stops with a message.
+
+## 2026-12-26 - Sites and private files on other people's computers; the A-10 routes know their caller (DSV batch 1)
+
+### Added
+- `p2phost`: publish a folder as a web site, or keep encrypted files, on computers of people you chose. The site stays online
+  while your computer is off. A provider needs no open port: a relay reaches it. A provider can also follow a site and keep
+  its own checked copy ([features/peer-hosting.md](features/peer-hosting.md), [commands/p2phost.md](commands/p2phost.md)).
+- Limits that a provider sets: folders and bytes per folder, free space to keep, upload per day, speed, hours, owners
+  ([configuration/p2phost-provider.md](configuration/p2phost-provider.md)).
+- Plan for peer-run versions of popular services, with rows DSV-01 to DSV-92, a build order, and what we leave out and why
+  ([roadmap/DECENTRALIZED-SERVICES-PLAN.md](roadmap/DECENTRALIZED-SERVICES-PLAN.md)).
+- A-10 routes: `expires_at` and `ttl_seconds` for capacity reservations, `tenant_id` in the catalog, `gates` in a preview.
+
+### Changed
+- `POST /v1/p2p/deploy-previews` and `/rollback`: `tenant_id` can be left out. **A tenant name you chose yourself is now 403
+  `tenant_mismatch`.** Preview addresses contain the new tenant name.
+- `POST /v1/p2p/capacity/reserve`: a reservation ends after an hour, or after `ttl_seconds` (at most a day), or with its offer.
+- `POST /v1/p2p/usage-receipts`: the receipt must be signed with the key of the provider's current capacity offer.
+- `sharestore`: `Serve` takes any `Reader`; new `List` and `Size`. The free-space check moved from `internal/benchprov` to
+  `internal/diskfree`.
+
+### Security
+- The four A-10 faults in the [SECURITY-LOG](SECURITY-LOG.md) entry of the same day.
+
+## 2026-12-26 - Distributed runtime: longer chains, recovery, checked answers, confined parser
+
+### Added
+- **C++ runtime:** chains of 3 to 64 stages, sealed checkpoints with resume and failover, a fair queue per worker, link
+  probe, link-aware planner, adaptive and half-precision activations, `p2p_stage_bench`, `p2p_stage_plan`. Pages:
+  [features/pipeline-chains.md](features/pipeline-chains.md),
+  [features/split-pipeline-benchmarks.md](features/split-pipeline-benchmarks.md). Tensor parallelism between machines was
+  measured and not built: [features/tensor-parallel-evaluation.md](features/tensor-parallel-evaluation.md).
+- **Gateway:** every split-model answer is checked for broken text (`GATEWAY_SHARD_DRIFT`), and a share can be computed again
+  on other machines (`GATEWAY_SHARD_SAMPLE_SHARE`, pipeline key `check_stages`). Compose files can be read in a confined
+  process (`GATEWAY_EXEC_GATEWAY=readonly`, ADR-064). With `GATEWAY_NODE_SESSIONS=failover`, embeddings run on nodes of other
+  replicas and survive the crash of the replica that holds the node.
+- **p2pshard:** `head.next`, `head.activation_codec`, `queue_wait_s`.
+- **Desktop app:** the pages can be built as a package for another program
+  ([features/desktop-page-package.md](features/desktop-page-package.md)).
+- Checked example bytes for the control messages: `P2P-AI-Distributed/CPP/protocol/message-schemas.md`.
+
+### Changed
+- p2pshard lets up to 8 requests wait 30 s for a busy head; before, it answered 429 at once (`queue_wait_s` 0 restores that).
+- `p2p_stage_head` prints `next=` instead of `tail=` in its status line.
+- Update all gateway replicas in one go when `GATEWAY_REPLICA_RELAY` is on: an older replica refuses the new node adverts.
+
+### Fixed
+- **p2pshard:** when a resident head died at start, the error could name no cause, because its error text had not been
+  read yet. The node now waits for the process to end first (at most 1 s).
+- **Gateway:** after a refused request on a busy computer, later requests on the same connection could end with "the call was
+  abandoned" (503), or a search could miss its semantic part, although the client was still there.
+- `TestContextPoolEmbeddings` no longer fails when the computer is slow: its node counted as offline after one second.
+- `TestHubListSearchAndServeRustManifest` no longer fails when two listings get the same millisecond; it now checks that case.
+- The `p2preach` command tests no longer share an unprotected buffer with commands that still run (data race in a test).
+- Test builds with the race detector give the confined tool process 1 GiB instead of 512 MiB: the detector's own memory
+  counted against the limit, and the process could die in a test run. Normal builds keep 512 MiB.
+- C++ runtime on Windows: saving a checkpoint failed every time in MinGW builds that use the old C library (msvcrt.dll). It
+  now uses the Windows file calls and, as on Linux, writes to disk before it replaces the old file.
+- lz4 frames of size 0 no longer lead to arithmetic on a null pointer in the C++ runtime.
+
+## 2026-12-26 - Community hub: the items that too few people keep (CSH-51)
+
+### Added
+- `GET /v1/hub/listings?needs_keepers=true`: only items with fewer than 3 keepers or with a promise that ends within 2 days, fewest
+  keepers first. The other filters and pages work as before ([features/community-hub.md](features/community-hub.md)). Older
+  gateways ignore the option and send the ordinary list, so a reader checks `availability.recruit` of each row. Runs: [gateway](../HistoryTest/runs/2026-12-26_175237Z_gateway_b6360ca/RUN.md),
+  [nodes](../HistoryTest/runs/2026-12-26_175932Z_node-go_b6360ca/RUN.md), [scripts](../HistoryTest/runs/2026-12-26_175932Z_docs_b6360ca/RUN.md); after the merge with
+  #825 and #831: [gateway](../HistoryTest/runs/2026-12-26_191658Z_gateway-go_c187cde/RUN.md),
+  [nodes](../HistoryTest/runs/2026-12-26_191659Z_node-go_c187cde/RUN.md) (one subtest of a package that this change does not touch
+  ran out of time; [it passes three times alone](../HistoryTest/runs/2026-12-26_192429Z_node-go_c187cde/RUN.md)).
+
+## 2027-01-02 — p2preach log race
+### Fixed
+- `p2preach`: the serve commands' log lines and error messages no longer race each other ([security log](SECURITY-LOG.md)).
+
+## 2026-12-26 - Community hub: collections can be listed (CSH-53)
+
+### Added
+- The hub and `p2pshare` accept the package kind `collection`: a signed list of community items, made with NEXUS. The hub reads
+  the signed description like for every other kind and does not open the list
+  ([features/community-hub.md](features/community-hub.md)). Older gateways answer `bad_manifest (bad_kind)`.
+
+## 2026-12-26 - Community hub: a pack has one score, the measured one (CSH-37)
+
+### Changed
+- `POST /v1/hub/votes` refuses votes for `embodied-pack` and `nxdb-pack` items (409 `scored_by_replays`). Their score comes from
+  the replays in the embodied commons (`GET /v1/embodied/hub?cid=`). Pack votes stored by an older version are dropped at start.
+- `GET /v1/hub/listings/{cid}/votes` has a new field `scored_by`: `votes` or `replays`
+  ([features/community-hub.md](features/community-hub.md), section 13).
+
+Checked again after the merge with #832, #835 and #836:
+[gateway](../HistoryTest/runs/2026-12-26_210024Z_gateway-go_cc68ddd/RUN.md),
+[node](../HistoryTest/runs/2026-12-26_210025Z_node-go_cc68ddd/RUN.md),
+[docs and script checks](../HistoryTest/runs/2026-12-26_210026Z_ci-checks_cc68ddd/RUN.md).
+
+After the merge with #829, #834 and #837, with a format-only repair of the desktop shell that `main` carried:
+[desktop](../HistoryTest/runs/2026-12-26_222520Z_desktop_c11837f/RUN.md),
+[gateway](../HistoryTest/runs/2026-12-26_222520Z_gateway-go_c11837f/RUN.md),
+[node, one timing failure under load](../HistoryTest/runs/2026-12-26_222521Z_node-go_c11837f/RUN.md),
+[that package alone, passed](../HistoryTest/runs/2026-12-26_223326Z_node-go_c11837f/RUN.md),
+[docs and script checks](../HistoryTest/runs/2026-12-26_222522Z_ci-checks_c11837f/RUN.md).
+After the merge with #828 and #838:
+[gateway](../HistoryTest/runs/2026-12-26_223550Z_gateway-go_8ee7290/RUN.md),
+[node](../HistoryTest/runs/2026-12-26_223551Z_node-go_8ee7290/RUN.md),
+[docs and script checks](../HistoryTest/runs/2026-12-26_223552Z_ci-checks_8ee7290/RUN.md).
+After the merge with #840:
+[gateway](../HistoryTest/runs/2026-12-26_230349Z_gateway-go_6e7192b/RUN.md),
+[node](../HistoryTest/runs/2026-12-26_230350Z_node-go_6e7192b/RUN.md),
+[docs and script checks](../HistoryTest/runs/2026-12-26_230351Z_ci-checks_6e7192b/RUN.md).
+
+## 2026-12-27 - Benchmark provider tests on Windows
+
+### Fixed
+- Three provider and kit tests failed on Windows through faults of the tests (a runner path that is not absolute there, a
+  path written with the wrong slashes).
+
+### Changed
+- The stand-in runner of the provider tests is the test program itself instead of a shell script, so taking, running and
+  sending a shard, a failing runner, a lost lease and "keeps nothing" are no longer skipped on Windows. Tests only; no
+  program changes.
+- The tests of `own`, `swarm-work`, the network-job statements and the benchmark kit's packs now also run on Windows,
+  and a new test covers stopping a job there. [Which tests stay out](commands/p2pbench.md#test-evidence).
+
+## 2026-12-26 - One benchmark queue across a federation (NBS-27)
+
+### Added
+- Gateways of a federation can run each other's waiting benchmark jobs. The hub keeps signed records and decides nothing
+  (`GATEWAY_BENCH_FEDERATION_HUB=queue`, `GATEWAY_BENCH_SWARM_URL=federation`,
+  [rules](features/benchmark-queue.md#one-queue-across-a-federation-nbs-27)). Off by default.
+- `GET /v1/bench/jobs?all=true` for a full admin, and `paused` on a job that rests.
+- `GET /v1/bench/swarm` says `jobs_waiting`, `jobs_paused`, `yielded`, `via` and `records`.
+
+### Changed
+- A job accepted from the peer network now waits, instead of being dropped, while its model is not listed or its submitter
+  has too many jobs. It ends after 30 days.
+- A shard of a job with several shards goes to the peers only with its provider's statement which shard it is.
+
+### Fixed
+- Windows: compacting the benchmark queue could be refused, so the file never got shorter. The archive is a copy there now.
+
+Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md), [225415Z](../HistoryTest/runs/2026-12-26_225415Z_bench_fdd7d95/RUN.md), [225416Z](../HistoryTest/runs/2026-12-26_225416Z_bench_fdd7d95/RUN.md) (failed once).
+
+## 2026-12-26 - Desktop app: this computer as a benchmark provider (NBS-40, NBS-42)
+
+### Added
+- **Benchmark provider** on the Network page. Enter a gateway and an API key, press Start, and this computer scores public
+  Hugging Face models for that gateway. It is off by default, uses the processor only, runs behind other programs and deletes
+  each model afterwards ([features/benchmark-desktop-kit.md](features/benchmark-desktop-kit.md)).
+- **Benchmark kit.** `scripts/bench_kit.py` puts `p2pbench`, nexus-engine's runtime and scorer, the signed test packs and, on
+  Windows, Python into one folder and checks it. `release_app.py --bench-kit` ships it in an installer. Without it the app says
+  that the programs are missing ([commands/bench-kit.md](commands/bench-kit.md)).
+- One runner program for Linux, macOS and Windows, `scripts/bench/p2pbench_nexus_hf_runner.py` (so far only run on Linux).
+  `p2pbench-nexus-hf-runner.sh` now starts it, with the same settings as before.
+- `p2pbench run`: `--ca-file` and `--pin-sha256` for a gateway with its own CA, `--low-priority`, and `--stop-with-stdin` for
+  programs that start it ([commands/p2pbench.md](commands/p2pbench.md#flags)).
+- `p2pbench` says when it is connected and there is no work, and why a gateway refuses it.
+
+### Fixed
+- `p2pbench` does not follow redirects any more, so an API key can't cross the network in clear text. On Windows a runner's
+  programs end with it ([SECURITY-LOG](SECURITY-LOG.md)).
+
+Runs: [225402Z](../HistoryTest/runs/2026-12-26_225402Z_desktop_83854f9/RUN.md), [225412Z](../HistoryTest/runs/2026-12-26_225412Z_bench_83854f9/RUN.md), [225414Z](../HistoryTest/runs/2026-12-26_225414Z_bench_fdd7d95/RUN.md) (disk nearly full).
+
+## 2026-12-26 - Benchmarks of Hugging Face models: one run answers everybody, published scores, one file of a repo (NBS-39, NBS-41)
+
+### Added
+- **A benchmark that exists already is answered at once.** `POST /v1/bench/hf` used to queue a new run for every API key. Now a
+  job is finished with the result that an equal job has, and equal jobs that come later wait for the first one. `fresh: true`
+  asks for new runs. Nobody gets a result that their own key produced ([rules](files/nexus-bench-api-v1.md#when-a-result-exists-already)).
+- **Published scores with their source.** `imported[]` lists what Hugging Face shows for the model: value, publisher, date, link,
+  a ready citation, and whether an independent party ran it, the publisher states it, or it is an open proposal. They are never
+  part of the network's own score.
+- `network[]` lists results that other gateways and peers have for the same model and benchmark.
+- **One file of a GGUF repo.** Name it in `file`, or let the gateway choose by a fixed order. Before, all files of such a repo
+  counted as one model: providers downloaded every size and needed room for all of them.
+- GGUF models that are split into several files are benchmarked, by the gateway's choice, `p2pbench` and the ready-made runner.
+- `p2pbench` accepts all download servers in Hugging Face's published list, so providers outside the United States can take
+  these jobs ([list](files/hf-provider-lists.md)).
+
+### Changed
+- **Update providers before gateways.** An older `p2pbench` refuses a job for one file of a GGUF repo with several.
+- Such a repo gets a new model id, because only one file is pinned now. Jobs from before this change keep theirs.
+- When Hugging Face limits the gateway's requests, callers get 503 with `Retry-After` instead of 502, and nobody's request goes
+  out until then. A renamed model, or a name in other letter case, is answered with the name to ask for.
+
+Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225410Z](../HistoryTest/runs/2026-12-26_225410Z_bench_fdd7d95/RUN.md), [225411Z](../HistoryTest/runs/2026-12-26_225411Z_bench_83854f9/RUN.md).
+
+## 2026-12-26 - Benchmarks without one gateway: jobs in parts, checks, catalog models, and a gateway's waiting jobs (NBS-35, NBS-36)
+
+### Added
+- **Providers without a gateway share the work of one job.** `p2pbench swarm-work` now takes jobs in several shards, checks a
+  drawn part of other providers' results, and settles a disagreement with a third run. A run that two others contradict is
+  replaced, and a provider to whom this happens three times is left out (`--max-strikes`). Each result comes with a signed
+  statement which shard it is or what it checks. The rules are those of `nexus-bench` in nexus-engine; both read the same
+  test cases ([features/benchmark-swarm-work.md](features/benchmark-swarm-work.md)).
+- **It also benchmarks models that are listed in a hub.** A job may name a catalog package. A provider takes it when its own
+  model file is the only model in that package. When its `nexus-runtime` does not know the package, it tells the runtime to
+  look at the hub. `--pack` takes only jobs with the test pack that this provider uses.
+- **A gateway can offer its waiting jobs to these providers.** With `GATEWAY_BENCH_SWARM_OFFER_MIN`, jobs for models in its hub
+  that waited too long go to the peer network, and runs of the providers in `GATEWAY_BENCH_SWARM_PROVIDERS` finish them here.
+  Off by default ([features/benchmark-swarm-relay.md](features/benchmark-swarm-relay.md#offering-waiting-jobs-to-peers)).
+- **Own providers tell the network what they run.** For a job that is in the peer network, `p2pbench --advert-key` signs which
+  shard it runs, and the gateway passes that on, so no peer runs the same shard again.
+- `p2pbench --runner-output` shows what the benchmark runner prints, to find out why a run fails.
+- Two checks with the real programs and a real model: [nbs_swarm_work_e2e.sh](commands/nbs-swarm-work-e2e.md) has three
+  providers, one of which gives wrong answers; the new [nbs_swarm_offer_e2e.sh](commands/nbs-swarm-offer-e2e.md) follows a
+  listed model to its score.
+
+### Changed
+- **Update the providers of a group together.** Programs from before this change write no statements and run every job alone.
+- `p2pbench swarm-work`: a score of the same test that is at most 30 days older than a job answers it (`--reuse-days`), and
+  equal jobs wait for the first one.
+- Gateway: one shard of a job with several goes to the peer network only together with its provider's signed statement.
+  Before, it went out alone and looked like a run of the whole test.
+- The automatic benchmarks of a listed model belong to the API key that listed it. They count against its limit of
+  unfinished jobs (`GATEWAY_BENCH_MAX_JOBS_PER_KEY`), and the answer to the listing says why when some are missing. Listing the
+  same package again queues them once more under this key.
+- `p2pbench` sends a finished result up to five times when the gateway can't be reached. When the gateway refuses it, the
+  shard goes back at once.
+
+### Fixed
+- **Honest providers could get a strike.** The gateway counted a check with another seed, another version of the runner or
+  other test data as disagreement. Now only runs of the same test are compared, and two of three runs decide. A record
+  that the gateway has lost costs nobody a strike.
+- **Whoever lists a model could be given its benchmark.** The automatic jobs belonged to the key that signed the listing, which
+  the queue doesn't know. So the account that listed the model could not see or cancel them, and could score its own model.
+  Neither this account nor a provider with the signing key gets a benchmark of that model now, whoever asked for it.
+- **Automatic benchmarks of a newly listed model could get lost.** On gateways that share a queue over Redis, a gateway that
+  was behind the others dropped them without a word. The same happened to jobs it accepted from the peer network.
+- **A second `p2pbench` program deleted the running job of the first one** when both used the same `--scratch` folder.
+
+Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225406Z](../HistoryTest/runs/2026-12-26_225406Z_bench_fdd7d95/RUN.md), [225409Z](../HistoryTest/runs/2026-12-26_225409Z_bench_fdd7d95/RUN.md), [225405Z](../HistoryTest/runs/2026-12-26_225405Z_bench_fdd7d95/RUN.md).
+
+## 2026-12-26 - Providers' scores without one gateway: send them to any servers, fetch and check them (NBS-52)
+
+### Added
+- `p2pbench hosts push`: sends signed scores (cards, results, bundles) to servers that keep them. `p2pbench hosts pull`:
+  fetches what several servers know about a model into a folder that `nexus-bench host check`, `pick` and `export` read.
+  `p2pbench hosts keys`: prints the keys an operator admits for confirmations. You name the servers; none is built in.
+- Every record is checked on your own computer before it is sent and before it is written, so a server can leave a score
+  out but can't make one up. Ask two, and one alone can't hide a bad result.
+- `p2pbench own --source URL`: the scores of your own models go out by themselves each time they change.
+- `p2pbench` 0.4.0. Pages: [features/host-score-sources.md](features/host-score-sources.md) with the four routes such a
+  server has, [commands/p2pbench.md](commands/p2pbench.md#hosts-nbs-52).
+
+### Changed
+- `scripts/real/nbs_own_score_e2e.sh` also checks this way out and back, with a stand-in server or a real one
+  (`NBS_HOST_SOURCE`).
+
+Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md), [225404Z](../HistoryTest/runs/2026-12-26_225404Z_gateway_83854f9/RUN.md), [225407Z](../HistoryTest/runs/2026-12-26_225407Z_bench_fdd7d95/RUN.md), [225408Z](../HistoryTest/runs/2026-12-26_225408Z_bench_fdd7d95/RUN.md).
+
+## 2027-01-02 - A public time stamp for the training ledger
+
+### Added
+- `p2pwitness` puts the newest record of each chain of the training ledger into an independent log that can only grow, and
+  checks later that no chain was written anew. Only a SHA-256 is sent. The ledger works without it
+  ([page](commands/p2pwitness.md), row DST-11).
+
+## 2027-01-02 - Borrow a sandbox box on another of my machines (SHP-N8)
+
+### Added
+- `p2pnode --box-op claim|run|release|list|lend`: a sandboxed box on this machine, or, when all places here are taken,
+  borrowed on another machine of the fleet with the same commands. Off by default; the lender's rules file lists the
+  devices and programs. Linux lends; virtual machines are not part of it. Page:
+  [features/fleet-borrow-box.md](features/fleet-borrow-box.md).
+- The fleet way (`--relays-file`) knows a fifth service, `box`.
+
+## 2027-01-02 - Phone and browser remote control, first slice (SHP-N9)
+
+### Added
+- Off-by-default `GATEWAY_REMOTE_CONTROL`: pair a phone or browser with an API key (both sides confirm), see that key's
+  agent runs at `/remote`, approve or reject held calls, revoke. Host command
+  [`p2pai remote`](commands/p2pai-remote.md). Page: [features/remote-control.md](features/remote-control.md).
+- No push notifications and no free-text questions yet.
+
+## 2027-01-02 - Workspaces as tools for models (PSB-16)
+
+### Added
+- Package installs in workspaces (PSB-10), off by default: `setup.sh --spaces N --spaces-packages`, and `"packages": true`
+  when a workspace is opened. Only a fixed list of registries is reached.
+- Agent runs can use the toolkit `space`: open a workspace, write files, run commands, look at the page of a server there,
+  close it. Off unless `GATEWAY_SPACES_AGENTS=true`. Changing tools wait for approval per call.
+  Page: [features/peer-spaces.md](features/peer-spaces.md).
+
+## 2026-12-27 - Two node tests that failed on Windows under load, and a message that guessed
+
+### Fixed
+- `p2pnode` CI runner: when it cannot write its job files it says what the system said (no space, access denied, file in
+  use). It used to ask whether the disk is full.
+- The tests of the runner's job store and of the browser fetch no longer fail on Windows when all node tests run at once.
+
+## 2026-12-27 - Shared API cases: a case picked alone brings what it needs
+
+### Fixed
+- `P2P-AI-Gateways/conformance/run.py --only usage` failed on both gateways, and six other cases failed the same way when picked alone:
+  each checks the effect of an earlier case that the filter left out. A case now names those in `needs`, and `--only` runs them
+  too ([files/gateway-conformance-cases.md](files/gateway-conformance-cases.md)). Runs without `--only` are unchanged.
+- `scripts/test-all.ps1` checks the TypeScript gateway against the shared cases too, as `test-all.sh` does: all 129 passed for both gateways
+  on a Windows 11 PC at 940910bbb.
+
 ## 2026-12-26 - Teleport and hand-edited files on Windows
 
 ### Changed
@@ -74,6 +501,18 @@
 - The terminal test of host access waits for the session's end line instead of expecting it at once.
 - A link piped into `p2pnode --share-op view` with a byte-order mark before it works; a teleport pack or unpack that is
   stopped at any step says that it was stopped; the page on teleport now says that batch files always arrive byte for byte.
+
+## 2027-01-02 - The decentralized directory answers list requests faster
+
+### Changed
+- `GET /v1/adverts` rebuilds the list and its ETag only after a record is stored or expires. Measured on a cloud
+  machine: a 304 answer at 5,000 records went from 8.1 ms to 0.5 ms (1,000 records: 2.1 ms to 0.3 ms). The answer and
+  the ETag are the same as before.
+
+## 2027-01-02 - Build guides for the open roadmap goals
+
+### Added
+- `docs/roadmap/BUILD-GUIDE.md` and `BUILD-GUIDE-ROWS.md`. Documentation only; no roadmap states or totals changed.
 
 ## 2026-12-26 - Exact money, numbers with units, scores with their uncertainty, a calculated status report (OMS-N1 to N4)
 
@@ -96,6 +535,19 @@
   shares now always add up to the pool.
 
 Tests: [`2026-12-26_143459Z_gateway_1251931`](../HistoryTest/runs/2026-12-26_143459Z_gateway_1251931/RUN.md).
+
+## 2026-12-26 - Audit any project: a plan for 51 kinds of project, and a wider first result from the offline lab
+
+### Added
+- `POST /v1/audits/plan`: send your project's file names, or name a project you can read, and get the kinds of project it is
+  (web app, contract, firmware, chip design, Linux kernel patch and 46 more), the checks that fit, where each can run and the
+  questions a reviewer has to answer. It starts nothing. Off until `GATEWAY_OFFLINE_LAB=on`.
+- The offline lab applies 63 more line rules, so contracts, drivers, firmware, mobile, hardware and infrastructure files get a
+  result too. `report.md` lists the open review questions and the checks that need your own computer.
+- 54 more source and patch file types can be uploaded (for example `.patch`, `.sol`, `.tf`, `.v`, `.dts`), as plain text only.
+- Windows checkouts keep the exact bytes of the audit catalogue (`.gitattributes`), so its digest check passes there too.
+- Pages: [features/any-project-audit.md](features/any-project-audit.md),
+  [files/audit-playbooks-catalog.md](files/audit-playbooks-catalog.md).
 
 ## 2026-12-26 - CI: a short outage of a download server no longer fails the C++ job
 
@@ -477,6 +929,35 @@ Tests: [`2026-12-26_143459Z_gateway_1251931`](../HistoryTest/runs/2026-12-26_143
 ### Changed
 - Update nexus-engine to the version of the same day before you `pull` a ledger with effects: older versions refuse the
   new kind.
+
+## 2026-12-26 - Workspaces on providers' machines, and a choice of where tools run
+
+### Added
+- People and programs can ask a gateway for a workspace that a provider's machine runs: a container of any language, a
+  Compose project, or a virtual machine for kernel work. They run commands, keep files, save copies and look at the web page
+  it serves. Off by default: `GATEWAY_SPACES`, `P2P_COMPOSE_SPACES`. Page: [features/peer-spaces.md](features/peer-spaces.md).
+- `setup.sh --spaces N` lends workspaces, `--spaces-vm` adds virtual machines, `--serve-spaces` lets a gateway hand them out.
+  The desktop app's options list has all three.
+- An agent run can be limited to tools on a provider's machine, on your own computer, or both, before it starts and while it
+  works (`tools_run_on`, `POST /v1/agents/runs/{id}/places`). Every tool and every call says where it runs. Page:
+  [features/tool-places.md](features/tool-places.md).
+- Website pages **Workspaces** and **Agent runs**.
+- Website chat: **Tools** lets a message use tools. You choose where they run before you send it and while the model works, see
+  where every call ran, and approve calls in the chat. The answer stays in the chat, also when the page was closed meanwhile.
+- `p2pcompose --remove-spaces`; `scripts/peer_spaces_e2e.py` ([page](commands/peer-spaces-e2e.md)).
+- Workspaces work under gVisor: names between workspaces, previews and saved copies. A saved copy is refused where gVisor
+  would lose the files. `scripts/peer_spaces_e2e.py --isolation gvisor` checks it.
+- A workspace whose container ended by itself is started again with its files.
+- Plan with 28 rows, 15 of them done: [roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md](roadmap/PEER-SANDBOX-AND-TOOL-CONTROL-PLAN.md).
+
+### Changed
+- `setup.sh --node-role tools` accepts `--spaces` as the node's work.
+- The compose broker's memory and process limits can be set (`P2P_COMPOSE_BROKER_MEMORY`, `P2P_COMPOSE_BROKER_PIDS`).
+
+### Fixed
+- Gateway: after a refused request, the next one on the same connection could come late and be cancelled ("the call was
+  abandoned", or a 502). Seen on Windows only, in two GitHub test runs. An error answer no longer sets a time limit on a
+  connection whose request was already read to its end.
 
 ## 2026-12-26 - Safety and trust fixes in the gateway, the nodes and the web app (please update)
 
@@ -2480,7 +2961,7 @@ closed when a measured rate is missing. Real-hardware confirmation of the guardr
 - `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated.
 
 `python -I -m unittest discover -s scripts -p test_capacity_model.py`: 58 tests OK (4.77 s). Evidence:
-[HistoryTest run](../../HistoryTest/runs/2026-12-16_050726Z_capacity-model_3081b0d/RUN.md).
+[HistoryTest run](../HistoryTest/runs/2026-12-16_050726Z_capacity-model_3081b0d/RUN.md).
 
 ## 2026-12-15 - Context-pool chunker for tiered attached files (PRC-G-05, R-011)
 
@@ -2506,7 +2987,7 @@ remaining R-011 work after the context pool / attachment intake landed).
 - `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md`: PRC-G-05 row `[x]`.
 - `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated (DONE 845, OPEN 312).
 
-`go test ./internal/gateway -count=1` PASS (208.9 s). Evidence: [HistoryTest run](../../HistoryTest/runs/2026-12-16_043325Z_gateway_6f0b9aa/RUN.md) (pass); bad recorder attempt marked invalid [2026-12-16_043139Z_gateway_6f0b9aa](../../HistoryTest/runs/2026-12-16_043139Z_gateway_6f0b9aa/RUN.md).
+`go test ./internal/gateway -count=1` PASS (208.9 s). Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-16_043325Z_gateway_6f0b9aa/RUN.md) (pass); bad recorder attempt marked invalid [2026-12-16_043139Z_gateway_6f0b9aa](../HistoryTest/runs/2026-12-16_043139Z_gateway_6f0b9aa/RUN.md).
 
 ## 2026-12-15 - Sharded-pipeline live-route bridge (PRC-G-04, R-007)
 

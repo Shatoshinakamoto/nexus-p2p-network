@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e2f35a101dab65c70b1fd610333f6e7a485acccb3342e7ab775aac51a57be0f3",
+   "size": 1568
+  },
+  "command.txt": {
+   "sha256": "a1004fc1b91fbb21c03674473c28c727af7fd7e3692d3be8a79d4b5dac85d7e7",
+   "size": 266
+  },
+  "environment.md": {
+   "sha256": "35fb3339755f74d2ddb414eaa0909c4d6eddd5a5e3ad50f0b10f91c90df82cb4",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "9395832f8b97ca29b6cc3180398ff5dbc57b5a92059c361dad2d32cda77732a3",
+   "size": 649
+  },
+  "results/summary.txt": {
+   "sha256": "daec0633014292652d0d77e11888d526b79a9c323c0e84c7bc46603d64cb6e78",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "66cc3f059515a2cc3983702f7bb1aeab11aac130524e50f059c2c94c3a4f94f9",
+  "run_id": "2026-12-26_223141Z_desktop_f7b2a61"
+ },
+ "run": {
+  "area": "media-video",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "13cee7537c57c5c7d037f06bdca2509cdd608d61",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:45:14Z",
+  "dirty": false,
+  "duration_s": 108.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_224514Z_media-video_13cee75",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "A video job through a real gateway, node and NEXUS Engine",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

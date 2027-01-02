@@ -32,6 +32,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -50,6 +51,14 @@ inline constexpr int kDefaultSendTimeoutMs = 10000;
 //
 // ADR-013: fail-closed verification until real crypto is wired. The only shipped
 // transport is PlainTcpTransport (unencrypted); it is labeled INSECURE -- DEV ONLY.
+// Loss as TCP sees it: TCP hides lost packets by sending them again, so retransmissions are the observable part.
+struct TcpLossSample {
+  uint64_t retransmitted_segments = 0;  // since the connection was opened
+  uint32_t mss = 0;                     // bytes per segment
+};
+// Reads TcpLossSample for a connected TCP socket (Linux TCP_INFO); nullopt elsewhere or on error.
+std::optional<TcpLossSample> tcp_loss_sample(int fd);
+
 class Transport {
  public:
   virtual ~Transport() = default;
@@ -91,6 +100,10 @@ class Transport {
   // SECURITY: unlike remote_address(), this MAY be used for authorization, but only
   // when is_encrypted() is true; protocols bind it to their own peer ids (CWE-287).
   virtual std::string peer_identity() const { return {}; }
+
+  // The kernel's count of retransmitted TCP segments on this connection, for link measurement only. nullopt where the
+  // platform or transport has none (everything but Linux today).
+  virtual std::optional<TcpLossSample> loss_sample() const { return std::nullopt; }
 };
 
 // PlainTcpTransport -- unencrypted TCP socket transport.
@@ -131,6 +144,7 @@ class PlainTcpTransport final : public Transport {
   void close() override;
   std::string remote_address() const override;
   bool is_encrypted() const override { return false; }
+  std::optional<TcpLossSample> loss_sample() const override { return tcp_loss_sample(sockfd_); }
 
  private:
   int sockfd_ = -1;
@@ -235,6 +249,7 @@ class Channel {
   bool transport_encrypted() const { return transport_->is_encrypted(); }
   // Authenticated peer identity from the transport ("" when unauthenticated).
   std::string transport_peer_identity() const { return transport_->peer_identity(); }
+  std::optional<TcpLossSample> loss_sample() const { return transport_->loss_sample(); }
 
   void close();
 

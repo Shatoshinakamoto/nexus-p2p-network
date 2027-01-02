@@ -110,6 +110,10 @@ not used for that model.
 * `DELETE /v1/admin/federation/tokens/{token_id}` revokes an unused token (or, for a used one, its member as above).
 * On shutdown the hub ends every member session first, so requests waiting on members fail at once.
 
+With `GATEWAY_BENCH_FEDERATION_HUB=queue` the hub also keeps the records of a
+[shared benchmark queue](benchmark-queue.md#one-queue-across-a-federation-nbs-27)
+(`POST /v1/member/bench/sync`, trusted members only, in memory).
+
 ### 2.6 Clusters and the monitor key (slice 7e, 2026-11-12)
 
 The Federation Hub site (federation-design.md section 9) groups members and reads the hub without admin power:

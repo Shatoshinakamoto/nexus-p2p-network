@@ -35,6 +35,20 @@ test("store: forged, tampered and garbage records are refused; cap blocks new id
   assert.ok(s.publish(signAdvert(k1, body(2)), NOW).ok);
 });
 
+test("store: the cached listing changes after a publish and after an expiry, and only then", () => {
+  const s = new Store();
+  s.publish(signAdvert(k1, body(1)), NOW);
+  const a = s.listing(NOW);
+  assert.equal(s.listing(NOW + 1), a);
+  s.publish(signAdvert(k1, body(2)), NOW);
+  const b = s.listing(NOW);
+  assert.notEqual(b.etag, a.etag);
+  assert.deepEqual(b.list, s.list(NOW));
+  const c = s.listing(1800003600);
+  assert.equal(c.list.length, 0);
+  assert.notEqual(c.etag, b.etag);
+});
+
 test("limiter: burst then refuse, refill over time, bounded keys", () => {
   const l = new Limiter(2, 3);
   assert.ok(l.allow("a", 0)); assert.ok(l.allow("a", 0)); assert.ok(!l.allow("a", 0));

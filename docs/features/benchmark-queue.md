@@ -73,7 +73,7 @@ sequenceDiagram
 | `POST /v1/bench/claim` | any key except the job's submitter | Body `caps` {`disk_mb`, `ram_mb`, `vram_mb`, `modalities`[]}. 200 lease or 204 nothing fits |
 | `POST /v1/bench/leases/heartbeat` | lease holder | Extends the lease |
 | `POST /v1/bench/leases/release` | lease holder | Gives the shard back at its original place. Optional `refused: true`: this provider will never run the job, so it is not offered the job again (until the gateway restarts) |
-| `POST /v1/bench/leases/submit` | lease holder | `result_sha256` (64 hex) + `result_bytes` (1 B..1 TiB); optional `result_b64` (the record itself, ≤ 1 MiB, needs `GATEWAY_BENCH_RESULTS_DIR`; bytes must match the digest) |
+| `POST /v1/bench/leases/submit` | lease holder | `result_sha256` (64 hex) + `result_bytes` (1 B..1 TiB); optional `result_b64` (the record itself, ≤ 1 MiB, needs `GATEWAY_BENCH_RESULTS_DIR`; bytes must match the digest). With `upload_required` the record is needed and must verify and name the job's model and suite; 400 otherwise, and the lease goes on |
 | `GET /v1/bench/jobs/{id}/shards/{n}/result` | owner or full admin | The stored result record of a submitted shard |
 | `GET /v1/bench/log` | full admin | NBS-19: signed queue log pages for an off-site replica (below) |
 | `GET /v1/bench/queue` | any key | Counts by state, queued shards, mean shard time (no key ids) |
@@ -87,11 +87,11 @@ sequenceDiagram
 **Random assignment** (`GATEWAY_BENCH_ASSIGN=random`, the default). The queue order does not change: shards are
 still handed out in (order time, sequence, shard) order. What is random is *who* runs each one. When a provider claims
 and the oldest shard it fits has no live offer, the gateway draws one provider with `crypto/rand` from: the caller,
-plus every other provider that asked for work in the last 6 minutes, fits the shard, is not the submitter, has a free
-slot and has not already let an offer for this shard lapse. If the draw names someone else, that provider holds an
-offer for 90 seconds and the caller moves on to the next shard. An offer that lapses is drawn again without that
-provider. Offers live in memory only; after a restart shards are simply drawn again. `fifo` keeps the NBS-15
-behaviour (whoever asks first), for single-provider set-ups and tests.
+plus every other provider that asked for work in the last 6 minutes, fits the shard, is not the submitter, did not list
+the model in this gateway's hub or sign its listing, has a free slot and has not already let an offer for this shard
+lapse. If the draw names someone else, that provider holds an offer for 90 seconds and the caller moves on to the next
+shard. An offer that lapses is drawn again without that provider. Offers live in memory only; after a restart shards are
+simply drawn again. `fifo` keeps the NBS-15 behaviour (whoever asks first), for single-provider set-ups and tests.
 
 **Signed capability adverts.** A provider signs what it can run with its result-signing Ed25519 key (the key
 `nexus-bench sign-result` uses, `bench-ed25519.pk8`):
@@ -115,10 +115,11 @@ is accepted only if it names the job's model and its `sig.public_key` is that no
 `GATEWAY_BENCH_ADVERTS=required` refuses claims (403 `advert_required`) until a provider has a live advert.
 Shared vector: `internal/gateway/testdata/bench-advert-vector.json` (copied to `P2P-AI-Nodes/Go/internal/benchprov/testdata/`).
 
-**Automatic Quick jobs.** The catalog (CSH-14 hub routes, still to be built) or the operator calls `POST
-/v1/bench/auto` with a full admin key when a model is posted. Each Quick suite of the modality becomes a one-shard job
-owned by the publisher's key (the publisher can watch or cancel it and never grades it), ordered by `posted_at`, so
-models are benchmarked in the order they were posted. A repeated call joins the same jobs. Needs are derived:
+**Automatic Quick jobs.** The community hub does this by itself when somebody lists a `model` package
+([community-hub.md](community-hub.md)); for another catalog the operator calls `POST /v1/bench/auto` with a full admin
+key. Each Quick suite of the modality becomes a one-shard job of the API key that listed the model (it can watch and
+cancel the jobs and never grades them), ordered by the time of the listing, so models are benchmarked in the order they
+were posted. Listing the same package again joins the same jobs. Needs are derived:
 
 | Need | Formula |
 |---|---|
@@ -140,12 +141,12 @@ every lease of such a job carries `upload_required: true`.
 
 ```mermaid
 flowchart LR
-  P[primary shard submitted] -->|crypto/rand < permille| R[re-run by a second provider]
+  P[primary shard submitted] -->|crypto/rand < permille| R[check by a second provider]
   P -->|otherwise| U[unsampled]
-  R -->|items agree| V[verified: both credited]
-  R -->|disagree| T[tie-break by a third provider]
-  T -->|agrees with primary| V2[verified: re-run provider struck]
-  T -->|agrees with re-run| C[corrected: primary provider struck, re-run record stands]
+  R -->|same test, items agree| V[verified: both credited]
+  R -->|disagree, or another test| T[run by a third provider]
+  T -->|agrees with the first run| V2[verified: these two credited]
+  T -->|agrees with the check| C[corrected: these two credited, the check's record stands]
   T -->|agrees with neither| N[needs_attention]
 ```
 
@@ -153,13 +154,26 @@ flowchart LR
   lease names `item_shard` / `item_shards`; `p2pbench` passes them to the runner as `NEXUS_BENCH_SHARD` /
   `NEXUS_BENCH_SHARDS`). The lease does not say it is a check. It never goes to the submitter or to any key that
   already ran that slice.
-- **Tolerance.** Two records agree when benchmark, model CID and item count match and at least
-  `GATEWAY_BENCH_VERIFY_TOLERANCE` permille (default 950, the plan's 95 %) of `item_scores_micro` values are equal.
-- **States.** A job is `verifying` while a re-run or tie-break is open, then `done`, or `needs_attention` when some
-  slice has no two agreeing records. Nothing is dropped: every record stays under its digest.
+- **Only runs of the same test are compared.** That is: same model, benchmark, benchmark version, item data
+  (`data_sha256`), settings (`config`) and number of items, the rule of the network without a server too
+  ([benchmark-swarm-work.md](benchmark-swarm-work.md)). A run with another seed asks partly other questions, and
+  another version of the runner may count answers differently, so neither says anything about the first run.
+- **Tolerance.** Two such records agree when at least `GATEWAY_BENCH_VERIFY_TOLERANCE` permille (default 950, the
+  plan's 95 %) of their `item_scores_micro` values are equal.
+- **Two of three decide.** The two runs that agree are credited and one of their records stands. The third provider
+  gets a strike only if it ran the same test and got other answers. Another test, or a record that this gateway has
+  lost, is no fault. There is never a fourth run.
+- **States.** A job is `verifying` while a check is open, then `done`, or `needs_attention` when some slice has no two
+  agreeing records. Nothing is dropped: every record stays under its digest.
+- **Who is asked first.** The gateway remembers with which settings each provider last ran a benchmark (in memory, at
+  most 64 benchmarks per key). A check goes to a provider with the settings of the first run, and the other shards of a
+  job to one with the settings of its newest shard, because only shards with equal settings make up one score. A
+  provider that is not known yet counts as fitting. After 24 hours anyone may take the shard.
 - **Calibration jobs.** A full admin posts a reference record (`POST /v1/bench/calibrations` with `model_cid`,
-  `suite`, `needs`, `reference_b64`); it becomes a one-shard job that looks like any other. A result that agrees earns
-  a credit, one that does not earns a strike. The same reference is queued once (request id `calib-<digest>`).
+  `suite`, `needs`, `reference_b64`); it becomes a one-shard job that looks like any other. The reference must be a
+  signed record that verifies and has item scores. A run of the same test that agrees earns a credit, one that does not
+  earns a strike; a run with other settings ends in `needs_attention` without either, so make the reference with the
+  settings your providers use. The same reference is queued once (request id `calib-<digest>`).
 - **Strikes, quarantine, credits.** `GATEWAY_BENCH_MAX_STRIKES` (default 3) strikes quarantine a key: its claims get
   403 `quarantined` until a full admin calls `POST /v1/bench/providers/{key_id}/reinstate`. Each provider earns one
   credit per shard confirmed by another provider or a reference. `GET /v1/bench/providers/me` shows your own
@@ -198,6 +212,8 @@ sequenceDiagram
   Note over B: GET /v1/bench/federated, /v1/bench/federated/{sha256}
 ```
 
+- **One queue for the federation.** The gateways can also work on each other's waiting jobs
+  ([below](#one-queue-across-a-federation-nbs-27)).
 - **What is sent.** The stored record of each primary shard of a finished job (not calibrations) whose verdict is not
   `pending`, `disputed`, `needs_attention` or `calibration_failed`; a `corrected` shard sends the agreeing re-run's
   record. Records that are not valid signed `nexus-bench-result-v1` records (or are over 256 KiB) are never sent.
@@ -207,6 +223,92 @@ sequenceDiagram
   still happens in `nexus-bench`, which decides N1/N2 from the producer keys.
 - **Switches.** `GATEWAY_BENCH_FEDERATION` (off|share|accept|both) on members, `GATEWAY_BENCH_FEDERATION_HUB=on` on
   the hub ([nexus-fabric.md](../configuration/nexus-fabric.md)).
+
+### One queue across a federation (NBS-27)
+
+The gateways of a [federation](federation-hub.md) can share their waiting work, so a benchmark posted at a busy gateway
+is run by the providers of another one. There is no central queue: every gateway keeps its own, and they tell each
+other through signed records, the same ones that [peers without a gateway](benchmark-swarm-work.md) use. The hub only
+keeps those records and passes them on. Without the hub every gateway goes on with its own jobs.
+
+```mermaid
+sequenceDiagram
+  participant A as Gateway A
+  participant H as Hub (GATEWAY_BENCH_FEDERATION_HUB=queue)
+  participant B as Gateway B
+  Note over A: a job has waited GATEWAY_BENCH_SWARM_OFFER_MIN minutes
+  A->>H: POST /v1/member/bench/sync {signed job, claims, part records, results}
+  B->>H: POST /v1/member/bench/sync
+  H-->>B: the records of A
+  Note over B: queues the job at A's posting time; its providers run shards nobody has claimed
+  B->>H: claim, part record, result
+  H-->>A: the records of B
+  Note over A: verifies them and finishes the shard
+```
+
+**Settings.**
+
+| Gateway | Settings |
+|---|---|
+| Hub | `GATEWAY_FEDERATION_HUB=on`, `GATEWAY_BENCH_FEDERATION_HUB=queue` |
+| Each member | `GATEWAY_FEDERATION=on` (with a hub that you chose, not one found by itself), `GATEWAY_MAX_BODY_BYTES` of at least 1048576, `GATEWAY_BENCH=on`, `GATEWAY_BENCH_KEY_FILE`, `GATEWAY_BENCH_RESULTS_DIR`, `GATEWAY_HUB=on`, `GATEWAY_BENCH_SWARM=both`, `GATEWAY_BENCH_SWARM_URL=federation`, `GATEWAY_BENCH_SWARM_POLL_SEC=15` |
+| Member that runs the jobs of others | `GATEWAY_BENCH_SWARM_JOBS=accept` |
+| Member whose jobs others may run | `GATEWAY_BENCH_SWARM_OFFER_MIN=1` (minutes), `GATEWAY_BENCH_SWARM_PACKS=gsm8k=<pack id>,...` |
+
+The hub can take part with the same settings as a member; it then works on its own store. `GATEWAY_HUB_FEDERATION=both`
+is useful, so that a gateway also knows the models that others list. A gateway runs a job of another one only for a
+model that its own hub knows as a model. No witnesses are needed, and no list of submitters or providers: the hub's
+operator decides with the trust level. `GATEWAY_BENCH_SWARM_JOB_KEYS` and `GATEWAY_BENCH_SWARM_PROVIDERS` can narrow it
+further. A gateway works with a federation or with a `nexus-runtime`, not with both.
+
+**Rules.**
+
+- **Order.** A job takes the place in the other queues that it has at home, by the time at which it was posted.
+- **Own providers first.** A lease already carries the signed job, so their claims and part records exist from the
+  beginning. Nothing leaves the gateway before the job has waited.
+- **No shard twice.** A claimed shard is left alone while the claim lasts (at most an hour). When two gateways began
+  one shard at the same moment, the rule of the network picks one, and the other takes its shard back unless its
+  provider has worked for 10 minutes.
+- **Checks across gateways.** A run that waits for a check is told as its part record alone. The answers follow when a
+  second run of the same items has been stated, so nobody can copy them. So a gateway with one provider gets its runs
+  checked by another one. A run whose answers never arrive is waited for 30 minutes.
+- **Ends.** An accepted job is cancelled 30 days after it was posted. When the operator of the hub ends the trust in a
+  gateway, its records leave the hub, and its jobs rest at the others (`paused` in `GET /v1/bench/jobs?all=true`,
+  `jobs_paused` in `GET /v1/bench/swarm`).
+- **Limits.** Each other gateway has at most `GATEWAY_BENCH_MAX_JOBS_PER_KEY` unfinished jobs here (default 50); the
+  rest wait. The hub keeps at most 32 MiB of records per gateway and 128 MiB in all.
+
+**Threats and controls.** Only approved members at trust `trusted` take part, checked at every call (NIST AC-3,
+CWE-285). Every record is verified at the hub and again at each gateway, and the hub's answer is signed and bound to the
+request (CWE-345, CWE-347, CWE-294). Who brought a record comes from the member's session, never from the record
+(CWE-807). Records and calls are capped per member (CWE-770). Providers of another gateway count here, so trust in a
+gateway is trust in its providers and in its clock.
+
+**Limits and risks.**
+
+- A job that was shared can't be taken back: cancelling ends it at home, but others may finish it.
+- Two equal jobs posted at two gateways may both be run.
+- A claim can be lost when a gateway restarts before it has handed it on; a run longer than two hours is no longer
+  protected by claims. Then a shard may be run twice.
+- A run drawn for a check waits until a second provider of the federation has run the shard. With only one provider in
+  the whole federation, set the check rate to 0.
+- Jobs of the Hugging Face API and jobs without a pack stay at home. A hub that is also a member of another hub keeps its
+  own store.
+- The way from a member to the hub rests on TLS and the member's session.
+
+| `last_error` in `GET /v1/bench/swarm` | Meaning |
+|---|---|
+| `not_connected` | The link to the hub is not up (yet) |
+| `hub_has_no_queue` | The hub does not have `GATEWAY_BENCH_FEDERATION_HUB=queue` |
+| `not_trusted` | The hub's operator did not give this gateway the level `trusted` |
+| `hub_busy`, `hub_unreachable`, `out_of_time`, `sync_unfinished` | Tried again in the next round |
+| `hub_refused`, `bad_hub_answer`, `hub_answer_too_large` | The hub's answer is not what this gateway expects; compare the versions |
+
+Check: [nbs-fed-queue-e2e](../commands/nbs-fed-queue-e2e.md) runs a hub, two gateways and a real model:
+[225415Z](../../HistoryTest/runs/2026-12-26_225415Z_bench_fdd7d95/RUN.md) passed; [225416Z](../../HistoryTest/runs/2026-12-26_225416Z_bench_fdd7d95/RUN.md) failed once without a found cause.
+
+`jobs_waiting` counts accepted jobs that are not queued yet, because the model is not listed here or the other gateway
+has too many unfinished jobs.
 
 ### One queue across replicas (NBS-15)
 
@@ -236,7 +338,7 @@ lease token hash, result digest, verification fields), one `snap_tally` per prov
 shards, and `checkpoint_end` with the same counts. The checkpoint's first line continues the hash chain of the old
 file (`n` = old head + 1, `prev` = old head hash), so the archive and the new file form one unbroken chain and an
 up-to-date replica just reads the checkpoint lines next. Steps: write a temporary file (0600) and fsync it, replay it
-into a scratch queue and compare, hard-link the old file to `<file>.to-<n>.archived` (nothing is deleted), close the
+into a scratch queue and compare, keep the old file as `<file>.to-<n>.archived` (a second name of the same file; on Windows a copy, see below) (nothing is deleted), close the
 old file, rename the new file into place and fsync the folder. The gateway closes the old file first because Windows
 does not replace an open file. When the rename still fails after two seconds of trying, for example because another
 program has the file open, the gateway removes the new file and the archive name, opens the old file again, checks that
@@ -278,7 +380,8 @@ is a follow-up.
 Owner request 2026-12-22: benchmarking is also a **developer API service** for models outside the NEXUS network. A
 developer with an API key names a public Hugging Face model and gets a structured JSON answer, `nexus-bench-api-v1`
 ([schema and example](../files/nexus-bench-api-v1.md)). Hugging Face only for now. Opt-in:
-`GATEWAY_BENCH_HF=on` on top of `GATEWAY_BENCH=on` (code: `bench_hf.go`).
+`GATEWAY_BENCH_HF=on` on top of `GATEWAY_BENCH=on` (code: `bench_hf.go`, `bench_hf_reuse.go`, `bench_hf_import.go`,
+`bench_hf_store.go`).
 
 ```mermaid
 sequenceDiagram
@@ -286,11 +389,12 @@ sequenceDiagram
   participant G as Gateway (relay)
   participant H as huggingface.co (fixed host)
   participant Q as Benchmark queue
-  D->>G: POST /v1/bench/hf {repo, revision?, suite, tier?}
+  D->>G: POST /v1/bench/hf {repo, revision?, file?, suite, tier?, fresh?}
   G->>H: GET /api/models/{repo}/revision/{rev}?blobs=true (no token, no redirects, 20 s, 4 MiB)
-  H-->>G: commit sha, gated/private, siblings with LFS sha256
-  G->>G: refuse gated/private/pickle-only, manifest of .safetensors/.gguf, model CID
-  G->>Q: enqueue (idempotent per key, repo, commit, suite, tier)
+  H-->>G: commit sha, gated/private, siblings with LFS sha256, published scores
+  G->>G: refuse gated/private/pickle-only, manifest of .safetensors or one .gguf model, model CID
+  G->>Q: enqueue (idempotent per key, repo, commit, files, suite, tier)
+  G->>Q: finish shards with results that equal jobs have
   G-->>D: nexus-bench-api-v1 (201 new / 200 same)
   D->>G: GET /v1/bench/hf/{job}
   G-->>D: status, queue {position, eta_s}, results[] with verdicts and record links
@@ -303,13 +407,26 @@ sequenceDiagram
 - **Pinning.** `revision` (default `main`) is resolved to the full 40-hex commit. The model CID is the CIDv1 (raw,
   sha2-256, `bafkrei...`) of the canonical JSON `{repo, revision, files[{path, sha256, size}] sorted}` over the
   `.safetensors` and `.gguf` files, using Hugging Face's LFS SHA-256 digests. Pickle files never enter it.
+- **One file of a GGUF repo.** Such repos hold the same model in many sizes. The developer names one in `file`, else the
+  gateway picks by a fixed order ([rules](../files/nexus-bench-api-v1.md#which-files-are-pinned)), so providers download and
+  need room for that one only.
 - **Needs** are derived from the weight sizes: `disk_mb = ceil(total / 1 MiB) * 2 + 1024`, `ram_mb = ceil(total MiB *
   1.2)`, modality `text`. Shards follow the tier (Quick 1, Standard 4, Full 16).
-- **Idempotent.** The request id is `hf-` + SHA-256(repo, commit, suite, tier), so the same key asking again (by
-  branch or by commit) gets the same job with 200. Other keys get their own job and cannot see this one.
+- **Idempotent.** The request id is `hf-` + SHA-256(repo, commit, suite, tier), and the job id also contains the model CID, so
+  the same key asking again (by branch or by commit) gets the same job with 200. Other keys get their own job and cannot see
+  this one.
+- **One run answers everybody.** A shard of a job is finished with the result that an equal job of another key has already:
+  same model CID, suite, tier and number of shards, run within the last 90 days. While such a job is on its way, later ones
+  wait for it, at most 6 hours. This happens when a developer asks and when a provider looks for work. `fresh: true` asks
+  for new runs ([all rules](../files/nexus-bench-api-v1.md#when-a-result-exists-already)). The queue log records it as a
+  lease of `reuse:<provider>` followed by the result, so a restart or another replica reads the same.
 - **Answer.** `GET /v1/bench/hf/{job}` (owner or full admin; others 404) reports status, queue position and ETA, and
   one result per finished shard with its score, record digest, NBS-18 verdict and record URL, plus one combined score
-  when all shards are in. Imported published results (`imported[]`) are empty in this version.
+  when all shards are in.
+- **Results from elsewhere** stand beside the job's own and are never added to its score: `network[]` has records of the
+  federation and the peer network, `imported[]` the scores that Hugging Face shows for the model, each with publisher, date,
+  link, citation and a label that says how far to trust it. Only benchmarks on a reviewed list are taken, by the rules of
+  `nexus-bench import huggingface`. The gateway keeps them beside the model details, signed with the queue key.
 - **Model details are kept.** The manifest is stored in `GATEWAY_BENCH_RESULTS_DIR` under its own SHA-256
   (`bench_hf_store.go`). The model CID in the signed job line contains that SHA-256, so an edited file is never used. A
   restart or a log compaction loses nothing, and the claim answer hands the manifest to the provider as `hf`.
@@ -345,15 +462,23 @@ left-over workspaces at start).
 | Hostile bodies | Strict key allow-lists, patterns for CIDs/suites/ids, whole-number ranges; replayed lines re-checked the same way | CWE-20, CWE-502 |
 | Data leaks | Public summary has counts only; logs carry key ids, job ids and counts only; result bundles stay off the gateway (only a digest) | CWE-200, CWE-532, CWE-117 |
 | Wrong host for a job | Claims must cover disk, RAM, VRAM and modality; with adverts, claims are bounded by what the provider signed | owner rule 2026-12-21 |
-| Publisher steers its job to a friendly provider | Random assignment with crypto/rand among active capable providers; the submitter is never drawn; a lapsed offer is redrawn without that provider | CWE-330, plan 8.4 |
+| Publisher steers its job to a friendly provider | Random assignment with crypto/rand among active capable providers; the submitter is never drawn, nor whoever listed the model in this gateway's hub or signed its listing, whoever submitted the job; a lapsed offer is redrawn without that provider | CWE-330, CWE-345, plan 8.4 |
 | A provider hands in a record made elsewhere | A lease bound to an advert accepts only a record for the job's model signed with the advertised node key | CWE-345 |
 | Replayed or stale adverts | The advert names the posting key; issued within 5 minutes; at most 24 hours of life | CWE-294, CWE-613 |
-| A provider makes up results | Sampled re-runs by another key, item-by-item comparison, tie-break, strikes and quarantine; calibration jobs with known answers; providers cannot tell checks from normal shards | CWE-345, plan 8.4 |
+| A provider makes up results | Sampled re-runs by another key, item-by-item comparison, two of three runs decide, strikes and quarantine; calibration jobs with known answers; providers cannot tell checks from normal shards | CWE-345, plan 8.4 |
+| An honest provider is struck because its check asked other questions or used another runner version | Only runs of the same test are compared; checks go to providers with fitting settings first | CWE-345 |
+| A provider sends a record nobody can compare, to escape the check | A checked job takes only records that verify, name its model and suite and have item scores; a run with odd settings earns nothing and is replaced when two others agree | CWE-347, CWE-345 |
 | A provider checks its own work | A re-run or tie-break never goes to the submitter or to a key that already ran that slice | CWE-345 |
 | Forged standing | Strikes and credits only come from signed log lines the gateway writes; reinstatement needs a full admin key | NIST AU-10, CWE-285 |
 | Tampered stored records | Records are read only by the digest in the signed log, re-hashed before comparison, size-capped | CWE-345, CWE-22, CWE-400 |
 | Developer API asks the gateway to fetch an attacker's URL (NBS-39) | No URL or host in the body; the base is the constant `https://huggingface.co` (tests swap an unexported field); path segments escaped; redirects refused | CWE-918, CWE-601 |
 | Hostile or huge Hugging Face answers (NBS-39) | 20 s deadline, 4 MiB `io.LimitReader` cap (larger is refused, not truncated), at most 4 lookups at once, 10,000 files; commit, repo id, digests, sizes and file names checked | CWE-400, CWE-770, CWE-20 |
+| A developer gets a score it made itself (NBS-39) | A run never finishes a job of the key that made it, whoever's job it was run for | CWE-345 |
+| An unchecked or odd result spreads to other jobs (NBS-39) | Only the run that the queue stands by after its check is taken over, read and verified again first; a gateway that checks results now takes no unchecked one; runs with other settings are not mixed; no second credit or strike | CWE-347, CWE-345 |
+| Somebody blocks a model by posting a job that is never finished (NBS-39) | Equal jobs wait for at most 6 hours, then get runs of their own | CWE-400 |
+| Made-up or hostile published scores on Hugging Face (NBS-39) | Own list `imported[]` with label and citation, never in `score`; reviewed benchmark names only; each entry decoded by itself; texts cleaned and cut; https links to plain host names, never fetched; unmerged proposals marked "unverified claim" | CWE-20, CWE-150, CWE-1007 |
+| Someone edits the kept published scores (NBS-39) | The file carries a signature of the queue key and names its model; else it is not shown | CWE-345, NIST SI-7 |
+| One developer uses up what Hugging Face allows this address (NBS-39) | After "too many requests" no lookup goes out until the time Hugging Face names (at most 5 minutes); callers get 503 with `Retry-After` | CWE-770 |
 | Benchmarking gated, private or pickle weights (NBS-39) | Only `"gated": false` passes (missing or other values fail closed); private/disabled refused; pickle-only repos refused and pickle files never in the manifest | CWE-502, licence terms |
 | A provider submits a made-up, foreign or relabelled record (NBS-39) | Signature, canonical form, model CID and benchmark checked before the shard finishes and again before a score is shown | CWE-347, CWE-345 |
 | Someone edits stored model details (NBS-41) | Re-hashed against the SHA-256 inside the logged model CID; mismatch = not shown, not leased | CWE-345, NIST SI-7 |
@@ -361,8 +486,9 @@ left-over workspaces at start).
 | Path tricks in repo or file names (NBS-39) | Repo `owner/name` pattern with no `..`; weight paths plain segments only | CWE-22, CWE-20 |
 | Users back-dating jobs | Only a full admin key may call `/v1/bench/auto` (it sets an order time in the past); `posted_at` must be within the last year | CWE-285 |
 
-Keys: the queue key (`GATEWAY_BENCH_KEY_FILE`, 64-hex Ed25519 seed, mode 0600, created when missing) signs only
-receipts and log lines; use its own file (NIST SP 800-57 key separation). Without a key file an ephemeral key is used
+Keys: the queue key (`GATEWAY_BENCH_KEY_FILE`, 64-hex Ed25519 seed, mode 0600, created when missing) signs only what the queue
+itself writes: receipts, log lines and the kept published scores, each with its own prefix; use its own file (NIST SP 800-57
+key separation). Without a key file an ephemeral key is used
 and receipts verify only while the process runs (development only; a queue file requires a key file).
 
 ## 4. How to use it
@@ -394,8 +520,8 @@ module; `go.mod` unchanged (checked 2026-12-21).
 
 ## 6. Limitations and known risks
 
-- One gateway only for the queue itself: the shared Redis stream across replicas and sharing queued jobs between
-  gateways are later rows. Finished results are shared between trusted members (NBS-27, "Federation").
+- A queue belongs to one gateway (with Redis, to its replicas). Gateways of a federation help with each other's jobs
+  ([above](#one-queue-across-a-federation-nbs-27)).
 - Federated records are kept in memory only: after a restart they come back as senders rotate (every 10 minutes,
   8 records a call), so a large backlog takes a while to reach a new member.
 - The file only grows; at 512 MiB new jobs are refused until an operator compacts it (compaction is a later row).
@@ -417,9 +543,13 @@ module; `go.mod` unchanged (checked 2026-12-21).
   the replica that stored them leases the job or shows its score, until the same POST is made again.
 - NBS-39: refusals are kept in memory (256 per job); after a restart each provider is asked once more. A job that every
   provider refuses stays queued; `refusals` shows it.
-- NBS-39: licences with non-commercial terms are accepted. A multi-quant GGUF repo counts every variant in the manifest
-  and the needs (a per-file selection is a follow-up). Results already measured for the same model by other keys are not
-  merged into the answer yet (each key gets its own job).
+- NBS-39: licences with non-commercial terms are accepted.
+- NBS-39: a repo in which any weight file has an odd name or no SHA-256 is refused as a whole, also when another file is asked
+  for. A repo with safetensors and GGUF files is always benchmarked with its safetensors files.
+- NBS-39: who asks for a model that somebody else has asked for before gets the answer at once, and can tell from that alone
+  that somebody did. Neither the key nor the job of the other is named.
+- NBS-39: a gateway behind a busy shared internet address meets Hugging Face's limit often, because Hugging Face counts per
+  address. The answer is then 503 with `Retry-After`.
 - NBS-39: the API depends on the Hugging Face API shape documented in [nexus-bench-api-v1](../files/nexus-bench-api-v1.md);
   if it changes, requests fail closed (502/403).
 
@@ -441,15 +571,19 @@ module; `go.mod` unchanged (checked 2026-12-21).
 | 400 on submit with a record | The lease is bound to your advert key: sign the record with that key and for the job's model |
 | 403 `quarantined` on claim | Your key reached `GATEWAY_BENCH_MAX_STRIKES`; ask the operator to check and reinstate it |
 | 400 on a digest-only submit | The job is verified or a calibration: upload the record (`p2pbench` does this by itself) |
-| Job stays `verifying` | A re-run or tie-break waits for a provider that has not run that slice |
+| Job stays `verifying` | A check waits for a provider that has not run that slice, for the first 24 hours for one with the same settings (runner version, seed) as the first run |
+| Jobs end in `needs_attention` though the answers look alike | The providers use different settings or runner versions, so their runs can't be compared: compare `benchmark_version` and `config` in the records and update the runners |
 | Gateway refuses to start with a verify share | Set `GATEWAY_BENCH_RESULTS_DIR` |
 | `GET /v1/bench/federated` answers 404 | `GATEWAY_BENCH_FEDERATION` is not `accept` or `both` |
 | Nothing arrives from other members | The hub needs `GATEWAY_BENCH_FEDERATION_HUB=on`, both members trust level `trusted`, the sender `share`/`both` with `GATEWAY_BENCH_RESULTS_DIR`; look for `bench_records_*` audit events |
-| `/v1/bench/hf` answers 404 | `GATEWAY_BENCH_HF` is off, or the Hugging Face repo/revision is private or missing |
+| `/v1/bench/hf` answers 404 | `GATEWAY_BENCH_HF` is off, or the Hugging Face repo/revision is private or missing. When the message names another model name, the model was renamed or your letter case differs: ask for that name |
+| 422 `file_needed` from `/v1/bench/hf` | The repo has several GGUF files. Put one of the names from the message into `file` |
+| 503 with `Retry-After` from `/v1/bench/hf` | Hugging Face limits the requests of this gateway's address. Ask again after that many seconds |
+| A job stays `queued` though providers are idle, and an equal job is running | It waits for that job's results, for at most 6 hours. Use `fresh: true` when you want runs of your own |
 | 403 `gated` / 422 `pickle_only` from `/v1/bench/hf` | The repo is gated, or has only pickle weights; neither is benchmarked by design |
 | 422 `licence` from `/v1/bench/hf` | The model card names no licence, or one that is not on the accepted list |
 | Start-up says `GATEWAY_BENCH_HF=on needs GATEWAY_BENCH_RESULTS_DIR` | Set that folder: model details and result records are kept there |
-| 400 `the result record is not usable for this job` on submit | The record's signature, model CID or benchmark does not fit the lease; the word in brackets says which |
+| 400 `the result record is not usable for this job` on submit | The word in brackets says why: `invalid_record` (signature or form), `other_model`, `other_benchmark`, or `no_item_scores` on a checked job |
 | 502 / 504 from `/v1/bench/hf` | The gateway cannot reach `huggingface.co:443` (egress policy, proxy) or the answer was too large or unexpected; see the error message |
 | Claims return 204 while shards are queued | With random assignment those shards are offered to other providers for 90 s each |
 
@@ -486,10 +620,16 @@ learned records are not re-shared, unsafe paths and filters refused; public memb
 checks and the one-a-minute gate; receiver body checks, duplicate handling and the per-origin cap) and
 `go test ./sharepkg -run Bench` (Rust vectors, tamper cases, require-PQ): [2026-12-22_060403Z_gateway_15563c1](../../HistoryTest/runs/2026-12-22_060403Z_gateway_15563c1/RUN.md) (pass).
 
-NBS-18: `go test ./internal/gateway -run 'TestBenchVerify|TestBenchCalibration'` (4 tests): an agreeing re-run credits
-both and the first provider never gets its own re-run; a lying re-run is struck and quarantined; a lying primary is
-corrected to the agreeing record; a three-way split ends in `needs_attention`; admin-only reinstatement and
-calibration; unsampled shards earn nothing; config checks; strikes, credits and verdicts survive a restart.
+NBS-18, comparing only runs of the same test (2026-12-26): `go test ./internal/gateway -run
+'TestBenchVerify|TestBenchCalibration|TestBenchShards'` (13 tests): checks with another seed, version, data or number of
+items cost nobody a strike; two checks that agree with each other replace the first record; no two alike end in
+`needs_attention` without a fourth run; a lost record is no strike; unsigned, changed, foreign and item-less records are
+refused; fitting providers are asked first, anyone after a day: [225359Z](../../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md).
+
+NBS-18 (first version, 4 of these tests): an agreeing re-run credits both and the first provider never gets its own
+re-run; a lying re-run is struck and quarantined; a lying primary is corrected to the agreeing record; a three-way split
+ends in `needs_attention`; admin-only reinstatement and calibration; unsampled shards earn nothing; config checks;
+strikes, credits and verdicts survive a restart.
 `internal/benchprov` adds 1 (item slice passed to the runner, required upload with `--upload` off). Real end to end with
 two providers and every shard sampled (records agreed item by item, job `done`, both credited):
 [`HistoryTest/runs/2026-12-22_040206Z_bench_1b2945e`](../../HistoryTest/runs/2026-12-22_040206Z_bench_1b2945e/RUN.md) (pass);

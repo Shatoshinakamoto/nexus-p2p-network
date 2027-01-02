@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "23802945546c272da1c3d323902cb0dac4cd16d062168f9df8168ac9b26ceb9a",
+   "size": 1432
+  },
+  "command.txt": {
+   "sha256": "5b4a91f3126f9ebf4795363df7db25a483347f58a19e0ffd77396ddbac088c7d",
+   "size": 137
+  },
+  "environment.md": {
+   "sha256": "5d559cbe32bdd1a3e8a7f861760bb0b2a7ee56f9630becd48cfd88fe869b855d",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "11587572511c27bd0ba41cf206775d74dff32cce7d06c3ab96e21f9b1d6360d3",
+   "size": 10655
+  },
+  "results/summary.txt": {
+   "sha256": "89f15f878a9ccc5f550fbd9d4d83d66948f24e5183d87b91a750f0b40ca45bcc",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e3568cc790e379204d906bd8ef52f06009c52b8f106e91a73dc72dcb84472ea8",
+  "run_id": "2026-12-26_132601Z_site_5ab818c"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "815",
+  "collected_utc": "",
+  "commit": "3ca9080fc4f2d001b349938169a83875caeead40",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T14:02:31Z",
+  "dirty": false,
+  "duration_s": 12.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_140231Z_node-go_3ca9080",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 37,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "A-10-decentralized-services",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Buckets, hosting and p2phost with the race detector",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

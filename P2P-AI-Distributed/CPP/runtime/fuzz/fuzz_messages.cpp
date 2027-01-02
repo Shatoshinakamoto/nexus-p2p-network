@@ -10,14 +10,17 @@
 //     re-encoding gives back the input (one encoding per message);
 //   * tensor activation: re-encoding gives back the input;
 //   * control-plane messages and checkpoints: encode(decode(x)) decodes again to the same encoding (stable);
+//   * half-precision activation: the same bounds, finite values, and re-encoding gives back the input;
+//   * session checkpoint file: nothing but an untouched sealed file opens;
 //   * stage Error body: accepted only as exactly 2 bytes holding a known ErrorCode, and re-encodes to the input.
 // Security: CWE-20, CWE-125, CWE-130, CWE-190, CWE-770, CWE-1284 (unchecked quantities). See fuzz_harness.hpp.
-// Dependencies: p2pgpu_runtime (stage_protocol.hpp, activation.hpp, control_plane.hpp).
+// Dependencies: p2pgpu_runtime (stage_protocol.hpp, activation.hpp, control_plane.hpp, session_checkpoint.hpp).
 #include <cmath>
 
 #include "fuzz_harness.hpp"
 #include "p2pgpu/activation.hpp"
 #include "p2pgpu/control_plane.hpp"
+#include "p2pgpu/session_checkpoint.hpp"
 #include "p2pgpu/stage_protocol.hpp"
 
 using namespace p2pgpu;
@@ -42,12 +45,28 @@ void stable(const std::vector<uint8_t>& body, Decode dec, Encode enc) {
   FUZZ_CHECK(b.ok());
   FUZZ_CHECK(enc(b.value()) == e1);
 }
+
+// One valid sealed checkpoint under the fixed test key; the nonce is random, so it is made once per process.
+const std::vector<uint8_t>& checkpoint_seed() {
+  static const std::vector<uint8_t> seed = [] {
+    CheckpointKey key;
+    key.k.fill(0x42);
+    SessionCheckpoint c;
+    c.model_digest = std::string(64, 'a');
+    c.max_new_tokens = 8;
+    c.prompt = {1, 2, 3};
+    c.generated = {4, 5};
+    auto s = seal_checkpoint(c, key);
+    return s.ok() ? s.value() : std::vector<uint8_t>{};
+  }();
+  return seed;
+}
 }  // namespace
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
   if (size == 0 || size > 256 * 1024) return 0;
   const std::vector<uint8_t> body(data + 1, data + size);
-  switch (data[0] % 9) {
+  switch (data[0] % 11) {
     case 0: {
       const StageLimits lim = limits();
       auto m = decode_activation(body, lim);
@@ -92,6 +111,25 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
       stable(body, [](const std::vector<uint8_t>& b) { return decode_checkpoint(b); },
              [](const Checkpoint& c) { return encode_checkpoint(c); });
       break;
+    case 9: {  // the half-precision activation body: same bounds as case 0, and one encoding per message
+      const StageLimits lim = limits();
+      auto m = decode_activation_f16(body, lim);
+      if (!m.ok()) break;
+      const auto& v = m.value();
+      FUZZ_CHECK(v.n_tokens >= 1 && v.n_tokens <= lim.max_tokens_per_frame && v.n_embd >= 1 && v.n_embd <= lim.max_embd);
+      FUZZ_CHECK(v.n_past + v.n_tokens <= lim.max_ctx);
+      FUZZ_CHECK(v.hidden.size() == static_cast<size_t>(v.n_tokens) * v.n_embd);
+      for (float x : v.hidden) FUZZ_CHECK(std::isfinite(x));
+      FUZZ_CHECK(encode_activation_f16(v.n_past, v.n_tokens, v.n_embd, v.hidden) == body);
+      break;
+    }
+    case 10: {  // a session checkpoint file: without the key's tag nothing is ever accepted (CWE-345)
+      CheckpointKey key;
+      key.k.fill(0x42);
+      auto o = open_checkpoint(body, key);
+      if (o.ok()) FUZZ_CHECK(body == checkpoint_seed());  // only the untouched seed opens
+      break;
+    }
     default: {  // 8: stage protocol Error body (protocol-v0.2.md section 7)
       auto e = decode_stage_error(body);
       if (!e.ok()) break;
@@ -145,6 +183,8 @@ std::vector<std::vector<uint8_t>> p2pgpu_fuzz_seeds() {
   cp.completed_frames = 4;
   add(7, encode_checkpoint(cp));
   add(8, encode_stage_error(ErrorCode::PlanReplay));
+  add(9, encode_activation_f16(3, 2, 4, {0.5f, -1.f, 2.f, 0.f, 1e-3f, -0.f, 3.f, 4.f}));
+  add(10, checkpoint_seed());
   add(8, encode_stage_error(ErrorCode::ResourceExhausted));
   return seeds;
 }

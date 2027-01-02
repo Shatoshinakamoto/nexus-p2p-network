@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Nodes/Go`, as an argument list (no shell)
+go test -race -v -count=1 ./internal/peerhost ./cmd/p2phost ./sharestore ./internal/benchprov ./internal/diskfree

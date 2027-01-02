@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b1456cc5c1f713d90d85b4a1ef4d44163a00535cdc11ecf0c228ddf59450ed86",
+   "size": 1735
+  },
+  "command.txt": {
+   "sha256": "ae6a07fc73baee36e2eb744f567315d98e55bed17d18f7989b8280c72d61d3fd",
+   "size": 34
+  },
+  "environment.md": {
+   "sha256": "05db38a7105de156c979b4633561bc2bb570233f7e880225a4de34dcbcd8ffbf",
+   "size": 121
+  },
+  "logs/net-cl.log": {
+   "sha256": "f79e0cf1814efbdc8e1ddf3b39b4efd47437c83d152d69a15c8e1975f6d1d47a",
+   "size": 132
+  },
+  "logs/net-gw.log": {
+   "sha256": "73ddced7b730208d4cafcf1fa116b8b1eb8194a56f0d118c11cd8c9b7c1ee79f",
+   "size": 2047
+  },
+  "logs/net-no.log": {
+   "sha256": "02a961c85e66391a7e98f17255bdc7c80b6d58ed1286c618e3202ec59ba4ff4e",
+   "size": 3362
+  },
+  "results/summary.txt": {
+   "sha256": "a57f48e589d58159540f4d729896b3ed91ccab65236f0e54903333ab80d176c5",
+   "size": 268
+  }
+ },
+ "previous": {
+  "manifest_sha256": "063ec9dae6293ff3e3b5f354ed9e4fc53a26be79776a48791f8942acadcc4117",
+  "run_id": "2026-12-26_230539Z_ci-replay_d5436a7"
+ },
+ "run": {
+  "area": "go",
+  "branch_or_pr": "821",
+  "collected_utc": "2026-12-27T00:20:52Z",
+  "commit": "fb04ea64461855b258c40ac38a267e04cfb7fe57",
+  "count_unit": "",
+  "date_utc": "2026-12-27T00:20:52Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_002052Z_go_fb04ea6",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Support security audits for any project",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PR 821 after the third merge of main: gateway, nodes and clients with the race detector",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

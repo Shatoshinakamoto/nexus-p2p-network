@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0aecab35f5ecadcffd8537770768e0b350a0f450e89ce7cf04e605351980d202",
+   "size": 1547
+  },
+  "command.txt": {
+   "sha256": "893191f34ce1581c3e411aa9618957ccdbe242b815ecdd4fc07a6628d1ded632",
+   "size": 181
+  },
+  "environment.md": {
+   "sha256": "24bb6379c0304348bb47e754fe82ce3a63ee9b9f7451bebf279484f5fb2f4e02",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "66c9dda72aef8db6c8cf68da0640d345d1258c410ef02df87df8d56ebc7d9148",
+   "size": 1286
+  },
+  "results/summary.txt": {
+   "sha256": "d440288a01353aee8318ad88261b94cd5534ab4d1729b20017e29e8a2ddacd35",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d396049fd0265825081aec937d84cabbd89b6ef8623e328952fcc66e8cfe6090",
+  "run_id": "2026-12-26_183636Z_desktop_b6c7939"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "claude/project-thread-teq3go,PR815",
+  "collected_utc": "",
+  "commit": "b6c7939071bf7dcc678f80f14c211b18045637c2",
+  "count_unit": "",
+  "date_utc": "2026-12-26T18:36:38Z",
+  "dirty": false,
+  "duration_s": 6.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_183638Z_desktop_b6c7939",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop commands with the real program after the repairs",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

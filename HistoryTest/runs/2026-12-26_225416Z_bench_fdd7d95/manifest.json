@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3618ab3e3242834024f5f128e5f9fdeb481513b119b8ce0e86b3461338931b92",
+   "size": 1571
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "f44356b7f29c5638a51e2027d8375756f5ea3da8c0d558b7d6eddf2e340c1837",
+   "size": 124
+  },
+  "logs/real-fed.log": {
+   "sha256": "fac02a4e0b2bfab491fc4d5cb58fe4196999cc10c4821beef8fb50511e127098",
+   "size": 8428
+  },
+  "results/summary.txt": {
+   "sha256": "3df06b6d0da2290bf24f477d5aa20577e1adc4a68f0a3270570c753ceb8f01b9",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d18bb82fbce60ea8c47432b2d8c3c369177cebdf0bd1d1e390670e84236c3995",
+  "run_id": "2026-12-26_225415Z_bench_fdd7d95"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T22:54:16Z",
+  "commit": "fdd7d9529",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:54:16Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225416Z_bench_fdd7d95",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Federation check: one run did not get the second shard",
+  "verdict": "fail",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

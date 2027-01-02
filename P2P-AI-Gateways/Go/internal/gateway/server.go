@@ -18,6 +18,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/toolexec"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/waitboard"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/wave4gov"
 	"io"
@@ -75,6 +76,8 @@ type job struct {
 	// node is the serving node's name, kept in memory only for the opt-in rating feed (feedback.go). Never
 	// shown to the job's owner (CWE-200).
 	node string
+	// planStages replaces the pipeline's stages for a redundant sample (shard_checks.go). Set by the gateway only.
+	planStages []PlanStage
 	// Nexus is what a NEXUS node reported about the answer (nexus_receipts.go, ADR-061 NI1): {original, packed,
 	// saved, receipt}, validated; nil for other nodes. Shown to the job's own key only.
 	Nexus Map
@@ -113,6 +116,7 @@ type Gateway struct {
 	hubFed         *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
 	benchSwarm     *benchSwarmRelay // NBS-35 relay to the benchmark peer network (bench_swarm_relay.go); nil when off
 	benchFed       *benchFederation // NBS-27 benchmark federation state (bench_federation.go); nil unless a switch is on
+	benchQ         *benchFedQueue   // NBS-27 the queue that a federation shares, on its hub (bench_fed_queue.go); else nil
 	benchHostOnce  sync.Once        // NBS-45 parsed settings (bench_hosts.go hostRules)
 	benchHostRules *benchHostRules
 	hands          *embodiedHands  // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
@@ -182,6 +186,8 @@ type Gateway struct {
 	certErr  error
 	// attach is the node attachment listener (GATEWAY_NODE_LISTEN); nil when it is off.
 	attach *nodeAttach
+	// spaces are the workspaces on providers' machines (spaces.go); nil unless GATEWAY_SPACES.
+	spaces *spaceStore
 	// licenceAttest holds LIC-7b licence attestations from GATEWAY_LICENCE_ATTESTERS nodes (licence_attest.go).
 	licenceAttest licenceAttestStore
 	// localLicences caches ADR-056 P4 classified Ollama /api/show licences below catalog & facts.
@@ -194,6 +200,10 @@ type Gateway struct {
 	provisioner *provisioner
 	// checks runs the canary and duplicate checks of public nodes' output (output_checks.go, rank 9b); nil = off.
 	checks *outputChecks
+	// shardChecks holds the checks of split models' answers (shard_checks.go, PRC-F-37); nil without pipelines.
+	shardChecks *shardChecks
+	// toolExec starts the confined tool process (tool_executor.go, R-023); nil when GATEWAY_EXEC_GATEWAY is off.
+	toolExec *toolexec.Runner
 	// credits is the contribution ledger (GATEWAY_CREDITS, credits.go, rank 9c); nil = off.
 	credits *creditLedger
 	// contrib holds contributor bindings node key -> account (GATEWAY_CONTRIBUTOR_ACCOUNTS, contributor_accounts.go,
@@ -209,6 +219,9 @@ type Gateway struct {
 	a10Cap      *ProviderCapacityRegistry
 	a10Deploys  *DeployPreviewRegistry
 	a10Receipts *UsageReceiptLedger
+	directory   *providerDirectory // measured reach of providers (provider_directory.go); nil when off
+	web         *webJobs           // web research (web_jobs.go); nil when off
+	buckets     *bucketService     // file buckets (buckets_http.go); nil when off
 	// a2a serves the opt-in Agent2Agent 1.0 facade (GATEWAY_A2A, a2a.go); nil when it is off.
 	a2a *a2aServer
 	// a2aPush keeps A2A push notification webhooks (GATEWAY_A2A_PUSH, a2a_push.go); nil when push is off.
@@ -224,6 +237,8 @@ type Gateway struct {
 	parity *parityList
 	// agents keeps the agent runs (GATEWAY_AGENT_RUNS, agent_runs.go); nil when it is off.
 	agents *agentStore
+	// remote (GATEWAY_REMOTE_CONTROL) holds paired phones (remote_control.go).
+	remote *remoteStore
 	// windows holds the open approval windows in memory (approval_window.go, ADR-060); nil unless GATEWAY_APPROVAL_WINDOW.
 	windows *windowStore
 	// missions holds experimental missions and proposals when GATEWAY_AUTO_IMPROVE or GATEWAY_AUTOPILOT is on (missions.go).
@@ -447,6 +462,9 @@ func New(cfg Config) *Gateway {
 		g.windows = newWindowStore()
 	}
 	// Shared ratings (ADR-059 SF2). SECURITY: a damaged ratings file stops start-up (CWE-636).
+	if err := g.initSpaces(); err != nil && g.initErr == nil {
+		g.initErr = err
+	}
 	if err := g.initFeedback(); err != nil && g.initErr == nil {
 		g.initErr = fmt.Errorf("feedback: %w", err)
 	}
@@ -581,6 +599,21 @@ func New(cfg Config) *Gateway {
 		g.a10Deploys = NewDeployPreviewRegistry()
 		g.a10Receipts = NewUsageReceiptLedger()
 	}
+	if cfg.DirectoryFile != "" && validDirectoryConfig(&cfg) == nil {
+		if err := g.initDirectory(); err != nil && g.initErr == nil {
+			g.initErr = fmt.Errorf("provider directory (GATEWAY_DIRECTORY_FILE): %w", err)
+		}
+	}
+	if cfg.WebJobs && validWebJobsConfig(&cfg) == nil { // Validate reports wrong settings before the gateway serves
+		if err := g.initWebJobs(); err != nil && g.initErr == nil {
+			g.initErr = fmt.Errorf("web jobs (GATEWAY_WEB_JOBS_DIR): %w", err)
+		}
+	}
+	if cfg.Buckets && validBucketsConfig(&cfg) == nil { // Validate reports wrong settings before the gateway serves
+		if err := g.initBuckets(); err != nil && g.initErr == nil {
+			g.initErr = fmt.Errorf("buckets (GATEWAY_BUCKETS_DIR): %w", err)
+		}
+	}
 	if cfg.PayQuotes {
 		// SECURITY: its own key (NIST SP 800-57); the plan and node public keys in use are compared by value.
 		var others []ed25519.PublicKey
@@ -654,6 +687,7 @@ func New(cfg Config) *Gateway {
 			}
 		} else {
 			g.pipelines = pl
+			g.shardChecks = newShardChecks(&cfg)
 			names := make([]string, 0, len(pl))
 			for m, p := range pl {
 				names = append(names, m+"@"+p.HeadNode+" engine="+p.Engine)
@@ -764,9 +798,13 @@ func New(cfg Config) *Gateway {
 		g.benchFed = newBenchFederation()
 		log.Printf("benchmark federation on (GATEWAY_BENCH_FEDERATION=%s, hub=%s)", cfg.Fabric.BenchFederation, cfg.Fabric.BenchFederationHub)
 	}
+	if cfg.Fabric.benchFedQueueHub() && g.hub != nil {
+		// NBS-27 one benchmark queue for the members of this hub (bench_fed_queue.go). Memory only.
+		g.benchQ = newBenchFedQueue()
+	}
 	if cfg.Fabric.benchSwarmExport() || cfg.Fabric.benchSwarmImport() {
 		// NBS-35 optional relay to the benchmark peer network (bench_swarm_relay.go). Started with the other loops.
-		g.benchSwarm = newBenchSwarmRelay()
+		g.benchSwarm = newBenchSwarmRelay(g.benchRelayStore())
 		log.Print(benchSwarmStartLog(cfg.Fabric))
 	}
 	if cfg.Fabric.trainBoardOn() {
@@ -830,6 +868,10 @@ func New(cfg Config) *Gateway {
 	}
 	if cfg.ReachRendezvous == "on" || cfg.ReachRelayOffer == "on" {
 		g.reachStats = newReachStats() // operator statistics (reach_stats.go): counts of the services' own log lines
+	}
+	// SECURITY: a confinement that does not work stops start-up (fail closed, CWE-636).
+	if err := g.startToolExecutor(); err != nil && g.initErr == nil {
+		g.initErr = fmt.Errorf("tool executor (GATEWAY_EXEC_GATEWAY): %w", err)
 	}
 	if cfg.ReachRendezvous == "on" {
 		// ADR-026 phase 3b: hole-punch signaling for gateways behind NAT; logs carry ids, never addresses (CWE-532).
@@ -1014,6 +1056,20 @@ func (g *Gateway) ListenAndServe() error {
 			}
 		}()
 	}
+	if g.spaces != nil && g.Cfg.SpacesPreviewListen != "" {
+		pln, err := net.Listen("tcp", g.Cfg.SpacesPreviewListen)
+		if err != nil {
+			_ = ln.Close()
+			g.Close()
+			return err
+		}
+		go func() {
+			if err := g.ServeSpacePreviews(pln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				log.Printf("space preview listener stopped: %v", err)
+				g.Close() // fail closed, as for the node listener
+			}
+		}()
+	}
 	return g.Serve(ln)
 }
 
@@ -1135,6 +1191,7 @@ func (g *Gateway) shutdown() {
 	g.paying.refuse()      // nobody is charged any more; a charge that has begun is waited for below
 	defer g.heads.Close()  // stops the head driver child (nil-safe)
 	defer g.tracer.close() // last: spans of requests ended by the shutdown below are still sent
+	g.closePreviews()      // no more previewed pages (spaces_preview.go); nil-safe
 	g.stopBuiltinSandbox() // the built-in tools node drains its jobs before the listeners close
 	if g.mcp != nil {
 		g.mcp.closeAll() // ends every MCP session and cancels its calls in flight
@@ -1147,6 +1204,12 @@ func (g *Gateway) shutdown() {
 	}
 	if g.channels != nil {
 		g.channels.close() // stops the Telegram poll and waits for channel answers in flight (channels.go)
+	}
+	if g.directory != nil {
+		g.directory.close()
+	}
+	if g.web != nil {
+		g.web.close() // stops web jobs; before the listeners, over which nodes send pages (web_jobs.go)
 	}
 	if g.missions != nil {
 		g.missions.close() // stops the clock and any cycle in flight, then saves
@@ -1200,6 +1263,9 @@ func (g *Gateway) shutdown() {
 	g.saveState()
 	if g.shared != nil {
 		_ = g.shared.Close() // after the last request, which still records its use and gives its lease back there
+	}
+	if g.buckets != nil {
+		g.buckets.close() // after the last request, so that nothing uses the folder any more (buckets_http.go)
 	}
 	// Wait (bounded by ctx) for the upload sweep and scan workers, so nothing writes to the
 	// data directories after Close returns.
@@ -1308,6 +1374,7 @@ func (g *Gateway) maintainLoop() {
 				g.paySessionSweep(time.Now())
 				g.paying.leave()
 			}
+			g.maintainSpaces() // workspaces whose time or key is gone (spaces.go); no-op when off
 		}
 	}
 }
@@ -1818,8 +1885,27 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	if handled, e := g.payQuotesRoute(w, r, ip); handled {
 		return e
 	}
+	if handled, e := g.payUnitsRoute(w, r, ip); handled { // DSV-80 prices of units (pay_units.go)
+		return e
+	}
 	// A-10 opt-in marketplace, capacity adverts/reservations, deploy previews & usage receipts (a10_http.go).
 	if handled, e := g.a10MarketplaceRoute(w, r, ip); handled {
+		return e
+	}
+	// DSV-91 list of providers with measured reach (provider_directory.go).
+	if handled, e := g.directoryRoute(w, r, ip); handled {
+		return e
+	}
+	// DSV-22 to DSV-26 web research (web_jobs.go).
+	if handled, e := g.webRoute(w, r, ip); handled {
+		return e
+	}
+	// DSV-04 and DSV-06 file buckets, signed links and resumable uploads (buckets_http.go).
+	if handled, e := g.bucketRoute(w, r, ip); handled {
+		return e
+	}
+	// A-2 workspaces on providers' machines (spaces.go); 404 spaces_off unless GATEWAY_SPACES.
+	if handled, e := g.spaceRoute(w, r, ip); handled {
 		return e
 	}
 	// U40/U41/U42: parallel wait timers, 10-domain starter packs, SPEC2PROJ DAG check & benchmeta badges.
@@ -1852,6 +1938,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	}
 	// Wave N4: WaitDAG v2 routes, physics telemetry (M/G/1 429 shed), and enterprise governance endpoints.
 	if handled, e := g.wave4Route(w, r, ip); handled {
+		return e
+	}
+	// Wave N11: opt-in admin-gated diagnostics callers (NEXUS_ENABLE_DIAGNOSTICS_CALLERS, default off).
+	if handled, e := g.waveN11DiagnosticsRoute(w, r, ip); handled {
 		return e
 	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.
@@ -2010,6 +2100,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.handleProjects(w, r, ip)
 	case strings.HasPrefix(p, injectRoutePrefix):
 		return g.handleInject(w, r, ip) // ADR-039 M9 injection relay (routing_inject.go); own key check inside
+	case isRemotePath(p):
+		return g.handleRemote(w, r, ip) // SHP-N9 phone remote control (remote_control.go); GATEWAY_REMOTE_CONTROL only
 	case p == "/v1/agents/runs" || strings.HasPrefix(p, "/v1/agents/runs/") || p == "/v1/agents/bundles":
 		return g.handleAgentRuns(w, r, ip)
 	case p == "/v1/admin/reach/stats":
@@ -2070,6 +2162,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.runs(w, r, ip)
 	case m == "POST" && p == "/v1/labs":
 		return g.handleLabs(w, r, ip) // ADR-063 offline security labs (labs.go); 404 unless GATEWAY_OFFLINE_LAB=on
+	case m == "POST" && p == "/v1/audits/plan":
+		return g.handleAuditPlan(w, r, ip) // AUDIT-SEC-11 how to audit a project (audits.go); 404 unless GATEWAY_OFFLINE_LAB=on
 	case m == "POST" && p == "/v1/nexus/sweep":
 		return g.nexusSweep(w, r, ip) // ADR-038 E9a sweep jobs (nexus_sweep.go); 404 unless GATEWAY_NEXUS_SWEEP=on
 	case m == "POST" && p == "/v1/nexus/council":
@@ -3958,10 +4052,14 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 		g.observeNodeStats(n, out)
 		g.notePrefix(ctx, n) // ADR-050 prefix affinity, opt-in
 		g.served(j, l)
-		g.noteNexus(j, n, body, out)                                             // ADR-061 NI1: the answer's NEXUS receipt
-		g.payServed(n, body, out)                                                // NSR-33b: co-signed served record + payout
-		noteRunNode(ctx, n, out)                                                 // agent-run node affinity (run_affinity.go, P11-2)
-		g.afterPublicAnswer(ctx, n, body, out)                                   // canary and duplicate checks (rank 9b)
+		g.noteNexus(j, n, body, out)             // ADR-061 NI1: the answer's NEXUS receipt
+		g.payServed(n, body, out)                // NSR-33b: co-signed served record + payout
+		noteRunNode(ctx, n, out)                 // agent-run node affinity (run_affinity.go, P11-2)
+		g.afterPublicAnswer(ctx, n, body, out)   // canary and duplicate checks (rank 9b)
+		if t := g.shardTextFor(body); t != nil { // drift check and sampling of split models (PRC-F-37)
+			t.add(out)
+			g.afterShardAnswer(ctx, n, body, t.text())
+		}
 		g.creditServed(n, body, out, ctx.Value(noChecksKey{}) != nil)            // contributor credits (rank 9c)
 		g.noteRunModelTokens(ctx, n, body, out, ctx.Value(noChecksKey{}) != nil) // solved-run bonus tally (run_bonus.go, P11-8)
 		return out, nil
@@ -4043,6 +4141,7 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 		started := false
 		firstChunk := 0.0 // seconds from sending the job to its first chunk (Outcome.StartSeconds)
 		var final Map
+		shard := g.shardTextFor(body) // nil unless the model is split (shard_checks.go)
 		sc := bufio.NewScanner(resp.Body)
 		sc.Buffer(make([]byte, 64<<10), 8<<20)
 		var serr *apiErr
@@ -4077,6 +4176,7 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 				boundNodeCounts(chunk, body, g.rawBytes(j)-before+j.fileBytes, g.Cfg.MaxOutputTokens)
 				final = chunk
 			}
+			shard.add(chunk)
 			if err := emit(chunk); err != nil {
 				serr = newErr(499, "client closed request", "client_closed")
 				break
@@ -4092,10 +4192,13 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 			o.StartSeconds = firstChunk // measured here, so the scheduler can rank nodes by how soon they start
 			g.Reg.Release(l, o)
 			g.observeNodeStats(n, final)
-			g.notePrefix(ctx, n)                                            // ADR-050 prefix affinity, opt-in
-			g.noteNexus(j, n, body, final)                                  // ADR-061 NI1: the answer's NEXUS receipt
-			g.payServed(n, body, final)                                     // NSR-33b: co-signed served record + payout
-			g.afterPublicAnswer(ctx, n, body, nil)                          // canary check (rank 9b); streams are not duplicated
+			g.notePrefix(ctx, n)                   // ADR-050 prefix affinity, opt-in
+			g.noteNexus(j, n, body, final)         // ADR-061 NI1: the answer's NEXUS receipt
+			g.payServed(n, body, final)            // NSR-33b: co-signed served record + payout
+			g.afterPublicAnswer(ctx, n, body, nil) // canary check (rank 9b); streams are not duplicated
+			if shard != nil {
+				g.afterShardAnswer(ctx, n, body, shard.text())
+			}
 			g.creditServed(n, body, final, ctx.Value(noChecksKey{}) != nil) // contributor credits (rank 9c)
 			return nil
 		}

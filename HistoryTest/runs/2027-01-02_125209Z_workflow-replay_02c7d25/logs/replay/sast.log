@@ -1,0 +1,34 @@
+[manager]	WARNING	Test in comment: jitter is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: is is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: not is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: a is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: secret is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: argument is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: list is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: no is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: shell is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: see is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: _git_files is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: only is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: render is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: uses is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: it is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: with is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: a is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: argument is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: list is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: a is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: documentation is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: page is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: readable is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: like is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: its is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: neighbours is not a test name or id, ignoring
+[tester]	WARNING	nosec encountered (B103), but no failed test on file scripts/network_status.py:163
+high-severity findings: 242  in baseline: 242  new: 0  baseline entries no longer found: 2
+note: Semgrep could not parse a part of 4 file(s) and read the rest: P2P-AI-Clients/TypeScript/src/index.ts, P2P-AI-Desktop/app/src/components/OpenLifeCanaryCard.tsx, deploy/volunteer/setup.sh, scripts/volunteer_stack_e2e.sh
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/paydual/paydual.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/paydual/paydual.go
+SAST gate: PASS

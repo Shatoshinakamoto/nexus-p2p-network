@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e42058464050f0ab916a9e8d2983e54182adcd7d7d2780213bf1ee8d34a165cf",
+   "size": 1814
+  },
+  "command.txt": {
+   "sha256": "a1ecedceff94e167b9508a948ca77676f092b13e87a60c94c4b501dcc39435af",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "d7c0ccae2cc1c80af6100d8eac08201d92159f0c9e9ca08c2429bafa90e23f81",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "7645e0c38d5908b8a40d9933f79bfc53050773ed8d2751a5cd8254bd7079eeda",
+   "size": 5435
+  },
+  "results/summary.txt": {
+   "sha256": "73398e566ea5955672ede2c618022ce52e75aaf5f38e05e30d35427546e28c3b",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f833d21c06aa33210cd22ff4342b95071cbe93133ca59a3ac0624ddf44cc7b90",
+  "run_id": "2027-01-02_122915Z_go_b75693d"
+ },
+ "run": {
+  "area": "ci-checks",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b75693d24b8fa0d01a90ef00b2e7b2e76c111269",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T12:57:48Z",
+  "dirty": false,
+  "duration_s": 4.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_125748Z_ci-checks_b75693d",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 69,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Light CI checks beside engine main, with p2pwitness",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

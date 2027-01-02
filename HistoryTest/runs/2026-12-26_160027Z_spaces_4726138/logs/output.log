@@ -1,0 +1,32 @@
+ok   a provider offers workspaces
+ok   web project is open after 1.2 s
+ok   a project arrives as one archive
+ok   its files are listed
+ok   a command runs in it, not as root
+ok   no internet, no engine socket, no write outside
+ok   a server starts in the background
+ok   a preview address is made
+ok   the page shows through the preview
+     one previewed page takes 11 ms on average of 10
+ok   without the ticket's cookie it does not
+ok   5 MB go in and come out unchanged
+ok   a folder comes out as an archive
+ok   joined checker is open after 1.3 s
+ok   a joined space reaches the first one
+ok   and still has no way out
+ok   it pauses
+ok   a command wakes it
+ok   it is saved
+ok   it closes
+ok   what joined it closes too
+ok   from the saved copy is open after 0.3 s
+ok   the saved files are there
+ok   the saved copy is removed
+ok   compose stack is open after 2.6 s
+ok   compose services reach each other, and the host's disk is not there
+ok   virtual machine is open after 0.2 s
+ok   a kernel boots and runs a command
+     the guest: 6.18.71-0-virt | in-the-guest | [    7.683172] reboot: Restarting system | NEXUS-VM-RESULT exit 0
+ok   nothing is left on the provider's engine
+ok   the gateway's log holds no command and no key
+29 of 29 checks passed

@@ -16,6 +16,7 @@ package gateway
 //
 //	POST   /v1/hub/listings                    {manifest}      list a signed manifest (201; 200 when already listed)
 //	GET    /v1/hub/listings?q=&kind=&category=&publisher=&mature=&limit=&offset=   newest first
+//	                      &needs_keepers=true                   only items too few promise to keep, fewest keepers first
 //	GET    /v1/hub/listings/{cid}                              one listing + the signed manifest text + availability
 //	GET    /v1/hub/listings/{cid}/leases                       active signed leases (readers verify them again)
 //	DELETE /v1/hub/listings/{cid}                              uploader or admin
@@ -434,13 +435,28 @@ func (g *Gateway) hubPublish(w http.ResponseWriter, r *http.Request, k *APIKey) 
 		log.Printf("community hub: refused revoked listing key=%s cid=%s", k.ID, l.CID)
 		return newErr(403, "this item or its publisher was revoked by the hub authority", "revoked")
 	}
-	now := time.Now()
+	status, x, v, e := g.hubAdd(k, l, raw, time.Now())
+	if e != nil {
+		return e
+	}
+	if l.Kind == "model" {
+		// The hub is unlocked again: several gateways may share one queue, and its lock can take seconds. The jobs of a
+		// listing that is there already are the same ones, so publishing it again queues those that are missing.
+		v["bench"] = g.hubBenchAuto(x)
+	}
+	send(w, status, v, nil)
+	return nil
+}
+
+// hubAdd stores the verified manifest l (its text is raw) as a listing of key k. It returns the HTTP status (200 when
+// it is listed already), the listing and its view.
+func (g *Gateway) hubAdd(k *APIKey, l *sharepkg.Listing, raw []byte, now time.Time) (int, *hubListing, Map, *apiErr) {
 	h := g.share
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if x := h.listings[l.CID]; x != nil {
 		if x.Origin == "" {
-			return ok(w, h.viewLocked(x, k, now.Unix()))
+			return http.StatusOK, x, h.viewLocked(x, k, now.Unix()), nil
 		}
 		// CSH-15: the same manifest was learned from another member; listing it here makes it local (stored, and
 		// shared on by this gateway), the uploader caps still apply.
@@ -448,11 +464,11 @@ func (g *Gateway) hubPublish(w http.ResponseWriter, r *http.Request, k *APIKey) 
 	}
 	// SECURITY: one manifest per publisher, name and version; a second, different one is equivocation.
 	if other, has := h.byNameVer[nameVerKey(l)]; has {
-		return newErr(409, "this publisher already listed a different manifest for this name and version ("+other+")", "conflict")
+		return 0, nil, nil, newErr(409, "this publisher already listed a different manifest for this name and version ("+other+")", "conflict")
 	}
 	// SECURITY: per-key rate and caps, per-gateway caps (CWE-400, CWE-770).
 	if t, has := h.lastPublish[k.ID]; has && now.Sub(t) < hubPublishGap {
-		return newErr(429, "one listing per 2 seconds per key", "rate_limit_exceeded")
+		return 0, nil, nil, newErr(429, "one listing per 2 seconds per key", "rate_limit_exceeded")
 	}
 	mine := 0
 	for _, x := range h.listings {
@@ -461,15 +477,15 @@ func (g *Gateway) hubPublish(w http.ResponseWriter, r *http.Request, k *APIKey) 
 		}
 	}
 	if mine >= hubMaxListingsKey {
-		return newErr(409, "this key already holds the most listings allowed (256); delete one first", "limit_reached")
+		return 0, nil, nil, newErr(409, "this key already holds the most listings allowed (256); delete one first", "limit_reached")
 	}
 	if len(h.listings) >= hubMaxListings || h.totalBytes+len(raw) > hubMaxTotalBytes {
-		return newErr(507, "the community hub on this gateway is full", "storage_full")
+		return 0, nil, nil, newErr(507, "the community hub on this gateway is full", "storage_full")
 	}
 	x := &hubListing{Listing: *l, Uploader: k.ID, AddedAt: now.UnixMilli(), raw: raw}
 	if h.dir != "" {
 		if err := writeFileAtomic(filepath.Join(h.dir, "manifests", l.CID+".json"), raw); err != nil {
-			return newErr(500, "could not store the manifest", "internal_error")
+			return 0, nil, nil, newErr(500, "could not store the manifest", "internal_error")
 		}
 	}
 	h.addLocked(x)
@@ -479,20 +495,15 @@ func (g *Gateway) hubPublish(w http.ResponseWriter, r *http.Request, k *APIKey) 
 	}
 	// SECURITY: audit line with key id, CID, size and fixed words only (NIST AU-3, CWE-532).
 	log.Printf("community hub: list key=%s cid=%s kind=%s bytes=%d", k.ID, l.CID, l.Kind, len(raw))
-	v := h.viewLocked(x, k, now.Unix())
-	if l.Kind == "model" {
-		v["bench"] = g.hubBenchAuto(l, x.AddedAt)
-	}
-	send(w, 201, v, nil)
-	return nil
+	return http.StatusCreated, x, h.viewLocked(x, k, now.Unix()), nil
 }
 
 // hubBenchAuto queues the automatic Quick benchmark of a newly listed model (NBS-16) when the queue is on. The
 // modality comes from a `models/<modality>` category, else text. Returns a short status for the answer.
 //
-// Security: the job is owned by the publisher's key (it can watch or cancel it and never grade it, CWE-345); the
-// order time is the listing time the hub itself recorded, never a caller value (CWE-285).
-func (g *Gateway) hubBenchAuto(l *sharepkg.Listing, addedAt int64) Map {
+// Security: the jobs belong to the API key that listed the model (it can watch and cancel them, and hubOwner keeps it
+// from grading them, CWE-345); the order time is the listing time the hub itself recorded, never a caller value (CWE-285).
+func (g *Gateway) hubBenchAuto(l *hubListing) Map {
 	if !g.benchOn() {
 		return Map{"queued": 0, "reason": "the benchmark queue is off on this gateway"}
 	}
@@ -511,17 +522,43 @@ func (g *Gateway) hubBenchAuto(l *sharepkg.Listing, addedAt int64) Map {
 	if size < 1 {
 		size = 1
 	}
-	b.mu.Lock()
-	defer b.mu.Unlock()
 	needs := BenchQuickNeeds(min(size, benchMaxMB<<20), mod)
 	queued := 0
-	for _, suite := range benchQuickSuites[mod] {
-		if _, _, ae := b.enqueueLocked(l.Publisher, l.CID, suite, "quick", "auto", 1, needs, time.UnixMilli(addedAt)); ae == nil {
+	var refused *apiErr
+	// Through b.locked: a gateway that has not read the lines of the others yet could not add one to a shared queue.
+	if ae := b.locked(func(time.Time) *apiErr {
+		for _, suite := range benchQuickSuites[mod] {
+			if _, _, refused = b.enqueueLocked(l.Uploader, l.CID, suite, "quick", "auto", 1, needs, time.UnixMilli(l.AddedAt)); refused != nil {
+				break // a full queue or a full key: the other benchmarks would be refused too
+			}
 			queued++
 		}
+		return nil
+	}); ae != nil {
+		return Map{"queued": 0, "reason": "the benchmark queue is busy or unavailable; publish the same manifest again to queue its benchmarks"}
 	}
 	log.Printf("community hub: bench auto cid=%s modality=%s queued=%d", l.CID, mod, queued)
-	return Map{"queued": queued, "modality": mod}
+	v := Map{"queued": queued, "modality": mod}
+	if refused != nil {
+		v["reason"] = refused.msg + "; publish the same manifest again later to queue the missing benchmarks"
+	}
+	return v
+}
+
+// hubOwner returns a test that is true for the API key that listed model cid here, and for a provider whose node key
+// signed the listing. For a model that is not listed here it is always false.
+//
+// Security: they have an interest in the score, so they never benchmark the model, whoever submitted the job (CWE-345).
+// Callers may hold the lock of the benchmark queue: nothing may ask for that lock while it holds the hub's (CWE-833).
+func (g *Gateway) hubOwner(cid string) func(key, node string) bool {
+	var l *hubListing
+	if h := g.share; h != nil {
+		h.mu.Lock()
+		l = h.listings[cid]
+		h.mu.Unlock()
+	}
+	// The fields that are read never change. Uploader is "" when a federation member shared the listing.
+	return func(key, node string) bool { return l != nil && (key == l.Uploader || node == l.Publisher) }
 }
 
 // hubList handles GET /v1/hub/listings.
@@ -557,9 +594,13 @@ func (g *Gateway) hubList(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	now := time.Now().Unix()
+	order := h.order
+	if q.Get("needs_keepers") == "true" {
+		order = h.needsKeepersLocked(now)
+	}
 	out, skipped := []Map{}, 0
-	for i := len(h.order) - 1; i >= 0 && len(out) < limit; i-- {
-		l := h.order[i]
+	for i := len(order) - 1; i >= 0 && len(out) < limit; i-- {
+		l := order[i]
 		if (l.Mature && !mature) || (kind != "" && l.Kind != kind) || (pub != "" && l.Publisher != pub) ||
 			(onlyVerified && !h.pubs.verified(l.Publisher)) {
 			continue
@@ -587,6 +628,42 @@ func (g *Gateway) hubList(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 		out = append(out, h.viewLocked(l, k, now))
 	}
 	return ok(w, Map{"object": "list", "data": out})
+}
+
+// needsKeepersLocked gives the listings that too few people promise to keep (CSH-51), in the order hubList reads from
+// the back: fewest keepers last, then the one that ends soonest, then the newest.
+//
+// Left out: items whose files are hosted elsewhere (nobody can keep them), and items learned from another federation
+// member, because only a part of their leases travels here and "nobody keeps it" could be untrue (CWE-345).
+//
+// Security: a hint, never a duty. It works on the listings already capped by hubMaxListings and hubMaxProviders, once
+// per request (CWE-400); the answer holds no more than the ordinary list does.
+func (h *communityHub) needsKeepersLocked(now int64) []*hubListing {
+	type row struct {
+		l     *hubListing
+		n     int
+		until int64
+	}
+	rows := []row{}
+	for _, l := range h.order {
+		if l.PointerOnly || l.Origin != "" {
+			continue
+		}
+		if a := h.availabilityLocked(l.CID, now); a["recruit"].(bool) {
+			rows = append(rows, row{l, a["providers"].(int), a["covered_until"].(int64)})
+		}
+	}
+	sort.SliceStable(rows, func(i, j int) bool {
+		if rows[i].n != rows[j].n {
+			return rows[i].n > rows[j].n
+		}
+		return rows[i].until > rows[j].until
+	})
+	out := make([]*hubListing, len(rows))
+	for i, r := range rows {
+		out[i] = r.l
+	}
+	return out
 }
 
 // hubCategoryMatch: a top category also matches its sub-categories (index.rs rule).

@@ -196,7 +196,7 @@ func (g *Gateway) agentSpawnCall(ctx context.Context, run *agentRun, step, n int
 	child := &agentRun{ID: "run_" + randHex(16), KeyID: run.KeyID, ProjectID: run.ProjectID, Model: run.Model, Tools: toolNames,
 		State: agentQueued, MaxSteps: min(b.steps, agentMaxSteps), MaxToolCalls: b.calls, TimeoutS: int(b.timeout.Seconds()),
 		Trust: run.Trust, ModelEngine: run.ModelEngine, OS: run.OS, Licence: run.Licence, CreatedAt: time.Now().Unix(),
-		ApprovalTimeoutS: run.ApprovalTimeoutS, Parent: &agentParent{Kind: "run", ID: run.ID}}
+		ApprovalTimeoutS: run.ApprovalTimeoutS, RunOn: parent.RunOn, Parent: &agentParent{Kind: "run", ID: run.ID}}
 	for _, t := range tools {
 		if t.Name == "write_file" {
 			child.KeepArtifacts = parent.KeepArtifacts

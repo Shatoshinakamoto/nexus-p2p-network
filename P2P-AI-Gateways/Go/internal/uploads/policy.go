@@ -77,7 +77,10 @@ var knownTypes = map[string]typeRule{
 	".jpeg":  {"image/jpeg", "image/jpeg"},
 	".gif":   {"image/gif", "image/gif"},
 	".webp":  {"image/webp", "image/webp"},
-	".zip":   {"application/zip", "application/zip"},
+	// Recordings, as input of media tool jobs. An MP3 needs its ID3 tag to be recognised.
+	".wav": {"audio/wave", "audio/wav"},
+	".mp3": {"audio/mpeg", "audio/mpeg"},
+	".zip": {"application/zip", "application/zip"},
 	// Office Open XML and OpenDocument: ZIP archives, checked whole by CheckFile (docRules).
 	".docx": {"application/zip", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
 	".xlsx": {"application/zip", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},
@@ -85,6 +88,24 @@ var knownTypes = map[string]typeRule{
 	".odt":  {"application/zip", "application/vnd.oasis.opendocument.text"},
 	".ods":  {"application/zip", "application/vnd.oasis.opendocument.spreadsheet"},
 	".odp":  {"application/zip", "application/vnd.oasis.opendocument.presentation"},
+}
+
+// moreSource are further source, patch and infrastructure files (AUDIT-SEC-12, 2026-12-26), so that kernel patches,
+// contracts, firmware, hardware and infrastructure code can be checked in the offline lab.
+//
+// SECURITY: they must sniff as text and are always stored and sent as text/plain, an attachment with nosniff, so no
+// browser runs them (CWE-79, CWE-434). HTML, XML, SVG and template files stay out, and so do scripts that a click or a
+// web server can start (shell, batch, PowerShell, PHP, Perl).
+var moreSource = []string{".asm", ".cc", ".cjs", ".clj", ".cmake", ".conf", ".cs", ".cxx", ".dart", ".diff",
+	".dts", ".dtsi", ".ex", ".exs", ".f90", ".gradle", ".graphql", ".hcl", ".hs", ".hxx", ".ino", ".jl", ".jsx", ".kt", ".kts",
+	".ld", ".lua", ".m", ".mjs", ".mk", ".ml", ".move", ".nft", ".nim", ".nix", ".patch", ".proto", ".r",
+	".rb", ".rules", ".s", ".scala", ".service", ".sol", ".sql", ".sv", ".swift", ".tf", ".tsx", ".v", ".vhd", ".vhdl",
+	".vy", ".zig"}
+
+func init() {
+	for _, ext := range moreSource {
+		knownTypes[ext] = typeRule{"text/plain", "text/plain; charset=utf-8"}
+	}
 }
 
 // KnownExtensions lists every extension the policy table supports, sorted.

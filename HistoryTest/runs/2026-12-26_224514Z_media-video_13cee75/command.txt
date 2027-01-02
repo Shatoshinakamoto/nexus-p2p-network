@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c export PATH=$PATH:/usr/local/go/bin; python3 scripts/media_flow_e2e.py --runtime /home/user/nexus-engine/target/release/nexus-runtime --models /tmp/models --recording /tmp/jfk16.wav --also video
