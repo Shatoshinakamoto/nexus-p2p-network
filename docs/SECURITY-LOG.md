@@ -1,3 +1,16 @@
+## 2027-01-02 — Lending sandbox boxes to other machines of the fleet (SHP-N8): new surface and accepted risks
+- **Type:** hardening | accepted risk
+- **CVE / CWE / advisory:** none; controls for CWE-78, CWE-306, CWE-639, CWE-693, CWE-863, CWE-400, CWE-613, CWE-1188
+- **Severity:** not scored. A new way to run commands on a machine, off by default. No new dependency.
+- **Affected:** `P2P-AI-Nodes/Go/internal/fleetci` (`box.go`, `boxnet.go`; input file in `supervise.go`, `exec.go`),
+  `cmd/p2pnode/box.go`, `internal/fleetway` (service `box`).
+- **What changed:** see [features/fleet-borrow-box.md](features/fleet-borrow-box.md), section 3.
+- **Why it is secure:** deny by default (borrowers and programs), fleet membership and device-key TLS before a request is
+  read, a working sandbox required, limits on places, time, output, disk, processes and input (NIST AC-3, AC-6, IA-3, SC-5).
+- **Accepted risks:** listed programs can run any code inside the sandbox; with `writes` that code can read the account's
+  files and keys (needs a second explicit key); disk is measured, not reserved.
+- **Verification:** EVIDENCE
+
 ## 2026-12-30 — Lockfile patch bumps for `zbus` and `zvariant` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)

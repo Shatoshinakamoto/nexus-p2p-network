@@ -141,6 +141,8 @@ func run() int {
 	viewing.register(fs)
 	var ciArgs ciFlags
 	ciArgs.register(fs)
+	var boxing boxFlags
+	boxing.register(fs)
 	var sharing shareFlags
 	sharing.register(fs)
 	var hosting hostFlags
@@ -166,8 +168,9 @@ func run() int {
 	viewGiven := viewing.given(fs)
 	ciGiven := ciArgs.given(fs)
 	shareGiven := sharing.given(fs)
+	boxGiven := boxing.given(fs)
 	hostGiven := hosting.given(fs)
-	if teleportGiven || viewGiven || ciGiven || shareGiven || hostGiven || way != (wayFlags{}) || fleetArgs != (fleetFlags{}) {
+	if teleportGiven || viewGiven || ciGiven || shareGiven || hostGiven || boxGiven || way != (wayFlags{}) || fleetArgs != (fleetFlags{}) {
 		if err := noStrayWords(fs); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			return 2
@@ -176,20 +179,24 @@ func run() int {
 	// SECURITY: each command knows only its own arguments. One that was given for another command would be ignored without
 	// a word, so two at a time are refused (NIST SI-10).
 	commands := 0
-	for _, given := range []bool{teleportGiven, viewGiven, ciGiven, shareGiven, hostGiven} {
+	for _, given := range []bool{teleportGiven, viewGiven, ciGiven, shareGiven, hostGiven, boxGiven} {
 		if given {
 			commands++
 		}
 	}
 	if commands > 1 || (shareGiven && (fleetArgs != (fleetFlags{}) || *cfgPath != "")) {
-		fmt.Fprintln(os.Stderr, "p2pnode: --teleport-*, --view-*, --ci-*, --share-* and --host-* arguments are different commands: use one at a time (--share-* also without --config and --fleet-*)")
+		fmt.Fprintln(os.Stderr, "p2pnode: --teleport-*, --view-*, --ci-*, --share-*, --host-* and --box-* arguments are different commands: use one at a time (--share-* also without --config and --fleet-*)")
 		return 2
 	}
 	if way != (wayFlags{}) && (commands == 0 || shareGiven) {
-		fmt.Fprintln(os.Stderr, "p2pnode: --relays-file and --relays-key go with --view-op, --ci-op, --teleport-op or --host-op")
+		fmt.Fprintln(os.Stderr, "p2pnode: --relays-file and --relays-key go with --view-op, --ci-op, --teleport-op, --host-op or --box-op")
 		return 2
 	}
 	viewing.way, ciArgs.way, teleArgs.way, hosting.way = way, way, way, way
+	boxing.way = way
+	if boxGiven {
+		return boxRun(boxing, fleetArgs, *cfgPath, os.Stdout, os.Stderr)
+	}
 	if hostGiven {
 		return hostRun(hosting, fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
 	}
@@ -210,7 +217,7 @@ func run() int {
 		return fleetRun(fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
 	}
 	if fleetArgs != (fleetFlags{}) {
-		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op, --teleport-op, --view-op, --ci-op or --host-op")
+		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op, --teleport-op, --view-op, --ci-op, --host-op or --box-op")
 		return 2
 	}
 	if *keygen != "" {

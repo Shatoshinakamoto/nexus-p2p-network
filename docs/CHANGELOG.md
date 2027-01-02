@@ -1,3 +1,12 @@
+## 2027-01-02 - Borrow a sandbox box on another of my machines (SHP-N8)
+
+### Added
+- `p2pnode --box-op claim|run|release|list|lend`: a sandboxed box on this machine, or, when all places here are taken,
+  borrowed on another machine of the fleet with the same commands. Off by default; the lender's rules file lists the
+  devices and programs. Linux lends; virtual machines are not part of it. Page:
+  [features/fleet-borrow-box.md](features/fleet-borrow-box.md).
+- The fleet way (`--relays-file`) knows a fifth service, `box`.
+
 ## 2026-12-26 - Teleport and hand-edited files on Windows
 
 ### Fixed

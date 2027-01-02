@@ -207,6 +207,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/p2pnode-share.md](commands/p2pnode-share.md) | `p2pnode --share-op` (SHP-N13, 2026-12-26): show a conversation with an agent to a guest, read-only: prepare, start, list, revoke, view, guest-key |
 | [commands/p2pnode-view.md](commands/p2pnode-view.md) | `p2pnode --view-op` (SHP-N11, SHP-N12, 2026-12-26): show, change and watch the workspaces and agent tabs of a machine, and show and exchange the sessions and token use of your machines; every argument, exit codes, examples |
 | [commands/p2pnode-ci.md](commands/p2pnode-ci.md) | `p2pnode --ci-op` (SHP-N14, 2026-12-26): run a check for a commit on another machine of your fleet: `offer`, `run`, `list`, `fetch`, `cancel`, `verify`; every argument and exit code |
+| [commands/p2pnode-box.md](commands/p2pnode-box.md) | `p2pnode --box-op`: claim, run, release, list, lend |
 | [commands/p2pshare.md](commands/p2pshare.md) | `p2pshare`: Go node seeding of community sharing packages, block exchange answers and provider leases within operator caps (CSH-16) |
 | [commands/p2phands.md](commands/p2phands.md) | `p2phands`: remote-hands keys, provider (dry or exec executor) and requester from a terminal (EMB-43, ENW-6); `signal` and `listen` between your own machines (ENW-26) |
 | [features/embodied-hands.md](features/embodied-hands.md) | Go gateway + provider helper: remote hands relay, body directory, lease heartbeats and dead-man stop (EMB-43, ENW-2, ENW-6; `GATEWAY_EMBODIED_HANDS`) |
@@ -353,6 +354,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [configuration/local-ci.md](configuration/local-ci.md) | `scripts/local-ci.json`: repositories, allowed authors and checks for the local checker, key by key |
 | [configuration/host-access.md](configuration/host-access.md) | The access file of `p2pnode --host-op serve` (SHP-N10): every key, what it opens |
 | [configuration/fleet-ci-checks.md](configuration/fleet-ci-checks.md) | The checks file of a fleet CI runner (SHP-N14): which commands the devices of your fleet may run on this machine, in which sandbox and with which limits, key by key |
+| [configuration/fleet-box-rules.md](configuration/fleet-box-rules.md) | The owner's rules for sandbox boxes and borrowers (SHP-N8) |
 | [features/project-instructions.md](features/project-instructions.md) | Web app: project instructions and defaults on the OpenAI- and Ollama-compatible APIs (`X-P2P-Project`) |
 | [features/onboarding.md](features/onboarding.md) | Web app: the Getting started page for new accounts and its progress API |
 | [features/support-page.md](features/support-page.md) | Web app: the public "Support the network" page for compute contributors |
@@ -500,6 +502,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/fleet-membership-log.md](features/fleet-membership-log.md) | SHP-N1: my fleet as a signed membership log (Ed25519 add/remove/label ops, hash chain, removals win), gateway carrier `/v1/fleet/log` and label-filtered `/v1/fleet/devices` (`GATEWAY_FLEET_LOG`, off by default); node keeper (every Go node keeps a verified copy: no rollback, removals first, fixed refusal words), sync, and machine-to-machine exchange. |
 | [features/fleet-dispatch.md](features/fleet-dispatch.md) | SHP-N6 (2026-12-22, read-only slice): `POST /v1/fleet/dispatch` ranks my fleet's machines for a job from free slots, hardware claims, fit card and session path; only a live member's signed ask is answered, other fleets' machines never appear; starts nothing. `p2pnode --fleet-op dispatch` asks (2026-12-26). |
 | [features/fleet-ci-runners.md](features/fleet-ci-runners.md) | SHP-N14 (2026-12-26): my fleet as local CI runners: another of my machines runs a check from its own allow-list for my commit and signs the result; off by default; what a check may do there with each sandbox |
+| [features/fleet-borrow-box.md](features/fleet-borrow-box.md) | SHP-N8: claim a sandbox box here, or borrow one on another machine of the fleet |
 | [features/contributor-credits.md](features/contributor-credits.md) | Rank 9c: contributor credits with no money (ledger, holding period, voided by strikes, spent past the cap) and the contributor terms version in approvals. |
 | [features/node-reputation.md](features/node-reputation.md) | Rank 9a: reputation of public nodes, slow start and quarantine of a bad record (`GATEWAY_REPUTATION`, off by default). |
 | [features/open-enrollment.md](features/open-enrollment.md) | Phase 3a: nodes may attach without the enrollment token, at public trust only and capped (off by default). |

@@ -1,7 +1,7 @@
 package main
 
 // way.go -- `--relays-file`, `--relays-key` and `--allow-private-relay`: the way between two machines over the relays of a signed
-// relay list, for --view-op, --ci-op, --teleport-op and --host-op (docs/features/fleet-way.md). Without them a person starts
+// relay list, for --view-op, --ci-op, --teleport-op, --host-op and --box-op (docs/features/fleet-way.md). Without them a person starts
 // `p2preach serve` and `p2preach forward` by hand and names the forward's address (--view-peer and so on), as before.
 //
 // Inputs / trust boundaries: arguments come from the person; the relay list is judged by internal/reach. Outputs: outbound
@@ -37,7 +37,7 @@ type wayFlags struct {
 }
 
 func (w *wayFlags) register(fs *flag.FlagSet) {
-	fs.StringVar(&w.file, "relays-file", "", "with --view-op, --ci-op, --teleport-op or --host-op: signed relay list (relays.json); the way to the other machine is then opened over its relays, and --*-listen and --*-peer are not needed")
+	fs.StringVar(&w.file, "relays-file", "", "with --view-op, --ci-op, --teleport-op, --host-op or --box-op: signed relay list (relays.json); the way to the other machine is then opened over its relays, and --*-listen and --*-peer are not needed")
 	fs.StringVar(&w.key, "relays-key", "", "with --relays-file: the public key (base64) of the publisher whose list counts")
 	fs.BoolVar(&w.private, "allow-private-relay", false, "with --relays-file: relays on private or loopback addresses are allowed (LAN, tests)")
 }

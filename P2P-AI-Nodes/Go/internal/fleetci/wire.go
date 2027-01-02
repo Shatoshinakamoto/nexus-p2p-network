@@ -58,6 +58,11 @@ var ownWords = map[string]string{
 	RefusedQueueFull: "its queue is full",
 	RefusedNoJob:     "it has no such job of this device",
 	RefusedStopping:  "it is being switched off",
+	RefusedBorrower:  "its owner has not allowed this device to borrow a box",
+	RefusedFull:      "all its places are taken",
+	RefusedNoBox:     "it has no such box of this device",
+	RefusedBoxBusy:   "a command runs in that box already",
+	RefusedProgram:   "its owner has not allowed that program",
 }
 
 // explain turns a word from the other machine into a refusal. Only known words are believed.
@@ -119,6 +124,13 @@ type message struct {
 	Offer  *Offer  `json:"offer,omitempty"`
 	Jobs   []Job   `json:"jobs,omitempty"`
 	Result *Result `json:"result,omitempty"`
+	// A borrowed box (SHP-N8, box.go).
+	Box   string     `json:"box,omitempty"`
+	Lease int        `json:"lease_s,omitempty"`
+	Argv  []string   `json:"argv,omitempty"`
+	Stdin []byte     `json:"stdin,omitempty"`
+	Boxes []Box      `json:"boxes,omitempty"`
+	Ran   *BoxResult `json:"ran,omitempty"`
 }
 
 func writeMessage(w io.Writer, m message) error {
