@@ -52,6 +52,8 @@ checked alone. Open: live gateway control channel, Ed25519 signatures with mutua
 
 The open closure rows, with steps and run setups, are in [build-guide/CLOSURE-ROWS.md](build-guide/CLOSURE-ROWS.md).
 
+**Goals the audit reopened** (orchestrator, loop, payments, transport health, pooled devices): [build-guide/AUDIT-GOALS-STEPS.md](build-guide/AUDIT-GOALS-STEPS.md).
+
 ### B. Test gates that block a release (`NEXT_TODO.md` gates G6 to G9)
 
 1. G6: three or more nodes with overload and memory limits (`PRC-A-05`). Check: the load accounting matches, and a killed
