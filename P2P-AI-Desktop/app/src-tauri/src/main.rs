@@ -44,8 +44,8 @@ mod account_cmds;
 use p2p_desktop_core::{
     build_args, builtin, bundle, connectivity, control, current, engine, experimental_control,
     federation, files_mcp, gwsettings, hardware, host, insight, issue, keys, master_list, network,
-    node_local, observe, ollama, security, setup_info, split, virt, winjobs, Admin, Attached,
-    Catalog, Current, JoinFile, KeyRow, Request,
+    node_local, observe, ollama, security, setup_info, split, virt, wait_dag, winjobs, Admin,
+    Attached, Catalog, Current, JoinFile, KeyRow, Request,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -2767,6 +2767,86 @@ async fn save_gateway_settings(
     .map_err(|_| "saving the settings stopped unexpectedly".to_string())?
 }
 
+/// Shared helper forwarding a Wave N4/N7 WaitDAG or governance request through [`Admin`].
+///
+/// Security: `dir` must pass [`setup_dir`]; the API/admin key and stack CA stay inside Rust (`CWE-522`, `NIST SC-8`);
+/// `p2p_desktop_core::wait_dag` enforces the HTTPS loopback origin guard (`CWE-918`), `64 KiB` body cap (`CWE-400`),
+/// strict `session_id` validation (`CWE-22`), and uniform `404` responses (`CWE-639`, `CWE-203`).
+async fn wait_dag_call<F>(
+    dir: String,
+    err_label: &'static str,
+    op: F,
+) -> Result<wait_dag::GatewayHttpReply, String>
+where
+    F: FnOnce(&Admin) -> Result<wait_dag::GatewayHttpReply, wait_dag::WaitDagError>
+        + Send
+        + 'static,
+{
+    let d = setup_dir(&dir)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        Admin::from_setup(&d)
+            .map_err(wait_dag::WaitDagError::from)
+            .and_then(|a| op(&a))
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| err_label.to_string())?
+}
+
+/// Imports a `nexus.wait_state.v1` snapshot via `POST /v1/agent/waits/dag/import` on this setup's local gateway.
+#[tauri::command]
+async fn wait_dag_import(
+    dir: String,
+    snapshot: Value,
+) -> Result<wait_dag::GatewayHttpReply, String> {
+    wait_dag_call(dir, "the wait dag import stopped unexpectedly", move |a| {
+        a.wait_dag_import(&snapshot)
+    })
+    .await
+}
+
+/// Exports a tenant-owned snapshot via `GET /v1/agent/waits/dag/export?session_id=<id>`.
+#[tauri::command]
+async fn wait_dag_export(
+    dir: String,
+    session_id: String,
+) -> Result<wait_dag::GatewayHttpReply, String> {
+    wait_dag::validate_session_id(&session_id).map_err(|e| e.to_string())?;
+    wait_dag_call(dir, "the wait dag export stopped unexpectedly", move |a| {
+        a.wait_dag_export(&session_id)
+    })
+    .await
+}
+
+/// Evaluates OpenLife autonomous guardrails via `POST /v1/governance/openlife-eval`.
+#[tauri::command]
+async fn openlife_eval(dir: String, request: Value) -> Result<wait_dag::GatewayHttpReply, String> {
+    wait_dag_call(
+        dir,
+        "the openlife evaluation stopped unexpectedly",
+        move |a| a.openlife_eval(&request),
+    )
+    .await
+}
+
+/// Records one canary probe via `POST /v1/governance/canary-probe`.
+#[tauri::command]
+async fn canary_probe(dir: String, request: Value) -> Result<wait_dag::GatewayHttpReply, String> {
+    wait_dag_call(dir, "the canary probe stopped unexpectedly", move |a| {
+        a.canary_probe(&request)
+    })
+    .await
+}
+
+/// Evaluates residency pinning and HHI concentration via `POST /v1/governance/residency-hhi`.
+#[tauri::command]
+async fn residency_hhi(dir: String, request: Value) -> Result<wait_dag::GatewayHttpReply, String> {
+    wait_dag_call(dir, "the residency check stopped unexpectedly", move |a| {
+        a.residency_hhi(&request)
+    })
+    .await
+}
+
 /// `p2p-desktop files-mcp --settings FILE`: the file tool for AI apps, on stdin and stdout and without a window.
 /// Returns false when the program was not started that way.
 fn files_mcp_mode() -> bool {
@@ -2900,7 +2980,12 @@ fn main() {
             builtin_join,
             builtin_start,
             builtin_stop,
-            builtin_install_packs
+            builtin_install_packs,
+            wait_dag_import,
+            wait_dag_export,
+            openlife_eval,
+            canary_probe,
+            residency_hhi
         ])
         .manage(account_cmds::AccountState::default())
         .manage(YieldState(std::sync::Arc::new(
