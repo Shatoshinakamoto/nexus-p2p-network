@@ -1,3 +1,11 @@
+## 2027-01-02 - Phone and browser remote control, first slice (SHP-N9)
+
+### Added
+- Off-by-default `GATEWAY_REMOTE_CONTROL`: pair a phone or browser with an API key (both sides confirm), see that key's
+  agent runs at `/remote`, approve or reject held calls, revoke. Host command
+  [`p2pai remote`](commands/p2pai-remote.md). Page: [features/remote-control.md](features/remote-control.md).
+- No push notifications and no free-text questions yet.
+
 ## 2026-12-26 - Teleport and hand-edited files on Windows
 
 ### Fixed

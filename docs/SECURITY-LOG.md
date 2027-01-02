@@ -1,3 +1,17 @@
+## 2027-01-02 — Phone remote control: a new unauthenticated surface, off by default (SHP-N9)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-287, CWE-307, CWE-352, CWE-79, CWE-384, CWE-639, CWE-319
+- **Severity:** not scored (new feature, no known vulnerability)
+- **Affected:** gateway `remote_control.go`, `assets/remote.*`; Go client `p2pai remote`.
+- **What changed:** routes under `/remote` can be reached without an API key: pairing by one-time code with dual
+  approval, then a cookie session that answers held approvals of one key.
+- **Why it is secure now:** off by default; limits on code guesses; CSRF checks; strict CSP; HTTPS required off this
+  machine; a phone approves only project file writes unless the host opts in (NIST AC-3, AC-6, AC-7, CM-7).
+- **Accepted risk:** whoever holds the unlocked phone can decide within its scope until revoked; `allow_publish` is all
+  or nothing; pairings are per process.
+- **Verification:** Go tests with hostile input and a headless Chrome run; HistoryTest run folders are listed in the
+  SHP-N9 plan row. No real phone, HTTPS certificate or proxy was tested.
+
 ## 2026-12-30 — Lockfile patch bumps for `zbus` and `zvariant` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)
