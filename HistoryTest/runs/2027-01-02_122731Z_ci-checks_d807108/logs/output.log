@@ -1,0 +1,115 @@
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.006s
+
+OK
+test_missing_pages_exit_2 (__main__.CliTest.test_missing_pages_exit_2) ... ok
+test_real_repository_is_fully_documented (__main__.CliTest.test_real_repository_is_fully_documented) ... FAIL
+test_unknown_service_exits_2 (__main__.CliTest.test_unknown_service_exits_2) ... ok
+test_coverage_pass_and_fail (__main__.FakeRepoTest.test_coverage_pass_and_fail) ... ok
+test_missing_doc_page_is_an_error (__main__.FakeRepoTest.test_missing_doc_page_is_an_error) ... ok
+test_nextjs_routes_need_each_method (__main__.FakeRepoTest.test_nextjs_routes_need_each_method) ... ok
+test_not_served_forms_are_dropped (__main__.FakeRepoTest.test_not_served_forms_are_dropped) ... ok
+test_oversized_file_is_refused (__main__.FakeRepoTest.test_oversized_file_is_refused) ... ok
+test_scan_finds_literals_regexes_and_sub_routes (__main__.FakeRepoTest.test_scan_finds_literals_regexes_and_sub_routes) ... ok
+test_symlink_outside_root_is_refused (__main__.FakeRepoTest.test_symlink_outside_root_is_refused) ... ok
+test_expand_regex_alternation_and_optional (__main__.PureFunctionsTest.test_expand_regex_alternation_and_optional) ... ok
+test_expand_regex_is_capped (__main__.PureFunctionsTest.test_expand_regex_is_capped) ... ok
+test_normalise (__main__.PureFunctionsTest.test_normalise) ... ok
+test_strip_rust_tests (__main__.PureFunctionsTest.test_strip_rust_tests) ... ok
+test_template_matches (__main__.PureFunctionsTest.test_template_matches) ... ok
+
+======================================================================
+FAIL: test_real_repository_is_fully_documented (__main__.CliTest.test_real_repository_is_fully_documented)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/nexus-p2p-network/scripts/test_check_api_docs.py", line 190, in test_real_repository_is_fully_documented
+    self.assertEqual(p.returncode, 0, p.stdout[-2000:] + p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 :         "where": "P2P-AI-Nodes/Go/cmd/p2pweb-probe/main.go",
+          "documented": true
+        },
+        {
+          "path": "/v1/web/info",
+          "method": "",
+          "kind": "literal",
+          "where": "P2P-AI-Nodes/Go/internal/webrunner/server.go",
+          "documented": true
+        }
+      ]
+    },
+    {
+      "name": "deploy-services",
+      "title": "Deploy helpers (Ollama guard, ingress proxy, mock Ollama)",
+      "docs": [
+        "docs/api/node-local.md"
+      ],
+      "routes": [
+        {
+          "path": "/api/chat",
+          "method": "",
+          "kind": "literal",
+          "where": "deploy/mock_ollama.py",
+          "documented": true
+        },
+        {
+          "path": "/api/embed",
+          "method": "",
+          "kind": "literal",
+          "where": "deploy/mock_ollama.py",
+          "documented": true
+        },
+        {
+          "path": "/api/embeddings",
+          "method": "",
+          "kind": "literal",
+          "where": "deploy/ollama_guard.py",
+          "documented": true
+        },
+        {
+          "path": "/api/generate",
+          "method": "",
+          "kind": "literal",
+          "where": "deploy/mock_ollama.py",
+          "documented": true
+        },
+        {
+          "path": "/api/ps",
+          "method": "",
+          "kind": "literal",
+          "where": "deploy/mock_ollama.py",
+          "documented": true
+        },
+        {
+          "path": "/api/show",
+          "method": "",
+          "kind": "literal",
+          "where": "deploy/mock_ollama.py",
+          "documented": true
+        },
+        {
+          "path": "/api/tags",
+          "method": "",
+          "kind": "literal",
+          "where": "deploy/mock_ollama.py",
+          "documented": true
+        },
+        {
+          "path": "/api/version",
+          "method": "",
+          "kind": "literal",
+          "where": "deploy/ollama_guard.py",
+          "documented": true
+        }
+      ]
+    }
+  ],
+  "missing": 2,
+  "routes": 608
+}
+
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.728s
+
+FAILED (failures=1)

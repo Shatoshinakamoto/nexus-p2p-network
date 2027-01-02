@@ -1,0 +1,11 @@
+id: 2027-01-02_122731Z_ci-checks_d807108
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 32
+failed: 1
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 2.1
+commit: d807108f3683e8eb841448c01c8f73fe5cf0eb75
+machine: cloud
