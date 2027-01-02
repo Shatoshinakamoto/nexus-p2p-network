@@ -2457,3 +2457,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_002052Z_go_fb04ea6,2026-12-27T00:20:52Z,go,fb04ea6,821,cloud container,pass,,0,,"PR 821 after the third merge of main: gateway, nodes and clients with the race detector"
 2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
+2027-01-02_121821Z_go_d701c29,2027-01-02T12:18:21Z,go,d701c29,821,cloud container,pass,171,0,,"PR 821 after a merge of main on 2027-01-02: Go vet and tests of nodes, gateway, clients; desktop format"
