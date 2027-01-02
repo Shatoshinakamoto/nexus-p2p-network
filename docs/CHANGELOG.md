@@ -14,6 +14,11 @@
 - A link piped into `p2pnode --share-op view` with a byte-order mark before it works; a teleport pack or unpack that is
   stopped at any step says that it was stopped; the page on teleport now says that batch files always arrive byte for byte.
 
+## 2027-01-02 - Follow-ups from the video references (plan only)
+
+### Added
+- [roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md](roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md). No code changed.
+
 ## 2026-12-26 - Exact money, numbers with units, scores with their uncertainty, a calculated status report (OMS-N1 to N4)
 
 ### Added

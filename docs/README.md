@@ -218,6 +218,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/embodied-remote-hands-scope.md](features/embodied-remote-hands-scope.md) | Go library `embodiedscope`: deny-by-default remote-hands scopes, owner offers, leases, no irreversible intents, master revocation list (EMB-43/47) |
 | [features/receipt-log-verifier.md](features/receipt-log-verifier.md) | Go library `receiptlog`: verifies the Private master's receipt transparency log (signed tree heads, RFC 9162 proofs; EMB-46) |
 | [roadmap/EMBODIED-NETWORK-PLAN.md](roadmap/EMBODIED-NETWORK-PLAN.md) | Plan: embodied-capable decentralised network (EMB-40..47, ENW-1..16), safety rules, PC checks |
+| [roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md](roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md) | Follow-ups from the video references for this repo (VID rows) |
 | [`roadmap/OMASHEET-CONCEPTS.md`](./roadmap/OMASHEET-CONCEPTS.md) | Omasheet concepts plan (OMS, 2026-12-21): this repo's rows; full plan and `.nxs` format in nexus-engine. |
 | [roadmap/COMMUNITY-SHARING-HUB.md](roadmap/COMMUNITY-SHARING-HUB.md) | Plan (2026-12-21, CSH ids): this repo's rows for the decentralized community sharing hub; full plan in nexus-engine |
 | [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md) | Plan (2026-12-21, NBS ids): this repo's rows for network benchmark scoring (durable FIFO queue, opt-in providers with ephemeral workspaces, verification); full plan in nexus-engine |
