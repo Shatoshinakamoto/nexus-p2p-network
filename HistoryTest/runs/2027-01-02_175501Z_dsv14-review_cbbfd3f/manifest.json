@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2c08ccb6a060fd2d519b5c5516874a800c40a950b8f3c9789b04dcff13ecb3b8",
+   "size": 1411
+  },
+  "command.txt": {
+   "sha256": "42d951463c0a168c64543c95dcd99663a64f6bf4e227cb20d96f1f0ea96a53b6",
+   "size": 138
+  },
+  "environment.md": {
+   "sha256": "a1e99de6105451a32f0be274cc819f6056c6b971ad2cc18445b69055bc283394",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "878657f87df2a043de35c12e1c4b0fbf0b3b58b7e15dd0e34bfd3b1714fd8652",
+   "size": 4801
+  },
+  "results/summary.txt": {
+   "sha256": "13731b6115afeef06110a9e050df686ceb036650b636554f0c020a6683b7ee03",
+   "size": 258
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a37fa75135141778d89dac0015206190a89d64d94d04cf7e08fc5c1900cc5cd6",
+  "run_id": "2027-01-02_174550Z_dsv14-35-main_4248db6"
+ },
+ "run": {
+  "area": "dsv14-review",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "cbbfd3f7d273c6a4919be5eab409a9ee461adf5c",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T17:55:01Z",
+  "dirty": false,
+  "duration_s": 39.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_175501Z_dsv14-review_cbbfd3f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 55,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 10,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Own domains after review",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
