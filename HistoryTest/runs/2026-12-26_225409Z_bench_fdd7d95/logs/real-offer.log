@@ -1,0 +1,6 @@
+job 1: queued by listing the package; the key that listed it sees and withdraws its jobs, and gets none to run
+job 1: offered after a minute; left out while the runtime did not know the package, then run by a peer that recognized its own model file in it
+job 1: checked by a second peer, taken over by the restarted gateway as verified
+job 2 (two shards): the gateway's provider ran the first and said so in the network, the peer ran only the second
+nexus-bench agrees: one record for each job, no strikes; job 2 is one run of 5 questions by two providers, score 0.60, the same as job 1; one score for the package: 0.60
+a listed model, offered to peers without a server and scored: PASS

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fb4f644e1fbaa16fb98cb2b521119f736009030b8be8c4d79943f1e4ae3c085e",
+   "size": 1367
+  },
+  "command.txt": {
+   "sha256": "6d2ca64d6ae5b44fa006177bd780e8743e9eec08d1ff08d62bff1877de2c39b7",
+   "size": 91
+  },
+  "environment.md": {
+   "sha256": "7a75373db7366b36d0f8194eb767a97b1cd15e5ac6319128154327094257e8c4",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "32b1f485393acdab583de4d024bc2393e4faa5833bd83805a29ad50953232533",
+   "size": 4011
+  },
+  "results/summary.txt": {
+   "sha256": "b97ca1a83091d428872c12ab381cd7d290a748dd4099ebfe72d8ab57f69419a6",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b3e4a2828095dfa87b964ef5df3ffcdbe92078e429484f308a7e978ce939ee6c",
+  "run_id": "2026-12-26_164205Z_cpp-distributed_65abad2"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "65abad21bdc7f735fb39ba925a846d23cb202f21",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T16:44:11Z",
+  "dirty": false,
+  "duration_s": 129.3,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_164411Z_node-go_65abad2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go node: full suite after merging main 817 and 827",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

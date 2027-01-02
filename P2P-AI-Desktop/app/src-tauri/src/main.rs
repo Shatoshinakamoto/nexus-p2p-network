@@ -13,7 +13,7 @@
 //! from other people, and the Docker engine (root-equivalent on Linux).
 //! Security controls:
 //!
-//!   * Only these ninety-two commands exist (five set up the bundled files and the Windows VM help; fourteen are the Account page's, four of them the gateway operator sign-in (NR-18), src/account_cmds.rs; three are the split model's); no Tauri plugin (shell, fs, http) is enabled (capabilities/default.json), so the
+//!   * Only the 109 commands listed in `main` exist (five set up the bundled files and the Windows VM help; fourteen are the Account page's, four of them the gateway operator sign-in (NR-18), src/account_cmds.rs; three are the split model's; two are the file tool's; six are the benchmark provider's, src/bench_cmds.rs); no Tauri plugin (shell, fs, http) is enabled (capabilities/default.json), so the
 //!     webview cannot run programs or read files on its own (CWE-78, NIST AC-6).
 //!   * Every choice goes through `build_args`: allow-lists, `requires`, second confirmation for `opens` (CWE-20).
 //!   * Programs are started with `std::process::Command` and an argument list, never a shell string (CWE-78, CWE-88).
@@ -40,6 +40,8 @@
 compile_error!("release builds must use `npm run release` (tauri build); plain cargo build --release loads the dev server");
 
 mod account_cmds;
+mod bench_cmds;
+mod hosting_cmds;
 
 use p2p_desktop_core::{
     build_args, builtin, bundle, connectivity, control, current, engine, experimental_control,
@@ -1923,7 +1925,7 @@ async fn builtin_status(app: tauri::AppHandle, dir: String) -> Result<BuiltinSta
         // The installer's programs go into native-bin while the engine is stopped (a running program cannot be
         // replaced on Windows). SECURITY: install_bundled checks every file against the shipped SHA-256 list.
         let (bundled, bundled_error) = match (running, res) {
-            (false, Some(res)) => match builtin::install_bundled(&res, &d) {
+            (false, Some(res)) => match install_programs(&res, &d) {
                 Ok(r) => (Some(r), None),
                 Err(e) => (None, Some(e)),
             },
@@ -1950,6 +1952,15 @@ fn bundled_native_bin(app: &tauri::AppHandle) -> Option<PathBuf> {
         .resource_dir()
         .ok()
         .map(|r| r.join(builtin::BIN_DIR))
+}
+
+/// Copies the installer's programs into native-bin (builtin::install_bundled, every file checked) unless one of them runs
+/// now: a running program cannot be replaced on Windows, and the next look or start tries again.
+fn install_programs(res: &Path, d: &Path) -> Result<builtin::InstallReport, String> {
+    if hosting_cmds::busy() || BUILTIN.lock().unwrap_or_else(|p| p.into_inner()).is_some() {
+        return Ok(builtin::InstallReport::default());
+    }
+    builtin::install_bundled(res, d)
 }
 
 /// The person's node settings for the built-in engine, as the Setup page sends them.
@@ -2073,7 +2084,7 @@ async fn builtin_start(app: tauri::AppHandle, dir: String) -> Result<(), String>
             return Err("the built-in sandbox is already running".into());
         }
         if let Some(res) = res {
-            builtin::install_bundled(&res, &d)?;
+            install_programs(&res, &d)?;
         }
         let info = builtin::info(&d);
         if !info.programs_found {
@@ -2369,6 +2380,13 @@ async fn gateway_overview(dir: String) -> Result<observe::Overview, String> {
 #[tauri::command]
 async fn gateway_usage(dir: String) -> Result<p2p_desktop_core::usage::Usage, String> {
     admin_read(dir, p2p_desktop_core::usage::usage).await
+}
+
+/// The Payment receipts page (P2P-NEXT-PAY-04): the signed receipts this setup's gateway holds, each checked again in
+/// Rust. Read-only, admin key in Rust; nothing is paid.
+#[tauri::command]
+async fn gateway_payments(dir: String) -> Result<p2p_desktop_core::payments::Payments, String> {
+    admin_read(dir, p2p_desktop_core::payments::payments).await
 }
 
 /// The Coding agents page (B4, core agents.rs): the agents found on PATH, what the app wrote for each, whether a key
@@ -3109,6 +3127,7 @@ fn main() {
             stop_logs,
             gateway_overview,
             gateway_usage,
+            gateway_payments,
             agents_view,
             agents_apply,
             agents_remove,
@@ -3176,6 +3195,22 @@ fn main() {
             builtin_start,
             builtin_stop,
             builtin_install_packs,
+            hosting_cmds::hosting_status,
+            hosting_cmds::hosting_save,
+            hosting_cmds::hosting_start,
+            hosting_cmds::hosting_stop,
+            hosting_cmds::hosting_action,
+            hosting_cmds::hosting_preview,
+            hosting_cmds::hosting_preview_stop,
+            hosting_cmds::lending_status,
+            hosting_cmds::lending_save,
+            hosting_cmds::pages_action,
+            bench_cmds::bench_status,
+            bench_cmds::bench_save,
+            bench_cmds::bench_forget_key,
+            bench_cmds::bench_make_key,
+            bench_cmds::bench_start,
+            bench_cmds::bench_stop,
             wait_dag_import,
             wait_dag_export,
             wait_dag_export_checkpoint_file,
@@ -3199,13 +3234,15 @@ fn main() {
         })
         .build(tauri::generate_context!())
         .expect("the P2P-AI window could not start")
-        // SECURITY: a log stream must not outlive the app as an orphan Docker process (CWE-404).
+        // SECURITY: a log stream must not outlive the app as an orphan Docker process (CWE-404). The benchmark provider
+        // needs no line here: it stops by itself when the app's end closes its standard input.
         .run(|_, event| {
             if let tauri::RunEvent::Exit = event {
                 stop_stream(None);
                 stop_split();
                 stop_winjobs();
                 stop_builtin();
+                hosting_cmds::stop_all();
             }
         });
 }

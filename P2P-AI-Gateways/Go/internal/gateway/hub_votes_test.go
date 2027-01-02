@@ -2,13 +2,16 @@
 // Purpose: CSH-14/CSH-25 hub votes: a vote signed by the Rust `nexus-share vote` command is accepted for its listed
 // item and served byte-identical with a tally; the publisher cannot vote for itself; unlisted items, tampered votes
 // and replays are refused; a newer vote replaces the older; the per-key rate limit applies; votes survive a restart
-// (re-verified on load) and are dropped with their listing.
+// (re-verified on load) and are dropped with their listing. CSH-37: packs take no votes, also not from an old votes.json.
 // Security exercised: CWE-347, CWE-294, CWE-770, OWASP API6, NIST SI-7.
 package gateway
 
 import (
 	"crypto/ed25519"
 	"crypto/rand"
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -74,7 +77,7 @@ func TestHubVotes(t *testing.T) {
 		g := e.call("GET", "/v1/hub/listings/"+cid+"/votes", e.userKey(-1), nil)
 		tally := g.json["tally"].([]any)
 		first := tally[0].(map[string]any)
-		if g.status != 200 || g.json["total"].(float64) != 4 || len(tally) != 2 ||
+		if g.status != 200 || g.json["scored_by"] != "votes" || g.json["total"].(float64) != 4 || len(tally) != 2 ||
 			first["with"] != "Qwen/Qwen2.5-0.5B-Instruct" || first["works"].(float64) != 3 || first["broken"].(float64) != 0 {
 			t.Fatalf("tally: %s", g.text)
 		}
@@ -112,6 +115,50 @@ func TestHubVotes(t *testing.T) {
 	e2.gw.share.mu.Unlock()
 	if n != 0 || bytes != 0 {
 		t.Fatalf("votes kept after delete: %d %d", n, bytes)
+	}
+}
+
+// TestHubPacksTakeNoVotes covers CSH-37: a pack has one score, the one the replays in the embodied commons give it.
+func TestHubPacksTakeNoVotes(t *testing.T) {
+	dir := t.TempDir()
+	e := shareHubEnv(t, dir, false)
+	k := e.userKey(-1)
+	_, p, _ := ed25519.GenerateKey(rand.Reader)
+	_, voter, _ := ed25519.GenerateKey(rand.Reader)
+	now := time.Now().Unix()
+	compat := map[string]any{"pack_format": "nexus-embodb-pack-v1", "pack_key": strings.Repeat("a", 64),
+		"pack_post_quantum": false, "apps": []any{"notepad"}, "segments": []any{"atlas"}, "merkle_root": strings.Repeat("0", 64)}
+	var stored string
+	for _, kind := range []string{"embodied-pack", "nxdb-pack"} {
+		gm := goShare(t, p, kind, "pack-"+kind, "1.0.0", func(m map[string]any) { m["compat"] = compat })
+		// A fresh key per listing: the hub allows one listing per 2 seconds per key.
+		if r := e.call("POST", "/v1/hub/listings", e.userKey(-1), Map{"manifest": gm}); r.status != 201 {
+			t.Fatalf("list %s: %d %s", kind, r.status, r.text)
+		}
+		cid := sharepkg.CIDOf([]byte(gm))
+		// Both forms of a vote are refused, with a code that tells the reader where the score is.
+		for _, with := range []string{"", "notepad-11"} {
+			stored = goVote(t, voter, cid, "works", with, now)
+			if r := e.call("POST", "/v1/hub/votes", k, Map{"vote": stored}); r.status != 409 || !strings.Contains(r.text, "scored_by_replays") {
+				t.Fatalf("%s vote with=%q: %d %s", kind, with, r.status, r.text)
+			}
+		}
+		r := e.call("GET", "/v1/hub/listings/"+cid+"/votes", k, nil)
+		if r.status != 200 || r.json["scored_by"] != "replays" || r.json["total"].(float64) != 0 || len(r.json["tally"].([]any)) != 0 {
+			t.Fatalf("%s votes view: %d %s", kind, r.status, r.text)
+		}
+	}
+	// A votes.json of an older version that still holds a pack vote: the vote is dropped at start, start-up goes on.
+	doc, err := json.Marshal(hubVotesDoc{Votes: []string{stored}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, hubVotesFile), doc, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	e2 := shareHubEnv(t, dir, false)
+	if e2.gw.share == nil || len(e2.gw.share.listings) != 2 || len(e2.gw.share.votes) != 0 || e2.gw.share.voteBytes != 0 {
+		t.Fatalf("an old pack vote must be dropped and the listings kept: %+v", e2.gw.share)
 	}
 }
 

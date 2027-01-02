@@ -1,0 +1,23 @@
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	2.823s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	0.650s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	0.579s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/attach	0.487s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	0.625s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	1.174s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	2.587s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	0.630s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/fleet	0.967s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	0.853s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	280.930s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	0.472s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	0.521s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	0.800s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/nexusworkflow	0.563s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	0.580s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	0.486s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	0.561s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	0.481s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	2.177s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	1.848s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	2.383s

@@ -207,7 +207,7 @@ test.describe("compatible APIs, tools and caps", () => {
 test.describe("browser UI", () => {
   test("landing, sign-in gate, user chat with stage progress and admin nav", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "P2P AI Network" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "NEXUS P2P Network" })).toBeVisible();
     await page.goto("/app");
     await expect(page).toHaveURL(/\/login/);
 

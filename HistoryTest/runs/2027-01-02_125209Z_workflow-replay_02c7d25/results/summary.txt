@@ -1,0 +1,11 @@
+id: 2027-01-02_125209Z_workflow-replay_02c7d25
+verdict: partial
+verdict_reason: One job failed; its fix is verified in the following runs.
+passed: 11
+failed: 1
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 02c7d25c2
+machine: cloud

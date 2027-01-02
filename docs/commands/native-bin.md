@@ -1,7 +1,8 @@
 # `scripts/native_bin.py` — built-in sandbox programs for the desktop installers
 
-Builds the three programs of the desktop app's Built-in sandbox engine (ADR-057), and on Linux also the web runner
-`p2pweb` (NB7, [features/native-web-tools.md](../features/native-web-tools.md)), for the computer it runs on, and
+Builds the three programs of the desktop app's Built-in sandbox engine (ADR-057), the hosting program `p2phost`
+([features/peer-hosting.md](../features/peer-hosting.md)), and on Linux also the web runner `p2pweb` (NB7,
+[features/native-web-tools.md](../features/native-web-tools.md)), for the computer it runs on, and
 checks such a folder. `release_app.py build --native-bin <folder>` then ships the folder in the installer
 ([release-app.md](release-app.md)), and the app copies the programs into `<setup>/native-bin/` after checking every
 hash ([features/native-sandbox.md](../features/native-sandbox.md), section 4).
@@ -22,7 +23,7 @@ An ordinary user. Nothing is installed; only `DIR` (and the Go and Cargo caches)
 | Subcommand | Option | Argument | Default | Allowed values | Description |
 |---|---|---|---|---|---|
 | `build` | `--out` | path | required | a new or empty folder | Builds `p2pnode` and `p2psandbox` (`go build -trimpath -ldflags="-s -w"`, `CGO_ENABLED=0`, `GOFLAGS=-mod=readonly`) and `p2p-nativebox` (`cargo build --release --locked`; on Windows the MSVC toolchain unless `RUSTUP_TOOLCHAIN` is set), copies them into `DIR` (`.exe` names on Windows) and writes `SHA256SUMS` (`<sha256>  <name>` lines). Refuses a folder that already holds files |
-| `verify` | `--dir` | path | required | a folder from `build` | Checks that the folder holds exactly the programs for that OS (Windows: three; Linux: three plus `p2pweb`) and `SHA256SUMS`, that every line is well formed and that every hash matches |
+| `verify` | `--dir` | path | required | a folder from `build` | Checks that the folder holds exactly the programs for that OS (Windows: three plus `p2phost`; Linux: three plus `p2pweb` and `p2phost`) and `SHA256SUMS`, that every line is well formed and that every hash matches |
 | `verify` | `--os` | name | this computer's OS | `linux`, `windows` | Which file names to expect (`.exe` on Windows), so a Linux machine can check a Windows folder |
 
 Linux and Windows only (macOS comes with NB6).

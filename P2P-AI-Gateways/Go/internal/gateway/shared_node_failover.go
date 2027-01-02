@@ -86,6 +86,8 @@ const (
 	// jevMaxLen bounds one replica's event stream (approximate trim) and jevTTL lets it go when unused.
 	jevMaxLen = 100000
 	jevTTL    = 10 * time.Minute
+	// jevLargeBytes: a stream record above it is deleted as soon as it was read instead of waiting for the trim.
+	jevLargeBytes = 64 << 10
 	// jevBlock is how long one read of the event stream waits.
 	jevBlock = 2 * time.Second
 )
@@ -113,6 +115,9 @@ type nsJobRec struct {
 	CID  string `json:"cid"`
 	Peer string `json:"peer"`
 	From string `json:"from"` // the replica that dispatched it and reads its events
+	// Kind is "" for a chat and "embed" for an embeddings job (PRC-E-03, shared_embed.go), whose command result
+	// carries the vectors.
+	Kind string `json:"kind,omitempty"`
 }
 
 // nsQueued is one queued command (P:nsess:cmdq:<peer>).
@@ -547,6 +552,11 @@ func (ns *nodeSessions) routeResult(peer, cid string, b Map) *apiErr {
 			out["error"] = Map{"code": c}
 		}
 	}
+	if rec.Kind == nsKindEmbed && out["ok"] == true {
+		// The vectors are the whole answer of this job. Their size is bounded by the command_result body limit;
+		// the dispatching replica checks every field (readEmbedAnswer).
+		out["embed"] = b["embed"]
+	}
 	d, _ := json.Marshal(out)
 	if err := ns.pass(rec, "res", 0, d); err != nil {
 		e := newErr(503, "gateway busy", "unavailable")
@@ -624,6 +634,10 @@ func (ns *nodeSessions) jevLoop() {
 			for _, m := range st.Messages {
 				last = m.ID
 				if v, ok := m.Values["v"].(string); ok {
+					if len(v) > jevLargeBytes {
+						// SECURITY: vectors are large; Redis keeps them only until they are read (CWE-770).
+						_ = ns.s.c.XDel(ctx, key, m.ID).Err()
+					}
 					ns.deliver(v)
 				}
 			}

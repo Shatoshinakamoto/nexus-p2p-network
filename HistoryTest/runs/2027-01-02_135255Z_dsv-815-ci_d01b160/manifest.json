@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "dee862aa863b9a32e2862cfbccff51a15bc5c12c914032d425b9cb5197305490",
+   "size": 1553
+  },
+  "command.txt": {
+   "sha256": "b46ae2f3bced8aef8609743b18b332d8d22ad820964331e9f8a1033ec54fb7a3",
+   "size": 336
+  },
+  "environment.md": {
+   "sha256": "e396aee94d73d2f5fa6c1fc8093f5fa470d8f44a55e8283f35822048239e182c",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "fa5fd9b157b068b4f0f0a07d28aaa8dbbb396473c562e7ed97b69ad45791ec17",
+   "size": 6196
+  },
+  "results/summary.txt": {
+   "sha256": "401dbdffa5a5beb9985ff6b864479486b0bddd06e7374d2083065a9678dcb3f8",
+   "size": 255
+  }
+ },
+ "previous": {
+  "manifest_sha256": "be670bcf4c1af3fa990021dda5427875a0a888b914463d367698e914b1af4b17",
+  "run_id": "2027-01-02_122551Z_media-music_e935d93"
+ },
+ "run": {
+  "area": "dsv-815-ci",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "d01b160bc16636b6e78c80287e90c2f0e7132d34",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T13:52:55Z",
+  "dirty": false,
+  "duration_s": 143.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_135255Z_dsv-815-ci_d01b160",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "815: two failed checks repaired",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

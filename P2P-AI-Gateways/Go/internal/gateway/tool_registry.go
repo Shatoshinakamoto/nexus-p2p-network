@@ -89,7 +89,7 @@ var toolkitVersions = map[string]string{"fs-workspace": "1.4.0"}
 // route or run checked the role), c.keyID is the caller's key and c.need the trust level the
 // handler's own model or embedding calls must honour (never lower).
 // gatewayWriteToolkits are the gateway toolkits reviewed to hold write tools.
-var gatewayWriteToolkits = map[string]bool{"task-board": true, "project-memory": true}
+var gatewayWriteToolkits = map[string]bool{"task-board": true, "project-memory": true, spaceToolkit: true}
 
 // gatewayToolNeeds names the node tools a gateway tool calls (edit_tools.go): the tool list shows it as available only
 // when the copy's node offers them.
@@ -284,6 +284,7 @@ func (g *Gateway) listToolkits(w http.ResponseWriter) *apiErr {
 				params = Map{"type": "object"}
 			}
 			list = append(list, Map{"name": t.Name, "access": toolAccessClass(t), "approval": toolApproval(t),
+				"runs_on":    toolPlace(t), // the place a person can switch on or off for a run (tool_route.go)
 				"agent_runs": runToolKindOK(t.Kind) && (t.Kind != toolKindSandbox || g.Cfg.Exec == "all" || g.Cfg.Exec == "admin"),
 				// MCP sessions: host and gateway tools; sandbox tools only in exec sessions (GATEWAY_MCP_EXEC).
 				"mcp_sessions": g.mcp != nil && (modelToolKindOK(t.Kind) || (t.Kind == toolKindSandbox && g.Cfg.MCPExec)), "description": t.Desc, "parameters": params})

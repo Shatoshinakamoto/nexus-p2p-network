@@ -1,0 +1,11 @@
+id: 2026-12-26_131443Z_hub_c78fec6
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 2474
+failed: 1
+skipped: 19
+count_unit: tests
+exit_code: 1
+duration_s: 220.0
+commit: c78fec68eed1c2077902608f6d68660d4efb4a1d
+machine: cloud

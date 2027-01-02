@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "eba0d40647fc8a55dcd3579942a70cb8eed43a6ece4afc2b7971bbd66570b519",
+   "size": 1332
+  },
+  "command.txt": {
+   "sha256": "e734fdec5fd2d9a83beef89c3e03daae97d61e7780002dc305e7f53726510162",
+   "size": 162
+  },
+  "environment.md": {
+   "sha256": "9928fd7992c463648f5ca81843aa430066e12b52755e48498fa178730656d119",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "05b7fde77ba64705926336a09228cc81a5138dbd21bc22c82bb8c5a2fd3d9e74",
+   "size": 77
+  },
+  "results/summary.txt": {
+   "sha256": "6875f40b3a7f28aeacbb194767fcb748943c9315560fb794b1b715db7ac56913",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e6fedb99a533e08e5e206207c7511b14fa6a4308d620e36fdb544c6ccb34ab5d",
+  "run_id": "2027-01-02_125211Z_node-go_656dca1"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "PR 823",
+  "collected_utc": "",
+  "commit": "656dca1539f28b907eda74dd4fa9a120817feae9",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T12:53:57Z",
+  "dirty": false,
+  "duration_s": 5.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_125357Z_gateway_656dca1",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway package added by PR 884, vet and race test",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -91,20 +91,8 @@ func (r *Runner) Prepare() error {
 			}
 		}
 	}
-	switch r.Config.Sandbox {
-	case SandboxNative:
-		probe := filepath.Join(r.Dir, "probe")
-		if err := os.MkdirAll(probe, 0o700); err != nil {
-			return refuse(teleport.RefusedFailed, "the folder of the runner cannot be written")
-		}
-		defer os.RemoveAll(probe)
-		if _, err := sandbox.NativeCheck(r.Config.SandboxHelper, probe, r.Config.Read); err != nil {
-			return refuse(teleport.RefusedFailed, "the sandbox does not work on this machine: %s", clean(err.Error()))
-		}
-	case SandboxWrites:
-		if sandbox.LandlockABI() < 1 {
-			return refuse(teleport.RefusedFailed, "this system has no Landlock, which \"sandbox\": \"writes\" needs")
-		}
+	if err := probeSandbox(r.Config, r.Dir); err != nil {
+		return err
 	}
 	r.jobs, r.arriving = map[string]*running{}, map[string]int{}
 	return nil
@@ -380,4 +368,26 @@ func (r *Runner) view(id, peer string) (Job, *Result, bool) {
 	}
 	res := r.store.result(id)
 	return j, res, res != nil
+}
+
+// probeSandbox refuses a sandbox that does not work on this machine. dir is the resolved folder the jobs will live in.
+//
+// Security: CWE-636; used by the CI runner and by a lender of boxes (box.go).
+func probeSandbox(c *Config, dir string) error {
+	switch c.Sandbox {
+	case SandboxNative:
+		probe := filepath.Join(dir, "probe")
+		if err := os.MkdirAll(probe, 0o700); err != nil {
+			return refuse(teleport.RefusedFailed, "the folder of the runner cannot be written")
+		}
+		defer os.RemoveAll(probe)
+		if _, err := sandbox.NativeCheck(c.SandboxHelper, probe, c.Read); err != nil {
+			return refuse(teleport.RefusedFailed, "the sandbox does not work on this machine: %s", clean(err.Error()))
+		}
+	case SandboxWrites:
+		if sandbox.LandlockABI() < 1 {
+			return refuse(teleport.RefusedFailed, "this system has no Landlock, which \"sandbox\": \"writes\" needs")
+		}
+	}
+	return nil
 }

@@ -195,6 +195,10 @@ A `4xx` or `5xx` answer of the site is a result too (the status tells the model 
 | `too_many_redirects` | | More than 5 redirects on the same site. |
 | `invalid_argument`, `unauthenticated`, `permission_denied`, `expired`, `replay`, `resource_exhausted` | | The request was not a valid signed `web_fetch`, or the runner is busy. |
 
+Since runner 0.3.0 (2026-12-26) the body may also have `"format": "markdown"`, which keeps headings, lists, tables, code and links as
+Markdown, and `"max_links"` (1-1000, default 40), used by [web-research.md](web-research.md). A gateway uses them; an older runner refuses
+a command that names them.
+
 ### From page to text
 
 `htmltext.go` is one pass over the page, with the standard library only:

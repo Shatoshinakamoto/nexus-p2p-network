@@ -253,6 +253,7 @@ func TestBenchHFCombinedScoreRules(t *testing.T) {
 		"calibration":    {"calibration_failed", nil, false},
 		"other items":    {"", func(o map[string]any) { o["data_sha256"] = strings.Repeat("e", 64) }, false},
 		"other version":  {"", func(o map[string]any) { o["benchmark_version"] = "2" }, false},
+		"other seed":     {"", otherSeed, false},
 		"no item scores": {"", func(o map[string]any) { delete(o, "item_scores_micro") }, false},
 		"not a mean":     {"", func(o map[string]any) { o["value_micro"] = int64(900000) }, false},
 		"huge items":     {"", func(o map[string]any) { o["item_scores_micro"] = []any{int64(1) << 52, int64(0)} }, false},

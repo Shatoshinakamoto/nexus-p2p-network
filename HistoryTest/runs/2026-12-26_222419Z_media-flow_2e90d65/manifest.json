@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3149f52b16226aa913ab66951108ba9bd0763c827adfe1e90f3fef95951df67a",
+   "size": 1619
+  },
+  "command.txt": {
+   "sha256": "447a3d5dd67175e21d588177026a707c9c4cb216775bdfd05a9ad2948481e51a",
+   "size": 273
+  },
+  "environment.md": {
+   "sha256": "2d4e5405706b43918b30aded8e30971efef967cc894634163367eb428263fa10",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "2958d3d47eaa1fc9b63e5225248f8cd4de771cb92a543e3faf55bac456b7ff29",
+   "size": 693
+  },
+  "results/summary.txt": {
+   "sha256": "341f9bccc9c788c47f323a223cda9cdd2e83f1f9db73e9656d123f7379b72122",
+   "size": 291
+  }
+ },
+ "previous": {
+  "manifest_sha256": "31ad385f7311aea10e8afb44467c681fb16ce8311ea162189901474ea45bd3bb",
+  "run_id": "2026-12-26_221515Z_media-flow_69e264e"
+ },
+ "run": {
+  "area": "media-flow",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "2e90d6551d1263c5658b0dfc7f582f0bd8556659",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:24:19Z",
+  "dirty": false,
+  "duration_s": 67.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_222419Z_media-flow_2e90d65",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Tool, picture and speech jobs through real programs",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

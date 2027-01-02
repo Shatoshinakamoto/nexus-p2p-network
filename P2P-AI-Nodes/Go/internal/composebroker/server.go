@@ -5,6 +5,8 @@ package composebroker
 //
 //	GET  /v1/compose/info  -> {version, network, tools, engine, limits, registries}
 //	POST /v1/compose/test  {"envelope": SignedEnvelope of a compose_up_test} -> {ok, result | error}
+//	POST /v1/spaces        {"envelope": SignedEnvelope of a space_open or space_op} -> {ok, result | error}
+//	                       (space.go, space_ops.go; only when the provider allows spaces)
 //
 // The signed command (the gateway builds and signs it; the node forwards it unchanged):
 //
@@ -39,10 +41,14 @@ import (
 )
 
 // Version is the broker's version, reported in info.
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 // maxRequestBytes bounds a test request: one envelope with a compose document of at most about 300 KB.
 const maxRequestBytes = 512 << 10
+
+// maxSpaceRequestBytes bounds a space request: an envelope around at most 1 MiB of a file in base64 (twice: once in
+// the command, once in the envelope), plus room for the other fields.
+const maxSpaceRequestBytes = 3 << 20
 
 var (
 	requestIDRe = regexp.MustCompile(`^ct_([0-9a-f]{16,64})$`)
@@ -53,6 +59,8 @@ var (
 type Server struct {
 	Runner   *Runner
 	Verifier *node.EnvelopeVerifier
+	// Spaces runs spaces; nil or a maximum of 0 means the provider does not offer them.
+	Spaces *Spaces
 	// Network is "none" when cmd/p2pcompose checked at start that the broker has no network interface but
 	// loopback. SECURITY: reported as it is; the node offers compose tests only for "none" (fail closed).
 	Network string
@@ -102,7 +110,7 @@ func (s *Server) Info() map[string]any {
 	l := s.Runner.Lim
 	eng := s.Runner.Eng
 	ok := s.engineOK()
-	return map[string]any{"version": Version, "network": network, "tools": []string{"compose_up_test"},
+	out := map[string]any{"version": Version, "network": network, "tools": []string{"compose_up_test"},
 		"engine": map[string]any{"ok": ok, "version": eng.Server, "api_version": eng.APIVersion(), "min_version": itoa(MinEngine) + ".0"},
 		"limits": map[string]any{"max_services": l.MaxServices, "max_timeout_s": int(l.MaxTimeout / time.Second),
 			"memory_budget_bytes": l.MemoryBudget, "cpu_budget": l.CPUBudget, "disk_budget_bytes": l.DiskBudget,
@@ -110,6 +118,10 @@ func (s *Server) Info() map[string]any {
 			"log_bytes": l.LogBytes, "output_bytes": l.OutputBytes, "max_concurrent": cap(s.sem),
 			"keep_images": l.KeepImages},
 		"registries": l.Registries}
+	if sp := s.Spaces.Info(); sp != nil && ok {
+		out["spaces"] = sp
+	}
+	return out
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -124,13 +136,15 @@ func fail(w http.ResponseWriter, status int, e *Error) {
 	writeJSON(w, status, map[string]any{"ok": false, "error": e})
 }
 
-// ServeHTTP implements the two routes; anything else is 404.
+// ServeHTTP implements the routes; anything else is 404.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case r.Method == http.MethodGet && r.URL.Path == "/v1/compose/info":
 		writeJSON(w, 200, s.Info())
 	case r.Method == http.MethodPost && r.URL.Path == "/v1/compose/test":
 		s.test(w, r)
+	case r.Method == http.MethodPost && r.URL.Path == "/v1/spaces":
+		s.space(w, r)
 	default:
 		fail(w, 404, &Error{Code: "not_found", Message: "not found"})
 	}
@@ -143,18 +157,19 @@ func (s *Server) clock() time.Time {
 	return time.Now()
 }
 
-// verified reads the request's envelope, verifies it and returns the body of a compose_up_test command.
+// verified reads the request's envelope (at most limit bytes), verifies it and returns the command's type and body
+// when the type is one of types.
 //
 // SECURITY: the broker trusts only the gateway's signature, not the node (CWE-345); the replay cache allows each
 // envelope once (CWE-294); a command of another type is refused, so no other signed command can start a stack.
-func (s *Server) verified(w http.ResponseWriter, r *http.Request) map[string]any {
-	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBytes)
+func (s *Server) verified(w http.ResponseWriter, r *http.Request, limit int64, types ...string) (string, map[string]any) {
+	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	var req struct {
 		Envelope *node.Envelope `json:"envelope"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Envelope == nil {
 		fail(w, 400, &Error{Code: "invalid_argument", Message: "body must be {\"envelope\": SignedEnvelope}"})
-		return nil
+		return "", nil
 	}
 	cmd, err := s.Verifier.Verify(req.Envelope, s.clock().Unix())
 	if err != nil {
@@ -166,17 +181,18 @@ func (s *Server) verified(w http.ResponseWriter, r *http.Request) map[string]any
 			}
 		}
 		fail(w, 403, &Error{Code: code, Message: "envelope refused"})
-		return nil
+		return "", nil
 	}
-	if t, _ := cmd["type"].(string); t != "compose_up_test" {
-		fail(w, 400, &Error{Code: "invalid_argument", Message: "only compose_up_test commands are accepted here"})
-		return nil
+	typ, _ := cmd["type"].(string)
+	if !contains(types, typ) {
+		fail(w, 400, &Error{Code: "invalid_argument", Message: "a command of this type is not accepted here"})
+		return "", nil
 	}
-	body, _ := cmd["compose_up_test"].(map[string]any)
+	body, _ := cmd[typ].(map[string]any)
 	if body == nil {
 		body = map[string]any{}
 	}
-	return body
+	return typ, body
 }
 
 // ParseRequest reads the body of a compose_up_test command into a Request (the defaults of lim apply).
@@ -251,13 +267,15 @@ func statusOf(code string) int {
 		return 503
 	case "timeout":
 		return 504
+	case "not_found":
+		return 404
 	}
 	return 502
 }
 
 // test verifies the envelope, runs one compose test and answers with its result.
 func (s *Server) test(w http.ResponseWriter, r *http.Request) {
-	body := s.verified(w, r)
+	_, body := s.verified(w, r, maxRequestBytes, "compose_up_test")
 	if body == nil {
 		return
 	}
@@ -284,6 +302,51 @@ func (s *Server) test(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.Logf("compose: test %s services=%d outcome=%s cleanup=%s ms=%d", res.RequestID, len(res.Services), res.Outcome, res.Cleanup, ms)
+	writeJSON(w, 200, map[string]any{"ok": true, "result": res})
+}
+
+// space verifies the envelope and opens a space or runs one operation on it.
+//
+// SECURITY: opening does not end with the node's request (a node that restarts must not leave a half-made space), and
+// an operation does, so a command nobody waits for is ended (CWE-404). The log line has the space's id, the operation
+// and the outcome only (CWE-532).
+func (s *Server) space(w http.ResponseWriter, r *http.Request) {
+	typ, body := s.verified(w, r, maxSpaceRequestBytes, "space_open", "space_op")
+	if body == nil {
+		return
+	}
+	if s.Spaces.Info() == nil || !s.engineOK() {
+		fail(w, 503, &Error{Code: "unavailable", Message: "this provider offers no spaces right now"})
+		return
+	}
+	start := time.Now()
+	var res map[string]any
+	var e *Error
+	id, op := "-", "open"
+	if typ == "space_open" {
+		var req OpenRequest
+		if req, e = ParseOpen(body, s.Spaces.Cfg); e == nil {
+			id = "sp_" + req.ID
+			res, e = s.Spaces.Open(context.WithoutCancel(r.Context()), req)
+		}
+	} else {
+		if m := spaceIDRe.FindString(strOf(body, "space_id")); m != "" {
+			id = m
+		}
+		if op = strOf(body, "op"); opFields[op] == nil {
+			op = "unknown"
+		}
+		res, e = s.Spaces.Op(r.Context(), body)
+	}
+	ms := time.Since(start).Milliseconds()
+	if e != nil {
+		s.Logf("spaces: %s %s outcome=%s reason=%s ms=%d", id, op, e.Code, orDash(e.Reason), ms)
+		fail(w, statusOf(e.Code), e)
+		return
+	}
+	if op != "http" { // a page is many requests; they would hide everything else
+		s.Logf("spaces: %s %s outcome=ok ms=%d", id, op, ms)
+	}
 	writeJSON(w, 200, map[string]any{"ok": true, "result": res})
 }
 

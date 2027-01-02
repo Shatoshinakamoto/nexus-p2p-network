@@ -1,0 +1,11 @@
+id: 2026-12-26_223141Z_desktop_f7b2a61
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 103
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 108.9
+commit: f7b2a61ee80930cbe03d42890f0258e66832239c
+machine: cloud

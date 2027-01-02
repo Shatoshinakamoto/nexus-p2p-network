@@ -1,0 +1,11 @@
+id: 2026-12-26_142019Z_gateway_13c1fef
+verdict: pass
+verdict_reason: not recorded
+passed: 28
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 13c1fef21d54341968a38b5ef79e4a9ed266b430
+machine: cloud

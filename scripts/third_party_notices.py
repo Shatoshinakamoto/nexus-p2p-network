@@ -16,6 +16,7 @@ Purpose
     The release script (scripts/release_app.py) runs `--check` before every installer build, so
     an installer never ships with a stale or failing notices file. The file is committed next to
     tauri.conf.json and bundled as an app resource.
+    scripts/bench_kit.py uses the same functions for the programs of the benchmark kit (Rust crates and Go modules).
 
 Usage
     python3 -I scripts/third_party_notices.py --app-dir P2P-AI-Desktop/app [--check]
@@ -45,10 +46,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import licence_review  # same folder: recognises the licence of a Go module by its text
 
 # Target triples whose crates can be compiled into a shipped app (Windows, Linux, macOS on x64/arm64).
 # Passing all of them makes one notices file valid for every installer.
@@ -119,8 +124,23 @@ def licence_files(pkg_dir: Path) -> list[Path]:
     return sorted(p for p in pkg_dir.iterdir() if p.is_file() and not p.is_symlink() and LICENCE_FILE_RE.match(p.name))
 
 
-def cargo_packages(manifest: Path, targets: list[str]) -> list[dict]:
-    """Return third-party crates Cargo resolves for any of `targets`.
+def crates_of(meta: dict, programs: tuple[str, ...]) -> set[str]:
+    """Package ids that are compiled into the workspace crates `programs`, or run to build them (no test-only crates)."""
+    nodes = {node["id"]: node["deps"] for node in meta["resolve"]["nodes"]}
+    todo = [p["id"] for p in meta["packages"] if not p.get("source") and p["name"] in programs]
+    if len(todo) != len(programs):
+        raise NoticeError(f"the workspace does not have all of {', '.join(programs)}")
+    found = set(todo)
+    while todo:
+        for dep in nodes[todo.pop()]:
+            if dep["pkg"] not in found and any(k["kind"] != "dev" for k in dep["dep_kinds"]):
+                found.add(dep["pkg"])
+                todo.append(dep["pkg"])
+    return found
+
+
+def cargo_packages(manifest: Path, targets: list[str], programs: tuple[str, ...] = ()) -> list[dict]:
+    """Return third-party crates Cargo resolves for any of `targets`; with `programs`, only those of these crates.
 
     Each entry: {"eco": "crate", "name", "version", "license", "dir", "source"}.
     Raises:
@@ -139,7 +159,7 @@ def cargo_packages(manifest: Path, targets: list[str]) -> list[dict]:
             tail = proc.stderr.decode("utf-8", "replace").strip().splitlines()[-3:]
             raise NoticeError("cargo metadata failed (run `cargo fetch --locked` first):\n" + "\n".join(tail))
         meta = json.loads(proc.stdout)
-        resolved = {node["id"] for node in meta["resolve"]["nodes"]}
+        resolved = crates_of(meta, programs) if programs else {node["id"] for node in meta["resolve"]["nodes"]}
         for p in meta["packages"]:
             # Path and workspace crates have no source: they are our own code (Apache-2.0).
             if p["id"] not in resolved or not p.get("source"):
@@ -150,6 +170,38 @@ def cargo_packages(manifest: Path, targets: list[str]) -> list[dict]:
                 "source": f"https://crates.io/crates/{p['name']}/{p['version']}",
             }
     return list(found.values())
+
+
+def go_packages(module_dir: Path, package: str, goos: str) -> list[dict]:
+    """Return the Go modules compiled into `package` (for example `./cmd/p2pbench`) for `goos`, and Go itself.
+
+    Go modules declare no licence, so it is recognised by the text of the licence file; an unknown text fails the policy.
+    Raises:
+        NoticeError: `go` failed.
+    """
+    def go(*args: str) -> str:
+        # SECURITY: -mod=readonly keeps go.mod and go.sum authoritative (SSDF PS.3); argument list, no shell (CWE-78).
+        try:
+            proc = subprocess.run(["go", *args], cwd=module_dir, capture_output=True, timeout=600, check=False,
+                                  env={**os.environ, "GOOS": goos, "CGO_ENABLED": "0", "GOFLAGS": "-mod=readonly"})
+        except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+            raise NoticeError(f"go did not run: {exc.__class__.__name__}") from None
+        if proc.returncode != 0:
+            raise NoticeError("go failed:\n" + proc.stderr.decode("utf-8", "replace").strip()[-600:])
+        return proc.stdout.decode("utf-8", "replace")
+
+    root, version = go("env", "GOROOT", "GOVERSION").split()
+    found = {("Go standard library", version.removeprefix("go"), root)}
+    # A replaced module of this repository (a plain folder) has no version: that is our own code.
+    form = "{{with .Module}}{{if .Version}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}"
+    found |= {tuple(line.split(" ", 2)) for line in go("list", "-deps", "-f", form, package).splitlines() if line}
+    out = []
+    for name, version, folder in sorted(found):
+        texts = [read_text(f) for f in licence_files(Path(folder))]
+        kinds = sorted({k for k in map(licence_review.fingerprint, texts) if k})
+        out.append({"eco": "go", "name": name, "version": version, "license": " AND ".join(kinds), "dir": Path(folder),
+                    "source": f"https://pkg.go.dev/{name}@{version}"})
+    return out
 
 
 def npm_packages(app_dir: Path) -> list[dict]:
@@ -186,6 +238,13 @@ def npm_packages(app_dir: Path) -> list[dict]:
     return out
 
 
+def count_text(packages: list[dict]) -> str:
+    """How many packages of each kind there are; Go modules are named only where there are any."""
+    count = {eco: sum(p["eco"] == eco for p in packages) for eco in ("crate", "npm", "go")}
+    text = f"{count['crate']} Rust crates, {count['npm']} npm packages"
+    return text + (f", {count['go']} Go modules" if count["go"] else "")
+
+
 def build_notices(app_name: str, packages: list[dict]) -> tuple[str, list[str]]:
     """Build the notices text and the list of policy failures.
 
@@ -214,8 +273,7 @@ def build_notices(app_name: str, packages: list[dict]) -> tuple[str, list[str]]:
         "third-party software listed below, each under its own licence. Generated by",
         "scripts/third_party_notices.py from Cargo.lock and package-lock.json; do not edit by hand.",
         "",
-        (f"Packages: {len(packages)} ({sum(p['eco'] == 'crate' for p in packages)} Rust crates, "
-         f"{sum(p['eco'] == 'npm' for p in packages)} npm packages)"),
+        f"Packages: {len(packages)} ({count_text(packages)})",
         "",
     ]
     mpl = [p for p in packages if any(x in p["license"] for x in SOURCE_NOTE_LICENCES)]

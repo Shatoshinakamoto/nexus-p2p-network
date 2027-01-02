@@ -1,0 +1,11 @@
+id: 2026-12-26_194029Z_go_eda566d
+verdict: pass
+verdict_reason: not recorded
+passed: not recorded
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: eda566dd32c1ae64d67b4160146c6631aaf75e32
+machine: cloud

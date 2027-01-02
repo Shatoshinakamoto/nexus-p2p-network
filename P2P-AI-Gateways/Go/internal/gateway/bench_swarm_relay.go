@@ -3,7 +3,9 @@
 // Purpose: NBS-35, the gateway as an OPTIONAL relay between its benchmark queue and the peer network of benchmark
 //
 //	records (nexus-engine docs/features/benchmark-record-swarm.md, NBS-34). The gateway talks to a
-//	nexus-runtime on the same machine that has `share_bench` on:
+//	nexus-runtime on the same machine that has `share_bench` on. With GATEWAY_BENCH_SWARM_URL=federation it works in
+//	the same way with the records that the gateways of a federation share (bench_fed_queue.go), and the word "runtime"
+//	below means the store in this process that holds them:
 //	  export: the signed result records this gateway's queue stands by are handed to the runtime, which
 //	          passes them from peer to peer, so they outlive this gateway;
 //	  import: result records the runtime learned from peers are verified here and shown next to federated
@@ -17,7 +19,8 @@
 // Outputs: HTTP calls to the loopback runtime; records in the memory-only store of bench_federation.go.
 // Security controls (CWE-918, CWE-347, CWE-345, CWE-400, CWE-522, CWE-117; NIST SC-7, SI-7, SI-10):
 //   - CWE-918 / NIST SC-7: the URL must be a literal loopback address, checked at start; redirects are refused and
-//     no proxy is used, so the token and the records never leave the machine.
+//     no proxy is used, so the token and the records never leave the machine. With the store of a federation no request
+//     leaves the process.
 //   - CWE-347 / CWE-345 / NIST SI-7: every imported record must hash to the id it was listed under and pass
 //     sharepkg.VerifyBenchResult (signature, canonical form, NEXUS_REQUIRE_PQ) before it is stored.
 //   - CWE-400: bounded pages, record size, answer size, time per call; the store keeps its per-origin and total caps.
@@ -46,12 +49,13 @@ import (
 	"sync"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/benchnet"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 )
 
 const (
 	benchSwarmOrigin    = "swarm" // origin label of imported records; member ids are "m-<12 hex>", so it can't clash
-	benchSwarmBatch     = 8       // own records handed over per round
+	benchSwarmBatch     = 8       // own records from before that are handed over again per round
 	benchSwarmPages     = 5       // list pages read per round
 	benchSwarmPageSize  = 200
 	benchSwarmFetchMax  = 64 // records fetched per round
@@ -61,9 +65,10 @@ const (
 	benchSwarmBasePath  = "/v1/nexus/swarm/bench"
 )
 
-// benchSwarmRelay is the relay's state. All fields after client are guarded by mu.
+// benchSwarmRelay is the relay's state. All fields after store are guarded by mu, unless they say otherwise.
 type benchSwarmRelay struct {
 	client *http.Client
+	store  *benchnet.Store // the records that a federation shares (bench_fed_queue.go), or nil: a nexus-runtime has them
 
 	mu     sync.Mutex
 	cursor string          // last own record digest handed over (rotating)
@@ -74,20 +79,44 @@ type benchSwarmRelay struct {
 	jobEpoch                                        string
 	jobAfter                                        uint64
 	witnessed, jobsQueued, jobsSkipped, jobsRefused int
+	jobsWaiting                                     int // accepted ones that are not in the queue yet
+	jobsPaused                                      int // accepted ones in the queue that rest, because the hub took them away
 	sent                                            int
 	learned                                         int
 	refused                                         int
+	offered, taken, yielded                         int              // bench_swarm_offer.go: job records signed, runs taken over, shards given back
+	claims                                          []*benchOwnClaim // of own providers, for the next round (bench_swarm_parts.go)
 	lastOK                                          time.Time
 	lastErr                                         string // fixed code, never runtime text
+
+	// Used by the round alone, without mu.
+	link      benchFedLink                         // bench_fed_queue.go
+	offers    benchOffers                          // bench_swarm_offer.go
+	witnesses benchnet.Kept[sharepkg.BenchWitness] // this gateway's own ones in the network (bench_swarm_jobs.go)
+	waiting   map[string]*benchHeldJob             // job id -> an accepted job that is not in the queue yet (bench_swarm_jobs.go)
+	arrived   int                                  // how many of them there were
+	handed    map[string]bool                      // names of own runs that were handed over since the start (bench_swarm_parts.go)
 }
 
-// newBenchSwarmRelay builds the relay with a client that cannot leave the machine.
+// count adds one to a counter of the relay.
+func (s *benchSwarmRelay) count(n *int) {
+	s.mu.Lock()
+	*n++
+	s.mu.Unlock()
+}
+
+// newBenchSwarmRelay builds the relay with a client that cannot leave the machine, or with store when that is not nil.
 //
 // SECURITY: no proxy and no redirects (CWE-918): a redirect could carry the bearer token to another host.
-func newBenchSwarmRelay() *benchSwarmRelay {
-	tr := &http.Transport{Proxy: nil, DisableKeepAlives: true, ResponseHeaderTimeout: benchSwarmCallTime}
-	return &benchSwarmRelay{seen: map[string]bool{}, client: &http.Client{Transport: tr, Timeout: benchSwarmCallTime,
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+func newBenchSwarmRelay(store *benchnet.Store) *benchSwarmRelay {
+	var tr http.RoundTripper = &http.Transport{Proxy: nil, DisableKeepAlives: true, ResponseHeaderTimeout: benchSwarmCallTime}
+	if store != nil {
+		tr = store
+	}
+	return &benchSwarmRelay{store: store, link: benchFedLink{run: randHex(8)}, seen: map[string]bool{},
+		waiting: map[string]*benchHeldJob{}, handed: map[string]bool{},
+		client: &http.Client{Transport: tr, Timeout: benchSwarmCallTime,
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 }
 
 func (f FabricConfig) benchSwarmExport() bool {
@@ -101,7 +130,10 @@ func (f FabricConfig) benchSwarmImport() bool {
 func (f FabricConfig) validateBenchSwarm() error {
 	switch f.BenchSwarm {
 	case "", "off":
-		return f.validateBenchSwarmJobs() // refuses job settings without the relay
+		if err := f.validateBenchSwarmJobs(); err != nil { // refuses job settings without the relay
+			return err
+		}
+		return f.validateBenchSwarmOffer()
 	case "export", "import", "both":
 	default:
 		return errors.New("GATEWAY_BENCH_SWARM must be off, export, import or both")
@@ -112,17 +144,22 @@ func (f FabricConfig) validateBenchSwarm() error {
 	if f.benchSwarmExport() && f.BenchResultsDir == "" {
 		return errors.New("GATEWAY_BENCH_SWARM=export needs GATEWAY_BENCH_RESULTS_DIR (records are shared, not digests)")
 	}
-	// SECURITY: literal loopback only, no credentials, path, query or fragment (CWE-918).
-	if !loopbackURL(f.BenchSwarmURL) {
-		return errors.New("GATEWAY_BENCH_SWARM_URL must be http(s)://127.0.0.1:<port> (a nexus-runtime on this machine)")
-	}
-	if f.BenchSwarmTokenFile == "" {
-		return errors.New("GATEWAY_BENCH_SWARM needs GATEWAY_BENCH_SWARM_TOKEN_FILE (the runtime's management token)")
+	if !f.benchSwarmFederated() {
+		// SECURITY: literal loopback only, no credentials, path, query or fragment (CWE-918).
+		if !loopbackURL(f.BenchSwarmURL) {
+			return errors.New("GATEWAY_BENCH_SWARM_URL must be http(s)://127.0.0.1:<port> (a nexus-runtime on this machine) or federation")
+		}
+		if f.BenchSwarmTokenFile == "" {
+			return errors.New("GATEWAY_BENCH_SWARM needs GATEWAY_BENCH_SWARM_TOKEN_FILE (the runtime's management token)")
+		}
 	}
 	if f.BenchSwarmPollSec < 10 || f.BenchSwarmPollSec > 3600 {
 		return errors.New("GATEWAY_BENCH_SWARM_POLL_SEC must be 10 to 3600")
 	}
-	return f.validateBenchSwarmJobs()
+	if err := f.validateBenchSwarmJobs(); err != nil {
+		return err
+	}
+	return f.validateBenchSwarmOffer()
 }
 
 // benchSwarmToken reads the runtime's management token from an operator-owned file.
@@ -185,47 +222,71 @@ func (s *benchSwarmRelay) call(ctx context.Context, method, full, tok string, bo
 	return res.StatusCode, raw, nil
 }
 
-// benchSwarmRound does one export and one import step. It returns a fixed code on failure.
+// benchSwarmRound is one round of the relay. With the records of a federation it begins and ends with an exchange, so
+// that it works with what the others know now, and they soon know what it did. It returns a fixed code on failure.
 func (g *Gateway) benchSwarmRound(ctx context.Context, now time.Time) error {
-	s, f := g.benchSwarm, g.Cfg.Fabric
-	tok, err := benchSwarmToken(f.BenchSwarmTokenFile)
-	if err != nil {
+	f := g.Cfg.Fabric
+	if g.benchSwarm.store == nil {
+		tok, err := benchSwarmToken(f.BenchSwarmTokenFile)
+		if err != nil {
+			return err
+		}
+		c, err := benchnet.New(f.BenchSwarmURL, tok)
+		if err != nil {
+			return errors.New("request") // can't happen: the address was checked at start
+		}
+		defer c.Close()
+		return g.benchSwarmSteps(ctx, c, strings.TrimRight(f.BenchSwarmURL, "/")+benchSwarmBasePath, tok, now)
+	}
+	if err := g.benchFedSync(ctx); err != nil {
+		if b := g.benchBook(); err.Error() == "not_trusted" && b.down() == nil {
+			_ = g.benchSwarmReview(b, now) // the other gateways would never see what is run for them here
+		}
 		return err
 	}
-	base := strings.TrimRight(f.BenchSwarmURL, "/") + benchSwarmBasePath
-	if f.benchSwarmExport() {
-		s.mu.Lock()
-		cur := s.cursor
-		s.mu.Unlock()
-		recs, last := g.ownBenchRecords(cur, benchSwarmBatch) // verified before they leave
-		sent := 0
-		for _, raw := range recs {
-			code, _, err := s.call(ctx, http.MethodPost, base+"/records", tok, []byte(raw), 4096)
-			if err != nil {
-				return err
-			}
-			switch code {
-			case http.StatusOK:
-				sent++
-			case http.StatusUnauthorized, http.StatusForbidden:
-				return errors.New("token_refused")
-			case http.StatusConflict:
-				return errors.New("runtime_sharing_off")
-			} // any other answer (422: the runtime refuses this record) skips the record
+	if err := g.benchSwarmSteps(ctx, g.benchSwarm.store.Client(), benchnet.StoreAddr+benchSwarmBasePath, "", now); err != nil {
+		return err
+	}
+	if g.benchQ != nil || len(g.benchSwarm.link.news(g.benchSwarm.store).Recs) == 0 {
+		return nil
+	}
+	return g.benchFedSync(ctx)
+}
+
+// benchSwarmSteps does the steps that are turned on: export, import, jobs and offers. c reads and writes the records at
+// base, which want the bearer token tok.
+func (g *Gateway) benchSwarmSteps(ctx context.Context, c *benchnet.Client, base, tok string, now time.Time) error {
+	f, fed := g.Cfg.Fabric, g.benchSwarm.store != nil
+	export := func() error {
+		if !f.benchSwarmExport() {
+			return nil
 		}
-		s.mu.Lock()
-		s.cursor, s.sent = last, s.sent+sent
-		s.mu.Unlock()
+		return g.benchSwarmExportStep(ctx, base, tok, now)
+	}
+	// First, so that this gateway's records also reach a runtime that can't do the other steps. In a federation last: what
+	// this round settled then goes out at its end, and the others needn't wait another round for it.
+	if !fed {
+		if err := export(); err != nil {
+			return err
+		}
 	}
 	if f.benchSwarmImport() {
 		if err := g.benchSwarmPull(ctx, base, tok, now); err != nil {
 			return err
 		}
 	}
-	if f.benchSwarmWitness() {
-		if err := g.benchSwarmJobs(ctx, base, tok, now); err != nil {
+	if f.benchSwarmReadsJobs() {
+		if err := g.benchSwarmJobs(ctx, c, base, tok, now); err != nil {
 			return err
 		}
+	}
+	if f.benchSwarmFollows() {
+		if err := g.benchSwarmOffer(ctx, c, now); err != nil {
+			return err
+		}
+	}
+	if fed {
+		return export()
 	}
 	return nil
 }
@@ -316,10 +377,19 @@ func (g *Gateway) benchSwarmPull(ctx context.Context, base, tok string, now time
 
 // benchSwarmFetch gets one record and stores it when it verifies. ok is false for a record this gateway refuses.
 //
-// SECURITY: the bytes must hash to the listed id (CWE-345) and pass the signature check (CWE-347) before storage.
+// SECURITY: the bytes must hash to the listed id (CWE-345) and pass the signature check (CWE-347) before storage. The label
+// of who brought a record comes from the federation's hub, never from the record (CWE-807).
 func (g *Gateway) benchSwarmFetch(ctx context.Context, base, tok, cid string, size int, pol sharepkg.Policy, now time.Time) (bool, error) {
 	if size <= 0 || size > benchFedMaxRecord {
 		return false, nil
+	}
+	from := benchSwarmOrigin
+	if store := g.benchSwarm.store; store != nil {
+		h := store.Get(cid)
+		if h == nil || h.Origin.Label == "" {
+			return h != nil, nil // of this gateway itself, so it is not news
+		}
+		from = h.Origin.Label
 	}
 	code, raw, err := g.benchSwarm.call(ctx, http.MethodGet, base+"/record?cid="+url.QueryEscape(cid), tok, nil, benchFedMaxRecord)
 	if err != nil {
@@ -349,8 +419,8 @@ func (g *Gateway) benchSwarmFetch(ctx context.Context, base, tok, cid string, si
 		old.seen = now
 		return true, nil
 	}
-	f.pruneLocked(benchSwarmOrigin, len(raw))
-	f.learned[d] = &fedBenchRecord{digest: d, from: benchSwarmOrigin, seen: now, raw: raw, sum: sum}
+	f.pruneLocked(from, len(raw))
+	f.learned[d] = &fedBenchRecord{digest: d, from: from, seen: now, raw: raw, sum: sum}
 	f.bytes += len(raw)
 	return true, nil
 }
@@ -358,14 +428,13 @@ func (g *Gateway) benchSwarmFetch(ctx context.Context, base, tok, cid string, si
 // benchSwarmLoop runs the relay until the gateway stops.
 func (g *Gateway) benchSwarmLoop() {
 	every := time.Duration(g.Cfg.Fabric.BenchSwarmPollSec) * time.Second
-	round := func() {
+	round := func() (code string) {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 		defer cancel()
 		now := time.Now()
 		err := g.benchSwarmRound(ctx, now)
 		s := g.benchSwarm
 		s.mu.Lock()
-		code := ""
 		if err != nil {
 			code = err.Error()
 		} else {
@@ -378,16 +447,17 @@ func (g *Gateway) benchSwarmLoop() {
 			// SECURITY: a fixed code only; runtime text and the token are never logged (CWE-117, CWE-532).
 			log.Printf("bench swarm relay: %s (will try again)", code)
 		}
+		return code
 	}
-	round()
-	t := time.NewTicker(every)
-	defer t.Stop()
 	for {
+		wait := every
+		if round() == "not_connected" { // at the start the link to the hub takes a moment
+			wait = min(every, benchSyncRetry)
+		}
 		select {
 		case <-g.stop:
 			return
-		case <-t.C:
-			round()
+		case <-time.After(wait):
 		}
 	}
 }
@@ -407,16 +477,33 @@ func (g *Gateway) benchSwarmStatus(w http.ResponseWriter, r *http.Request) *apiE
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	via, records := "runtime", 0
+	if s.store != nil {
+		via, records = benchFedQueueURL, s.store.Len()
+	}
 	out := Map{"object": "bench.swarm_relay", "mode": g.Cfg.Fabric.BenchSwarm, "sent": s.sent, "learned": s.learned,
+		"via": via, "records": records,
 		"refused": s.refused, "last_error": s.lastErr, "last_ok_at": nil, "jobs": jobsMode,
-		"witnessed": s.witnessed, "jobs_queued": s.jobsQueued, "jobs_skipped": s.jobsSkipped, "jobs_refused": s.jobsRefused}
+		"witnessed": s.witnessed, "jobs_queued": s.jobsQueued, "jobs_waiting": s.jobsWaiting, "jobs_paused": s.jobsPaused,
+		"jobs_skipped": s.jobsSkipped, "jobs_refused": s.jobsRefused,
+		"offer_after_min": g.Cfg.Fabric.BenchSwarmOfferMin, "offered": s.offered, "taken": s.taken, "yielded": s.yielded}
 	if !s.lastOK.IsZero() {
 		out["last_ok_at"] = s.lastOK.UTC().Format(time.RFC3339)
 	}
 	return ok(w, out)
 }
 
-// benchSwarmStartLog is the one start line; the URL is the operator's own loopback address.
+// benchSwarmStartLog is the one start line.
 func benchSwarmStartLog(f FabricConfig) string {
-	return fmt.Sprintf("benchmark swarm relay on (GATEWAY_BENCH_SWARM=%s, every %d s)", f.BenchSwarm, f.BenchSwarmPollSec)
+	out := fmt.Sprintf("benchmark swarm relay on (GATEWAY_BENCH_SWARM=%s, every %d s)", f.BenchSwarm, f.BenchSwarmPollSec)
+	if f.benchSwarmFederated() {
+		out += "; with the queue that the federation shares"
+	}
+	if f.benchSwarmAccept() {
+		out += "; jobs from there are run here too"
+	}
+	if f.benchSwarmOffers() {
+		out += fmt.Sprintf("; jobs that wait %d min are offered to peers", f.BenchSwarmOfferMin)
+	}
+	return out
 }

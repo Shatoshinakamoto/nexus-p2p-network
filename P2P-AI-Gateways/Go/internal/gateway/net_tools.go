@@ -636,11 +636,17 @@ func netResultView(res Map, c *toolCall, peerName string, wantLinks bool, maxCha
 	if s := netURLField(r["redirect_to"]); s != "" {
 		out["redirect_to"] = s
 	}
+	if r["format"] == "markdown" { // an older web runner does not know the wish and sends plain text
+		out["format"] = "markdown"
+	}
 	if wantLinks {
-		list := []any{}
+		list, most := []any{}, netMaxLinks
+		if c.maxLinks > 0 { // web jobs read the links of a whole page (web_jobs.go)
+			most = c.maxLinks
+		}
 		raw, _ := r["links"].([]any)
 		for _, x := range raw {
-			if len(list) >= netMaxLinks {
+			if len(list) >= most {
 				break
 			}
 			lm, _ := x.(Map)

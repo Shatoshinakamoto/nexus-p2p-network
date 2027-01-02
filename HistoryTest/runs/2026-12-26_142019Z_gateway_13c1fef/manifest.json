@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "000f534da6ed61ed328c40afefba59f6c394cecfdd8d3c5ec823cb1c646f5772",
+   "size": 1482
+  },
+  "command.txt": {
+   "sha256": "8495cc9e11b5acae43b3d2ab0234ae523662184333ece84913adfa667c6ca466",
+   "size": 36
+  },
+  "environment.md": {
+   "sha256": "b757480ee08c0b88e080a559a5c9b7cccaad4cb53e489ea17565d6a08e2802cb",
+   "size": 126
+  },
+  "logs/gw3.log": {
+   "sha256": "6a849fc953cac3404b661ae231670751f147e41ead9e5ead35cb86078a995bfe",
+   "size": 2450
+  },
+  "results/summary.txt": {
+   "sha256": "12938c2f2dd2f05bf18c905da9e80d4e14ae63c05299260a57294d4644a2bb9a",
+   "size": 263
+  }
+ },
+ "previous": {
+  "manifest_sha256": "08625db20eff7ba454b374687e69c53b90155612d3f15b82f04d726fc551f540",
+  "run_id": "2026-12-26_141050Z_security-scan_03850ed"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T14:20:19Z",
+  "commit": "13c1fef21d54341968a38b5ef79e4a9ed266b430",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:20:19Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_142019Z_gateway_13c1fef",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 28,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Audit plans: whole gateway suite with the race detector after merging main",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

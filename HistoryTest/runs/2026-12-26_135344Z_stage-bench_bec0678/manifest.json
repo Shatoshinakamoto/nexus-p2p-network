@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ae5788c81a6e0ca07b55ec0e99fca25a50cb96f3025cfecb018c00e7650eea5b",
+   "size": 1630
+  },
+  "command.txt": {
+   "sha256": "ea722f7ea5bbb5db41dbf7b551f83fc36fbb0afd1965ac1f5c8aa257bb6a2816",
+   "size": 53
+  },
+  "environment.md": {
+   "sha256": "fa8e4a8555c19301a73030751fc6983400aef59cdccdeb0f1e85a8811e13b85f",
+   "size": 118
+  },
+  "results/bench-q4.jsonl": {
+   "sha256": "7921fa7fa17241734509ad95eb2db6357b7e3f40c472a8fd19a919550511c832",
+   "size": 11388
+  },
+  "results/bench-q8.jsonl": {
+   "sha256": "05aaf04c7ec4253e8c2dd43d98729c805fa77aabcd9f60e95b5ae385b512dd69",
+   "size": 5252
+  },
+  "results/summary.txt": {
+   "sha256": "27d5b6154f991059fc0c391845b2e5bd3a00ab64f4c64982c0c7a45a3f9e202f",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5b55b993c4d1407b50b3994e6f76b13816b04da017098214f287fcae45e444d1",
+  "run_id": "2026-12-26_135344Z_split-sessions_bec0678"
+ },
+ "run": {
+  "area": "stage-bench",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T13:53:44Z",
+  "commit": "bec06785ce6f7147600491f4a11ee993aa1c4d7b",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:53:44Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135344Z_stage-bench_bec0678",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "reported",
+  "redactions": {
+   "results/bench-q4.jsonl": {
+    "secret": 1
+   }
+  },
+  "requested_by": "finish-distributed-runtime-rows",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Split pipeline and collectives benchmarks on one machine",
+  "verdict": "pass",
+  "verdict_reason": "all runs gave the same 16 tokens"
+ },
+ "schema": 1
+}

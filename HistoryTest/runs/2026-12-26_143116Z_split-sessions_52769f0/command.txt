@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+python3 scripts/split_session_e2e.py --gateway /tmp/bin52/gateway --p2pshard /tmp/bin52/p2pshard --head /tmp/build-llama/p2p_stage_head --worker /tmp/build-llama/p2p_stage_worker --model /tmp/models/qwen2.5-0.5b-instruct-q8_0.gguf --layers 24 --split 8 --second-split 16 --activation-codec f16 --n-ctx 512

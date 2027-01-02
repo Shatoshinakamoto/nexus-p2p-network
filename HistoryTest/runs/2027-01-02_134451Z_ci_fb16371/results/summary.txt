@@ -1,0 +1,11 @@
+id: 2027-01-02_134451Z_ci_fb16371
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 61.0
+commit: fb16371afcf566604ddb84035f7d6fa35b8d4cd8
+machine: cloud

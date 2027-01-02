@@ -1,0 +1,4 @@
+high-severity findings: 222  in baseline: 222  new: 0  baseline entries no longer found: 0
+note: Semgrep could not parse a part of 3 file(s) and read the rest: P2P-AI-Clients/TypeScript/src/index.ts, deploy/volunteer/setup.sh, scripts/volunteer_stack_e2e.sh
+SAST gate: PASS
+check-dockerfile-pins: 46 Dockerfile(s), 0 violation(s); APT snapshot(s): 20261218T000000Z

@@ -1,5 +1,12 @@
 # Changelog (Keep a Changelog)
 ## [Unreleased]
+### Added (2026-12-26, distributed runtime rows)
+- Middle stages: `StageServer` opens the next hop itself; `p2p_stage_worker --next`, `p2p_stage_head --next`; plans of 2 to 64 stages. `session_checkpoint.hpp` (sealed checkpoints, `generate_with_recovery`), `fair_scheduler.hpp`, `link_metrics.hpp`, `link_planner.hpp`, `adaptive_compression.hpp`, `collectives.hpp` (evaluation only), `p2p_stage_bench`.
+- Stage protocol version 2: link probe and f16 activations (`protocol/protocol-v0.2.md` section 10).
+- `protocol/message-schemas.md`, `protocol/examples/control-v1.txt`, `tools/control_vectors.py`. Fuzz cases for f16 activations and sealed checkpoints.
+- Tests: `test_pipeline`, `test_mtls` cases 33 to 35. Evidence: `HistoryTest/runs/2026-12-26_135343Z_cpp-distributed_bec0678`, `HistoryTest/runs/2026-12-26_140049Z_cpp-distributed-sanitizers_c57ba5e`. Page: `docs/features/pipeline-chains.md` in the repository root.
+### Fixed (2026-12-26)
+- `Lz4Compression`: arithmetic on a null pointer inside lz4 for an empty input and for a declared size of 0 (UBSan, `fuzz_decompress`).
 ### Added (2026-12-12, PRC-E-16, PRC-F-09, PRC-F-10, PRC-F-11, PRC-F-39)
 - `StageHeadConfig::cancel_requested` (polled between steps; sealed Cancel to the tail; `StageGeneration::cancelled`), `StageHeadConfig::on_token` (one call per token), `StageHeadHooks` for `run_stage_head_session`. `p2p_stage_head`: SIGINT/SIGTERM cancel (exit 3), `--stream on`, serve lines `RUNS`/`TOKEN`/`CANCEL`/`CANCELLED` with a stdin watcher thread (links Threads).
 - Stage Open version negotiation (opt-in `StageHeadConfig::negotiate_version`, `StageServerConfig::protocol_min/max`, `--protocol-range MIN:MAX` on both binaries); signed range trailer in the Open, 11-byte Ack; legacy Open/Ack unchanged. Spec: `protocol/protocol-v0.2.md` sections 8 and 9.

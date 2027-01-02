@@ -1,0 +1,352 @@
+== test_ci_concurrency
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.005s
+
+OK
+== test_release_workflow
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.013s
+
+OK
+== test_fuzz_all
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 11.177s
+
+OK
+== test_check_api_docs
+test_missing_pages_exit_2 (__main__.CliTest.test_missing_pages_exit_2) ... ok
+test_real_repository_is_fully_documented (__main__.CliTest.test_real_repository_is_fully_documented) ... ok
+test_unknown_service_exits_2 (__main__.CliTest.test_unknown_service_exits_2) ... ok
+test_coverage_pass_and_fail (__main__.FakeRepoTest.test_coverage_pass_and_fail) ... ok
+test_missing_doc_page_is_an_error (__main__.FakeRepoTest.test_missing_doc_page_is_an_error) ... ok
+test_nextjs_routes_need_each_method (__main__.FakeRepoTest.test_nextjs_routes_need_each_method) ... ok
+test_not_served_forms_are_dropped (__main__.FakeRepoTest.test_not_served_forms_are_dropped) ... ok
+test_oversized_file_is_refused (__main__.FakeRepoTest.test_oversized_file_is_refused) ... ok
+test_scan_finds_literals_regexes_and_sub_routes (__main__.FakeRepoTest.test_scan_finds_literals_regexes_and_sub_routes) ... ok
+test_symlink_outside_root_is_refused (__main__.FakeRepoTest.test_symlink_outside_root_is_refused) ... ok
+test_expand_regex_alternation_and_optional (__main__.PureFunctionsTest.test_expand_regex_alternation_and_optional) ... ok
+test_expand_regex_is_capped (__main__.PureFunctionsTest.test_expand_regex_is_capped) ... ok
+test_normalise (__main__.PureFunctionsTest.test_normalise) ... ok
+test_strip_rust_tests (__main__.PureFunctionsTest.test_strip_rust_tests) ... ok
+test_template_matches (__main__.PureFunctionsTest.test_template_matches) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 2.587s
+
+OK
+== check_api_docs
+gateway-go: 360 routes, 0 missing  (docs/api/gateway.md, docs/api/node-port.md)
+web: 64 routes, 0 missing  (docs/api/web.md)
+decentralized: 117 routes, 0 missing  (docs/api/decentralized.md, docs/api/node-port.md, docs/api/gateway.md)
+node-local: 57 routes, 0 missing  (docs/api/node-local.md, docs/api/node-port.md)
+deploy-services: 8 routes, 0 missing  (docs/api/node-local.md)
+total: 606 routes, 0 missing
+== test_network_status
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.471s
+
+OK
+== test_build_docs_bundle
+test_build_is_deterministic_and_rebased (__main__.FakeRepoTest.test_build_is_deterministic_and_rebased) ... ok
+test_cli_link_only_page_that_cannot_be_reached (__main__.FakeRepoTest.test_cli_link_only_page_that_cannot_be_reached) ... ok
+test_cli_list_marks_link_only_pages (__main__.FakeRepoTest.test_cli_list_marks_link_only_pages) ... ok
+test_cli_real_cap_and_shipped_list (__main__.FakeRepoTest.test_cli_real_cap_and_shipped_list) ... ok
+test_cli_write_check_and_out_path (__main__.FakeRepoTest.test_cli_write_check_and_out_path) ... ok
+test_link_only_list_cannot_name_a_page_the_bundle_leaves_out (__main__.FakeRepoTest.test_link_only_list_cannot_name_a_page_the_bundle_leaves_out) ... ok
+test_link_only_listing_is_sorted_and_deterministic (__main__.FakeRepoTest.test_link_only_listing_is_sorted_and_deterministic) ... ok
+test_link_only_name_is_percent_encoded (__main__.FakeRepoTest.test_link_only_name_is_percent_encoded) ... ok
+test_link_only_page_is_linked_not_included (__main__.FakeRepoTest.test_link_only_page_is_linked_not_included) ... ok
+test_link_only_page_is_never_opened (__main__.FakeRepoTest.test_link_only_page_is_never_opened) ... ok
+test_link_only_page_outside_the_root_is_not_listed (__main__.FakeRepoTest.test_link_only_page_outside_the_root_is_not_listed) ... ok
+test_missing_link_only_page_does_not_stop_the_build (__main__.FakeRepoTest.test_missing_link_only_page_does_not_stop_the_build) ... ok
+test_order_once_and_skips (__main__.FakeRepoTest.test_order_once_and_skips) ... ok
+test_oversized_page_is_an_error (__main__.FakeRepoTest.test_oversized_page_is_an_error) ... ok
+test_oversized_page_not_on_the_list_is_still_an_error (__main__.FakeRepoTest.test_oversized_page_not_on_the_list_is_still_an_error) ... ok
+test_symlink_outside_root_is_skipped (__main__.FakeRepoTest.test_symlink_outside_root_is_skipped) ... ok
+test_with_history (__main__.FakeRepoTest.test_with_history) ... ok
+test_glob (__main__.PureTest.test_glob) ... ok
+test_rebase_link (__main__.PureTest.test_rebase_link) ... ok
+test_transform_headings_and_fences (__main__.PureTest.test_transform_headings_and_fences) ... ok
+test_transform_links (__main__.PureTest.test_transform_links) ... ok
+test_unclosed_fence_is_closed (__main__.PureTest.test_unclosed_fence_is_closed) ... ok
+test_cap_is_unchanged (__main__.ShippedListTest.test_cap_is_unchanged) ... ok
+test_link_only_pages_keep_lf_line_endings (__main__.ShippedListTest.test_link_only_pages_keep_lf_line_endings) ... ok
+test_shipped_link_only_list (__main__.ShippedListTest.test_shipped_link_only_list) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 8.033s
+
+OK
+== test_p2p_network_check
+test_does_not_confuse_similarly_prefixed_project (__main__.NetworkNameTests.test_does_not_confuse_similarly_prefixed_project) ... ok
+test_preserves_network_names_with_multiple_underscores (__main__.NetworkNameTests.test_preserves_network_names_with_multiple_underscores) ... ok
+test_rejects_network_not_owned_by_compose_project (__main__.NetworkNameTests.test_rejects_network_not_owned_by_compose_project) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+== test_p2p_runner
+......Attach config written to /tmp/tmp3fm75h_8/l.json
+..Attach config written to /tmp/tmpae8kcs2t/launch.json
+Attach config written to /tmp/tmpae8kcs2t/launch.json
+....--env-file /nonexistent/x.env is not a file
+.....Test report written: /tmp/tmpw94b5keh/r.json
+.ERROR: could not write the test report: disk full
+.
+$ /usr/local/bin/python3 -I -c pass
+Test report written: /tmp/tmpsbukca_g/r.json
+.Isolated federation Docker project: p2p-ai-fed-b90c16d8bdc7 (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+Isolated federation Docker project: p2p-ai-fed-703ea5b418d6 (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+Isolated federation Docker project: p2p-ai-fed-1137f77e15e7 (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+Isolated federation Docker project: p2p-ai-fed-afba1c3b9113 (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+Isolated federation Docker project: p2p-ai-fed-dd87b6f69372 (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+.Isolated federation Docker project: p2p-ai-fed-987bfdb0908a (node language: python)
+.Invalid node language. Use one of: python, go, rust, typescript, cpp
+.Isolated Federation Hub site Docker project: p2p-ai-hubsite-928613c169d3 (node language: python)
+.Isolated Federation Hub site Docker project: p2p-ai-hubsite-beb57292d90a (node language: python)
+.Isolated federation Docker project: p2p-ai-fed-e372d9369d5e (node language: python)
+.Isolated federation Docker project: p2p-ai-fed-3efda1ca9353 (node language: python)
+.Isolated federation (through a relay) Docker project: p2p-ai-fed-ad935ea7f005 (node language: python)
+.Isolated federation (through a relay) Docker project: p2p-ai-fed-3677a035dfa0 (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+Isolated federation (through a relay) Docker project: p2p-ai-fed-b5e4eaef7ad2 (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+Isolated federation (through a relay) Docker project: p2p-ai-fed-6add16533fc6 (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+Isolated federation (through a relay) Docker project: p2p-ai-fed-a83977dd6aba (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+Isolated federation (through a relay) Docker project: p2p-ai-fed-693c3d1111ba (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+.Isolated federation (through a relay) Docker project: p2p-ai-fed-78ef0c323274 (node language: python)
+.Isolated multi-node Docker project: p2p-ai-multi-7232709b37db (node language: python)
+ERROR: the first phase did not print node B's PEER_B line
+.Invalid node language. Use one of: python, go, rust, typescript, cpp
+.Isolated multi-node Docker project: p2p-ai-multi-8587bb602391 (node language: python)
+.Isolated multi-node Docker project: p2p-ai-multi-c4abeb428ebe (node language: python)
+.Isolated negative-test Docker project: p2p-ai-neg-cf3bba0cae23 (node language: python)
+.Invalid node language. Use one of: python, go, rust, typescript, cpp
+.Isolated negative-test Docker project: p2p-ai-neg-fa4fd1b98c0e (node language: python)
+.Isolated restart-test Docker project: p2p-ai-restart-4d96c5632b8d (node language: python)
+ERROR: the first phase did not print the node's PEER line
+.Isolated restart-test Docker project: p2p-ai-restart-2509968c58bf (node language: python)
+.Invalid node language. Use one of: python, go, rust, typescript, cpp
+.Isolated restart-test Docker project: p2p-ai-restart-bd71e89a5d6f (node language: python)
+.Isolated restart-test Docker project: p2p-ai-restart-986c5337f9f9 (node language: rust)
+.INFO: something on this host answers on 127.0.0.1:11434 (a host Ollama, not this stack); the browser stage does not probe that port
+....Isolated P2P Docker project: p2p-ai-p2p-6275fa37571f (node language: python)
+.Isolated P2P Docker project: p2p-ai-p2p-985a83288d4e (node language: python)
+....Isolated P2P Docker project: p2p-ai-p2p-fdf294cc9a07 (node language: python)
+.--latency-baseline must be 0-200.
+--latency-baseline must be 0-200.
+..........Copying granite4:3b (2 files) from the local models folder instead of downloading it
+.--no-pull: cannot find the run's p2p-ollama image or volume
+.....................Test report written: /tmp/tmp6ymsyvci/r.json
+.Container logs saved: /tmp/tmpqy3fq2lz/logs/proj-1.log
+Container logs saved: /tmp/tmpqy3fq2lz/logs/proj-2.log
+.....
+----------------------------------------------------------------------
+Ran 90 tests in 4.849s
+
+OK
+== test_mock_ollama
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 3.998s
+
+OK
+== test_volunteer_ollama_pick
+test_all_addresses_warns (__main__.OllamaPick.test_all_addresses_warns) ... ok
+test_bad_value_refused (__main__.OllamaPick.test_bad_value_refused) ... ok
+test_bundled_wins_over_host (__main__.OllamaPick.test_bundled_wins_over_host) ... ok
+test_desktop_loopback_ollama_is_used_even_with_nvidia (__main__.OllamaPick.test_desktop_loopback_ollama_is_used_even_with_nvidia) ... ok
+test_host_ollama_alias (__main__.OllamaPick.test_host_ollama_alias) ... ok
+test_host_without_answer_warns (__main__.OllamaPick.test_host_without_answer_warns) ... ok
+test_linux_bridge_ollama_is_used (__main__.OllamaPick.test_linux_bridge_ollama_is_used) ... ok
+test_linux_loopback_only_falls_back_with_hint (__main__.OllamaPick.test_linux_loopback_only_falls_back_with_hint) ... ok
+test_linux_public_bridge_answer_is_ignored (__main__.OllamaPick.test_linux_public_bridge_answer_is_ignored) ... ok
+test_loopback_listen_no_warning (__main__.OllamaPick.test_loopback_listen_no_warning) ... ok
+test_missing_model_warns (__main__.OllamaPick.test_missing_model_warns) ... ok
+test_mock_with_ollama_refused (__main__.OllamaPick.test_mock_with_ollama_refused) ... ok
+test_no_host_ollama_bundled_with_nvidia_overlay (__main__.OllamaPick.test_no_host_ollama_bundled_with_nvidia_overlay) ... ok
+test_old_version_warns (__main__.OllamaPick.test_old_version_warns) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 4.912s
+
+OK
+== test_volunteer_roles
+test_accounts_off_by_default (__main__.Roles.test_accounts_off_by_default) ... ok
+test_accounts_overlay_and_key (__main__.Roles.test_accounts_overlay_and_key) ... ok
+test_accounts_refusals (__main__.Roles.test_accounts_refusals) ... ok
+test_both_is_default (__main__.Roles.test_both_is_default) ... ok
+test_fetch_toolkits_refuses_bad_lists (__main__.Roles.test_fetch_toolkits_refuses_bad_lists)
+fetch-toolkits.sh: allow-listed names only, each once, and only names in the lock (CWE-20). ... ok
+test_gateway_accepts_linux_off (__main__.Roles.test_gateway_accepts_linux_off) ... ok
+test_gateway_needs_public_host (__main__.Roles.test_gateway_needs_public_host) ... ok
+test_gateway_only (__main__.Roles.test_gateway_only) ... ok
+test_gateway_only_dev_tools (__main__.Roles.test_gateway_only_dev_tools) ... ok
+test_gateway_refuses_node_options (__main__.Roles.test_gateway_refuses_node_options) ... ok
+test_gateway_url_needs_role_node (__main__.Roles.test_gateway_url_needs_role_node) ... ok
+test_nexus_bad_kept_token_is_replaced (__main__.Roles.test_nexus_bad_kept_token_is_replaced) ... ok
+test_nexus_off_by_default (__main__.Roles.test_nexus_off_by_default) ... ok
+test_nexus_overlay_token_and_ref (__main__.Roles.test_nexus_overlay_token_and_ref) ... ok
+test_nexus_refusals (__main__.Roles.test_nexus_refusals) ... ok
+test_node_is_default_with_gateway_url (__main__.Roles.test_node_is_default_with_gateway_url) ... ok
+test_node_needs_gateway_url (__main__.Roles.test_node_needs_gateway_url) ... ok
+test_toolkits_lock_shape (__main__.Roles.test_toolkits_lock_shape)
+Every lock line: a known name, a file name, 64 hex and an https URL whose last part is the file. ... ok
+test_tracing_off_by_default (__main__.Roles.test_tracing_off_by_default) ... ok
+test_tracing_overlay (__main__.Roles.test_tracing_overlay) ... ok
+test_tracing_refused_for_role_node (__main__.Roles.test_tracing_refused_for_role_node) ... ok
+test_universal_off_by_default (__main__.Roles.test_universal_off_by_default) ... ok
+test_universal_overlay (__main__.Roles.test_universal_overlay) ... ok
+test_unknown_role (__main__.Roles.test_unknown_role) ... ok
+test_website_off_by_default (__main__.Roles.test_website_off_by_default) ... ok
+test_website_overlay_and_secrets (__main__.Roles.test_website_overlay_and_secrets) ... ok
+test_website_refusals (__main__.Roles.test_website_refusals) ... ok
+test_windows_toolkits_need_windows (__main__.Roles.test_windows_toolkits_need_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 17.632s
+
+OK
+== test_node_dns_opt
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 13.424s
+
+OK
+== test_volunteer_hardware
+test_apply_on_linux_changes_nothing_and_prints_the_drop_in (__main__.Hardware.test_apply_on_linux_changes_nothing_and_prints_the_drop_in) ... ok
+test_apply_on_windows_saves_sets_and_restores (__main__.Hardware.test_apply_on_windows_saves_sets_and_restores) ... ok
+test_apply_skips_restart_while_a_model_is_loaded (__main__.Hardware.test_apply_skips_restart_while_a_model_is_loaded) ... ok
+test_auto_cpu_with_bundled_ollama (__main__.Hardware.test_auto_cpu_with_bundled_ollama) ... ok
+test_auto_gpu_small_and_large_with_nvidia (__main__.Hardware.test_auto_gpu_small_and_large_with_nvidia) ... ok
+test_host_ollama_gets_context_through_the_guard_only (__main__.Hardware.test_host_ollama_gets_context_through_the_guard_only) ... ok
+test_models_option_wins (__main__.Hardware.test_models_option_wins) ... ok
+test_own_gateway_gets_embedding_model_and_context_pool (__main__.Hardware.test_own_gateway_gets_embedding_model_and_context_pool) ... ok
+test_refusals (__main__.Hardware.test_refusals) ... ok
+test_unified_128_falls_back_when_memory_is_short (__main__.Hardware.test_unified_128_falls_back_when_memory_is_short) ... ok
+test_unified_profile_sets_large_code_search_with_own_gateway (__main__.Hardware.test_unified_profile_sets_large_code_search_with_own_gateway) ... ok
+test_untagged_model_names_get_latest (__main__.Hardware.test_untagged_model_names_get_latest) ... ok
+test_windows_warns_when_the_host_ollama_listens_on_all_addresses (__main__.Hardware.test_windows_warns_when_the_host_ollama_listens_on_all_addresses) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 12.091s
+
+OK
+== test_volunteer_options
+test_choice_drift (__main__.VolunteerOptions.test_choice_drift) ... ok
+test_default_not_a_choice (__main__.VolunteerOptions.test_default_not_a_choice) ... ok
+test_forgotten_setup_flag (__main__.VolunteerOptions.test_forgotten_setup_flag) ... ok
+test_markup_in_hint (__main__.VolunteerOptions.test_markup_in_hint) ... ok
+test_master_switch_warns_when_off (__main__.VolunteerOptions.test_master_switch_warns_when_off) ... ok
+test_new_setup_flag_must_be_listed (__main__.VolunteerOptions.test_new_setup_flag_must_be_listed) ... ok
+test_pattern_drift (__main__.VolunteerOptions.test_pattern_drift) ... ok
+test_preset_markup_in_label (__main__.VolunteerOptions.test_preset_markup_in_label) ... ok
+test_preset_only_on_text_with_pattern (__main__.VolunteerOptions.test_preset_only_on_text_with_pattern) ... ok
+test_preset_value_must_pass_pattern (__main__.VolunteerOptions.test_preset_value_must_pass_pattern) ... ok
+test_range_drift (__main__.VolunteerOptions.test_range_drift) ... ok
+test_real_file_passes (__main__.VolunteerOptions.test_real_file_passes) ... ok
+test_render_check_detects_stale_page (__main__.VolunteerOptions.test_render_check_detects_stale_page) ... ok
+test_render_marks_experimental_and_opens (__main__.VolunteerOptions.test_render_marks_experimental_and_opens) ... ok
+test_secret_default (__main__.VolunteerOptions.test_secret_default) ... ok
+test_stun_public_by_default (__main__.VolunteerOptions.test_stun_public_by_default) ... ok
+test_tandemforge_template_is_four_servers (__main__.VolunteerOptions.test_tandemforge_template_is_four_servers) ... ok
+test_unknown_flag (__main__.VolunteerOptions.test_unknown_flag) ... ok
+test_unknown_profile (__main__.VolunteerOptions.test_unknown_profile) ... ok
+test_warning_must_be_plain_and_a_choice (__main__.VolunteerOptions.test_warning_must_be_plain_and_a_choice) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.371s
+
+OK
+docs/run-without-the-app.md is stale: run python3 -I scripts/volunteer_options.py render
+wrote page.md
+docs/run-without-the-app.md is up to date
+== test_compose_hardening_check
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.016s
+
+OK
+== test_sast_gate
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 17.611s
+
+OK
+== test_check_dockerfile_pins
+F............
+======================================================================
+FAIL: test_repository_dockerfiles_pass (__main__.Repository.test_repository_dockerfiles_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/nexus-p2p-network/scripts/test_check_dockerfile_pins.py", line 144, in test_repository_dockerfiles_pass
+    self.assertEqual(rc, 0, out.getvalue())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : PASS P2P-AI-Distributed/CPP/Dockerfile
+P2P-AI-Distributed/CPP/build-ci/_deps/lz4-src/.circleci/images/primary/Dockerfile:1: D1 FROM circleci/buildpack-deps:bionic has no @sha256: digest
+P2P-AI-Distributed/CPP/build-ci/_deps/zstd-src/contrib/docker/Dockerfile:3: D9 FROM alpine@sha256:69665d02cb32192e52e07644d76bc6f25abeb5410edc1c7a81a10ba3f0efb90a has no registry host (write docker.io/library/<name> for official images)
+P2P-AI-Distributed/CPP/build-ci/_deps/zstd-src/contrib/docker/Dockerfile:10: D9 FROM alpine@sha256:69665d02cb32192e52e07644d76bc6f25abeb5410edc1c7a81a10ba3f0efb90a has no registry host (write docker.io/library/<name> for official images)
+PASS P2P-AI-Web/TypeScript/Dockerfile
+PASS deploy/Dockerfile.build.tauri-linux
+PASS deploy/Dockerfile.compose-broker
+PASS deploy/Dockerfile.debug.gateway
+SKIP deploy/Dockerfile.debug.node-python: 2 finding(s) (exception: local-only opt-in debugpy overlay built atop local p2p-ai/node:python (PRC-H-11, never published))
+PASS deploy/Dockerfile.directory
+PASS deploy/Dockerfile.egress
+PASS deploy/Dockerfile.gateway
+PASS deploy/Dockerfile.gateway.go
+PASS deploy/Dockerfile.ingress
+PASS deploy/Dockerfile.netem
+PASS deploy/Dockerfile.node
+PASS deploy/Dockerfile.node.cpp
+PASS deploy/Dockerfile.node.go
+PASS deploy/Dockerfile.node.python
+PASS deploy/Dockerfile.node.rust
+PASS deploy/Dockerfile.node.typescript
+PASS deploy/Dockerfile.ollama-dev
+PASS deploy/Dockerfile.ollama-guard
+PASS deploy/Dockerfile.ollama-replay
+PASS deploy/Dockerfile.punch-python
+PASS deploy/Dockerfile.punch-test
+PASS deploy/Dockerfile.sandbox
+PASS deploy/Dockerfile.sandbox.desktop-commander-debian12
+PASS deploy/Dockerfile.sandbox.dev-all-debian12
+PASS deploy/Dockerfile.sandbox.dev-core-debian12
+PASS deploy/Dockerfile.sandbox.dev-core-ubi9
+PASS deploy/Dockerfile.sandbox.dev-core-ubuntu2604
+PASS deploy/Dockerfile.sandbox.dev-data-debian12
+PASS deploy/Dockerfile.sandbox.dev-data-ubi9
+PASS deploy/Dockerfile.sandbox.dev-data-ubuntu2604
+PASS deploy/Dockerfile.sandbox.dev-systems-debian12
+PASS deploy/Dockerfile.sandbox.dev-systems-ubi9
+PASS deploy/Dockerfile.sandbox.dev-systems-ubuntu2604
+PASS deploy/Dockerfile.sandbox.dev-web-debian12
+PASS deploy/Dockerfile.sandbox.lab-artex-debian12
+PASS deploy/Dockerfile.sandbox.lab-debian12
+PASS deploy/Dockerfile.sandbox.lab-toolbox-debian13
+PASS deploy/Dockerfile.sandbox.universal-lite-debian12
+PASS deploy/Dockerfile.site
+PASS deploy/Dockerfile.stage
+PASS deploy/Dockerfile.stuns
+PASS deploy/Dockerfile.web
+PASS deploy/Dockerfile.windows-vm
+check-dockerfile-pins: 47 Dockerfile(s), 3 violation(s); APT snapshot(s): 20261218T000000Z
+
+
+----------------------------------------------------------------------
+Ran 13 tests in 6.331s
+
+FAILED (failures=1)

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+ctest --test-dir /tmp/build-llama -j 3 --output-on-failure

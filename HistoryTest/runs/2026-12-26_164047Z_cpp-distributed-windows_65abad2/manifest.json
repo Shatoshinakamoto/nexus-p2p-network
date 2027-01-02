@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1f41b094d4ae79c779943ad1621f4d223500f5d8bf9c11d79c2d0209213ba06c",
+   "size": 1581
+  },
+  "command.txt": {
+   "sha256": "661f6b10850f20bebac53bf78362a291107aef539ccf372e494d3f9f4e87a0e1",
+   "size": 148
+  },
+  "environment.md": {
+   "sha256": "012dade80574c1d822822eb1e8206608a756e2a91496beebcd4a84ae946bcbe2",
+   "size": 340
+  },
+  "logs/output.log": {
+   "sha256": "684afbc679ce9dfce97d98cfb3ab6b3025a0d1b505ae1dfbae0b9f19c6be1b55",
+   "size": 2148
+  },
+  "results/summary.txt": {
+   "sha256": "2dff0ee6e96bcd3360096d90bc9e777739927c7437b62a720feb6f5b8dda273a",
+   "size": 304
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ea2c2bd138473838508048851e1e828c4feb02d71922bed9228b33f46da75aa7",
+  "run_id": "2026-12-26_162649Z_gateway_4b7baed"
+ },
+ "run": {
+  "area": "cpp-distributed-windows",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "65abad21bdc7f735fb39ba925a846d23cb202f21",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:40:47Z",
+  "dirty": false,
+  "duration_s": 75.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_164047Z_cpp-distributed-windows_65abad2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows (MinGW, msvcrt) build of the C++ runtime under Wine 9: full ctest",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

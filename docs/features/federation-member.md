@@ -170,6 +170,12 @@ record again, lowers its `origin_trust` to `from_trust`, drops what is below its
 `experience_received` and `experience_refused`; the log has `experience_shared`, `experience_received` and
 `experience_unavailable` records with counts only.
 
+### 2.7 Shared benchmark queue (optional, off by default)
+
+With `GATEWAY_BENCH_SWARM_URL=federation` a trusted member exchanges signed benchmark records with the hub through
+`POST /v1/member/bench/sync`, and may run other members' benchmark jobs:
+[one queue across a federation](benchmark-queue.md#one-queue-across-a-federation-nbs-27).
+
 ## 3. How it is secure
 
 | Threat | Control | Reference |

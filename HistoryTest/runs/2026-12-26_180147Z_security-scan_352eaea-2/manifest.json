@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "42d3a2e6c03ce665ff9511c031e2d3671a9741844601f11206f0673ca980a73b",
+   "size": 1443
+  },
+  "command.txt": {
+   "sha256": "96c98cfdba2436ab9973ac5af563f0c83ba371c05270a2e504c22ee820158928",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "8233093beb593b53c97a1fd089250fc94789e6d2fe5a40e94d31f60952414154",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "85656be8c25eeda791c897d142653ddbba4f1fc68e0f53aa453037e161fc75e2",
+   "size": 45
+  },
+  "results/summary.txt": {
+   "sha256": "8493a9ce67fb25c297262418cd33c6db52e9f1cd82b4eb92e5e0549e284c99cd",
+   "size": 295
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d2090a04281c8b30a83e8ce9b1f0471ac6b31aad4419b5ad66697c4a2ec3cb6d",
+  "run_id": "2026-12-26_180147Z_security-scan_352eaea"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "claude/project-thread-teq3go,PR815",
+  "collected_utc": "",
+  "commit": "352eaea17c795848f129b7d615c61d9cfb34e101",
+  "count_unit": "",
+  "date_utc": "2026-12-26T18:01:47Z",
+  "dirty": false,
+  "duration_s": 2.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_180147Z_security-scan_352eaea-2",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Known vulnerabilities in the node module",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

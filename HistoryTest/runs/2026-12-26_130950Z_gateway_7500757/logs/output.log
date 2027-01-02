@@ -1,0 +1,79 @@
+=== RUN   TestA10MarketplaceHTTPRoutesAuthGateAndLifecycle
+2026/12/26 13:10:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:10:29 WARN request request_id=req-3eea0ee6ba5d4a88 method=GET route=other path=/v1/p2p/marketplace/catalog status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/26 13:10:29 WARN request request_id=req-8ad0a0aad0865054 method=GET route=other path=/v1/p2p/marketplace/catalog status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kb210ae31be error_code=a10_marketplace_off
+2026/12/26 13:10:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:10:29 INFO request request_id=req-ef58fd6ed52795ef method=GET route=other path=/v1/p2p/marketplace/catalog status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd47ed6afc2
+2026/12/26 13:10:29 INFO request request_id=req-336275027df60b8c method=POST route=other path=/v1/p2p/capacity/offers status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kd47ed6afc2
+2026/12/26 13:10:29 WARN request request_id=req-440eae8bea9c2d6d method=POST route=other path=/v1/p2p/capacity/offers status=400 duration_ms=1 client_ip=127.0.0.1 key_id=kd47ed6afc2 error_code=bad_capacity_advert
+2026/12/26 13:10:29 INFO request request_id=req-b8f7024070731d5d method=POST route=other path=/v1/p2p/capacity/reserve status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd47ed6afc2
+2026/12/26 13:10:29 INFO request request_id=req-5c06087c490dc44f method=POST route=other path=/v1/p2p/capacity/release status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd47ed6afc2
+2026/12/26 13:10:29 INFO request request_id=req-232d8d2243d8c4d9 method=POST route=other path=/v1/p2p/usage-receipts status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kd47ed6afc2
+2026/12/26 13:10:29 INFO request request_id=req-3eb564698842511e method=POST route=other path=/v1/p2p/usage-receipts status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kd47ed6afc2
+2026/12/26 13:10:29 INFO request request_id=req-57dd47b5f972afe4 method=GET route=other path=/v1/p2p/marketplace/catalog status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd47ed6afc2
+2026/12/26 13:10:29 WARN request request_id=req-fbf50dc99fbfa214 method=POST route=other path=/v1/p2p/deploy-previews status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k35b0aa75ef error_code=tenant_mismatch
+2026/12/26 13:10:29 INFO request request_id=req-e7bff5528f80136b method=POST route=other path=/v1/p2p/deploy-previews status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd47ed6afc2
+2026/12/26 13:10:29 WARN request request_id=req-c88a0bfb96a16379 method=POST route=other path=/v1/p2p/deploy-previews/rollback status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k35b0aa75ef error_code=tenant_mismatch
+2026/12/26 13:10:29 WARN request request_id=req-f32c92007dc7cccb method=POST route=other path=/v1/p2p/deploy-previews/rollback status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k35b0aa75ef error_code=rollback_refused
+2026/12/26 13:10:29 INFO request request_id=req-e76b3fe1fcd68088 method=POST route=other path=/v1/p2p/deploy-previews/rollback status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd47ed6afc2
+2026/12/26 13:10:29 INFO request request_id=req-82e46a37c05caaa2 method=POST route=other path=/v1/p2p/capacity/reserve status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd47ed6afc2
+2026/12/26 13:10:29 WARN request request_id=req-35623b1168cb91b9 method=POST route=other path=/v1/p2p/capacity/release status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k35b0aa75ef error_code=reservation_unknown
+2026/12/26 13:10:29 INFO request request_id=req-a3f3459775a25965 method=POST route=other path=/v1/p2p/capacity/release status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd47ed6afc2
+2026/12/26 13:10:29 WARN request request_id=req-e4ec8c45a272e2f8 method=POST route=other path=/v1/p2p/usage-receipts status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k35b0aa75ef error_code=receipt_key_unknown
+--- PASS: TestA10MarketplaceHTTPRoutesAuthGateAndLifecycle (0.03s)
+=== RUN   TestA10EndToEndLifecycle
+--- PASS: TestA10EndToEndLifecycle (0.00s)
+=== RUN   TestCoordCapacityBackfillAndBoundedSkips
+2026/12/26 13:10:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/26 13:10:29 coord: resource cr_58fc389c5f2d created (capacity 2)
+2026/12/26 13:10:29 INFO request request_id=req-ac80135ebbcf7745 method=POST route=admin path=/v1/admin/coord/resources status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:10:29 INFO request request_id=req-68ab51b32d3b0982 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/26 13:10:29 WARN request request_id=req-0c64d8809f52793e method=POST route=other path=/v1/coord/resources/cr_58fc389c5f2d/join status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd error_code=invalid_request
+2026/12/26 13:10:29 WARN request request_id=req-48c642d36e21d95a method=POST route=other path=/v1/coord/resources/cr_58fc389c5f2d/join status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd error_code=invalid_request
+2026/12/26 13:10:29 coord: ticket ct_23e4fabfdd64ee6a1c245cac granted 1 unit(s) of cr_58fc389c5f2d
+2026/12/26 13:10:29 coord: ticket ct_23e4fabfdd64ee6a1c245cac joined cr_58fc389c5f2d (1 unit(s))
+2026/12/26 13:10:29 INFO request request_id=req-33f8db08b29a815e method=POST route=other path=/v1/coord/resources/cr_58fc389c5f2d/join status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd
+2026/12/26 13:10:29 coord: ticket ct_20bcbf3abd0d691ab6afceff joined cr_58fc389c5f2d (2 unit(s))
+2026/12/26 13:10:29 INFO request request_id=req-d368742cdf36f03f method=POST route=other path=/v1/coord/resources/cr_58fc389c5f2d/join status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd
+2026/12/26 13:10:29 coord: ticket ct_4333f2b95211a07e950fadbd granted 1 unit(s) of cr_58fc389c5f2d
+2026/12/26 13:10:29 coord: ticket ct_4333f2b95211a07e950fadbd joined cr_58fc389c5f2d (1 unit(s))
+2026/12/26 13:10:29 INFO request request_id=req-02956f0aac20ecf6 method=POST route=other path=/v1/coord/resources/cr_58fc389c5f2d/join status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd
+2026/12/26 13:10:29 coord: ticket ct_4333f2b95211a07e950fadbd released
+2026/12/26 13:10:29 INFO request request_id=req-858871d935b7eb8e method=DELETE route=other path=/v1/coord/tickets/ct_4333f2b95211a07e950fadbd status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd
+2026/12/26 13:10:29 coord: ticket ct_b3f2f87e86035c76dae2118c granted 1 unit(s) of cr_58fc389c5f2d
+2026/12/26 13:10:29 coord: ticket ct_b3f2f87e86035c76dae2118c joined cr_58fc389c5f2d (1 unit(s))
+2026/12/26 13:10:29 INFO request request_id=req-e931b952810eee1c method=POST route=other path=/v1/coord/resources/cr_58fc389c5f2d/join status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd
+2026/12/26 13:10:29 coord: ticket ct_b3f2f87e86035c76dae2118c released
+2026/12/26 13:10:29 INFO request request_id=req-3d8e386df575530d method=DELETE route=other path=/v1/coord/tickets/ct_b3f2f87e86035c76dae2118c status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd
+2026/12/26 13:10:29 coord: ticket ct_a06e3916f545a9f4d6070659 granted 1 unit(s) of cr_58fc389c5f2d
+2026/12/26 13:10:29 coord: ticket ct_a06e3916f545a9f4d6070659 joined cr_58fc389c5f2d (1 unit(s))
+2026/12/26 13:10:29 INFO request request_id=req-a816a4a0fe750d25 method=POST route=other path=/v1/coord/resources/cr_58fc389c5f2d/join status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd
+2026/12/26 13:10:29 coord: ticket ct_a06e3916f545a9f4d6070659 released
+2026/12/26 13:10:29 INFO request request_id=req-c52be54254cecc54 method=DELETE route=other path=/v1/coord/tickets/ct_a06e3916f545a9f4d6070659 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd
+2026/12/26 13:10:29 coord: ticket ct_48ec77afa0106350970b3e53 joined cr_58fc389c5f2d (1 unit(s))
+2026/12/26 13:10:29 INFO request request_id=req-6760a0bec9f62d91 method=POST route=other path=/v1/coord/resources/cr_58fc389c5f2d/join status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd
+2026/12/26 13:10:29 coord: ticket ct_20bcbf3abd0d691ab6afceff granted 2 unit(s) of cr_58fc389c5f2d
+2026/12/26 13:10:29 coord: ticket ct_23e4fabfdd64ee6a1c245cac released
+2026/12/26 13:10:29 INFO request request_id=req-331ededf70bd632a method=DELETE route=other path=/v1/coord/tickets/ct_23e4fabfdd64ee6a1c245cac status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd
+2026/12/26 13:10:29 INFO request request_id=req-083a55d81ddf2bbc method=GET route=other path=/v1/coord/tickets/ct_20bcbf3abd0d691ab6afceff status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7d373b40bd
+--- PASS: TestCoordCapacityBackfillAndBoundedSkips (0.01s)
+=== RUN   TestDeployPreviewPublishRollbackAndGates
+--- PASS: TestDeployPreviewPublishRollbackAndGates (0.00s)
+=== RUN   TestParseProviderCapacityOfferStrictAndReachability
+--- PASS: TestParseProviderCapacityOfferStrictAndReachability (0.00s)
+=== RUN   TestSignedProviderCapacityRegistryAndReservations
+--- PASS: TestSignedProviderCapacityRegistryAndReservations (0.00s)
+=== RUN   TestReservationsBelongToATenantAndEnd
+--- PASS: TestReservationsBelongToATenantAndEnd (0.00s)
+=== RUN   TestProviderCapacitySharedVectorParity
+--- PASS: TestProviderCapacitySharedVectorParity (0.00s)
+=== RUN   TestSnapshotCapacityStaysExact
+--- PASS: TestSnapshotCapacityStaysExact (0.00s)
+=== RUN   TestSchedulerReservationsPreventOverAllocation
+--- PASS: TestSchedulerReservationsPreventOverAllocation (0.00s)
+=== RUN   TestMarketplaceCatalogIsolationAndConsentGates
+--- PASS: TestMarketplaceCatalogIsolationAndConsentGates (0.00s)
+=== RUN   TestUsageReceiptChainIdempotencyAndTamperRejection
+--- PASS: TestUsageReceiptChainIdempotencyAndTamperRejection (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.399s

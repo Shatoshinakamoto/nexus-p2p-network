@@ -312,6 +312,7 @@ type attachedPeer struct {
 	embeds    int           // embed commands sent and not yet answered (node_embed.go)
 	compose   *composeCaps  // validated compose broker record (compose_test_tools.go), nil when the node runs no tests
 	composes  int           // compose_up_test commands sent and not yet answered (one at a time per node)
+	spaces    int           // space commands sent and not yet answered (spaces.go)
 	medias    int           // media_job commands sent and not yet answered (media_jobs.go, ADR-062)
 	nodeName  string
 	addr      string             // client address at sign-in (clientIP); used only to bind the NR-15 host id (fit_host.go)
@@ -1200,6 +1201,11 @@ func (a *nodeAttach) commandResult(w http.ResponseWriter, r *http.Request, ip st
 	if p.composes > 0 && composeMaxResultBytes > limit {
 		limit = composeMaxResultBytes
 	}
+	// SECURITY: a space's answer (a previewed page, a piece of a file) gets its bound only while this peer has a space
+	// command outstanding (spaces.go, CWE-770).
+	if p.spaces > 0 && spaceMaxResult > limit {
+		limit = spaceMaxResult
+	}
 	// SECURITY: a media file (base64, at most 16 MiB decoded) gets its bound only while this peer has a media job
 	// outstanding (ADR-062, CWE-770).
 	if p.medias > 0 && mediaMaxResult > limit {
@@ -1344,9 +1350,9 @@ func (a *nodeAttach) syncNode(p *attachedPeer, full bool) error {
 	// NX-1 engine lanes and the ADR-037 role: bounded node claims used only to order/narrow eligible nodes and to
 	// pick the automatic-cluster pool (engine_lanes.go; NIST AC-6: they grant nothing).
 	n.Lanes, n.Role = engineLanesOf(caps, n.ModelEngine), nodeRole(caps)
-	n.NexusFeatures = nexusFeaturesOf(caps)               // ADR-054 C3: allow-listed; narrows tool routing only
-	n.MediaKinds, n.MediaKey = mediaCapsOf(caps["media"]) // ADR-062 MJ1: allow-listed kinds + checked signing key
-	n.Fit = parseFitCard(caps["fit_card"])                // NR-15: bounded claim; reorders inside a tier only (fit_routing.go)
+	n.NexusFeatures = nexusFeaturesOf(caps)                             // ADR-054 C3: allow-listed; narrows tool routing only
+	n.MediaKinds, n.MediaTools, n.MediaKey = mediaCapsOf(caps["media"]) // ADR-062 MJ1: allow-listed kinds + checked signing key
+	n.Fit = parseFitCard(caps["fit_card"])                              // NR-15: bounded claim; reorders inside a tier only (fit_routing.go)
 	// NR-15 / RTM-19: signed measured cards from pinned keys replace the node's own claim (fit_signed.go).
 	if keys, _ := parseFitCardKeys(a.g.Cfg.Fabric.FitCardKeys); keys != nil { // validated at start
 		digests := make(map[string]string, len(loaded))

@@ -15,8 +15,8 @@ export const ROLES: readonly Role[] = ["node", "both", "gateway"];
 
 /** Every page in the sidebar. `built` is false for pages the plan adds in later phases (R3 onwards). */
 export type PageId =
-  | "home" | "overview" | "usage" | "jobs" | "tools" | "catalog" | "explain" | "agents" | "waits" | "missions" | "federation" | "experimental" | "gwsettings" | "activity" | "files" | "models" | "coding" | "nodes" | "keys" | "audit"
-  | "network" | "connectivity" | "security" | "containers" | "account" | "setup" | "settings";
+  | "home" | "overview" | "usage" | "payments" | "jobs" | "tools" | "catalog" | "explain" | "agents" | "waits" | "missions" | "federation" | "experimental" | "gwsettings" | "activity" | "files" | "models" | "coding" | "nodes" | "keys" | "audit"
+  | "network" | "pages" | "hosting" | "connectivity" | "security" | "containers" | "account" | "setup" | "settings";
 
 export interface PageDef {
   id: PageId;
@@ -35,6 +35,7 @@ export const PAGES: readonly PageDef[] = [
   { id: "home", label: "Home", gatewayOnly: false, bottom: false, built: true, sub: "This computer, Docker and Ollama, and what is running now." },
   { id: "overview", label: "Gateway overview", gatewayOnly: true, bottom: false, built: true, sub: "Version, nodes online, and the tokens and requests of the last 24 hours." },
   { id: "usage", label: "Usage", gatewayOnly: true, bottom: false, built: true, sub: "Tokens this month over every key, a year of daily use, the top models, and the tokens the network saved." },
+  { id: "payments", label: "Payment receipts", gatewayOnly: true, bottom: false, built: true, sub: "The signed usage receipts this gateway holds: who served whom, how much, and what was recorded. Nothing is paid from here." },
   { id: "jobs", label: "Live jobs", gatewayOnly: true, bottom: false, built: true, sub: "The newest jobs: state, stage, model, progress and which key sent them." },
   { id: "tools", label: "Toolkit calls", gatewayOnly: true, bottom: false, built: true, sub: "Every tool the models called through this gateway: calls, errors, refusals, approvals and time, and the newest calls." },
   { id: "catalog", label: "Model catalog", gatewayOnly: true, bottom: false, built: true, sub: "The models this gateway allows, with pinned digests, and the pulls onto nodes in progress." },
@@ -53,6 +54,8 @@ export const PAGES: readonly PageDef[] = [
   { id: "keys", label: "API keys for people", gatewayOnly: true, bottom: false, built: true, sub: "Keys for the people who send prompts to your gateway." },
   { id: "audit", label: "Audit log", gatewayOnly: true, bottom: false, built: true, sub: "Every admin change and every refused admin request: when, what, which key, from where." },
   { id: "network", label: "Network", gatewayOnly: false, bottom: false, built: true, sub: "The gateway this computer's node is joined to and how it reaches it, and a map of this gateway's hub, member gateways and nodes." },
+  { id: "pages", label: "Shared pages", gatewayOnly: false, bottom: false, built: true, sub: "Write pages with other people, also offline. Providers carry them between you and can only see sealed blocks." },
+  { id: "hosting", label: "Storage and sites", gatewayOnly: false, bottom: false, built: true, sub: "Lend disk space and upload within your own limits, and publish your sites on other people's computers." },
   { id: "connectivity", label: "Connectivity", gatewayOnly: false, bottom: false, built: true, sub: "Can others reach this computer without a forwarded port? The NAT check, this setup's relays and rendezvous services, and the direct or relayed paths its agents use." },
   { id: "security", label: "Security", gatewayOnly: false, bottom: false, built: true, sub: "Run the isolation check again, see every request web tools sent out and what was refused." },
   { id: "containers", label: "Containers and logs", gatewayOnly: false, bottom: false, built: true, sub: "Every container of this setup with its state, health and image, and each one's newest log lines." },

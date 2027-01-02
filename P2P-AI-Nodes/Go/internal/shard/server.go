@@ -30,7 +30,10 @@ import (
 	"regexp"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 )
 
 // Turn is one chat message for the head: role is system, user or assistant.
@@ -90,19 +93,37 @@ func (c *nonceCache) use(nonce string, now, until int64) bool {
 
 // Server answers the gateway. Create it with NewServer.
 type Server struct {
-	cfg    *Config
-	key    []byte
-	run    Runner
-	log    *slog.Logger
-	now    func() time.Time
-	slot   chan struct{} // capacity 1: one head run at a time
-	nonces *nonceCache
+	cfg     *Config
+	key     []byte
+	run     Runner
+	log     *slog.Logger
+	now     func() time.Time
+	slot    chan struct{} // capacity 1: one head run at a time
+	waiting atomic.Int32  // requests waiting for the slot
+	nonces  *nonceCache
+
+	// Lend is the computer's own limits file (DSV-72); nil allows everything. Set it before the first request.
+	Lend *lendlimits.Guard
 }
 
 // NewServer builds the handler state. key is GATEWAY_SIGNING_KEY's value (from cfg.SigningKeyFile).
 func NewServer(cfg *Config, key []byte, run Runner, log *slog.Logger) *Server {
 	return &Server{cfg: cfg, key: key, run: run, log: log, now: time.Now, slot: make(chan struct{}, 1),
 		nonces: newNonceCache(100000)}
+}
+
+// lending says why the limits file stops new answers now, or "". Work of the person's own gateways is not lending: the
+// head only runs plans signed by one of head.trusted_gateways, so when all of those are the person's own, so is the work.
+// SECURITY: the ids come from this program's own settings, never from the request (CWE-290).
+func (s *Server) lending() string {
+	own := len(s.cfg.Head.TrustedGateways) > 0
+	for _, g := range s.cfg.Head.TrustedGateways {
+		own = own && s.Lend.Own(g)
+	}
+	if own {
+		return ""
+	}
+	return s.Lend.Refuse(lendlimits.Compute)
 }
 
 type apiError struct {
@@ -231,6 +252,29 @@ func (s *Server) maxTokens(opts map[string]any) int {
 	return n
 }
 
+// takeSlot reserves the one head for a request, waiting up to queue_wait_s; false = busy or the caller went away.
+func (s *Server) takeSlot(ctx context.Context) bool {
+	select {
+	case s.slot <- struct{}{}:
+		return true
+	default:
+	}
+	if s.waiting.Add(1) > MaxWaiting || *s.cfg.QueueWaitS == 0 {
+		s.waiting.Add(-1)
+		return false
+	}
+	defer s.waiting.Add(-1)
+	t := time.NewTimer(time.Duration(*s.cfg.QueueWaitS) * time.Second)
+	defer t.Stop()
+	select {
+	case s.slot <- struct{}{}:
+		return true
+	case <-t.C:
+	case <-ctx.Done():
+	}
+	return false
+}
+
 func (s *Server) chat(w http.ResponseWriter, r *http.Request) *apiError {
 	// SECURITY: bounded read before anything else (CWE-770); a gzip body is refused (p2pshard never registers
 	// accepts_gzip), so no decompression bomb path exists (CWE-409).
@@ -271,10 +315,14 @@ func (s *Server) chat(w http.ResponseWriter, r *http.Request) *apiError {
 	if _, err := base64.StdEncoding.DecodeString(plan); err != nil {
 		return fail(400, "a gateway-signed execution plan is required")
 	}
-	// SECURITY: one run at a time; a second request gets 429 and the gateway tries another node (NIST SC-5).
-	select {
-	case s.slot <- struct{}{}:
-	default:
+	// The person's own limits come before the slot: 429 sends the gateway to another node (DSV-72).
+	if why := s.lending(); why != "" {
+		s.log.Info("request refused by the limits file", "reason", why)
+		return fail(http.StatusTooManyRequests, "busy")
+	}
+	// SECURITY: one run at a time; a few requests wait a bounded time, the rest get 429 and the gateway tries another
+	// node (NIST SC-5, CWE-770). Go serves channel senders in arrival order, so nobody is overtaken.
+	if !s.takeSlot(r.Context()) {
 		return fail(http.StatusTooManyRequests, "busy")
 	}
 	defer func() { <-s.slot }()

@@ -25,9 +25,10 @@ var EventTypes = map[string]bool{
 	"artifact.created": true, "tool.text_calls": true, "run.nudged": true, "context.condensed": true, "context.injected": true, "run.completed": true, "run.failed": true, "run.cancelled": true,
 	"tool.window_approved": true, "tool.window_held": true, "run.child_started": true, "run.child_finished": true, "run.child_waiting": true,
 	"run.small_model": true, "run.environment": true, "run.os_baseline": true, "run.experience_hint": true, "tools.shortlisted": true, "tool.cleaned": true, "tool.repair": true,
-	"tool.auto_test": true,
-	"route.climbed":  true,
-	"tool.guard":     true,
+	"tool.auto_test":   true,
+	"route.climbed":    true,
+	"tool.guard":       true,
+	"run.tools_run_on": true,
 }
 
 // RunBundle records the bundle a run named: its name, version, and skipped tools.

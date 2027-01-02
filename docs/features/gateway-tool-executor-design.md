@@ -1,6 +1,10 @@
 # A separately sandboxed gateway tool executor: design
 
-**Status:** design only (2026-12-15, this page; item PRC-H-12). No code was written and the requirement is not
+**Status (2026-12-26):** a first, smaller version is built: [gateway-tool-executor.md](gateway-tool-executor.md) (ADR-064).
+It reads compose files in a confined process and needs no socket, manifest or staged copies. This page stays as the
+record of the wider plan; what it says about later slices is not built.
+
+**Status when written:** design only (2026-12-15, this page; item PRC-H-12). No code was written and the requirement was not
 met: R-023 in [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md) stays 📄 "design only. No
 implementation exists". Nothing here is built, enabled or the default, and the gateway runs no caller-chosen code
 on its own side today. This page is the design record for that later component, so the work has a scope, a trust

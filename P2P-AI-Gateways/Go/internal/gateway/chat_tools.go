@@ -47,7 +47,7 @@ func (g *Gateway) chatWithTools(w http.ResponseWriter, r *http.Request, k *APIKe
 	}
 	for key := range opt {
 		switch key {
-		case "project_id", "tools", "max_steps", "max_tool_calls", "context", "model_engine":
+		case "project_id", "tools", "max_steps", "max_tool_calls", "context", "model_engine", "tools_run_on":
 		default:
 			return bad("unknown p2p field " + safeField(key))
 		}
@@ -84,6 +84,9 @@ func (g *Gateway) chatWithTools(w http.ResponseWriter, r *http.Request, k *APIKe
 	}
 	if v, present := opt["max_tool_calls"]; present {
 		run["max_tool_calls"] = v // validated by startRunFromBody
+	}
+	if v, present := opt["tools_run_on"]; present {
+		run["tools_run_on"] = v // where tools may run; validated by startRunFromBody (tool_route.go)
 	}
 	if v, present := opt["model_engine"]; present {
 		run["model_engine"] = v // validated by startRunFromBody (ADR-038 E2)

@@ -1,0 +1,8 @@
+job 1: a rival ranked ahead by the Rust rule had claimed it; we witnessed it, saw we could not win, signed no claim and ran nothing
+job 2: witnessed, claimed, won against an earlier rival claim, ran 4 real questions, published
+nexus-bench agrees: both jobs ordered by our witnesses, the winners are the rival (job 1) and our key (job 2), result 0.75 on 4 questions for the model file
+third pass: job 2 is done, job 1 still belongs to the rival, nothing run, scratch folder empty
+job 3 (another model): skipped; still one result
+nexus-bench agrees: job 4 is complete without the runs of the provider that lied, score 0.444 instead of 0.556; two strikes for that provider, none for the others
+job 4 (two shards): wrong answers were checked, outvoted and replaced; their provider stopped by itself; job 5 (the same test) was not run
+p2pbench swarm-work against the real runtime: PASS

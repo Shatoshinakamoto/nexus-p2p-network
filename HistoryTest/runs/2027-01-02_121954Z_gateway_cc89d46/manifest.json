@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "42efa51df7a6de400c62769a816309e4323fff55074a025b7db5ed7151c24e16",
+   "size": 1401
+  },
+  "command.txt": {
+   "sha256": "da523d3cb2b83ea6f260ff31a1cbb260e2b5cf5ee45aeb89e207e4ea04f580ca",
+   "size": 135
+  },
+  "environment.md": {
+   "sha256": "665c02a27e19dee7c45ec41751ecca23351d56a252720ae7da6947d28ba495a1",
+   "size": 214
+  },
+  "logs/output.log": {
+   "sha256": "7b490424fe9de9fa86f9150c2676f373e8494964eec1db80ddb3edda9adffbde",
+   "size": 9206
+  },
+  "results/summary.txt": {
+   "sha256": "fc9bd95c23a6b35e7d7af5f4cfe89da6904e186b65111f2ea1bae74aab5b57a7",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "23872d51255be9cf04674a11edae30724921327800a48770377cd8d6c8832a2f",
+  "run_id": "2026-12-27_004817Z_ci_9bcafbd"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/shp-n9",
+  "collected_utc": "",
+  "commit": "cc89d466957292c3e251d0a0906cf211e816dff0",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T12:19:54Z",
+  "dirty": false,
+  "duration_s": 268.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_121954Z_gateway_cc89d46",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 121,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "SHP-N9",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N9 gateway Go tests (whole module)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

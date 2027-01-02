@@ -1,0 +1,11 @@
+id: 2027-01-02_121952Z_fleet_9871470
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 432
+failed: 0
+skipped: 7
+count_unit: tests
+exit_code: 0
+duration_s: 258.5
+commit: 98714705bb6d53ea0d03a771a29a4899b52662d6
+machine: cloud

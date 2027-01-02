@@ -12,6 +12,8 @@
 //	                    results into the bundle a node sends to its gateway (host.go, NBS-45)
 //	p2pbench own  --model TAG --model-file FILE --suite NAME... --key FILE ...: scores this owner's own model while the
 //	                    node is idle and keeps that bundle up to date (own.go, NBS-46)
+//	p2pbench hosts push|pull|keys --source URL...: sends such results to servers that keep them, or fetches what
+//	                    they know about a model; every record is verified here (hosts.go, NBS-52)
 //	p2pbench version
 //
 // Exit codes: 0 success; 1 runtime failure; 2 invalid arguments or config, or running as root.
@@ -23,6 +25,7 @@
 package main
 
 import (
+	"context"
 	"crypto/ed25519"
 	"crypto/x509"
 	"encoding/pem"
@@ -37,10 +40,13 @@ import (
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
 )
 
-const version = "0.3.0"
+const version = "0.4.0"
+
+const runnerOutHelp = "also log what the runner prints, to find out why a run fails (it can contain test questions and answers)"
 
 type multi []string
 
@@ -48,6 +54,21 @@ func (m *multi) String() string     { return strings.Join(*m, ",") }
 func (m *multi) Set(v string) error { *m = append(*m, v); return nil }
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
+
+// stdin is what --stop-with-stdin watches; tests put a pipe here.
+var stdin io.Reader = os.Stdin
+
+// untilClosed returns a context that also ends when r ends. A program that starts p2pbench with a pipe as standard input
+// can so stop it on every system without a signal, and p2pbench does not outlive that program: the system closes the pipe
+// then (CWE-404). What is written to r is thrown away.
+func untilClosed(ctx context.Context, r io.Reader) (context.Context, context.CancelFunc) {
+	ctx, stop := context.WithCancel(ctx)
+	go func() {
+		_, _ = io.Copy(io.Discard, r)
+		stop()
+	}()
+	return ctx, stop
+}
 
 // readKey reads the API key from an owner-only regular file (CWE-522, CWE-732).
 func readKey(path string) (string, error) {
@@ -102,7 +123,7 @@ func readAdvertKey(path string) (ed25519.PrivateKey, error) {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: p2pbench run|once|check|own|host-card|swarm-publish|swarm-work|vault-key|vault-open|version [flags]")
+		fmt.Fprintln(stderr, "usage: p2pbench run|once|check|own|host-card|hosts|swarm-publish|swarm-work|vault-key|vault-open|version [flags]")
 		return 2
 	}
 	cmd := args[0]
@@ -110,13 +131,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "p2pbench", version)
 		return 0
 	}
-	if cmd == "vault-key" || cmd == "vault-open" || cmd == "host-card" || cmd == "own" || cmd == "swarm-publish" || cmd == "swarm-work" {
+	if cmd == "vault-key" || cmd == "vault-open" || cmd == "host-card" || cmd == "hosts" || cmd == "own" || cmd == "swarm-publish" || cmd == "swarm-work" {
 		if os.Geteuid() == 0 {
 			fmt.Fprintln(stderr, "p2pbench: refusing to run as root") // SECURITY: CWE-250
 			return 2
 		}
 		if cmd == "host-card" {
 			return hostCardCmd(args[1:], stdout, stderr)
+		}
+		if cmd == "hosts" {
+			return hostsCmd(args[1:], stdout, stderr)
 		}
 		if cmd == "own" {
 			return ownCmd(args[1:], stdout, stderr)
@@ -151,12 +175,17 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs.Var(&runnerArgs, "runner-arg", "argument for the runner (repeatable, no shell)")
 	fs.Var(&mods, "modality", "modality this host benchmarks: text|vision|image|video|audio|retrieval|omni (repeatable)")
 	fs.Var(&pass, "pass-env", "environment variable passed through to the runner (repeatable)")
+	runnerOut := fs.Bool("runner-output", false, runnerOutHelp)
 	timeout := fs.Duration("run-timeout", 2*time.Hour, "longest time one shard may run")
 	beat := fs.Duration("heartbeat", time.Minute, "time between lease heartbeats (keep below the gateway's lease)")
 	upload := fs.Bool("upload", false, "also upload result.json (at most 1 MiB) for the job's owner")
 	keep := fs.String("keep-dir", "", "opt-in: keep a copy of each result.json here (default: keep nothing)")
 	advKey := fs.String("advert-key", "", "owner-only Ed25519 PKCS#8 file (nexus-bench bench-ed25519.pk8): sign capability adverts with the result-signing key")
 	hf := fs.Bool("hf", true, "take Hugging Face jobs: download the pinned model from huggingface.co, delete it afterwards (false = refuse them)")
+	caFile := fs.String("ca-file", "", "PEM file with the CA that signed the gateway's certificate (default: the system's CAs)")
+	pins := fs.String("pin-sha256", "", "SHA-256 of the gateway's certificate, up to 4 separated by commas; any other certificate is refused")
+	withStdin := fs.Bool("stop-with-stdin", false, "stop as on Ctrl+C when standard input is closed (for a program that starts p2pbench)")
+	low := fs.Bool("low-priority", false, "run the runner after the computer's other programs")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
 	}
@@ -179,7 +208,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 	c := &benchprov.Config{Gateway: *gw, APIKey: key, ScratchRoot: *scratch, FloorMB: *floor, RAMMB: *ram,
 		VRAMMB: *vram, Modalities: mods, Runner: append([]string{*runner}, runnerArgs...), PassEnv: pass,
 		RunTimeout: *timeout, Heartbeat: *beat, Upload: *upload, KeepDir: *keep, NoHF: !*hf, FreeRAM: node.AvailableRAM,
-		Log: logger.Printf}
+		RunnerOutput: *runnerOut, LowPriority: *low, Log: logger.Printf}
+	if *caFile != "" || *pins != "" {
+		// The node's own rules for a gateway with a private CA or a pinned certificate (join files carry both).
+		hc, err := node.GatewayHTTPClient(*gw, node.TLSConfig{CAFile: *caFile, PinSHA256: *pins}, time.Minute)
+		if err != nil {
+			fmt.Fprintln(stderr, "p2pbench: --ca-file or --pin-sha256:", err)
+			return 2
+		}
+		c.HTTP = hc
+	}
 	if *advKey != "" {
 		ak, err := readAdvertKey(*advKey)
 		if err != nil {
@@ -199,8 +237,18 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if n := c.SweepStale(); n > 0 {
 		logger.Printf("bench: removed %d workspace(s) left by an earlier crash", n)
 	}
+	lend, err := lendlimits.Open(logger.Printf)
+	if err != nil {
+		fmt.Fprintln(stderr, "p2pbench:", err)
+		return 2
+	}
+	c.Lend = lend
 	ctx, stop := benchprov.SignalContext()
 	defer stop()
+	if *withStdin {
+		ctx, stop = untilClosed(ctx, stdin)
+		defer stop()
+	}
 	if cmd == "once" {
 		out := c.RunOnce(ctx)
 		if out.Err != nil {
@@ -209,18 +257,27 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 		return 0
 	}
-	// Idle backoff 15 s .. 5 min: a provider must ask for work, but asks less often while the queue is empty.
-	wait := 15 * time.Second
+	work(ctx, c.RunOnce, logger.Printf)
+	return 0
+}
+
+// work runs shard after shard until ctx ends. The pauses grow from 15 s to 5 min: a provider must ask for work, but asks
+// less often while there is none.
+func work(ctx context.Context, once func(context.Context) benchprov.Outcome, logf func(string, ...any)) {
+	wait, waiting := 15*time.Second, false
 	for ctx.Err() == nil {
-		out := c.RunOnce(ctx)
+		out := once(ctx)
 		switch {
 		case out.Err != nil:
-			logger.Printf("bench: %v", out.Err)
-			wait = min(wait*2, 5*time.Minute)
+			logf("bench: %v", out.Err)
+			wait, waiting = min(wait*2, 5*time.Minute), false
 		case out.Idle:
-			wait = min(wait*2, 5*time.Minute)
+			if !waiting { // said once, so that a person sees that the gateway answers
+				logf("bench: connected; the gateway has no work for this computer now")
+			}
+			wait, waiting = min(wait*2, 5*time.Minute), true
 		default:
-			wait = 15 * time.Second
+			wait, waiting = 15*time.Second, false
 			continue
 		}
 		select {
@@ -228,7 +285,6 @@ func run(args []string, stdout, stderr io.Writer) int {
 		case <-time.After(wait):
 		}
 	}
-	return 0
 }
 
 // vaultCmd runs vault-key and vault-open (NBS-19). Errors are fixed words; item text and keys are never printed

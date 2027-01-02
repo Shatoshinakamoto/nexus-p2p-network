@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d29c98887ca9a0c2031f5f3dce23f1fe0c2a24ad9458f01150595d3ffd12ae65",
+   "size": 1417
+  },
+  "command.txt": {
+   "sha256": "e3dde9932c2f6b53da1861cba906768496888228edf27e23e625a3eb63eb8db2",
+   "size": 842
+  },
+  "environment.md": {
+   "sha256": "e3de5990f90e7f49ad1d12a73bc95df26d73880196ad439e41229dd5868756d6",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "5b475b59df6d71ecf2667d89f27dc7805f94697c2d14e78f8080e475d8b32597",
+   "size": 20075
+  },
+  "results/summary.txt": {
+   "sha256": "47682194c1f319e807eac3f049e51bf0e183f56b9716b4e4e4dbe6b2504e2836",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1d9ac8583a0641553ad455131e95c465e954181b3ab8fb519813323de1a59b07",
+  "run_id": "2026-12-26_160238Z_spaces_4726138"
+ },
+ "run": {
+  "area": "ci-replay",
+  "branch_or_pr": "822",
+  "collected_utc": "",
+  "commit": "4726138ceb4b7866c93bdc245e9a03af921ffb0f",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T16:05:16Z",
+  "dirty": false,
+  "duration_s": 20.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_160516Z_ci-replay_4726138",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 253,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build peer sandboxes and tool controls",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Script and Compose validation steps of CI",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

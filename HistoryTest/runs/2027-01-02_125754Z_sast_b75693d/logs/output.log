@@ -1,0 +1,11 @@
+gosec reports: 18 arguments
+high-severity findings: 246  in baseline: 241  new: 5  baseline entries no longer found: 2
+note: Semgrep could not parse a part of 4 file(s) and read the rest: P2P-AI-Clients/TypeScript/src/index.ts, P2P-AI-Desktop/app/src/components/OpenLifeCanaryCard.tsx, deploy/volunteer/setup.sh, scripts/volunteer_stack_e2e.sh
+NEW gosec G704 P2P-AI-Nodes/Go/cmd/p2pwitness/main.go:248 (line sha256 df857aa6bef3d7d7)
+NEW gosec G704 P2P-AI-Nodes/Go/cmd/p2pwitness/main.go:255 (line sha256 c66cda8807cb863c)
+NEW gosec G703 P2P-AI-Nodes/Go/cmd/p2pwitness/main.go:340 (line sha256 bf9e63284e022337)
+NEW gosec G703 P2P-AI-Nodes/Go/cmd/p2pwitness/main.go:343 (line sha256 23c063eb885bdab3)
+NEW gosec G703 P2P-AI-Nodes/Go/cmd/p2pwitness/main.go:403 (line sha256 b65fa7d7d8f8259c)
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/paydual/paydual.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Gateways/Go/internal/paydual/paydual.go
+SAST gate: FAIL. Fix each new finding, or review it and add it to the baseline with its reason (docs/files/sast-baseline.md).

@@ -7,9 +7,10 @@
  * Trust boundary: the webview and the Rust core (Tauri IPC, limited by capabilities/default.json to these commands).
  * Security: no secret ever comes back through these calls. The join file's token and new API keys stay in Rust and in
  * owner-only files (CWE-522, CWE-532); errors from Rust name the problem, never a secret.
- * Dependencies: @tauri-apps/api (pinned in package.json) for invoke and Channel.
+ * The host that runs the commands is set in host.ts: Tauri in the desktop app, the caller's own in the page package.
+ * Dependencies: none (host-tauri.ts has the Tauri ones).
  */
-import { Channel, invoke } from "@tauri-apps/api/core";
+import { hostCall } from "./host.ts";
 import type { Facts, RequestDto, Value } from "./model.ts";
 import type { RunResult } from "./view.ts";
 import type {
@@ -25,9 +26,9 @@ import type {
 export type Outcome<T> = { ok: true; value: T } | { ok: false; error: string };
 
 /** Runs one command and turns a thrown error into an Outcome, so views never see an unhandled rejection. */
-async function call<T>(cmd: string, args: Record<string, unknown>): Promise<Outcome<T>> {
+async function call<T>(cmd: string, args: Record<string, unknown>, onLine?: (line: string) => void): Promise<Outcome<T>> {
   try {
-    return { ok: true, value: await invoke<T>(cmd, args) };
+    return { ok: true, value: (await hostCall(cmd, args, onLine)) as T };
   } catch (e) {
     return { ok: false, error: String(e) };
   }
@@ -186,9 +187,7 @@ export const status = (dir: string) => call<RunResult>("status", { dir });
  * Security: lines are shown as React text only (CWE-79); the caller keeps a bounded number (CWE-400).
  */
 export function compose(dir: string, action: "start" | "stop", onLine: (line: string) => void): Promise<Outcome<RunResult>> {
-  const lines = new Channel<string>();
-  lines.onmessage = onLine;
-  return call<RunResult>("compose", { dir, action, onLine: lines });
+  return call<RunResult>("compose", { dir, action }, onLine);
 }
 
 /** One container of this setup (`docker compose ps`), names allow-listed in Rust. */
@@ -255,9 +254,7 @@ export const containerLogs = (dir: string, service: string, lines: number) =>
  * Rust). One stream at a time; it stops on `stopLogs`, a new `followLogs`, the container's end or after 30 minutes.
  */
 export function followLogs(dir: string, service: string, onLine: (line: string) => void): Promise<Outcome<number>> {
-  const lines = new Channel<string>();
-  lines.onmessage = onLine;
-  return call<number>("follow_logs", { dir, service, onLine: lines });
+  return call<number>("follow_logs", { dir, service }, onLine);
 }
 /** Stops the running log stream, if any. */
 export const stopLogs = () => call<null>("stop_logs", {});
@@ -297,6 +294,18 @@ export interface Usage {
 }
 /** Reads the Usage page (GET /v1/admin/usage/summary and the week's history). Read-only; the admin key stays in Rust. */
 export const gatewayUsage = (dir: string) => call<Usage>("gateway_usage", { dir });
+
+// ---- payment receipts (core payments.rs, P2P-NEXT-PAY-04) ----
+export interface ReceiptRow {
+  receipt_id: string; mode: string; provider: string; consumer: string; prompt_tokens: number; completion_tokens: number;
+  credits_delta: number; crypto_micro_usd: number; chain: string; tx_hash: string;
+}
+export interface Payments {
+  receipts: ReceiptRow[]; refused: number; held: number; prompt_tokens: number; completion_tokens: number;
+  credits: number; crypto_micro_usd: number; chains: number;
+}
+/** Reads the signed receipts of this setup's gateway (GET /v1/p2p/ledger/dual), checked again in Rust. */
+export const gatewayPayments = (dir: string) => call<Payments>("gateway_payments", { dir });
 
 // ---- B4 agents matrix (core agents.rs): point coding-agent CLIs on this computer at a gateway. The key is written by
 // Rust to an owner-only file and never comes back to the webview; the agents read it through a command at start.
@@ -516,9 +525,7 @@ export const saveGatewaySettings = (dir: string, pairs: [string, string][]) =>
  * Security: the lines are shown as React text only (CWE-79); the view keeps a bounded number (CWE-400).
  */
 export function runSetup(dir: string, request: RequestDto, onLine: (line: string) => void): Promise<Outcome<RunResult>> {
-  const lines = new Channel<string>();
-  lines.onmessage = onLine;
-  return call<RunResult>("run_setup", { dir, request, onLine: lines });
+  return call<RunResult>("run_setup", { dir, request }, onLine);
 }
 /** One line of "Sign-ins and keys": a plain value, or a secret named by `secret` (never its value). */
 export interface InfoItem { label: string; value: string; note: string; secret: string; present: boolean; showable: boolean }
@@ -677,6 +684,140 @@ export const builtinStart = (dir: string) => call<null>("builtin_start", { dir }
 export const builtinInstallPacks = (dir: string) => call<string[]>("builtin_install_packs", { dir });
 /** Stops the built-in node and runner. */
 export const builtinStop = () => call<null>("builtin_stop", {});
+
+/** The limits a person lends this computer within (hosting.rs, plan row DSV-70). Bytes; 0 means no limit for the uploads. */
+export interface HostingLimits {
+  folders: { path: string; max_bytes: number }[];
+  keep_free_bytes: number; upload_per_day_bytes: number; upload_bytes_per_second: number;
+  hours: string[]; owners: { key: string; max_bytes: number }[]; relays: string[];
+  hole_punching: boolean; show_sites: boolean;
+}
+export interface HostingStatus {
+  program_found: boolean;
+  /** The provider's key and addresses while this computer lends. */
+  lending: { provider_key: string; listen: string; web?: string } | null;
+  messages: string;
+  /** Lending ended by itself since the last look. */
+  ended: boolean;
+  limits: HostingLimits;
+  /** False before the first save: the limits are suggestions then. */
+  saved: boolean;
+  usage: { provider_key: string; folders: { path: string; max_bytes: number; used_bytes: number; free_bytes: number }[]; sent_today_bytes: number; open_now: boolean } | null;
+  problem: string;
+  /** The folder with the owner's secret, to back up. */
+  home: string | null;
+  owner_ready: boolean;
+  /** Name and address of the site that is previewed now. */
+  preview: [string, string] | null;
+}
+/** One kind of lending in the limits file. */
+export type LendKind = "storage" | "sites" | "compute" | "sandbox" | "web";
+/** The limits file of the whole computer (lending.rs, docs/configuration/lend-limits.md). 0 and an empty list mean no limit. */
+export interface Lend {
+  format: string; paused: boolean; off: string[]; hours: string[];
+  keep_free_bytes: number; storage_max_bytes: number; upload_per_day_bytes: number; upload_bytes_per_second: number;
+  max_jobs: number; max_cpu_percent: number; max_ram_percent: number; max_gpu_percent: number; own_gateways: string[];
+}
+export interface LendingStatus {
+  limits: Lend;
+  /** False when there is no limits file yet. */
+  saved: boolean;
+  /** Why each kind is refused now ("" = it is lent), and what all programs sent today; null without the program. */
+  now: { refused: Record<string, string>; sent_today_bytes: number } | null;
+  problem: string;
+}
+export const lendingStatus = (dir: string) => call<LendingStatus>("lending_status", { dir });
+/** Saves the limits after p2phost accepted them. Every lending program follows within 2 seconds. */
+export const lendingSave = (dir: string, limits: Lend) => call<null>("lending_save", { dir, limits });
+
+/** How a run of p2phost ended; `data` is its JSON answer, also for a failed push. */
+export interface HostingDone { ok: boolean; data: unknown; message: string }
+/** The closed list of actions in hosting.rs; Rust refuses everything else. */
+export type HostingAction =
+  | { do: "init" | "sites" | "providers" | "remove_relays" | "push" | "check" }
+  | { do: "add_provider"; peer: string } | { do: "remove_provider"; key: string } | { do: "add_relay"; url: string }
+  | { do: "publish"; site: string; dir: string; one_page: boolean; days: number; reviewed: string[] }
+  | { do: "releases"; site: string } | { do: "rollback"; site: string; to: number };
+export const hostingStatus = (dir: string) => call<HostingStatus>("hosting_status", { dir });
+/** Saves the limits after p2phost accepted them; a running lender starts again with them. */
+export const hostingSave = (dir: string, limits: HostingLimits) => call<null>("hosting_save", { dir, limits });
+export const hostingStart = (dir: string) => call<null>("hosting_start", { dir });
+export const hostingStop = () => call<null>("hosting_stop", {});
+export const hostingAction = (dir: string, action: HostingAction) => call<HostingDone>("hosting_action", { dir, action });
+/** Opens the newest release of a site in the browser, from this computer only. Returns the address. */
+export const hostingPreview = (dir: string, site: string) => call<string>("hosting_preview", { dir, site });
+
+/** Shared pages, tables and canvases (pages.rs, plan rows DSV-30 to DSV-32): a block, and a page as `p2phost page show` prints it. */
+export interface PageBlockText { kind: string; text: string; indent?: number; done?: boolean }
+export interface PageBlock extends PageBlockText {
+  id: string;
+  /** Names what this view shows of the block, for the next change of it. */
+  rev: string;
+  /** What other people wrote in this block at the same time. */
+  others?: PageBlockText[];
+}
+/** A part of a table (col, row, view, form) or of a canvas (shape, comment). All fields are texts. */
+export interface Part { id: string; is: string; fields: Record<string, string> }
+export type DocKind = "page" | "table" | "canvas";
+export interface SharedPage {
+  id: string; kind: DocKind; title: string; role: "owner" | "editor" | "reader" | ""; me: string;
+  members: { id: string; name: string; role: string }[];
+  providers: number;
+  /** Unix seconds of the last sync with a provider; 0 = never. */
+  synced: number;
+  /** This computer has changes that no provider has yet. */
+  waiting: boolean;
+  removed?: boolean;
+  /** Of a page. */
+  blocks?: PageBlock[];
+  /** Of a table or a canvas, in order; on a canvas later parts lie on top. */
+  parts?: Part[];
+  /** Of a table: view -> the rows it shows, filtered and sorted by the program. */
+  shown?: Record<string, string[]>;
+  /** Of a table, for its owner: the forms that take answers -> how many came so far. */
+  forms?: Record<string, number>;
+}
+export type PageEdit =
+  | { do: "title"; title: string } | { do: "add"; after: string; block: PageBlockText } | { do: "set"; id: string; rev: string; block: PageBlockText }
+  | { do: "add"; after: string; is: string; fields: Record<string, string> } | { do: "set"; id: string; fields: Record<string, string> }
+  | { do: "move"; id: string; after: string } | { do: "remove"; id: string; rev?: string };
+/** What the person behind a form code is asked (shareddoc/form.go). */
+export interface FormColumn { id: string; name: string; type: string; options?: string[]; need?: boolean }
+export interface PageForm { title: string; note?: string; columns: FormColumn[] }
+/** The closed list of actions in pages.rs; Rust refuses everything else. */
+export type PageAction =
+  | { do: "list" } | { do: "new"; kind: DocKind; title: string; name: string; text: string } | { do: "show" | "sync" | "export"; page: string }
+  | { do: "edit"; page: string; edits: PageEdit[] } | { do: "invite"; page: string; name: string; editor: boolean } | { do: "join"; code: string }
+  | { do: "remove_member"; page: string; member: string } | { do: "publish"; page: string; site: string; part: string }
+  | { do: "save"; page: string; folder: string; title: string; format: "md" | "html" | "csv" | "svg"; part: string }
+  | { do: "form"; page: string; form: string } | { do: "fill"; code: string; cells?: Record<string, string> } | { do: "leave"; page: string; force: boolean };
+export const pagesAction = (dir: string, action: PageAction) => call<HostingDone>("pages_action", { dir, action });
+export const hostingPreviewStop = () => call<null>("hosting_preview_stop", {});
+
+/** The benchmark provider of the Network page (bench_cmds.rs and the core's bench_kit.rs). */
+export interface BenchSettings { gateway_url: string; floor_gb: number; work_dir: string }
+export interface BenchStatus {
+  /** null when this app has no benchmark programs, or none that can be used (`kit_error` says why). */
+  kit: { questions: Record<string, number>; test_build: boolean } | null;
+  kit_error: string;
+  settings: BenchSettings;
+  key_saved: boolean;
+  /** This setup's own gateway, or "". */
+  local_gateway: string;
+  state: "stopped" | "running" | "busy";
+  /** Public key that the provider of the last start signs with, or "". */
+  signer: string;
+  log: string[];
+}
+export const benchStatus = (dir: string) => call<BenchStatus>("bench_status", { dir });
+/** Saves the settings; `key` null keeps the saved key. The key goes to Rust only and never comes back. */
+export const benchSave = (dir: string, settings: BenchSettings, key: string | null) => call<null>("bench_save", { dir, settings, key });
+export const benchForgetKey = (dir: string) => call<null>("bench_forget_key", { dir });
+/** Makes a key on this setup's own gateway and saves it with that gateway's address. */
+export const benchMakeKey = (dir: string) => call<null>("bench_make_key", { dir });
+export const benchStart = (dir: string) => call<null>("bench_start", { dir });
+/** Returns when the provider has cleaned up, which can take some seconds. */
+export const benchStop = () => call<null>("bench_stop", {});
 
 // ---- Wave N4/N7 WaitDAG & governance gateway routes (NXH-W7-02, P2P-AI-Gateways/Go/internal/gateway/wave4_api.go)
 // All calls go through Rust Tauri IPC so the webview CSP (connect-src ipc:) holds and no API/admin key ever reaches

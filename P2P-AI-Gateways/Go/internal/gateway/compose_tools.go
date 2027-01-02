@@ -87,7 +87,7 @@ func composeCheck(g *Gateway, c *toolCall) (Map, bool, *apiErr) {
 		return editErr("file_too_large", "the file is larger than 256 KB; a compose file for a test must be smaller")
 	}
 	text, _ := got["text"].(string)
-	doc, problem := parseComposeText(text)
+	doc, problem := g.readComposeText(c.ctx, text) // in the confined process with GATEWAY_EXEC_GATEWAY=readonly
 	if problem != "" {
 		return editErr("invalid_compose", problem)
 	}

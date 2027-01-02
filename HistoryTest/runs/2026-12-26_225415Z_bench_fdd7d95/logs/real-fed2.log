@@ -1,0 +1,9 @@
+a hub and two members over TLS, both trusted
+job 1: offered after a minute, queued at gateway B
+job 1: run by one provider of B, checked by another; verified at A and done at B
+job 2 (two shards): A's own provider ran one and B's provider the other, after a restart of the hub and of A
+nexus-bench accepts the records; the two shards are the 6 answers of job 1, by two different providers
+      1 2026/12/26 22:12:30 bench swarm relay: not_connected (will try again)
+      1 2026/12/26 22:12:31 bench swarm relay: not_connected (will try again)
+      2 2026/12/26 22:15:46 bench swarm relay: not_connected (will try again)
+one benchmark queue across a federation: PASS

@@ -1,0 +1,71 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d2b3874844a54844f00ac800231a1410dda04a60128bf399ea5f54508d64c0bc",
+   "size": 1849
+  },
+  "command.txt": {
+   "sha256": "620773a63a8ff4bf74861050e770a99d3e10177b1ecbd096b86a116576dcf983",
+   "size": 68
+  },
+  "environment.md": {
+   "sha256": "2018fe97c9181de6c4a64f3916f0d273dfd155babe101cd279bb425ef6ac49ec",
+   "size": 126
+  },
+  "logs/gateway-race-first-run.log": {
+   "sha256": "3f9e776db4bdf627b6d60d107d3a67a7635e0f15874ec1144993bd05e2e01833",
+   "size": 4110793
+  },
+  "logs/gateway-race-gateway-uploads.log": {
+   "sha256": "dfb525004fd982c6035a77627438aa3528dfd0d520dc6c7dfa92887eede05f78",
+   "size": 149
+  },
+  "logs/gw-all.log": {
+   "sha256": "9190b63b443eeaf98f4226c684b47a0adf3c4b6aa0589fcc9612756601debec3",
+   "size": 1790
+  },
+  "results/summary.txt": {
+   "sha256": "98d696a49f9de3a02f0f18cceb9489a6e33f7bff42d3582f739fd3b95bc5a8b7",
+   "size": 263
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e3568cc790e379204d906bd8ef52f06009c52b8f106e91a73dc72dcb84472ea8",
+  "run_id": "2026-12-26_132601Z_site_5ab818c"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-8ifzon",
+  "collected_utc": "2026-12-26T14:10:45Z",
+  "commit": "03850ed9d0946cf0923b8e32c747f9b933e940d2",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:10:41Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_141041Z_gateway_03850ed",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 25,
+  "record": "imported",
+  "redactions": {
+   "logs/gateway-race-first-run.log": {
+    "keylike": 1,
+    "secret": 34
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Audit plans: whole gateway suite",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

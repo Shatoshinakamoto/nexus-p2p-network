@@ -1,5 +1,5 @@
-// stage_head_main.cpp -- `p2p_stage_head`: run the head stage of a two-stage sharded model with a
-// gateway-signed plan, against a `p2p_stage_worker` tail over mTLS.
+// stage_head_main.cpp -- `p2p_stage_head`: run the head stage of a sharded model with a gateway-signed
+// plan, against the `p2p_stage_worker` of the plan's next stage over mTLS.
 //
 // Purpose: the head-side driver of distributed inference (REQUIREMENTS R-007). It takes the plan the gateway
 //   signed (POST /v1/admin/plans, field plan_b64, saved to a file), checks it, loads only the plan's stage-0
@@ -50,7 +50,9 @@ void usage() {
                "         --model MODEL.gguf --model-sha256 HEX [--prompt-format raw|chatml]\n"
                "         one request:  --plan PLAN.b64 --prompt-file PATH|-\n"
                "         resident:     --mode serve [--layers BEGIN:END]   (requests on stdin, docs/commands/p2p-stage-head.md)\n"
-               "         [--stream on|off] [--protocol-range MIN:MAX]\n"
+               "         [--stream on|off] [--protocol-range MIN:MAX] [--next PEER_ID=IPV4:PORT ...]\n"
+               "         [--activation-codec none|lz4|zstd|adaptive|f16] [--probe on|off]\n"
+               "         [--failover-plan PLAN.b64 ...] [--checkpoint PATH --checkpoint-key KEY.hex [--checkpoint-every N] [--resume on|off]] [--replay fast|exact]\n"
                "         [--max-new-tokens N] [--n-ctx N] [--max-model-bytes N] [--threads N] [--backend cpu|vulkan|rocm|cuda|metal] [--gpu-device N]\n"
                "         [--connect-timeout-ms N] [--recv-timeout-ms N] [--send-timeout-ms N]\n"
                "See docs/commands/p2p-stage-head.md.\n");
@@ -153,6 +155,13 @@ class StdinWatcher {
 
 int64_t now_s() {
   return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+}
+
+// --probe on: one line with the measured link, no addresses (CWE-200).
+void log_link(const LinkMetrics& m) {
+  std::fprintf(stderr, "stage head: link bandwidth_kbps=%llu rtt_us=%u jitter_us=%u loss_ppm=%s samples=%u\n",
+               static_cast<unsigned long long>(m.bandwidth_kbps), m.rtt_us, m.jitter_us,
+               m.loss_known ? std::to_string(m.loss_ppm).c_str() : "unknown", m.samples);
 }
 
 // The loaded stage: exactly one layer range of the pinned model, and its tokenizer.
@@ -303,7 +312,7 @@ int serve(const StageHeadOptions& o, const NodeIdentity& identity, const Ed25519
     if (st.compute->n_layer() != P.model.layer_count) { answer_err(2, "the model's layer count differs from the plan"); continue; }
     auto prompt = tokenize_prompt(o, *st.tok, prompt_text);
     if (!prompt.ok()) { answer_err(2, prompt.error().detail); continue; }
-    std::fprintf(stderr, "stage head: plan_id=%llu session_id=%llu layers=%u:%u tail=%s prompt_tokens=%zu\n",
+    std::fprintf(stderr, "stage head: plan_id=%llu session_id=%llu layers=%u:%u next=%s prompt_tokens=%zu\n",
                  static_cast<unsigned long long>(P.plan_id), static_cast<unsigned long long>(P.session_id),
                  mine.value().layer_begin, mine.value().layer_end, sanitize_for_log(P.stages[1].peer_id).c_str(),
                  prompt.value().size());
@@ -316,6 +325,7 @@ int serve(const StageHeadOptions& o, const NodeIdentity& identity, const Ed25519
     size_t streamed_bytes = 0;
     bool stream_over_cap = false;
     StageHeadHooks hooks;
+    hooks.on_link = log_link;
     hooks.cancel_requested = [&] { return g_cancel.load() || stream_over_cap; };
     if (stream) {
       hooks.on_token = [&](int32_t t) {
@@ -404,8 +414,36 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "error: plan refused [%s]: %s\n", to_string(mine.error().code), mine.error().detail.c_str());
     return 2;
   }
-  auto prompt_text = read_prompt(o.prompt_path);
-  if (!prompt_text.ok()) { std::fprintf(stderr, "error: %s\n", prompt_text.error().detail.c_str()); return 2; }
+  // Failover plans are checked now, so a wrong one is found before it is needed, and once more when it is used.
+  // SECURITY: the same authorization as the first plan; the layers must match what this process loads.
+  std::vector<ExecutionPlan> plans{P};
+  for (const auto& path : o.failover_plans) {
+    auto fp = load_plan_file(path);
+    auto fm = fp.ok() ? authorize_head_plan(fp.value(), o, verifier, now_s()) : Result<StageAssignment>(fp.error());
+    if (fm.ok() && (fm.value().layer_begin != mine.value().layer_begin || fm.value().layer_end != mine.value().layer_end))
+      fm = Err(ErrorCode::NotAssigned, "a failover plan must give this node the same layers");
+    if (!fm.ok()) {
+      std::fprintf(stderr, "error: failover plan refused [%s]: %s\n", to_string(fm.error().code), fm.error().detail.c_str());
+      return 2;
+    }
+    plans.push_back(std::move(fp.value()));
+  }
+  CheckpointKey ckey;
+  if (!o.checkpoint_path.empty()) {
+    auto k = load_checkpoint_key(o.checkpoint_key_path);
+    if (!k.ok()) { std::fprintf(stderr, "error: %s\n", k.error().detail.c_str()); return 2; }
+    ckey.k = k.value().k;
+  }
+  SessionCheckpoint ckpt;
+  Result<std::string> prompt_text = std::string();
+  if (o.resume) {
+    auto c = load_checkpoint(o, ckey);
+    if (!c.ok()) { std::fprintf(stderr, "error: checkpoint refused [%s]: %s\n", to_string(c.error().code), c.error().detail.c_str()); return 2; }
+    ckpt = std::move(c.value());
+  } else {
+    prompt_text = read_prompt(o.prompt_path);
+    if (!prompt_text.ok()) { std::fprintf(stderr, "error: %s\n", prompt_text.error().detail.c_str()); return 2; }
+  }
 
   // Exactly the plan's stage-0 layers, then the tokenizer (load_stage: digest pinned, size bounded).
   auto st = load_stage(o, mine.value().layer_begin, mine.value().layer_end);
@@ -415,32 +453,63 @@ int main(int argc, char** argv) {
                  P.model.layer_count);
     return 2;
   }
-  auto prompt = tokenize_prompt(o, *st.value().tok, prompt_text.value());
-  if (!prompt.ok()) { std::fprintf(stderr, "error: %s\n", prompt.error().detail.c_str()); return 2; }
+  if (!o.resume) {
+    auto prompt = tokenize_prompt(o, *st.value().tok, prompt_text.value());
+    if (!prompt.ok()) { std::fprintf(stderr, "error: %s\n", prompt.error().detail.c_str()); return 2; }
+    ckpt.model_digest = o.model_sha256;
+    ckpt.max_new_tokens = o.max_new_tokens;
+    ckpt.prompt = std::move(prompt.value());
+  }
 
-  std::fprintf(stderr, "stage head: plan_id=%llu session_id=%llu layers=%u:%u tail=%s prompt_tokens=%zu\n",
+  std::fprintf(stderr, "stage head: plan_id=%llu session_id=%llu layers=%u:%u next=%s prompt_tokens=%zu\n",
                static_cast<unsigned long long>(P.plan_id), static_cast<unsigned long long>(P.session_id),
                mine.value().layer_begin, mine.value().layer_end, sanitize_for_log(P.stages[1].peer_id).c_str(),
-               prompt.value().size());
+               ckpt.prompt.size() + ckpt.generated.size());
   const LlamaTokenizer& tk = *st.value().tok;
   // PRC-E-16 / PRC-F-11: SIGINT or SIGTERM during the session cancel it between steps: the sealed Cancel goes to
   // the tail and the text produced so far is printed (exit 3). PRC-F-10: --stream on prints each token as it arrives.
   StageHeadHooks hooks;
   hooks.cancel_requested = [] { return g_cancel.load(); };
+  hooks.on_link = log_link;
+  RecoveryConfig rcfg;
+  rcfg.max_attempts = static_cast<uint32_t>(plans.size());
+  rcfg.checkpoint_every = o.checkpoint_every;
+  rcfg.on_event = [](const std::string& line) { std::fprintf(stderr, "stage head: %s\n", line.c_str()); };
+  if (!o.checkpoint_path.empty()) {
+    rcfg.save = [&](const SessionCheckpoint& c) -> Status {
+      auto sealed = seal_checkpoint(c, ckey);
+      if (!sealed.ok()) return sealed.error();
+      return write_checkpoint_file(o.checkpoint_path, sealed.value());
+    };
+  }
   if (o.stream) {
-    hooks.on_token = [&tk](int32_t t) {
+    rcfg.on_token = [&tk](int32_t t) {
       // SECURITY: per-piece control-character filter (CWE-150); stdout carries only generated text.
       const std::string piece = sanitize_model_output(tk.piece(t));
       std::fwrite(piece.data(), 1, piece.size(), stdout);
       std::fflush(stdout);
     };
+    for (int32_t t : ckpt.generated) rcfg.on_token(t);  // --resume: stdout holds the whole answer
   }
   Result<StageGeneration> gen = Err(ErrorCode::InvalidArgument, "not run");
   {
     ScopedCancelSignals signals;
-    gen = run_stage_head_session(o, P, identity.value(), verifier, st.value().compute.get(), prompt.value(),
-                                 [&tk](int32_t t) { return tk.is_eog(t); }, &hooks);
+    gen = generate_with_recovery(ckpt, rcfg, [&](uint32_t a, const std::vector<int32_t>& prompt, uint32_t max_new,
+                                                 const std::function<void(int32_t)>& on_token) -> Result<StageGeneration> {
+      if (g_cancel.load()) { StageGeneration g; g.cancelled = true; return g; }  // stopped between two sessions
+      // SECURITY: a failover plan may have expired since the start; authorize it again right before use (CWE-613).
+      if (auto m = authorize_head_plan(plans[a], o, verifier, now_s()); !m.ok()) return m.error();
+      StageHeadOptions run_o = o;
+      run_o.max_new_tokens = max_new;
+      StageHeadHooks h = hooks;
+      h.on_token = on_token;
+      if (o.replay_exact && prompt.size() > ckpt.prompt.size()) h.replay_from = static_cast<uint32_t>(ckpt.prompt.size());
+      return run_stage_head_session(run_o, plans[a], identity.value(), verifier, st.value().compute.get(), prompt,
+                                    [&tk](int32_t t) { return tk.is_eog(t); }, &h);
+    });
   }
+  // The answer is complete: the checkpoint holds user content and has no further use (CWE-459).
+  if (gen.ok() && !gen.value().cancelled && !o.checkpoint_path.empty()) (void)std::remove(o.checkpoint_path.c_str());
   if (!gen.ok()) {
     std::fprintf(stderr, "error: session failed [%s]: %s\n", to_string(gen.error().code), gen.error().detail.c_str());
     return 1;

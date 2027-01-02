@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6f3986d87957f7be6025fbcc8f22a0393cc5bb9adbd8422fd569584deedf0b8d",
+   "size": 1594
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "a11bc003ea49a654088ced33a0d9a69c5efa487a3d8c54916c82d9824da07d32",
+   "size": 126
+  },
+  "logs/wine.log": {
+   "sha256": "87a0fdfa12a42e3d5d5f5ef71cd92c6f77b5f1a11f65ca27aa5810e12f7c04ab",
+   "size": 4467
+  },
+  "results/summary.txt": {
+   "sha256": "aa27b16936f01f1b8e69b5305889161d4fe6282cf3636dd89b96d5adac14719c",
+   "size": 267
+  }
+ },
+ "previous": {
+  "manifest_sha256": "72aad7d48b3ce552d4434e63bc0fd3e54f82fb3e8c938a77834f35657bb75c2b",
+  "run_id": "2026-12-26_152313Z_security-scan_4a2783a"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "2026-12-26T15:24:39Z",
+  "commit": "4a2783a3b9a44774165b41328dfe3d77ac66182c",
+  "count_unit": "",
+  "date_utc": "2026-12-26T15:24:39Z",
+  "dirty": true,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_152439Z_node-go_4a2783a",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 101,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows builds of the new packages, run with Wine 9",
+  "verdict": "partial",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

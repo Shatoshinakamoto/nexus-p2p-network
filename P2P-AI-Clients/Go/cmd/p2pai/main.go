@@ -94,6 +94,8 @@ Commands:
      mission events ID [--after N] [--follow] [--follow-max DUR]
   train status|demand|list|post|get|withdraw|fetch|send|push|pull|provide|carry ...   LoRA training on other
      machines and the shared distillation ledger (the gateway's training board); p2pai train for details
+  remote pair | confirm ID NUMBER [--allow-publish] | list | revoke ID
+     phone remote control of this key's agent runs (gateway REMOTE_CONTROL on)
   version                         the client version
 
 Global flags (before the command):
@@ -185,6 +187,8 @@ func (c *cli) main(ctx context.Context, args []string) error {
 		return c.mission(ctx, rest) // Autopilot / Auto Improve missions (mission.go)
 	case "train":
 		return c.train(ctx, rest) // the training board (train.go)
+	case "remote":
+		return c.remote(ctx, rest) // pair a phone (remote.go, SHP-N9)
 	}
 	return usagef("unknown command %q", sanitize(cmd))
 }

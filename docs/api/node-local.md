@@ -154,9 +154,11 @@ plain Ollama ([features/nexus-native-lane.md](../features/nexus-native-lane.md))
 
 A Go node with `media_kinds` set (ADR-062 MJ1, `P2P-AI-Nodes/Go/internal/node/media_job.go`) calls its local
 `nexus-runtime` for a signed `media_job`: `GET /v1/nexus/production/signing-key` after each good handshake (the key
-it reports in capabilities `media`), and `POST /v1/nexus/image/generate`, `POST /v1/audio/speech` or
-`POST /v1/nexus/audio/generate` per job. Answers are read through 24 MiB and the file must carry a NEXUS mark signed
-by that key ([features/media-jobs.md](../features/media-jobs.md)).
+it reports in capabilities `media`), and `POST /v1/nexus/image/generate`, `POST /v1/audio/speech`,
+`POST /v1/nexus/audio/generate` or `POST /v1/nexus/video/generate` per job. Answers are read through 24 MiB and the file must carry a NEXUS mark signed
+by that key ([features/media-jobs.md](../features/media-jobs.md)). With `flow` in `media_kinds` (2026-12-26) it also
+calls `GET /v1/nexus/media/tools`, `POST /v1/nexus/media/flow/run`, `GET /v1/nexus/media/flow/jobs/{id}` and
+`POST /v1/nexus/media/flow/cancel`. The runtime serves these in the P2P-AI profile only with `--p2p-media`.
 
 All five nodes call `/api/embed` (for `embed`, since 2026-11-12). The
 Ollama guard also allows `/api/embeddings` and `/api/show` for other clients of the host Ollama.
@@ -211,6 +213,24 @@ from other machines. Page: [p2pshare.md](../commands/p2pshare.md).
 | Method | Path | Body | What it does |
 |---|---|---|---|
 | `POST` | `/v1/share/exchange` | one exchange request (binary, at most 16.7 KB: HAVE of up to 256 CIDs or GET of one block) | Answers `application/octet-stream`: status byte, then the HAVE bitmap or the block (re-hashed before it is sent). GET answers `busy` when `--max-inflight` uploads are running; other methods 405, larger bodies 413 |
+
+## Peer hosting (p2phost serve)
+
+`p2phost serve` (`P2P-AI-Nodes/Go/internal/peerhost/provider.go`, DSV-03, DSV-10..13) keeps blocks for owners the operator
+entered. Loopback `127.0.0.1:7743`, or through relays with no open port. **Every caller needs TLS 1.3 with an Ed25519 device
+key**; that key is the identity. `p2phost push`, `check`, `get`, `recover` and a following provider are the clients
+(`P2P-AI-Nodes/Go/internal/peerhost/client.go`). Page: [peer-hosting.md](../features/peer-hosting.md).
+
+| Method | Path | What | Refusals (`{"error": CODE}`) |
+|---|---|---|---|
+| `POST` | `/v1/peer/exchange` | The same HAVE and GET as `p2pshare` above. A private block is "not held" to everybody but its owner | 413 `too_big`; status byte `busy` outside the hours or the day's upload |
+| `PUT` | `/v1/peer/blocks/{cid}` | An owner stores one block, checked against its hash; removed after an hour when no claim names it | 403 `not_an_owner`, 400 `bad_cid`, `bad_block`, 507 `owner_full`, `store_full`, 503 `busy` |
+| `PUT` | `/v1/peer/holds/{id}` | An owner claims a site or a private list: the signed head and, for a private list, the blocks of its files | 403 `not_an_owner`, 409 `older_release`, `same_number_other_release`, `held_for_another_key`, `blocks_missing`, 400 for a head that is not valid, 403 `site_refused`, 507 `owner_full`, `too_many_holds` |
+| `DELETE` | `/v1/peer/holds/{id}` | The owner gives a claim up | 404 `not_held`, also for another owner's |
+| `GET` | `/v1/peer/heads/{id}` | The signed head; of a private list only to its owner | 404 `not_held` |
+| `GET` | `/v1/peer/status` | The caller's own account: open now, bytes used, limit | 403 `no_key` |
+
+With `web.listen`, `GET` and `HEAD` on `http(s)://SITE-ID.DOMAIN/...` show the sites this provider keeps. No other path exists.
 
 ## Fleet log carrier (p2pnode --fleet-op serve)
 

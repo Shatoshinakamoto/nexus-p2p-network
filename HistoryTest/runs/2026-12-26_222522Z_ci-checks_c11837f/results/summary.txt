@@ -1,0 +1,11 @@
+id: 2026-12-26_222522Z_ci-checks_c11837f
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 73
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 38.4
+commit: c11837ff44078808efc581348eaf1acbb66cfc87
+machine: cloud

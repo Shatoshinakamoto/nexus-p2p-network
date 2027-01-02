@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ed1e07af16352209fea1a0afa197848b405cc63d169953be0a42f1af772969b6",
+   "size": 1427
+  },
+  "command.txt": {
+   "sha256": "94ae04f06f3ea6557df8d32f4d1082f124ff33ff8c1c156151370b91ee1cd77d",
+   "size": 162
+  },
+  "environment.md": {
+   "sha256": "425bc0317ea50f62a20d830671d878e76574b86eea8957433a074059403409ac",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "e420101a6b4e511048df6057a60ada292824dfe5153cb8543f1c5bf4e9d3cbef",
+   "size": 2457
+  },
+  "results/summary.txt": {
+   "sha256": "f8f5a7b87b2a5b057bb5622bf15b615d77146b75286c27ca76a0f1af9abaf31c",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8661ea6cabc673fdaf8ecfa3d151f7eb19467f33f2424573dc4c48af21b8d19b",
+  "run_id": "2026-12-26_223326Z_node-go_c11837f"
+ },
+ "run": {
+  "area": "gateway-go",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "8ee7290945e1357008eba8e7ebdc263106782c34",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T22:35:50Z",
+  "dirty": false,
+  "duration_s": 330.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_223550Z_gateway-go_8ee7290",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 28,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community-hub",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway: vet, build, all tests with race detection after the merge with #838",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

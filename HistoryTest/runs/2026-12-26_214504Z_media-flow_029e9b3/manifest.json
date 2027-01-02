@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c6ac84186e70cfa6136b40a2aae58fe3db6c9d167935db060c2cebc88b7713bb",
+   "size": 1551
+  },
+  "command.txt": {
+   "sha256": "b656cef18960d1f5182a855328aac135e2371c9b52df9a5057da2fcec2ad84b8",
+   "size": 253
+  },
+  "environment.md": {
+   "sha256": "3e72a9712d42579669a0d8bb6ad8fa3dd349e21a3837c611e08b07da281d81ba",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "c5e44070142559c2ad6fb9c67ce7970726bf196cdf0606d78d3b49a67889d17f",
+   "size": 551
+  },
+  "results/summary.txt": {
+   "sha256": "cc73cecc83258502324d4db32cc66c20dd5c7aaf3862cf9c17b6566e3340f5ea",
+   "size": 291
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8dec66612a5e95c21253624281c92b2c6fbf8fa3b96db9978b5384eae74155df",
+  "run_id": "2026-12-26_214110Z_media-flow_029e9b3"
+ },
+ "run": {
+  "area": "media-flow",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "029e9b3bfea715e6530c7997a5ad762a995fc475",
+  "count_unit": "",
+  "date_utc": "2026-12-26T21:45:04Z",
+  "dirty": false,
+  "duration_s": 14.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_214504Z_media-flow_029e9b3",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Media tool jobs through a real gateway, node and runtime",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
