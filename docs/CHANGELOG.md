@@ -1,5 +1,10 @@
 ## 2026-12-26 - Teleport and hand-edited files on Windows
 
+### Changed
+- Public site: Vercel now builds the pages when it publishes (`site/vercel.json`), and `site/reference/` is no longer
+  committed, so published reference pages cannot fall behind the documents. Settings:
+  [`configuration/site-vercel.md`](configuration/site-vercel.md).
+
 ### Fixed
 - `p2pnode --teleport-op` no longer fails with "an object of the repository ends early" or "git cat-file: no message" for a
   checkout with a changed file and much new content (about 90 MiB or more on the PC that found it).

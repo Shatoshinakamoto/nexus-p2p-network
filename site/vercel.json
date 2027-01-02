@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": false,
   "trailingSlash": true,
+  "installCommand": "cd tools && npm ci --ignore-scripts",
+  "buildCommand": "cd tools && node build.mjs && cd .. && rm -rf tools content README.md .generated.json diagrams/*.failed diagrams/.style-version",
+  "outputDirectory": ".",
   "git": {
     "deploymentEnabled": { "**": false, "site-live": true, "site-preview/**": true }
   },
