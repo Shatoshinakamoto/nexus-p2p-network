@@ -1,0 +1,26 @@
+commit 1c759ca69d70579977bc3b114ac1934f3f37cb80
+win-gateway.txt exit 0, 0.6 minutes
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	13.355s
+win-compact.txt exit 0, 1.5 minutes
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	91.092s
+win-provider.txt exit 1, 0.1 minutes
+    provider_test.go:143: runner must be an absolute program path
+FAIL
+FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	0.967s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.267s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	2.096s
+FAIL
+win-provider-build.txt exit 0, 0 minutes
+win-runner.txt exit 0, 0 minutes
+...sss
+----------------------------------------------------------------------
+Ran 6 tests in 0.007s
+
+OK (skipped=3)
+win-kit.txt exit 1, 0 minutes
+AssertionError: '--remap-path-prefix=/home/[REDACTED:username] b/nexus-database=nexus-database' not found in ['--remap-path-prefix=A:\\nexus-tests\\fmc\\nethome=home', '--remap-path-prefix=\\home\\a b\\nexus-engine=nexus-engine', '--remap-path-prefix=\\home\\a b\\nexus-database=nexus-database', '--remap-path-prefix=\\opt\\c=cargo']
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.729s
+
+FAILED (failures=1, skipped=3)

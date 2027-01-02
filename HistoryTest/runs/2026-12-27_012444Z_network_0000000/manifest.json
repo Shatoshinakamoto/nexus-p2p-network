@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b6c1f8b95091a57b5d505e72b3ede8316eb626e586a7379533c297475f48f262",
+   "size": 1816
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "feb8d57b24d867160b2c811ea426e62b45217477b6cd9571e68f5a6430ffd883",
+   "size": 128
+  },
+  "logs/n13-P2P-AI-Clients.txt": {
+   "sha256": "c6953dfb04f6d4c8596e106c4679a5a5ba84c6fcd80f2248137565c72a5c97a7",
+   "size": 3054
+  },
+  "logs/n13-P2P-AI-Nodes.txt": {
+   "sha256": "95ed30ac4344505fee7c42ff6cf4840842f0485342ffeee0838bf865dc014375",
+   "size": 236879
+  },
+  "logs/n13.txt": {
+   "sha256": "f03452ad92fba8152a9e9101087e0d6eb4c787d67217575e1c9d4c3a536e2318",
+   "size": 600
+  },
+  "results/summary.txt": {
+   "sha256": "5d4f3ea7ebc86d98e35451cec19b62dbcd50fbfee8f9312b0c314ce9168421cb",
+   "size": 322
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1b2d925ee758cd56ddcf7fe382bd5ffe8ef77e811ee51c5deb636f9b6c94b6a1",
+  "run_id": "2027-01-02_174343Z_library_e0cec38"
+ },
+ "run": {
+  "area": "network",
+  "branch_or_pr": "",
+  "collected_utc": "2027-01-02T18:03:54Z",
+  "commit": "0000000",
+  "count_unit": "",
+  "date_utc": "2026-12-27T01:24:44Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 2,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_012444Z_network_0000000",
+  "kind": "unit",
+  "machine": "pc",
+  "passed": 3497,
+  "record": "imported",
+  "redactions": {
+   "logs/n13-P2P-AI-Nodes.txt": {
+    "email": 2
+   }
+  },
+  "requested_by": "Full PC test pass",
+  "shortened_logs": [],
+  "skipped": 105,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PR 823: Gateways, Nodes and Clients packages on Windows",
+  "verdict": "partial",
+  "verdict_reason": "TestStoreTwoProcesses and TestBrowseOutcomes fail under load; both pass alone. The commit is not recorded here."
+ },
+ "schema": 1
+}

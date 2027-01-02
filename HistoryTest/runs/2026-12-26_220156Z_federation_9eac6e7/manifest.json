@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "45c16881efb9375207c9331776b0997088de835389d6bbbd3b7c43d5392c4a04",
+   "size": 1488
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "838f09a038bf47ff609bc7e9a7b0ee2e7c4911af3ab0dfbcafac4198940f6c8d",
+   "size": 131
+  },
+  "logs/result.txt": {
+   "sha256": "ced5ae9e07c9427dab50ef3e650a145a08563a14afe77a39cee2a5e9231a3065",
+   "size": 2443
+  },
+  "results/summary.txt": {
+   "sha256": "907f5b73e235eceee018dfe0c67996b024b97c5fe9e72e9e64f7e6893c22a4f3",
+   "size": 257
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1b2d925ee758cd56ddcf7fe382bd5ffe8ef77e811ee51c5deb636f9b6c94b6a1",
+  "run_id": "2027-01-02_174343Z_library_e0cec38"
+ },
+ "run": {
+  "area": "federation",
+  "branch_or_pr": "",
+  "collected_utc": "2027-01-02T18:03:48Z",
+  "commit": "9eac6e7c0",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:01:56Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_220156Z_federation_9eac6e7",
+  "kind": "manual",
+  "machine": "pc",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Full PC test pass",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NF-PC-1: folder rights and start of the file share on Windows",
+  "verdict": "pass",
+  "verdict_reason": "All checks pass."
+ },
+ "schema": 1
+}
