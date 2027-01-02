@@ -1,0 +1,11 @@
+id: 2026-12-27_001146Z_embodied-network_940910b
+verdict: pass
+verdict_reason: not recorded
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 940910bbb1d9ab74d94699c1238fd6a44c3bba85
+machine: pc

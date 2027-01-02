@@ -162,6 +162,9 @@ func TestStoreTwoProcesses(t *testing.T) {
 			continue
 		}
 		over = Final(l[0].State)
+		// Windows does not replace a file while someone has it open. Without a pause this loop can have it open at every
+		// one of the writer's tries on a busy machine.
+		time.Sleep(2 * time.Millisecond)
 		if reads%10 == 1 && !over {
 			_ = s.AskCancel(j.Job) // the person's command, beside the writer
 		}

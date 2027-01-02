@@ -1,0 +1,6 @@
+setup_bundle: list is current
+ok linux/amd64
+ok linux/arm64
+ok darwin/arm64
+ok darwin/amd64
+ok windows/amd64

@@ -165,6 +165,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2027-01-02 13:06:17 | sast | `b75693d` | pass | [SAST gate after the review of five findings in p2pwitness](runs/2027-01-02_130617Z_sast_b75693d/RUN.md) |
 | 2027-01-02 12:57:54 | sast | `b75693d` | fail | [Static security scans with p2pwitness on new main](runs/2027-01-02_125754Z_sast_b75693d/RUN.md) |
 | 2027-01-02 12:57:48 | ci-checks | `b75693d` | pass | [Light CI checks beside engine main, with p2pwitness](runs/2027-01-02_125748Z_ci-checks_b75693d/RUN.md) |
+| 2027-01-02 12:54:39 | release | `c48336a` | pass | [Pre-release test build at 3c489751c](runs/2027-01-02_125439Z_release_c48336a/RUN.md) |
 | 2027-01-02 12:54:03 | desktop | `656dca1` | pass | [Desktop app job after merging PR 884](runs/2027-01-02_125403Z_desktop_656dca1/RUN.md) |
 | 2027-01-02 12:53:57 | gateway | `656dca1` | pass | [Gateway package added by PR 884, vet and race test](runs/2027-01-02_125357Z_gateway_656dca1/RUN.md) |
 | 2027-01-02 12:52:11 | node-go | `656dca1` | pass | [Go node race suite after the resident head fix](runs/2027-01-02_125211Z_node-go_656dca1/RUN.md) |
@@ -188,21 +189,28 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2027-01-02 12:19:28 | merge-815 | `cabfd6c` | pass | [Gateway and node Go tests after merging main into PR 815](runs/2027-01-02_121928Z_merge-815_cabfd6c/RUN.md) |
 | 2027-01-02 12:18:21 | go | `d701c29` | pass | [PR 821 after a merge of main on 2027-01-02: Go vet and tests of nodes, gateway, clients; desktop format](runs/2027-01-02_121821Z_go_d701c29/RUN.md) |
 | 2027-01-02 12:17:46 | desktop | `57cfac3` | pass | [Desktop job after merging main 3c489751](runs/2027-01-02_121746Z_desktop_57cfac3/RUN.md) |
+| 2027-01-02 12:08:10 | gateway | `eb61a87` | pass | [Pull request 842 on today's main: shared cases and the two node packages](runs/2027-01-02_120810Z_gateway_eb61a87/RUN.md) |
 | 2027-01-02 12:07:35 | ci-checks | `57cfac3` | pass | [Docs, DCO, contract and script checks after the merge with #840](runs/2027-01-02_120735Z_ci-checks_57cfac3/RUN.md) |
 | 2027-01-02 12:07:34 | node-go | `57cfac3` | fail | [Node: vet, build, all tests with race detection after the merge with #840](runs/2027-01-02_120734Z_node-go_57cfac3/RUN.md) |
 | 2027-01-02 12:07:33 | gateway-go | `57cfac3` | pass | [Gateway: vet, build, all tests with race detection after the merge with #840](runs/2027-01-02_120733Z_gateway-go_57cfac3/RUN.md) |
 | 2026-12-27 01:39:28 | bench | `ac1a023` | pass | [Benchmark kit tests with the pack tests portable](runs/2026-12-27_013928Z_bench_ac1a023/RUN.md) |
 | 2026-12-27 01:39:04 | node-go | `ac1a023` | pass | [Provider tests, all files on the stand-in program](runs/2026-12-27_013904Z_node-go_ac1a023/RUN.md) |
+| 2026-12-27 01:34:53 | release | `ac22e79` | pass | [Test build for pre-release v0.1.0-alpha.6 from main ac22e790a (nothing published)](runs/2026-12-27_013453Z_release_ac22e79/RUN.md) |
+| 2026-12-27 01:27:54 | node-go | `3b0972b` | pass | [CI job store and browser fetch after the Windows test fixes](runs/2026-12-27_012754Z_node-go_3b0972b/RUN.md) |
 | 2026-12-27 01:17:26 | bench | `9775d40` | pass | [Benchmark kit tests](runs/2026-12-27_011726Z_bench_9775d40/RUN.md) |
 | 2026-12-27 01:16:45 | node-go | `9775d40` | pass | [Provider tests with the stand-in runner program](runs/2026-12-27_011645Z_node-go_9775d40/RUN.md) |
 | 2026-12-27 00:48:17 | ci | `9bcafbd` | pass | [Workflow replay: teleport batch on main after 826](runs/2026-12-27_004817Z_ci_9bcafbd/RUN.md) |
 | 2026-12-27 00:39:06 | network | `1f3fb41` | pass | [PR 826 on main with 819: full test script, Go race tests, scans, desktop](runs/2026-12-27_003906Z_network_1f3fb41/RUN.md) |
 | 2026-12-27 00:37:00 | fuzz-job | `0233b93` | pass | [Fuzz job time limit check](runs/2026-12-27_003700Z_fuzz-job_0233b93/RUN.md) |
 | 2026-12-27 00:20:52 | go | `fb04ea6` | pass | [PR 821 after the third merge of main: gateway, nodes and clients with the race detector](runs/2026-12-27_002052Z_go_fb04ea6/RUN.md) |
+| 2026-12-27 00:11:46 | embodied-network | `940910b` | pass | [Windows PC: ENW-PC-7 recheck and the shared API cases on both gateways (result as reported)](runs/2026-12-27_001146Z_embodied-network_940910b/RUN.md) |
 | 2026-12-27 00:05:37 | ci | `cdbab59` | pass | [Workflow replay: teleport batch with the hang repair](runs/2026-12-27_000537Z_ci_cdbab59/RUN.md) |
 | 2026-12-27 00:05:33 | peerhost | `fea6339` | pass | [Shared page leak check run 30 times](runs/2026-12-27_000533Z_peerhost_fea6339/RUN.md) |
+| 2026-12-27 00:01:00 | gateway | `5c5106a` | pass | [Shared API cases: whole suite and every case picked alone](runs/2026-12-27_000100Z_gateway_5c5106a/RUN.md) |
 | 2026-12-26 23:39:22 | gateway | `d3b6157` | pass | [Cause and repair of the unsteady TestContextPoolEmbeddings](runs/2026-12-26_233922Z_gateway_d3b6157/RUN.md) |
 | 2026-12-26 23:37:16 | reach | `c169228` | pass | [The reach tests again after one timing failure in the workflow replay](runs/2026-12-26_233716Z_reach_c169228/RUN.md) |
+| 2026-12-26 23:36:53 | release | `940910b` | pass | [Test build for pre-release v0.1.0-alpha.6, clean worktree (nothing published)](runs/2026-12-26_233653Z_release_940910b/RUN.md) |
+| 2026-12-26 23:35:56 | release | `940910b` | invalid | [INVALID (The script built inside the checkout that the recorder was writing its own run folder into, so the build record said the source was changed. Not a fault of the commit; run again from a clean](runs/2026-12-26_233556Z_release_940910b/RUN.md) |
 | 2026-12-26 23:11:53 | ci | `c169228` | fail | [Workflow replay: teleport and byte-order mark repairs](runs/2026-12-26_231153Z_ci_c169228/RUN.md) |
 | 2026-12-26 23:05:47 | web-trim | `7c6d08d` | pass | [Web research trim and the gateway's web and bucket tests](runs/2026-12-26_230547Z_web-trim_7c6d08d/RUN.md) |
 | 2026-12-26 23:05:39 | ci-replay | `d5436a7` | pass | [The workflow on the merged tree before the merge of pull request 819](runs/2026-12-26_230539Z_ci-replay_d5436a7/RUN.md) |

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d269e6f73dc12c001bc4f6d8efbf482f60ff43e0460e5dd8811e0231120f31ce",
+   "size": 1478
+  },
+  "command.txt": {
+   "sha256": "2a9ab8118eff2c607899f7b205307b7c948748124ef9238c46c337675ef13a99",
+   "size": 100
+  },
+  "environment.md": {
+   "sha256": "d3c9652ad92b3e673068cac5ebd0e0ba6ce71d932f6c263f728876114dd9a3b2",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "b72481da21f057e3973a7efb16369d64eba0fbb9e89c451f392a29b2d6c71193",
+   "size": 109
+  },
+  "results/summary.txt": {
+   "sha256": "b4a8e5a897f2bd8db679f58816e9913b84a593be4d43f4817f4ddf0351f58441",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "bde8a655e901c74692d752cc7a7a57a8befd57d97539907bada7b65f33125664",
+  "run_id": "2026-12-27_012754Z_node-go_3b0972b"
+ },
+ "run": {
+  "area": "release",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ac22e790ac1deed45a6f84777f563e950b317d57",
+  "count_unit": "packages",
+  "date_utc": "2026-12-27T01:34:53Z",
+  "dirty": false,
+  "duration_s": 71.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_013453Z_release_ac22e79",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": 5,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Test build for pre-release v0.1.0-alpha.6 from main ac22e790a (nothing published)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

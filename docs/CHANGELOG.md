@@ -409,6 +409,22 @@ Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [2
   close it. Off unless `GATEWAY_SPACES_AGENTS=true`. Changing tools wait for approval per call.
   Page: [features/peer-spaces.md](features/peer-spaces.md).
 
+## 2026-12-27 - Two node tests that failed on Windows under load, and a message that guessed
+
+### Fixed
+- `p2pnode` CI runner: when it cannot write its job files it says what the system said (no space, access denied, file in
+  use). It used to ask whether the disk is full.
+- The tests of the runner's job store and of the browser fetch no longer fail on Windows when all node tests run at once.
+
+## 2026-12-27 - Shared API cases: a case picked alone brings what it needs
+
+### Fixed
+- `P2P-AI-Gateways/conformance/run.py --only usage` failed on both gateways, and six other cases failed the same way when picked alone:
+  each checks the effect of an earlier case that the filter left out. A case now names those in `needs`, and `--only` runs them
+  too ([files/gateway-conformance-cases.md](files/gateway-conformance-cases.md)). Runs without `--only` are unchanged.
+- `scripts/test-all.ps1` checks the TypeScript gateway against the shared cases too, as `test-all.sh` does: all 129 passed for both gateways
+  on a Windows 11 PC at 940910bbb.
+
 ## 2026-12-26 - Teleport and hand-edited files on Windows
 
 ### Changed
