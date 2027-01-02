@@ -2481,3 +2481,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_000537Z_ci_cdbab59,2026-12-27T00:05:37Z,ci,cdbab59,,cloud container,pass,76,0,14,Workflow replay: teleport batch with the hang repair
 2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
+2027-01-02_125209Z_workflow-replay_02c7d25,2027-01-02T12:52:09Z,workflow-replay,02c7d25,PR 823,cloud container,partial,11,1,,Local replay of the GitHub workflow after merging main
+2027-01-02_125211Z_node-go_656dca1,2027-01-02T12:52:11Z,node-go,656dca1,PR 823,cloud container,pass,47,0,9,Go node race suite after the resident head fix
+2027-01-02_125357Z_gateway_656dca1,2027-01-02T12:53:57Z,gateway,656dca1,PR 823,cloud container,pass,1,0,0,"Gateway package added by PR 884, vet and race test"
+2027-01-02_125403Z_desktop_656dca1,2027-01-02T12:54:03Z,desktop,656dca1,PR 823,cloud container,pass,84,0,0,Desktop app job after merging PR 884
