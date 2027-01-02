@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -euo pipefail; (cd P2P-AI-Nodes/Go && go vet ./... && go test ./...); (cd P2P-AI-Desktop/app && npx tsc --noEmit && npm test); (cd P2P-AI-Desktop/core && cargo test pages)

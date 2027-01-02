@@ -51942,6 +51942,24 @@ enter nothing: its bytes count as the owner's, and when you take the owner off y
 money takes no guests. The same owner may have up to 64 [inboxes for forms](docs/features/shared-tables.md#2-how-it-works), where people you do not know
 drop in sealed answers; these too count as the owner's bytes and are capped. Requests: [shared-page-formats.md](docs/files/shared-page-formats.md#guests-of-an-owner-stateguestsjson).
 
+#### Own domain names
+
+1. The provider adds the name to `web.domains` and starts `p2phost serve` again.
+2. The holder of the name points it at the provider (an `A`, `AAAA` or `CNAME` record) and adds a `TXT` record
+   `_nexus-site.www.example.org` with the text `nexus-site=SITE-ID`.
+3. The site answers under the name within a minute. Removing the record stops it within five minutes. Two records with different
+   site ids, or a wrong one, show nothing.
+
+Pick a `web.domain` whose registered domain you use for nothing else: a person's name beside it under the same registered
+domain (`a.example.org` beside `sites.example.org`) could set cookies for `example.org`. A name above `web.domain` is
+refused.
+
+**Certificates** come from the provider's own HTTPS proxy in front of `web.listen`; `p2phost` does not accept a certificate
+authority's terms for anyone. Caddy, for example, can get one on the first visit and asks `p2phost` first, so that only proved
+names get one (`ask http://127.0.0.1:PORT/nexus/domain` in its
+[on-demand TLS](https://caddyserver.com/docs/automatic-https#on-demand-tls) settings). The question is answered only to a
+caller on the provider's own computer whose request no proxy passed on. Controls: CWE-346, CWE-350, CWE-400, CWE-295.
+
 ### 5. Dependencies
 
 No new one. Go standard library, `sharestore`, `internal/reach` (relay and hole punching) and `internal/teleport` (the scan),
@@ -51961,7 +51979,7 @@ all of this module. CVE status of the module: see the security log of 2026-12-26
 - **A new follower cannot know the newest number.** It takes the highest among the providers it asks.
 - **Deleting is a request.** A provider we wrote removes blocks an hour after the last claim; a changed program may keep them.
 - The desktop page sets storage and network limits, and the [limits file](docs/configuration/lend-limits.md) for all programs. Lending from the app ends when the app closes; use `p2phost serve` as a service to lend all the time.
-- Own domain names (DSV-14) are not built. A provider sees a bill only when the owner sends it, and paying it is up to both.
+- Own domain names work per provider: each one lists the name. A provider sees a bill only when the owner sends it, and paying it is up to both.
 - The owner measures and the provider has to trust that measure; it can stop serving an owner who does not pay.
 - X25519 is combined with ML-KEM in the TLS sessions, so recorded traffic stays closed to a later quantum computer; the
   signatures are Ed25519 and are not.
@@ -59126,8 +59144,9 @@ No new one: Go standard library; the desktop app draws with React's own SVG elem
 ### 6. Limitations and known risks
 
 - One text is drawn with at most 200 lines; `…` stands for the rest. The text itself stays whole.
-- No PNG or PDF file: the app's security policy allows no pictures made in the page. Open the SVG in a browser or a drawing program and
-  save it from there.
+- No PDF file. **Save as PNG picture** is in the desktop app only (`p2phost` writes SVG). The webview draws the
+  shapes itself (`canvasPng.ts`), at twice their size and at most 8192 pixels on a side or 16 million in all; nothing is
+  loaded from a URL, so the security policy is unchanged (CWE-79, CWE-400). The app writes a new file only (CWE-73).
 - No pictures on the canvas yet, no arrows that hold on to a shape, no turning, no cursors of the others.
 - Comments are part of the canvas for all members. They are not in the picture or the site.
 - Every change saves the whole document. How fast a drawing with thousands of parts is was not measured.
@@ -87895,6 +87914,7 @@ What a person lends, and to whom. Read by `P2P-AI-Nodes/Go/internal/peerhost/ser
 | `refused_sites` | list of site ids | | no | Never kept or shown, whoever asks | Your choice comes before an owner's. `p2phost refuse` does the same without a restart |
 | `prices` | `gib_day_micro_usd`, `gib_sent_micro_usd`; 0 = free | 0 to 1000000000 | no | What you ask for a GiB kept for a day and a GiB sent to its owner, in millionths of a US dollar | Signed for each owner, for 31 days. No money moves through this program ([peer-hosting.md](docs/features/peer-hosting.md#prices)) |
 | `web.listen` | text, off | `address:port` | no | Shows the sites you keep to browsers | Off by default |
+| `web.domains` | list of host names, empty | at most 64, small letters, not equal to, below or above `web.domain` | no | People's own names that may show a site here, each after a DNS proof ([peer hosting](docs/features/peer-hosting.md#own-domain-names)) | List a name only for someone you agreed with; their site then answers under it |
 | `web.domain` | text, `localhost` | host name | no | Sites are at `SITE-ID.domain` | Use a domain only for this. Sites below a domain you use elsewhere could set cookies for it |
 | `web.cert_file`, `web.key_file` | paths | PEM, for `*.domain` | together | HTTPS (TLS 1.2 or newer) | Required when `web.listen` is open to others (NIST SC-8) |
 | `web.plain_http_ok` | true or false, `false` | | no | Allow plain HTTP on an open address | **Only behind your own HTTPS proxy** (CWE-319) |
@@ -124645,7 +124665,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-11 | Rollback and protection against an older release being shown | 10 | network | Done |
 | DSV-12 | A site node fetches from other providers, checks every block, keeps serving when the owner is offline | 10 | network | Done |
 | DSV-13 | The same without an open port, through relays | 12 | network | Done |
-| DSV-14 | Own domain names with a proof of control, and automatic certificates | 12 | private | Open |
+| DSV-14 | Own domain names with a proof of control, and automatic certificates | 12 | network, private | Partial: names with a DNS proof are built; certificates come from the provider's HTTPS proxy, which asks first |
 | DSV-15 | "Publish" button for a project's build folder, with preview links | 10 | engine, IDE, desktop | Partial: done in the desktop app for any folder; open in engine and IDE |
 | DSV-16 | Publish a page or canvas as a site | 10, 30 | network | Done: a page, a table or one view, a canvas or one frame ([shared-pages.md](docs/features/shared-pages.md)) |
 | DSV-17 | Smaller image sizes made when publishing | 10 | engine | Open |
@@ -124666,7 +124686,7 @@ blocks, and copies again when the count falls below the target. Public sites als
 | DSV-32 | Shared canvas with comments | 30 | network | Partial: shapes, notes, pen, frames, comments ([shared-canvas.md](docs/features/shared-canvas.md)); open are pictures on it |
 | DSV-33 | Components and design values | 32 | engine | Open |
 | DSV-34 | Developer view: sizes, colours, code | 33 | engine, IDE | Open |
-| DSV-35 | Export to SVG, PNG and a site | 32, 10 | network | Partial: SVG, web page and site; open is PNG |
+| DSV-35 | Export to SVG, PNG and a site | 32, 10 | network | Done: SVG, web page, site, and PNG in the desktop app |
 | DSV-36 | Templates as community packages; resize to many formats | 32 | engine, network | Open |
 | DSV-37 | Brand kit: colours, fonts, logos, tone | 33 | engine | Open |
 | DSV-38 | Import Markdown, CSV and HTML exports | 30 | network | Partial: Markdown into a page, CSV into a table; open is HTML |

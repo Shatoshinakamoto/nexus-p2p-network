@@ -54,8 +54,9 @@ No new one: Go standard library; the desktop app draws with React's own SVG elem
 ## 6. Limitations and known risks
 
 - One text is drawn with at most 200 lines; `…` stands for the rest. The text itself stays whole.
-- No PNG or PDF file: the app's security policy allows no pictures made in the page. Open the SVG in a browser or a drawing program and
-  save it from there.
+- No PDF file. **Save as PNG picture** is in the desktop app only (`p2phost` writes SVG). The webview draws the
+  shapes itself (`canvasPng.ts`), at twice their size and at most 8192 pixels on a side or 16 million in all; nothing is
+  loaded from a URL, so the security policy is unchanged (CWE-79, CWE-400). The app writes a new file only (CWE-73).
 - No pictures on the canvas yet, no arrows that hold on to a shape, no turning, no cursors of the others.
 - Comments are part of the canvas for all members. They are not in the picture or the site.
 - Every change saves the whole document. How fast a drawing with thousands of parts is was not measured.

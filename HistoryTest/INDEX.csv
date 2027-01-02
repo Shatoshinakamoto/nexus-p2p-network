@@ -2646,6 +2646,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_131136Z_desktop_7dd5356,2027-01-02T13:11:36Z,desktop,7dd5356,claude/project-thread-1v2ag8,cloud container,pass,,,,Setup file list and desktop core tests with the new p2preach test file
 2027-01-02_131709Z_ci_993b0f1,2027-01-02T13:17:09Z,ci,993b0f1,,cloud container,fail,0,1,0,SHP-N8 and SHP-N9: workflow replay before the push
 2027-01-02_132807Z_ci-replay_b66356f,2027-01-02T13:28:07Z,ci-replay,b66356f,841,cloud container,pass,,,,Local replay of the CI workflow after merging main
+2027-01-02_133228Z_dsv14-35_b99f050,2027-01-02T13:32:28Z,dsv14-35,b99f050,claude/project-thread-teq3go,cloud container,pass,162,0,11,Own domains (DSV-14) and canvas PNG (DSV-35)
 2027-01-02_133638Z_peer-spaces_28f2f58,2027-01-02T13:36:38Z,peer-spaces,28f2f58,,cloud container,partial,,,,"Workspace tools for models and package installs (PSB-16, PSB-10)"
 2027-01-02_134432Z_ci_993b0f1,2027-01-02T13:44:32Z,ci,993b0f1,,cloud container,fail,0,1,0,"The one failed gateway test again, 30 times with the race detector"
 2027-01-02_134451Z_ci_fb16371,2027-01-02T13:44:51Z,ci,fb16371,,cloud container,pass,1,0,0,"The allow-list relay test after its repair, 60 times with the race detector"
@@ -2654,4 +2655,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_141549Z_ci_0fc6459,2027-01-02T14:15:49Z,ci,0fc6459,841,CI runner,fail,129,1,,Windows test-all on PR 841: one priority test failed
 2027-01-02_142915Z_go_5a3fcd7,2027-01-02T14:29:15Z,go,5a3fcd7,821,cloud container,pass,206,0,,"PR 821 after merging main with PR 884: gateway vet and tests, desktop app tests and type check"
 2027-01-02_164741Z_ci_fc786c0,2027-01-02T16:47:41Z,ci,fc786c0,PR 891,cloud container,pass,22,0,0,Joint merge: scripts/test-all on Linux
+2027-01-02_174550Z_dsv14-35-main_4248db6,2027-01-02T17:45:50Z,dsv14-35-main,4248db6,claude/project-thread-teq3go,cloud container,pass,171,0,10,Own domains and canvas PNG on the newest main
+2027-01-02_175501Z_dsv14-review_cbbfd3f,2027-01-02T17:55:01Z,dsv14-review,cbbfd3f,claude/project-thread-teq3go,cloud container,pass,55,0,10,Own domains after review
 2027-01-02_175932Z_node-go_5a5d31b,2027-01-02T17:59:32Z,node-go,5a5d31b,,cloud container,pass,1,0,0,Node package tests with the event-counting A1 stream test
