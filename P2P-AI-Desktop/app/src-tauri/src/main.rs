@@ -2952,6 +2952,96 @@ async fn residency_hhi(dir: String, request: Value) -> Result<wait_dag::GatewayH
     .await
 }
 
+/// BigInt-safe string representation of one deterministic payout split entry.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+struct DualLedgerSplitPreviewItem {
+    recipient_id: String,
+    weight: u64,
+    amount_micro_usd: String,
+}
+
+/// Local free-by-default dual-ledger status reply (`NXH-W8-02`).
+///
+/// `status` and `body` match `GatewayHttpReply` + `parseDualLedgerResponse` in `waitDagGateway.ts`
+/// strictly (exact 13-chain / 12-exchange parity, zero unknown keys in `body`), while sibling fields
+/// report `0`-wallet free-by-default status and deterministic BigInt-safe string split previews.
+/// Opens zero network sockets and never requires wallets or signing keys.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+struct DualLedgerReply {
+    status: u16,
+    body: Value,
+    free_by_default: bool,
+    default_wallets: u8,
+    auto_pay_default: bool,
+    network_sockets_opened: bool,
+    split_preview_total_micro_usd: String,
+    split_preview: Vec<DualLedgerSplitPreviewItem>,
+}
+
+const DUAL_LEDGER_PREVIEW_TOTAL_MICRO_USD: u64 = 1_000_000;
+
+fn build_dual_ledger_reply() -> DualLedgerReply {
+    use p2p_desktop_core::crypto_ledger::{
+        distribute_payment, supported_chains, supported_exchanges, PayoutShare,
+    };
+
+    let chains: Vec<Value> = supported_chains()
+        .iter()
+        .map(|c| serde_json::to_value(c).unwrap_or(Value::Null))
+        .collect();
+    let exchanges: Vec<Value> = supported_exchanges()
+        .iter()
+        .map(|e| serde_json::to_value(e).unwrap_or(Value::Null))
+        .collect();
+    let shares = [
+        PayoutShare {
+            recipient_id: "primary-model-node".to_string(),
+            weight: 63,
+        },
+        PayoutShare {
+            recipient_id: "small-router-node".to_string(),
+            weight: 21,
+        },
+        PayoutShare {
+            recipient_id: "tool-sandbox-node".to_string(),
+            weight: 16,
+        },
+    ];
+    let split_preview = distribute_payment(DUAL_LEDGER_PREVIEW_TOTAL_MICRO_USD, &shares)
+        .into_iter()
+        .zip(shares.iter())
+        .map(|(alloc, share)| DualLedgerSplitPreviewItem {
+            recipient_id: alloc.recipient_id,
+            weight: share.weight,
+            amount_micro_usd: alloc.amount_micro_usd.to_string(),
+        })
+        .collect();
+
+    DualLedgerReply {
+        status: 200,
+        body: serde_json::json!({
+            "supported_chains": chains,
+            "supported_exchanges": exchanges,
+            "receipt_count": 0,
+            "receipts": []
+        }),
+        free_by_default: true,
+        default_wallets: 0,
+        auto_pay_default: false,
+        network_sockets_opened: false,
+        split_preview_total_micro_usd: DUAL_LEDGER_PREVIEW_TOTAL_MICRO_USD.to_string(),
+        split_preview,
+    }
+}
+
+/// Returns free-by-default `0`-wallet dual-ledger status and deterministic BigInt-safe split preview
+/// without requiring wallets or opening network sockets (`NXH-W8-02`).
+#[tauri::command]
+fn dual_ledger(dir: String) -> Result<DualLedgerReply, String> {
+    let _ = setup_dir(&dir)?;
+    Ok(build_dual_ledger_reply())
+}
+
 /// `p2p-desktop files-mcp --settings FILE`: the file tool for AI apps, on stdin and stdout and without a window.
 /// Returns false when the program was not started that way.
 fn files_mcp_mode() -> bool {
@@ -3092,7 +3182,8 @@ fn main() {
             wait_dag_restore_checkpoint_file,
             openlife_eval,
             canary_probe,
-            residency_hhi
+            residency_hhi,
+            dual_ledger
         ])
         .manage(account_cmds::AccountState::default())
         .manage(YieldState(std::sync::Arc::new(
@@ -3172,5 +3263,33 @@ mod tests {
         assert!(setup_dir("/").is_err());
         let real = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../deploy/volunteer");
         assert!(setup_dir(real).is_ok());
+    }
+
+    #[test]
+    fn dual_ledger_reply_is_free_by_default_and_bigint_safe() {
+        let reply = build_dual_ledger_reply();
+        assert_eq!(reply.status, 200);
+        assert!(reply.free_by_default);
+        assert_eq!(reply.default_wallets, 0);
+        assert!(!reply.auto_pay_default);
+        assert!(!reply.network_sockets_opened);
+        let chains = reply.body["supported_chains"]
+            .as_array()
+            .expect("supported_chains array");
+        let exchanges = reply.body["supported_exchanges"]
+            .as_array()
+            .expect("supported_exchanges array");
+        assert_eq!(chains.len(), 13);
+        assert_eq!(exchanges.len(), 12);
+        let sum: u128 = reply
+            .split_preview
+            .iter()
+            .map(|item| item.amount_micro_usd.parse::<u128>().expect("decimal string"))
+            .sum();
+        assert_eq!(sum, DUAL_LEDGER_PREVIEW_TOTAL_MICRO_USD as u128);
+        assert_eq!(reply.split_preview.len(), 3);
+        assert_eq!(reply.split_preview[0].amount_micro_usd, "630000");
+        assert_eq!(reply.split_preview[1].amount_micro_usd, "210000");
+        assert_eq!(reply.split_preview[2].amount_micro_usd, "160000");
     }
 }
