@@ -1,0 +1,11 @@
+id: 2027-01-02_154123Z_test-all_62db12d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 22
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 625.9
+commit: 62db12df19457a18f432cc13c96c8714615ec592
+machine: cloud

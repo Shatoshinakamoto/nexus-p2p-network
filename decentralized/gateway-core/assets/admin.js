@@ -59,6 +59,43 @@
   function bar(p) { const d = el("div", undefined, "bar"); const i = el("i"); i.style.width = Math.max(0, Math.min(100, p)) + "%"; d.appendChild(i); return d; }
   const cap = (v) => (v === null || v === undefined ? "unlimited" : v);
 
+  // ---- pick instead of typing ------------------------------------------------------------
+
+  /** The value, or the value and its words when it has some: "1000000 (1 million)". */
+  const choiceText = (c) => (c.label ? c.value + " (" + c.label + ")" : c.value);
+  const MAX_CHOICES = 300; // SECURITY: a long answer cannot flood the page (CWE-400)
+  /**
+   * Puts a list of usual values beside a field. The field stays an ordinary input: typing anything else always works, and
+   * the gateway checks the value as before (CWE-20, CWE-602). Calling it again replaces the list, and only when it changed,
+   * so a refresh does not close a list that is open. An empty list shows nothing.
+   * The list follows the field: it shows the matching entry, so arrow keys walk through the values.
+   * @param {HTMLInputElement} input the field, already in the page
+   * @param {{value: string, label?: string}[]} items what to offer; written with textContent only (CWE-79)
+   */
+  function picker(input, items) {
+    items = items.slice(0, MAX_CHOICES);
+    let sel = input.nextElementSibling;
+    if (!sel || sel.dataset.picker === undefined) {
+      sel = el("select"); sel.dataset.picker = "";
+      sel.setAttribute("aria-label", "Choose: " + (input.getAttribute("aria-label") || input.id));
+      sel.onchange = () => { if (sel.value !== "") { input.value = sel.value; input.dispatchEvent(new Event("input", { bubbles: true })); } };
+      input.addEventListener("input", () => { sel.value = input.value; if (sel.selectedIndex < 0) sel.value = ""; });
+      input.after(sel);
+    }
+    const now = JSON.stringify(items);
+    if (sel.dataset.picker !== now) {
+      sel.dataset.picker = now; sel.textContent = "";
+      const first = el("option", "Choose\u2026"); first.value = ""; sel.appendChild(first);
+      items.forEach((c) => { const op = el("option", choiceText(c)); op.value = c.value; sel.appendChild(op); });
+    }
+    sel.hidden = items.length === 0;
+    sel.value = input.value; if (sel.selectedIndex < 0) sel.value = "";
+  }
+  const plain = (list) => list.filter((v, i) => v && list.indexOf(v) === i).map((value) => ({ value }));
+  const TOKEN_CAPS = [["100000", "100 thousand: trying it out"], ["1000000", "1 million: light use"], ["10000000", "10 million: daily use"],
+    ["100000000", "100 million: a team"]].map(([value, label]) => ({ value, label }));
+  const KEY_NAMES = plain(["laptop", "phone", "code-editor", "home-server", "website", "team", "family"]);
+
   document.querySelectorAll("nav [data-tab]").forEach((b) => { b.onclick = () => { tab = b.dataset.tab; showTab(); refresh(); }; });
   function showTab() {
     document.querySelectorAll("nav [data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
@@ -146,6 +183,8 @@
       return [x.id, x.name, x.role, cap(x.monthly_cap), b];
     }));
   }
+  picker($("kname"), KEY_NAMES);
+  picker($("kcap"), TOKEN_CAPS);
   $("kcreate").onclick = async () => {
     const c = $("kcap").value;
     try {

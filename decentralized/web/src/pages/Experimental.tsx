@@ -7,6 +7,7 @@
 //   sources are shown as plain text and never made clickable or fetched (CWE-918); no inline styles (strict CSP).
 import { useCallback, useEffect, useState } from "react";
 import { Api, ApiError, type ExpFlags, type ExpOverview, type Mission, type MissionEvent, type MissionStats, type Project, type Proposal } from "../api";
+import { ChoiceInput, IMPROVE_GOALS } from "../choices";
 
 const msg = (e: unknown): string => (e instanceof ApiError ? e.message : "Could not reach the gateway.");
 
@@ -65,7 +66,7 @@ export function Experimental({ api }: { api: Api }) {
           <label>Models may run on<select value={flags.resource_scope} disabled={!owner} onChange={(e) => void act(api.setExpFlags(pid, { auto_improve: flags.auto_improve, resource_scope: e.target.value as "own" | "public" }))}>
             <option value="own">this gateway&apos;s own and trusted nodes</option><option value="public">also public network nodes (sends the project name and file names)</option></select></label>
           {flags.auto_improve && !running && <form onSubmit={(e) => { e.preventDefault(); void act(api.startMission(pid, goal, model)); }}>
-            <label>Goal<input value={goal} minLength={3} maxLength={1000} onChange={(e) => setGoal(e.target.value)} required /></label>
+            <label>Goal<ChoiceInput choices={IMPROVE_GOALS} value={goal} minLength={3} maxLength={1000} onChange={(e) => setGoal(e.target.value)} required /></label>
             <label>Model<select value={model} onChange={(e) => setModel(e.target.value)} required><option value="">Choose</option>{models.map((m) => <option key={m} value={m}>{m}</option>)}</select></label>
             <button className="primary" type="submit">Start Auto Improve</button></form>}
         </>}

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd decentralized/gateway-core && npm test && cd ../.. && python3 -m unittest P2P-AI-Gateways/conformance/test_run.py && python3 P2P-AI-Gateways/conformance/run.py

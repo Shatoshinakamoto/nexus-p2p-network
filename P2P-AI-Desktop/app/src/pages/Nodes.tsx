@@ -22,6 +22,9 @@ import * as ipc from "../ipc.ts";
 import { useApp } from "../state.tsx";
 import { nodeState } from "../view.ts";
 import { Badge, Button, Checkbox, Field, Panel, Select, TextInput } from "../components/ui/index.tsx";
+import { digestChoices, HOURS, modelChoices } from "../easy.ts";
+import { useModels } from "../useModels.ts";
+import { ComboInput, NumberInput, PathInput } from "../components/ui/pickers.tsx";
 import { useConfirm } from "../components/ui/confirm.tsx";
 import { SlotBoardPanel } from "../components/SlotBoard.tsx";
 import { BoardsPanel } from "../components/Boards.tsx";
@@ -46,6 +49,7 @@ export function NodesPage() {
   const ask = useConfirm();
   const dir = app.dir.trim();
   const [issuePath, setIssuePath] = useState("");
+  const { sources, load: loadModels } = useModels(dir, true);
   const [hours, setHours] = useState("24");
   const [trust, setTrust] = useState("");
   const [slot, setSlot] = useState(false);
@@ -136,10 +140,10 @@ export function NodesPage() {
       <Panel title="Join files for volunteers" note="After Set up and Start, write one file per volunteer and send it over a private channel. It holds your gateway's enrollment token. New nodes still wait for your approval.">
         <div className="flex flex-wrap items-end gap-2">
           <Field label="Save as" hint="Where to save the new file, for example C:\Users\you\Documents\alice.p2pjoin. It must not exist yet." className="min-w-[260px] flex-1">
-            <TextInput className="font-mono" value={issuePath} onChange={(e) => setIssuePath(e.target.value)} placeholder="full path of the new join file" />
+            <PathInput kind="join" title="Save the new join file as" save="volunteer.p2pjoin" onProblem={app.fail} value={issuePath} onChange={setIssuePath} placeholder="full path of the new join file" />
           </Field>
-          <Field label="Valid for (hours)" hint="How long the file can be used to join, 1 to 720 hours. After that the volunteer needs a new file." className="w-[150px]">
-            <TextInput type="number" min={1} max={720} value={hours} onChange={(e) => setHours(e.target.value)} />
+          <Field label="Valid for (hours)" hint="How long the file can be used to join, 1 to 720 hours. After that the volunteer needs a new file." className="w-[170px]">
+            <NumberInput min={1} max={720} choices={HOURS} value={hours} onChange={setHours} />
           </Field>
           <Button variant="primary" onClick={() => void writeJoin()}>Write join file</Button>
         </div>
@@ -197,10 +201,10 @@ export function NodesPage() {
       <Panel title="Load a model on nodes" note="Asks chosen nodes to download and load one model, without logging in to each machine. A node only does it when its own operator allows pulls and that model. Press Refresh above to list the nodes.">
         <div className="flex flex-wrap items-end gap-2">
           <Field label="Model" hint="The model's name as Ollama knows it, for example llama3.2:1b." className="min-w-[220px] flex-1">
-            <TextInput className="font-mono" value={pullName} onChange={(e) => setPullName(e.target.value)} placeholder="llama3.2:1b" />
+            <ComboInput value={pullName} onChange={setPullName} choices={modelChoices(sources)} onOpen={loadModels} placeholder="llama3.2:1b" />
           </Field>
           <Field label="Digest (optional)" hint="sha256 followed by 64 hex digits. Empty uses the gateway catalog's pin, or the digest another node already reports. Nodes refuse content with a different digest." className="min-w-[260px] flex-1">
-            <TextInput className="font-mono" value={pullDigest} onChange={(e) => setPullDigest(e.target.value)} placeholder="sha256:…" />
+            <ComboInput value={pullDigest} onChange={setPullDigest} choices={digestChoices(sources, pullName)} onOpen={loadModels} placeholder="sha256:…" />
           </Field>
           <Button variant="primary" disabled={pulling} onClick={() => void loadModel()}>{pulling ? "Loading…" : "Load model"}</Button>
         </div>

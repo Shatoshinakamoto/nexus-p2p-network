@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4de0024ac7cb95e0ff33b8e9998dfa15772b4b55e961332f206b5e005719f25e",
+   "size": 1465
+  },
+  "command.txt": {
+   "sha256": "bb2682c1c3632d63f67c1cf29f18b5a1c78cd7756a08c8ffde340f57da160603",
+   "size": 193
+  },
+  "environment.md": {
+   "sha256": "982c6806011a4cc10d2bb370400f34212a5f022e3d5f0f54ce13ccbb359519a7",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "249b23c8cf42fd0b86c2674e010b9ff630b55a9b31626d9b72377698ab40c2c3",
+   "size": 8596
+  },
+  "results/summary.txt": {
+   "sha256": "9a764540d5d9e3e7f16c0cc85b7bd450f534a7c331b1c9d76134d9c4498248bb",
+   "size": 288
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6b0f9bfe3ce1e28bc93a5175704bd074b32f70c93ade06d4bce15489b510468a",
+  "run_id": "2026-12-26_170541Z_desktop-core_7e97509"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "fc1f0b8535e2c1dee1e8b5f8da9fe0aa38f14134",
+  "count_unit": "",
+  "date_utc": "2026-12-26T21:15:49Z",
+  "dirty": false,
+  "duration_s": 68.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_211549Z_desktop_fc1f0b8",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "easy-use-ui",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop browser check with the keyboard walk (UIX-27)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

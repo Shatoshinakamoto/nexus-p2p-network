@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4a56d1c2a6faba3919909737bd7c25005825c34f133b00fc76c56da304d283c1",
+   "size": 1408
+  },
+  "command.txt": {
+   "sha256": "f44303653c447f009fcb33b2c72d1579b6f7a893cab61767b946cd0da5047ad2",
+   "size": 126
+  },
+  "environment.md": {
+   "sha256": "3bdc41c4c088568c20d2f85627809bf5172898ad97d269f02cd4f4b3695cf6d4",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "afd94d23548e3a80838293def60466d47efd4a82c5c906872b961a08b25de395",
+   "size": 2403
+  },
+  "results/summary.txt": {
+   "sha256": "6e8845800abc7607fa75b156029f88b34d47ae9f74eff9e08f9962a4be882031",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ea2c2bd138473838508048851e1e828c4feb02d71922bed9228b33f46da75aa7",
+  "run_id": "2026-12-26_162649Z_gateway_4b7baed"
+ },
+ "run": {
+  "area": "gateway-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ab7755b005effcc3972d8ed58c9a503923b8ff27",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T16:59:39Z",
+  "dirty": false,
+  "duration_s": 224.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_165939Z_gateway-go_ab7755b",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 28,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "easy-use-ui",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway: lists in the config wizard, and main merged in",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

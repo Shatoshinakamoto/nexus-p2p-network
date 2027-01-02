@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "135dd4aa780aad2318de605a6ec15e0d2d555374f2627a56d483a9ec25eedad1",
+   "size": 1404
+  },
+  "command.txt": {
+   "sha256": "7c7059e23e8d10801c0437c699724d1726ba4a93ea5d040b082050d91afa637b",
+   "size": 84
+  },
+  "environment.md": {
+   "sha256": "80dbfbd557a2135c4f438d81076cfa2df1f6b0f8acc855e22ebf3262fe9632b6",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "ee589d4bd488667b89a44b4b9a73072e8648f9a4c7279c8bb49abfd446ca18ce",
+   "size": 27544
+  },
+  "results/summary.txt": {
+   "sha256": "8a30107e12c3ab6bd18223d2fefc764004a86c6f52c763ba0a893231c3fb09cc",
+   "size": 219
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5b81f764c6d38b6ffbffa4021e5ca48e8a7af0914995c627f8fd21db66aa8d39",
+  "run_id": "2026-12-22_184731Z_sast_be37089"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "claude/project-thread-nt08zq",
+  "collected_utc": "",
+  "commit": "df00e5ea",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T13:33:57Z",
+  "dirty": false,
+  "duration_s": 4.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_133357Z_desktop_df00e5e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 88,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "easy-use-interface",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop app CI job replayed: view and Tauri shell",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

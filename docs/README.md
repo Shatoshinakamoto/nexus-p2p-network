@@ -109,6 +109,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [files/images-lock.md](files/images-lock.md) | `deploy/volunteer/images.lock`: digest-pinned images setup pulls instead of building |
 | [commands/setup-bundle.md](commands/setup-bundle.md) | `scripts/setup_bundle.py update` and `check`: keep the embedded file list current |
 | [features/desktop-app.md](features/desktop-app.md) | The desktop app's Node view (phase 1): one window to set up, start and watch the volunteer Docker setup; Gateway, Node and Connectivity pages (NAT check, relays, punch state) |
+| [features/desktop-easy-use.md](features/desktop-easy-use.md) | **Desktop app, easy to use**: fields that offer choices and still take typing, Browse for files, a short page list, and Search (Ctrl+K) |
 | [features/desktop-page-package.md](features/desktop-page-package.md) | The desktop pages as a package for another program, with a host of its own (PRC-F-16a) |
 | [commands/desktop-app.md](commands/desktop-app.md) | npm scripts of the desktop app |
 | [features/desktop-file-tool.md](features/desktop-file-tool.md) | Desktop app: folders for AI apps. The file tool that Claude Code, Cursor and others can use, with a rule per folder |
@@ -162,6 +163,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/tier-routing-e2e.md](commands/tier-routing-e2e.md) | `scripts/tier_routing_e2e.py`: live tier routing check (climb, tiered notes and apex synthesis, distributed cluster) with three Go nodes on the node port, an HTTP distributed node and a real Ollama |
 | [commands/remote-gateway-e2e.md](commands/remote-gateway-e2e.md) | `scripts/remote_gateway_e2e.py`: the all-in-one stack in remote mode against a throw-away gateway on this host's LAN address (setup refusals, probes, attach and approval through the gateway relay, relay log, CONNECT probe); Linux and Windows |
 | [commands/punch-nat-e2e.md](commands/punch-nat-e2e.md) | `scripts/punch_nat_e2e.py`: hole punching through two NATs in containers (ADR-026 phase 2): a direct QUIC path with cone NATs, a clean relay fallback with a symmetric NAT, and (phase 3b) a punch with no relay through a Go rendezvous or the directory |
+| [commands/admin-pickers-check.md](commands/admin-pickers-check.md) | `scripts/admin_pickers_check.mjs`: browser check that the gateway admin pages work by picking from lists as well as by typing |
 | [commands/admin-replicas-e2e.md](commands/admin-replicas-e2e.md) | `scripts/admin_replicas_e2e.py` and `scripts/admin_phone_check.mjs`: two Go gateways on a real Redis (shared audit, usage history, job list, outage fallback), the admin allow-list on the Go and Rust binaries, and the admin page at 390 px in a real browser |
 | [commands/client-sdk-e2e.md](commands/client-sdk-e2e.md) | `scripts/client_sdk_e2e.py`: the `p2pai` CLI (or, with `--client typescript` or `--client python`, that library) against a real Go gateway and node over TLS with a CA made per run; every call and the failure paths |
 | [features/payment-receipts.md](features/payment-receipts.md) | P2P-AI Desktop's page for signed usage receipts; nothing is paid from it |

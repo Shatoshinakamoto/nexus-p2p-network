@@ -15,7 +15,7 @@ import {
   addPart, asked, fits, formProblems, lanes, lines, list, monthLater, moveColumn, needsText, readFilters, rowsOf, rowTitle, setFields, startMonth, tableOf, TESTS,
   toggled, TYPES, VIEWS, visible, weeks, writeFilters, WRONG, type Column, type Filter, type Table,
 } from "../table.ts";
-import { Badge, Button, Checkbox, Field, Panel, Select, TextInput, cx } from "../components/ui/index.tsx";
+import { Badge, Button, Checkbox, Field, TextArea, Panel, Select, TextInput, cx } from "../components/ui/index.tsx";
 import { useConfirm } from "../components/ui/confirm.tsx";
 
 const BOX = "box-border w-full rounded-lg border border-line bg-panel px-2.5 py-2 text-[13px] text-fg";
@@ -61,7 +61,7 @@ function NameField({ label, value, save, max = 100, area }: { label: string; val
   const done = () => { if (t !== value) save(t); };
   return (
     <Field label={label}>
-      {area ? <textarea className={BOX} rows={3} maxLength={max} value={t} onChange={(e) => setT(e.target.value)} onBlur={done} />
+      {area ? <TextArea className={BOX} rows={3} maxLength={max} value={t} onChange={(e) => setT(e.target.value)} onBlur={done} />
         : <TextInput value={t} maxLength={max} onChange={(e) => setT(e.target.value)} onBlur={done} onKeyDown={(e) => { if (e.key === "Enter") done(); }} />}
     </Field>
   );

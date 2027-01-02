@@ -207,7 +207,8 @@ func (g *Gateway) adminUIRoute(w http.ResponseWriter, r *http.Request, ip string
 		if _, e := g.auth(ip, r, true); e != nil {
 			return true, e
 		}
-		return true, ok(w, Map{"settings": configSchema, "presets": configPresets})
+		return true, ok(w, Map{"settings": configSchema, "presets": configPresets,
+			"choices": configChoices, "words": configWords, "live": configLive, "common": configCommon})
 	case m == "POST" && p == "/v1/admin/config/validate":
 		if _, e := g.auth(ip, r, true); e != nil {
 			return true, e

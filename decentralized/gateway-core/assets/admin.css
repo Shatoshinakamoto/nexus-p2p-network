@@ -18,7 +18,7 @@ p.help{color:var(--muted);margin:4px 0 10px}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:600}
-input,select,button,textarea{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+input,select,button,textarea{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 8px;max-width:100%}
 input[type=number]{width:8em}
 button{cursor:pointer;background:var(--accent);color:#fff;border:0}
 button.secondary{background:var(--bg);color:var(--text);border:1px solid var(--line)}
@@ -43,4 +43,8 @@ svg .node-busy{fill:var(--warn)}
 svg .chartbar{fill:var(--accent)}
 svg .link{stroke:var(--line);stroke-dasharray:4 3}
 .legend span{margin-right:12px}
+/* A field and its list of usual values stay side by side and wrap together on a phone. */
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pick input{flex:1 1 10em;min-width:0}
+select[data-picker]{max-width:16em}
 @media (max-width:700px){.grid{grid-template-columns:1fr}}

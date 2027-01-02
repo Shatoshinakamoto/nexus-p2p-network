@@ -1,0 +1,30 @@
+PASS: TypeScript gateway: typing another name clears the list's choice
+PASS: TypeScript gateway: a key made only by picking
+PASS: TypeScript gateway: a key made by typing
+PASS: TypeScript gateway: no page error (none)
+PASS: Go gateway: typing another name clears the list's choice
+PASS: Go gateway: a key made only by picking
+PASS: Go gateway: a key made by typing
+PASS: Go gateway: a key's data by its name, no id typed
+PASS: Go gateway: explain with a picked context and a typed model
+PASS: wizard: opens with the common settings only (23 of 372 settings)
+PASS: wizard: the list shows the value the field has
+PASS: wizard: a picked value reaches the .env
+PASS: wizard: an open address without TLS is refused (public non-loopback HTTP is disabled; configure TLS_CERT/TLS_KEY or explicitly set GATEWAY_ALLOW_INSECURE_HTTP=true for development)
+PASS: wizard: one press leads to the setting the message names
+PASS: wizard: a tick box writes the word list
+PASS: wizard: typing a word ticks its box
+PASS: wizard: an empty search says so
+PASS: wizard: only what changed (6 of 372 settings)
+PASS: wizard: no secret has a list
+PASS: wizard: every number has a list (none without)
+PASS: wizard: the settings pass the gateway's own check
+PASS: wizard: preset "Use Home lab" passes (Settings pass the gateway's rules.)
+PASS: wizard: preset "Use Small team" passes (Settings pass the gateway's rules. TLS_CERT and TLS_KEY are checked when the gateway starts (files are not read here).)
+PASS: wizard: preset "Use Public" passes (Settings pass the gateway's rules. TLS_CERT and TLS_KEY are checked when the gateway starts (files are not read here).)
+PASS: Go gateway: no page error (none)
+PASS: 390 px: no sideways scroll on keys (0)
+PASS: 390 px: no sideways scroll on scheduler (0)
+PASS: 390 px: no sideways scroll on data (0)
+PASS: 390 px: no sideways scroll on wizard (0)
+all checks passed

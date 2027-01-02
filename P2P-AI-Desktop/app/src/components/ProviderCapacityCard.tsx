@@ -6,7 +6,7 @@
  * Security: renders text as React text only (CWE-79); validates all public HTTPS/WSS URLs and bounds
  * before previewing; never starts listeners, touches router port-forwarding, or stores secrets.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   applyCapacityPreset,
   buildCapacityOffer,
@@ -15,7 +15,20 @@ import {
   type CapacityDraft,
   type CapacityPresetId,
 } from "../providerCapacity.ts";
+import { numbers } from "../easy.ts";
+import { NumberInput } from "./ui/pickers.tsx";
 import { Badge, Checkbox, Field, Panel, Select, TextInput } from "./ui/index.tsx";
+
+/**
+ * A whole number of the offer, with likely values. The typed text is kept while the field is empty or unfinished, and
+ * only a whole number reaches the offer, so clearing the field never turns into 0 by itself (CWE-20).
+ */
+function Num({ value, onChange, choices, ...rest }: { value: number; onChange: (n: number) => void; choices: number[]; min?: number; max?: number; "aria-label"?: string }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText((t) => (t.trim() !== "" && Number(t) === value ? t : String(value))), [value]);
+  return <NumberInput {...rest} value={text} choices={numbers(...choices)}
+    onChange={(t) => { setText(t); if (/^\d{1,9}$/.test(t.trim())) onChange(Number(t)); }} />;
+}
 
 export function ProviderCapacityCard() {
   const [draft, setDraft] = useState<CapacityDraft>(() => defaultCapacityDraft());
@@ -42,18 +55,18 @@ export function ProviderCapacityCard() {
           <TextInput value={draft.providerId} maxLength={128} onChange={(e) => patch({ providerId: e.target.value })} />
         </Field>
         <Field label="Shared storage (GiB)">
-          <TextInput type="number" min={0} max={1000000} value={String(draft.storageGiB)} onChange={(e) => patch({ storageGiB: Number(e.target.value) })} />
+          <Num min={0} max={1000000} value={draft.storageGiB} choices={[10, 50, 120, 500]} onChange={(n) => patch({ storageGiB: n })} />
         </Field>
         <Field label="Workspace quota (GiB)" hint="Must be ≤ shared storage.">
-          <TextInput type="number" min={0} max={draft.storageGiB} value={String(draft.workspaceGiB)} onChange={(e) => patch({ workspaceGiB: Number(e.target.value) })} />
+          <Num min={0} max={draft.storageGiB} value={draft.workspaceGiB} choices={[2, 10, 40]} onChange={(n) => patch({ workspaceGiB: n })} />
         </Field>
         <Field label="CPU cores (low priority)">
-          <TextInput type="number" min={1} max={1024} value={String(draft.cpuCores)} onChange={(e) => patch({ cpuCores: Math.trunc(Number(e.target.value)) })} />
+          <Num min={1} max={1024} value={draft.cpuCores} choices={[1, 2, 4, 8]} onChange={(n) => patch({ cpuCores: n })} />
         </Field>
         <Field label="Max concurrent jobs / sandboxes">
           <div className="flex gap-2">
-            <TextInput type="number" aria-label="Max concurrent jobs" min={1} max={1024} value={String(draft.maxJobs)} onChange={(e) => patch({ maxJobs: Math.trunc(Number(e.target.value)) })} />
-            <TextInput type="number" aria-label="Max sandboxes" min={0} max={1024} value={String(draft.maxSandboxes)} onChange={(e) => patch({ maxSandboxes: Math.trunc(Number(e.target.value)) })} />
+            <Num aria-label="Max concurrent jobs" min={1} max={1024} value={draft.maxJobs} choices={[1, 2, 4]} onChange={(n) => patch({ maxJobs: n })} />
+            <Num aria-label="Max sandboxes" min={0} max={1024} value={draft.maxSandboxes} choices={[0, 1, 2]} onChange={(n) => patch({ maxSandboxes: n })} />
           </div>
         </Field>
         <Field label="Volunteer relay URL (no port forwarding)" hint="Public https:// or wss:// relay endpoint.">
@@ -76,13 +89,13 @@ export function ProviderCapacityCard() {
       {draft.paidQuotesEnabled && (
         <div className="grid gap-3 md:grid-cols-3">
           <Field label="Compute (micro/min)">
-            <TextInput type="number" min={0} value={String(draft.computeMicroPerMin)} onChange={(e) => setDraft((d) => ({ ...d, computeMicroPerMin: Math.trunc(Number(e.target.value)) }))} />
+            <Num min={0} value={draft.computeMicroPerMin} choices={[0, 10, 100, 1000]} onChange={(n) => setDraft((d) => ({ ...d, computeMicroPerMin: n }))} />
           </Field>
           <Field label="Storage (micro/GiB-day)">
-            <TextInput type="number" min={0} value={String(draft.storageMicroPerGiBDay)} onChange={(e) => setDraft((d) => ({ ...d, storageMicroPerGiBDay: Math.trunc(Number(e.target.value)) }))} />
+            <Num min={0} value={draft.storageMicroPerGiBDay} choices={[0, 10, 100, 1000]} onChange={(n) => setDraft((d) => ({ ...d, storageMicroPerGiBDay: n }))} />
           </Field>
           <Field label="Egress (micro/GiB)">
-            <TextInput type="number" min={0} value={String(draft.egressMicroPerGiB)} onChange={(e) => setDraft((d) => ({ ...d, egressMicroPerGiB: Math.trunc(Number(e.target.value)) }))} />
+            <Num min={0} value={draft.egressMicroPerGiB} choices={[0, 10, 100, 1000]} onChange={(n) => setDraft((d) => ({ ...d, egressMicroPerGiB: n }))} />
           </Field>
         </div>
       )}

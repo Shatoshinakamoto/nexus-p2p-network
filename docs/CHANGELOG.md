@@ -1,3 +1,67 @@
+## 2026-12-26 - Config wizard on Windows: offered folders are paths Windows accepts
+
+### Fixed
+- On a gateway that runs on Windows without a container, the wizard offered `/data/settings-shares`, which the gateway
+  refuses because it names no drive. The usual places now get the current drive there. Linux and macOS are unchanged.
+  Found by the Windows test run of UIX-30.
+
+## 2027-01-02 - Desktop app: the new pages work with the easy-to-use changes
+
+### Fixed
+- After merging with `main`, boxes of several lines on Storage and sites and on shared tables had no label for a screen
+  reader. A shared `TextArea` takes the label of its field.
+- The sidebar lists Shared pages, Storage and sites and Payments, and the config wizard offers the usual place of the
+  provider directory, web jobs, buckets and spaces settings.
+
+## 2026-12-26 - Desktop app: every page is walked with the keyboard (UIX-27)
+
+### Added
+- The browser check of the desktop app now goes through every page of both roles with the Tab key alone
+  (`P2P-AI-Desktop/app/tests/keyboard-walk.mjs`). It fails when something cannot be reached, does not show the focus, is
+  hidden behind something, or traps the Tab key. No page had such a fault. The small arrow and step buttons of a field are
+  left out of the Tab order on purpose: arrow keys and typing do the same. A screen reader is not covered. Run: [record](../HistoryTest/runs/2026-12-26_211549Z_desktop_fc1f0b8/RUN.md).
+
+## 2026-12-26 - Gateway admin page: pick instead of type, and a config wizard that can be searched (UIX-30)
+
+### Added
+- Admin page of the Go and TypeScript gateways: key names and token caps come from a list. The Go page also lists models, context
+  sizes, keys (by name), project owners and token labels. Typing something else always works.
+- Config wizard: every number, file and folder has a list of usual values; word lists have tick boxes; model, node key and project
+  settings list what this gateway has. It opens with 23 common settings, and a search looks through all 372
+  ([features/gateway-admin-gui.md](features/gateway-admin-gui.md), section 17).
+- `GET /v1/admin/config/schema` also answers `choices`, `words`, `live` and `common`.
+- `scripts/admin_pickers_check.mjs`: browser check of both pages on real gateways
+  ([commands/admin-pickers-check.md](commands/admin-pickers-check.md)).
+
+### Fixed
+- **Check settings** always answered "too many settings": the page sent every default (244) and the gateway takes 128. The page now
+  sends only what differs from a default, and the gateway takes 512.
+- **Generate missing secrets** also filled in secrets that have a form of their own or belong to another service (tracing headers,
+  account keys), so the settings were refused. It now makes only the gateway's own four.
+- The desktop app's built-in list of setup files was out of date: 29 newer gateway and node source files were missing from it, so a
+  setup made by the app could not have built them.
+
+## 2026-12-26 - Desktop app and web page: pick instead of type, a short page list, and search (UIX-30)
+
+### Added
+- Fields for models, digests, hours, tokens, context windows, Windows VM sizes and shared capacity offer known answers and still
+  take typing. **Browse** opens the system's file window for join files, keys, tokens, certificates and GGUF files.
+- Gateway settings: pick a setting and one of its values, or put a preset into the draft.
+- **Search** (Ctrl+K) opens any page or task; Home starts with what people come to do
+  ([features/desktop-easy-use.md](features/desktop-easy-use.md)).
+- The web page (`decentralized/web`) offers usual token caps, project counts, group names and example goals in the same way
+  ([features/decentralized-web.md](features/decentralized-web.md)).
+- Shell commands `pick_file` and `pick_save_file`. They return a path and read or write nothing.
+- `tests/ui-smoke.mjs`: `SMOKE_SCHEME=light` or `dark` runs one theme, so the two can run side by side.
+
+### Changed
+- The sidebar is in groups and opens with the everyday pages. The line under the list, or Settings, shows every page.
+- A field's label points at its control by id, so a screen reader names a field without the buttons beside it.
+- Provider capacity: clearing a number field no longer turns it into 0.
+
+### Removed
+- Home's "Coming next" note: the Activity, Models and Usage pages show what it announced.
+
 ## 2026-12-26 - Receipt lookup, checked commands and loop limits for the desktop core (`P2P-NEXT-*`)
 
 Work of 2026-12-23 that had stayed on one computer, merged with what `main` had gained since.

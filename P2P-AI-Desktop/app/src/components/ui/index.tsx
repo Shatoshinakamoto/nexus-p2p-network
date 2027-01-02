@@ -10,7 +10,8 @@
  * Dependencies: react 19.3.1; @radix-ui/react-tooltip 1.4.1 for Hint (positioning, focus and dismiss handling).
  */
 import * as Tooltip from "@radix-ui/react-tooltip";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import { createContext, useContext, useId } from "react";
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 /** Joins class names, skipping empty ones. */
 export function cx(...parts: (string | false | null | undefined)[]): string {
@@ -53,13 +54,20 @@ export function Panel({ title, note, children, className, actions }: { title?: s
   );
 }
 
-/** A label above its control, with an optional hover hint. */
+/** The id a Field gives its control. A control with its own aria-label (several in one Field) leaves it alone. */
+export const FieldId = createContext<string | undefined>(undefined);
+
+/**
+ * A label above its control, with an optional hover hint. The label points at the control by id instead of wrapping it,
+ * so the buttons beside a picker never become part of the field's name for a screen reader (WCAG 1.3.1, 4.1.2).
+ */
 export function Field({ label, hint, children, className }: { label: ReactNode; hint?: string; children: ReactNode; className?: string }) {
+  const id = useId();
   const body = (
-    <label className={cx("flex flex-col gap-1.5 text-[13px] font-medium", hint && "cursor-help", className)}>
-      <span className="flex items-center gap-1.5">{label}</span>
-      {children}
-    </label>
+    <div className={cx("flex flex-col gap-1.5 text-[13px] font-medium", className)}>
+      <label htmlFor={id} className={cx("flex items-center gap-1.5", hint && "cursor-help")}>{label}</label>
+      <FieldId value={id}>{children}</FieldId>
+    </div>
   );
   return hint ? <Hint text={hint}>{body}</Hint> : body;
 }
@@ -68,12 +76,20 @@ const control = "box-border min-h-9 w-full rounded-lg border border-line bg-pane
 
 /** A text, number or password input. */
 export function TextInput({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input spellCheck={false} className={cx(control, className)} {...rest} />;
+  const id = useContext(FieldId);
+  return <input id={rest["aria-label"] ? undefined : id} spellCheck={false} className={cx(control, className)} {...rest} />;
+}
+
+/** A text box of several lines. It takes the id of its Field, so the label names it (WCAG 1.3.1). No markup is read. */
+export function TextArea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const id = useContext(FieldId);
+  return <textarea id={rest["aria-label"] ? undefined : id} className={className} {...rest} />;
 }
 
 /** A native select (keyboard and screen reader support for free). */
 export function Select({ className, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cx(control, className)} {...rest} />;
+  const id = useContext(FieldId);
+  return <select id={rest["aria-label"] ? undefined : id} className={cx(control, className)} {...rest} />;
 }
 
 /** A checkbox with its label to the right. */

@@ -1,0 +1,11 @@
+id: 2026-12-26_165941Z_admin-page_ab7755b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 8.9
+commit: ab7755b005effcc3972d8ed58c9a503923b8ff27
+machine: cloud

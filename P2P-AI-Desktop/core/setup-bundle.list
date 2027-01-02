@@ -438,6 +438,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/compute_receipts.go
 644 P2P-AI-Gateways/Go/internal/gateway/compute_receipts_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/config.go
+644 P2P-AI-Gateways/Go/internal/gateway/config_choices.go
+644 P2P-AI-Gateways/Go/internal/gateway/config_choices_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/config_secretfile_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go
 644 P2P-AI-Gateways/Go/internal/gateway/connector_oauth.go

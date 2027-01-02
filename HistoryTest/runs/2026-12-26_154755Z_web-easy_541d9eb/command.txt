@@ -1,0 +1,2 @@
+# run in repository folder `decentralized/web`, as an argument list (no shell)
+bash /tmp/y/nweb.sh

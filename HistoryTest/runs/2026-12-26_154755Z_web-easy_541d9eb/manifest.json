@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "37d0c412bf2fa198376e027575fca0aaaac2cf023d2b0f1f1d07fc64fb0c40f0",
+   "size": 1574
+  },
+  "command.txt": {
+   "sha256": "6ecac9691e9b3e31b9ead1c937c4b5c1d06433a6e4d777690243016df6e9e0ae",
+   "size": 99
+  },
+  "environment.md": {
+   "sha256": "3742cd20373e83a1ce3dcc9903b6e4128c8b8b80c6887eef41047a8ba252f87b",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "e7c13737de24f09e70a79f676f052072caa4dec83d6e5d90f376df8700f9cf91",
+   "size": 2455
+  },
+  "results/summary.txt": {
+   "sha256": "bb7071a4e58531f6a1c084a6ee3736d11a5dc06b4e88fe0afbd387c5158652b7",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4e59c48f0025968aa04c3be7b30d83c213330cb6a15561561ad42a1477cacf70",
+  "run_id": "2026-12-26_143528Z_site_b95c441"
+ },
+ "run": {
+  "area": "web-easy",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "541d9eb023e353dd82841463ce1677a611933ac2",
+  "count_unit": "",
+  "date_utc": "2026-12-26T15:47:55Z",
+  "dirty": false,
+  "duration_s": 10.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_154755Z_web-easy_541d9eb",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "easy-use-ui",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Web page: unit tests and phone check with the pick lists",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

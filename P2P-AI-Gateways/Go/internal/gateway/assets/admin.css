@@ -18,7 +18,7 @@ p.help{color:var(--muted);margin:4px 0 10px}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:600}
-input,select,button,textarea{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+input,select,button,textarea{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 8px;max-width:100%}
 input[type=number]{width:8em}
 button{cursor:pointer;background:var(--accent);color:#fff;border:0}
 button.secondary{background:var(--bg);color:var(--text);border:1px solid var(--line)}
@@ -27,8 +27,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 textarea{width:100%;min-height:16em;font-family:ui-monospace,monospace;font-size:12px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted)}
 .bar{height:8px;background:var(--line);border-radius:4px;min-width:80px}.bar>i{display:block;height:8px;background:var(--accent);border-radius:4px}
-.grid{display:grid;grid-template-columns:minmax(180px,260px) minmax(160px,1fr) 2fr;gap:6px 12px;align-items:center}
-.grid label{font-family:ui-monospace,monospace;font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(180px,250px) minmax(320px,1.4fr) 1.4fr;gap:6px 12px;align-items:center}
+.grid>label b{display:block;font-weight:600}
+.grid>label span{font-family:ui-monospace,monospace;font-size:11px;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .presets{display:flex;flex-wrap:wrap;gap:8px}
 .preset{border:1px solid var(--line);border-radius:6px;padding:8px;max-width:340px;background:var(--bg)}
@@ -43,4 +44,11 @@ svg .node-busy{fill:var(--warn)}
 svg .chartbar{fill:var(--accent)}
 svg .link{stroke:var(--line);stroke-dasharray:4 3}
 .legend span{margin-right:12px}
-@media (max-width:700px){.grid{grid-template-columns:1fr}}
+/* A field and its list of usual values stay side by side and wrap together on a phone. */
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pick input{flex:1 1 10em;min-width:0}
+select[data-picker]{max-width:15em}
+.pick select[data-picker]{flex:0 1 13em;min-width:0}
+.words{display:flex;flex-wrap:wrap;gap:4px 14px;border:0;margin:0;padding:0;flex-basis:100%}
+.words label{font:inherit;display:inline-flex;gap:5px;align-items:center}
+@media (max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}

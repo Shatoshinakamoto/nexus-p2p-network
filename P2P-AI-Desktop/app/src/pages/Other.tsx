@@ -2,8 +2,8 @@
  * pages/Other.tsx -- Home, Settings and the planned pages.
  *
  * Purpose: Home shows the Docker and Ollama check and this setup's containers as a table (its own list since R2, not
- * the shared Setup log); the node's jobs, tokens and activity need new node data and come in phase R3. Settings holds
- * the theme. Planned pages say what they will show, with no sample data presented as real.
+ * the shared Setup log), after the tasks people come to do (UIX-30). Settings holds the theme and how many pages the
+ * sidebar lists. Planned pages say what they will show, with no sample data presented as real.
  * Trust boundary: container rows come from Rust (names allow-listed, text bounded) and are rendered as React text (CWE-79).
  * Dependencies: react 19.3.1, the app's ui components, ipc.ts.
  */
@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 import * as ipc from "../ipc.ts";
 import { useApp } from "../state.tsx";
 import { pageDef, type PageId, type ThemePref } from "../view.ts";
+import { goalsFor, type Level } from "../easy.ts";
 import { Button, Panel } from "../components/ui/index.tsx";
 import { HostLine } from "./Setup.tsx";
 import { ContainerTable } from "./Containers.tsx";
@@ -31,6 +32,16 @@ export function HomePage({ go }: { go: (p: PageId) => void }) {
   const running = rows ? rows.filter((c) => c.state === "running").length : 0;
   return (
     <>
+      <Panel title="What do you want to do?">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-2.5">
+          {goalsFor(app.role).map((g) => (
+            <button key={g.title} type="button" onClick={() => go(g.page)} className="flex cursor-pointer flex-col gap-1 rounded-lg border border-line bg-panel px-3.5 py-3 text-left hover:bg-hover">
+              <span className="text-[13px] font-semibold text-fg">{g.title}</span>
+              <span className="text-xs leading-snug text-muted">{g.text}</span>
+            </button>
+          ))}
+        </div>
+      </Panel>
       <Panel title="This computer"><HostLine /></Panel>
       <Panel
         title="Running now"
@@ -39,14 +50,22 @@ export function HomePage({ go }: { go: (p: PageId) => void }) {
       >
         {rows && <ContainerTable rows={rows} />}
       </Panel>
-      <Panel title="Coming next" note="Jobs, tokens, time lent, live CPU, GPU and memory against your limits, and the recent activity list of this computer's node come once the node reports them (plan, phase R3)." />
     </>
   );
 }
 
-export function SettingsPage({ pref, setPref }: { pref: ThemePref; setPref: (p: ThemePref) => void }) {
+export function SettingsPage({ pref, setPref, level, setLevel }: { pref: ThemePref; setPref: (p: ThemePref) => void; level: Level; setLevel: (l: Level) => void }) {
   const choices: [ThemePref, string][] = [["system", "Follow the system"], ["light", "Light"], ["dark", "Dark"]];
+  const levels: [Level, string][] = [["simple", "Everyday pages"], ["all", "Every page"]];
   return (
+    <>
+    <Panel title="Pages in the sidebar" note="Everyday pages keeps the list short. Nothing is switched off: Search (Ctrl+K) opens every page in both views.">
+      <div role="radiogroup" aria-label="Pages in the sidebar" className="flex flex-wrap gap-2">
+        {levels.map(([v, label]) => (
+          <Button key={v} role="radio" aria-checked={level === v} variant={level === v ? "primary" : "default"} onClick={() => setLevel(v)}>{label}</Button>
+        ))}
+      </div>
+    </Panel>
     <Panel title="Theme">
       <div role="radiogroup" aria-label="Theme" className="flex flex-wrap gap-2">
         {choices.map(([v, label]) => (
@@ -54,6 +73,7 @@ export function SettingsPage({ pref, setPref }: { pref: ThemePref; setPref: (p: 
         ))}
       </div>
     </Panel>
+    </>
   );
 }
 

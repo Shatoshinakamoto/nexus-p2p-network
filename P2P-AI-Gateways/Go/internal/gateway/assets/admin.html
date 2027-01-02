@@ -178,15 +178,21 @@
 
 <section data-panel="wizard" hidden>
   <h2>Config wizard</h2>
-  <p class="help">Pick a preset, adjust the settings, check them against the gateway's own rules, then copy or download the <code>.env</code>. Nothing here changes the running gateway. Secrets are generated in this browser and never sent: the check uses placeholders of the same length.</p>
+  <p class="help">Pick a preset, adjust the settings (each has a list of usual values, and typing another one always works), check them against the gateway's own rules, then copy or download the <code>.env</code>. Nothing here changes the running gateway. Secrets are generated in this browser and never sent: the check uses placeholders of the same length.</p>
   <h3>Presets</h3>
   <div id="presets" class="presets"></div>
   <h3>Settings</h3>
+  <div class="row">
+    <input id="cfgfind" type="search" placeholder="find a setting, e.g. upload or port" maxlength="80" size="34" autocomplete="off" aria-label="Find a setting">
+    <select id="cfgshow" aria-label="Which settings to show"><option value="common">Common settings</option><option value="all">All settings</option><option value="changed">Only what I changed</option></select>
+    <span id="cfgcount" class="muted" role="status" aria-live="polite"></span>
+  </div>
   <div id="settings"></div>
   <div class="row">
     <button id="genSecrets" class="secondary">Generate missing secrets</button>
     <button id="validate">Check settings</button>
     <span id="vresult" role="status" aria-live="polite"></span>
+    <button id="vshow" class="secondary" hidden>Show the setting</button>
   </div>
   <h3>.env</h3>
   <textarea id="envout" readonly aria-label="Generated .env"></textarea>

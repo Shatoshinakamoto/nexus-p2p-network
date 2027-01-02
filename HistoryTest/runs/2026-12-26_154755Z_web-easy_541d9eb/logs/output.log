@@ -1,0 +1,68 @@
+found 0 vulnerabilities
+
+> p2p-decentralized-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.7 building client environment for production...
+transforming...
+✓ 29 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.46 kB │ gzip:  0.29 kB
+dist/assets/index-Ct-DISIa.css    4.92 kB │ gzip:  1.67 kB
+dist/assets/index-C7ZRkxHS.js   281.52 kB │ gzip: 84.78 kB
+
+✓ built in 159ms
+
+> p2p-decentralized-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.0 /home/user/nexus-p2p-network/decentralized/web
+
+
+ Test Files  9 passed (9)
+      Tests  51 passed (51)
+   Start at  15:47:58
+   Duration  3.17s (environment 55%, tests 27%, import 17%, transform 1%)
+
+Environment  jsdom was created 9 times · 4.51s total, 55% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+PASS sign-in: no horizontal scroll
+PASS sign-in: touch targets >= 44px
+PASS chat: no horizontal scroll
+PASS chat: touch targets >= 44px
+PASS chat: streamed answer visible
+PASS chat answer: no horizontal scroll
+PASS project: no horizontal scroll
+PASS project: touch targets >= 44px
+PASS project: search shows a hit
+PASS admin: no horizontal scroll
+PASS admin: touch targets >= 44px
+PASS admin: network map shows this gateway and its node
+PASS admin keys: new secret shown once, not in browser storage
+PASS admin keys: no horizontal scroll
+PASS admin keys: touch targets >= 44px
+PASS admin keys: revoke after confirm
+PASS more Getting started: no horizontal scroll
+PASS more Getting started: touch targets >= 44px
+PASS more Usage: no horizontal scroll
+PASS more Usage: touch targets >= 44px
+PASS more Connect an app: no horizontal scroll
+PASS more Connect an app: touch targets >= 44px
+PASS more Lend your computer: no horizontal scroll
+PASS more Lend your computer: touch targets >= 44px
+PASS more About: no horizontal scroll
+PASS more About: touch targets >= 44px
+PASS more: the signed-in key is never shown
+PASS tab bar: all tabs fit
+PASS admin: accounts card shown
+PASS accounts: sign-up then signed in
+PASS accounts: only the session token is stored, never the password
+PASS accounts: a signed-in person can chat
+PASS account page: no horizontal scroll
+PASS accounts: sign out
+PASS no console errors or CSP violations
+screenshots: /tmp/tmp.vYD9NteYQ7

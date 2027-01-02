@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a28f38d0b8a39c664c84ec911515d25805c7de41197fead6cd0c41317b43c844",
+   "size": 1417
+  },
+  "command.txt": {
+   "sha256": "ec6d4917c376e9dbd7d21e6a4b8d3c47c6f12f114ed1a585617f18e331ef3eb4",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "6372255e75b1d89fed34d1691aa5841461107dacadbe53663c32f1692be00418",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "dc9cccf42f177597e0e3a9130ca387d43a4e0262446109cc23d052b1ef4411a7",
+   "size": 300785
+  },
+  "results/summary.txt": {
+   "sha256": "b232d6b50d60244232728be4df9360add890d50a20e7646bd0ccdaa8a8978be0",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "980e05ca1d04f1b8fe21772b7c6a583d04e4812a84377f40e31844dc54ec6fe5",
+  "run_id": "2027-01-02_152542Z_desktop_62db12d"
+ },
+ "run": {
+  "area": "test-all",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "62db12df19457a18f432cc13c96c8714615ec592",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T15:41:23Z",
+  "dirty": false,
+  "duration_s": 625.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_154123Z_test-all_62db12d",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 22,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "keylike": 3
+   }
+  },
+  "requested_by": "easy-use-ui",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "P2P component suite on merged main",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

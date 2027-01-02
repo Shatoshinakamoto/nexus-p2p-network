@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ca3372f8d5220e9b617e2fd81707770668a17a753d8a90b5ba11148afa28da43",
+   "size": 1435
+  },
+  "command.txt": {
+   "sha256": "7c7059e23e8d10801c0437c699724d1726ba4a93ea5d040b082050d91afa637b",
+   "size": 84
+  },
+  "environment.md": {
+   "sha256": "13ee9b50f4eb70a76763fcea026b45d348c599a4937b50d546f0038ef72e91f0",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "999b5ebdd76fcc7d2a33ef0857bbc7dd49e1787457b64a8665ef75340be1b613",
+   "size": 44443
+  },
+  "results/summary.txt": {
+   "sha256": "453dc2adef0a5ad79cc2a780506ba7c115d7e56843b07180e6552736a8036081",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f663a1205017ab57ec9d7e95b13d78dafe22c570b6763994c8477aef6ec14195",
+  "run_id": "2026-12-26_165941Z_admin-page_ab7755b"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ab7755b005effcc3972d8ed58c9a503923b8ff27",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T17:03:33Z",
+  "dirty": false,
+  "duration_s": 112.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_170333Z_desktop_ab7755b",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 88,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "easy-use-ui",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop app after merging main",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

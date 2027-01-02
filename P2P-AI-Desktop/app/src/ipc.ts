@@ -68,6 +68,12 @@ export const setupFolderInfo = () => call<SetupFolderInfo>("setup_folder_info", 
 export const prepareSetup = (root: string | null, useDefault = false) => call<InstallReport>("prepare_setup", { root, useDefault });
 /** The system's own folder picker (run in Rust); null when the person cancelled. */
 export const pickFolder = (title: string) => call<string | null>("pick_folder", { title });
+/** The kinds of file the system's file window can ask for (allow-listed again in Rust, file_filter). */
+export type FileKind = "join" | "key" | "fedtoken" | "gguf" | "cert" | "any";
+/** The system's window for an existing file; null when the person cancelled. Only the path comes back, never contents. */
+export const pickFile = (kind: FileKind, title: string) => call<string | null>("pick_file", { kind, title });
+/** The system's window for a new file's name; null when cancelled. Nothing is written here. */
+export const pickSaveFile = (kind: FileKind, title: string, name: string) => call<string | null>("pick_save_file", { kind, title, name });
 /** One folder of the file tool for AI apps (core files_mcp.rs). Rust checks every value. */
 export interface FolderRule {
   path: string; recursive: boolean; mode: "read_only" | "read_write" | "write_only" | "denied"; allow_hidden: boolean; max_file_bytes: number;

@@ -1,0 +1,11 @@
+id: 2026-12-26_165939Z_gateway-ts_ab7755b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 10
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 14.7
+commit: ab7755b005effcc3972d8ed58c9a503923b8ff27
+machine: cloud

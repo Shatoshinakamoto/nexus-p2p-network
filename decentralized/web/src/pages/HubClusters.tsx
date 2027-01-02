@@ -14,6 +14,7 @@
 //     hub sees only the cluster name with the project's pseudonym, never the project's id or name.
 import { useEffect, useState } from "react";
 import { Api, ApiError, type HubInfo, type Project } from "../api";
+import { CLUSTER_NAMES, ChoiceInput } from "../choices";
 
 const msg = (e: unknown) => (e instanceof ApiError ? e.message : "Could not reach the gateway.");
 
@@ -65,7 +66,7 @@ export function HubClusters({ api, hub, onChanged }: { api: Api; hub: HubInfo; o
       </ul>
       {can && <form className="card" onSubmit={create}>
         <strong>New cluster</strong>
-        <label>Name (a-z, 0-9, -)<input value={name} maxLength={32} onChange={(e) => setName(e.target.value)} /></label>
+        <label>Name (a-z, 0-9, -)<ChoiceInput choices={CLUSTER_NAMES.filter((c) => !hub.clusters!.some((x) => x.name === c.value))} value={name} maxLength={32} onChange={(e) => setName(e.target.value)} /></label>
         <label>Label (optional)<input value={label} maxLength={64} onChange={(e) => setLabel(e.target.value)} /></label>
         <button type="submit" disabled={busy || !name.trim()}>Create cluster</button>
       </form>}
