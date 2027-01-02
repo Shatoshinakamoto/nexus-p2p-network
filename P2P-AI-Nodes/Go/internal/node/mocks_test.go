@@ -63,6 +63,8 @@ type MockOllama struct {
 	Sizes     map[string]int64 // model name -> /api/tags size in bytes (default 1000)
 	// NODE-SPEC 11 tests: ChunkDelay between /api/generate chunks (a slow model), Hang before any answer at all.
 	ChunkDelay, Hang time.Duration
+	// StreamDone, when set, is called after a slow /api/generate stream has been written to the end.
+	StreamDone func()
 	// NODE-SPEC 4.1 tests: a streamed /api/pull sends PullEvents (nil = just success) with PullDelay between them.
 	// Like Ollama, the model (with /api/tags size PullSize, 0 = 1000) is installed just before the "success" line, so a
 	// stream the node closes earlier installs nothing. {"__raw": text} sends text as a line that is not JSON.
@@ -217,6 +219,9 @@ func NewMockOllama(installed map[string]string) *MockOllama {
 					time.Sleep(delay)
 				}
 				writeND(w, final)
+				if m.StreamDone != nil {
+					m.StreamDone()
+				}
 				return
 			}
 			for _, wd := range words {
