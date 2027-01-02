@@ -1,0 +1,11 @@
+id: 2027-01-02_164741Z_ci_fc786c0
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 22
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 788.9
+commit: fc786c07aaf93f6595a95aac5ce536d6cae0ff0c
+machine: cloud
