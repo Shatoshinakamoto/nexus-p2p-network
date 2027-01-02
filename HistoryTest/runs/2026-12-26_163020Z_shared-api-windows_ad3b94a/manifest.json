@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5710c46223b865a1e319fd2e491a997b6161c5bda6ee1c96e2d136f019b54cb5",
+   "size": 1686
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "2ef18143e139a42216155175bcbd269acd40fc213e5044ff267609ec7bbe6e1d",
+   "size": 139
+  },
+  "logs/enw7-api.txt": {
+   "sha256": "6715ef9330c278cefc558f902bc606b99bf87709e42292e01c14b84f4e2caeff",
+   "size": 36595
+  },
+  "logs/enw7-dts-1.txt": {
+   "sha256": "ee6abc411b035c836e5ae6feb394ca8aca8ae843e02343c2c21a1f71bb7ab6a1",
+   "size": 18463
+  },
+  "logs/enw7-dts-2.txt": {
+   "sha256": "24098826ec1a76decf7a48b256da58f7174b5a11173b628bf588bb0318a0df64",
+   "size": 18463
+  },
+  "results/summary.txt": {
+   "sha256": "c66e6830f2593af282b874bb405aa201cf945da8d35f6d2610b2b0f4578a517e",
+   "size": 259
+  }
+ },
+ "previous": {
+  "manifest_sha256": "87b9c1dbb413f449943fc47eb805e0d59b88454cac14f444e43480b54fb0400f",
+  "run_id": "2026-12-26_163020Z_fleet-signals-windows_ad3b94a"
+ },
+ "run": {
+  "area": "shared-api-windows",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T16:30:20Z",
+  "commit": "ad3b94ace",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:30:20Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 2,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_163020Z_shared-api-windows_ad3b94a",
+  "kind": "integration",
+  "machine": "pc",
+  "passed": 256,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "PC pass 2026-12-26",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Shared API cases against both gateways on Windows",
+  "verdict": "partial",
+  "verdict_reason": "Two cases failed on this older commit."
+ },
+ "schema": 1
+}

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "699bd2c7ab36eba79cd70a8b74fac208f707c2036ed027b37855d4164cb8e60c",
+   "size": 1885
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "31a43f2177fc16facd763855c9dd4e1e9bc0020d67dd47a0d6488ffae7f09d4c",
+   "size": 136
+  },
+  "logs/pc-report.txt": {
+   "sha256": "a5ea586f4a021b9ba0aeb70bbd5662553e0be0ca7fc11f96fe731e187f50e0f6",
+   "size": 1079
+  },
+  "results/summary.txt": {
+   "sha256": "3bbaceaa73c7d8007420e305f9f12fc15b3e578190c3984230bfdb2708bc922e",
+   "size": 263
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c7dc8bb4cad48d96516af9e305a5bd27850d9aba123d46894ebb86ed7a770e27",
+  "run_id": "2026-12-26_140331Z_ci-replay_0bf3f7e"
+ },
+ "run": {
+  "area": "sandbox-windows",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T14:21:33Z",
+  "commit": "ad3b94ace",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:21:33Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_142133Z_sandbox-windows_ad3b94a",
+  "kind": "manual",
+  "machine": "pc",
+  "passed": 80,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 3,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows job runner after the job-variable fix: Go and Rust halves, long paths, refusals (PC)",
+  "verdict": "pass",
+  "verdict_reason": "Every part that was run gave the expected result."
+ },
+ "schema": 1
+}

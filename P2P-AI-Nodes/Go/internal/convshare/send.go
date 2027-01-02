@@ -131,7 +131,7 @@ func LoadDraft(path string, c *convo.Cleaner) (*Draft, error) {
 		return nil, err
 	}
 	d := &Draft{}
-	if ownfile.Strict(b, d) != nil || d.V != 1 || len(d.Messages) == 0 {
+	if ownfile.Strict(ownfile.NoBOM(b), d) != nil || d.V != 1 || len(d.Messages) == 0 {
 		return nil, errors.New("this is no draft of --share-op prepare")
 	}
 	for i := range d.Messages { // an editor may add line ends of its own

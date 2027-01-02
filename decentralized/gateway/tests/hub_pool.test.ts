@@ -2,7 +2,8 @@
 // Purpose: tests of pool requests (hub_pool.ts, DGW_HUB_POOL): the project pseudonym (HMAC, stable, never the project id),
 //   the owner-only secret file, the answer rebuilt from allow-listed fields, and project chats through a fake hub: `always`
 //   sends them with the hub user key, X-P2P-Project and X-P2P-Trust and charges the caller's key; `fallback` uses the hub only
-//   when no local node can serve; a `private` request never leaves; hub failures become fixed texts; settings checks.
+//   when no local node can serve; a `private` request never leaves; hub failures become fixed texts; the hub's token counts
+//   are limited and a request must fit into the key's month; settings checks.
 // Fixtures are random throwaway keys only.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -53,6 +54,7 @@ test("settings: DGW_HUB_POOL needs a separate user key file and an absolute secr
 
 async function fakeHub(userKey: string) {
   const seen: { auth: string; project: string; trust: string; pin: string; body: any }[] = []; let mode: "ok" | "busy" | "bad" = "ok";
+  let usage: Record<string, unknown> = { prompt_tokens: 7, completion_tokens: 3 };
   const srv = http.createServer((req, res) => { let b = ""; req.on("data", (c) => { b += c; }); req.on("end", () => {
     const send = (st: number, j: unknown) => { res.writeHead(st, { "Content-Type": "application/json" }); res.end(JSON.stringify(j)); };
     if (req.url !== "/v1/chat/completions") return send(404, {});
@@ -60,10 +62,10 @@ async function fakeHub(userKey: string) {
     if (req.headers.authorization !== "Bearer " + userKey) return send(403, {});
     if (mode === "busy") return send(503, { error: { message: "internal detail: member 10.0.0.9 down" } });
     if (mode === "bad") return send(200, { choices: [{ message: { content: { evil: true } } }] });
-    send(200, { id: "hub-id", choices: [{ message: { role: "assistant", content: "pool says hi", tool_calls: [{ x: 1 }] }, finish_reason: "stop" }], usage: { prompt_tokens: 7, completion_tokens: 3 }, extra: "drop" });
+    send(200, { id: "hub-id", choices: [{ message: { role: "assistant", content: "pool says hi", tool_calls: [{ x: 1 }] }, finish_reason: "stop" }], usage, extra: "drop" });
   }); });
   await new Promise<void>((r) => srv.listen(0, "127.0.0.1", () => r()));
-  return { url: `http://127.0.0.1:${(srv.address() as any).port}`, seen, set: (m: typeof mode) => { mode = m; }, close: () => new Promise((r) => srv.close(r)) };
+  return { url: `http://127.0.0.1:${(srv.address() as any).port}`, seen, set: (m: typeof mode) => { mode = m; }, count: (u: typeof usage) => { usage = u; }, close: () => new Promise((r) => srv.close(r)) };
 }
 
 async function setup(mode: "always" | "fallback") {
@@ -107,6 +109,25 @@ test("always: a project chat goes to the hub pool with the user key, pseudonym a
     e.hub.set("busy"); const b = await e.call("POST", "/v1/chat/completions", e.key, { project: e.prj, model: "m1", messages: [{ role: "user", content: "x" }] });
     assert.equal(b.status, 503); assert.equal(b.json.error.message, "the hub's pool has no free capacity right now"); assert.ok(!b.text.includes("10.0.0.9"));
     e.hub.set("bad"); assert.equal((await e.call("POST", "/v1/chat/completions", e.key, { project: e.prj, model: "m1", messages: [{ role: "user", content: "x" }] })).status, 502);
+  } finally { await e.close(); }
+});
+
+test("the hub's token counts are limited before the caller's key pays, and a request must fit into the key's month", async () => {
+  const e = await setup("always");
+  try {
+    const mine = async () => { const u = (await e.call("GET", "/v1/usage", e.key)).json; return [u.prompt_tokens, u.completion_tokens]; };
+    const ask = (key: string, project: string, max_tokens: number) => e.call("POST", "/v1/chat/completions", key, { project, model: "m1", messages: [{ role: "user", content: "hello" }], max_tokens });
+    e.hub.count({ prompt_tokens: 1e9, completion_tokens: 1e9 });
+    const r = await ask(e.key, e.prj, 20); assert.equal(r.status, 200, r.text);
+    const [p, c] = await mine(); assert.ok(p > 0 && p < 3000, `prompt ${p}`); assert.equal(c, 20);
+    assert.deepEqual([r.json.usage.prompt_tokens, r.json.usage.completion_tokens], [p, c], "shown as charged");
+    e.hub.count({ prompt_tokens: 0, completion_tokens: -5 }); assert.equal((await ask(e.key, e.prj, 20)).status, 200); // "pool says hi": 3 tokens
+    const [p2, c2] = await mine(); assert.ok(p2 > p, "an answer without counts is estimated"); assert.equal(c2 - c, 3);
+    // SECURITY: a chat that cannot fit into the key's monthly cap never reaches the hub (CWE-770)
+    const small = (await e.call("POST", "/v1/admin/keys", ADMIN, { name: "carol", min_trust: "trusted", monthly_token_cap: 200 })).json.key as string;
+    const prj = (await e.call("POST", "/v1/projects", small, { name: "P" })).json.id as string; const seen = e.hub.seen.length;
+    const no = await ask(small, prj, 200); assert.deepEqual([no.status, no.json.error.code, e.hub.seen.length], [429, "quota_exceeded", seen]);
+    assert.equal((await ask(small, prj, 20)).route, "hub-pool");
   } finally { await e.close(); }
 });
 

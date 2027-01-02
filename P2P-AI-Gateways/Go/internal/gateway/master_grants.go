@@ -40,16 +40,9 @@ package gateway
 // Dependencies: Go standard library (crypto/ed25519, crypto/sha256).
 
 import (
-	"bytes"
 	"crypto/ed25519"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"net/http"
-	"regexp"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -60,31 +53,23 @@ import (
 const (
 	masterGrantHeader   = "X-P2P-Master-Grant"
 	masterRequestHeader = "X-P2P-Master-Request"
-	masterGrantDomain   = "P2P-AI-MASTER-GRANT-V1\n"
-	masterRequestDomain = "P2P-AI-MASTER-REQ-V1\n"
-	masterGrantMaxLife  = 30 * 24 * 3600
-	masterReqWindow     = 60
-	masterNonceMax      = 4096
-	masterBodyMax       = 16 << 10
+	masterGrantDomain   = master.GrantDomain
+	masterRequestDomain = master.RequestDomain
+	masterGrantMaxLife  = master.GrantMaxLife
+	masterReqWindow     = master.ReqWindow
+	masterNonceMax      = master.NonceMax
+	masterBodyMax       = master.BodyMax
 	masterGrantsRoute   = "/v1/admin/master/grants"
 )
 
 var (
-	masterGrantIDRe = regexp.MustCompile(`^g-[0-9a-f]{16}$`)
-	masterNonceRe   = regexp.MustCompile(`^[0-9a-f]{32}$`)
-	hex64Re         = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	masterGrantIDRe = master.GrantIDRe
+	masterNonceRe   = master.NonceRe
+	hex64Re         = master.Hex64Re
 )
 
-// masterGrant is the closed payload shape.
-type masterGrant struct {
-	V          int    `json:"v"`
-	ID         string `json:"id"`
-	Gateway    string `json:"gateway"`
-	Scope      string `json:"scope"`
-	SessionKey string `json:"session_key"`
-	NotBefore  int64  `json:"not_before"`
-	Expires    int64  `json:"expires"`
-}
+// masterGrant is the closed payload shape (forwarded to internal/master).
+type masterGrant = master.Grant
 
 // grantUse is what the gateway remembers about a grant it accepted (forwarded to internal/master).
 type grantUse = master.GrantUse
@@ -189,36 +174,8 @@ func (g *Gateway) masterGrantAuth(r *http.Request, now time.Time) (k *APIKey, e 
 
 // verifyGrant decodes and checks the grant header (signature, shape, scope, lifetime, revocation).
 func (st *masterGrantState) verifyGrant(h string) (masterGrant, bool) {
-	var gr masterGrant
-	p, s, ok := strings.Cut(h, ".")
-	if !ok || len(h) > 2048 {
-		return gr, false
-	}
-	payload, err1 := base64.RawURLEncoding.DecodeString(p)
-	sig, err2 := hex.DecodeString(s)
-	if err1 != nil || err2 != nil || len(sig) != ed25519.SignatureSize {
-		return gr, false
-	}
-	msg := append([]byte(masterGrantDomain), payload...)
-	verified := false
-	for _, k := range st.keys {
-		if ed25519.Verify(k, msg, sig) { // SECURITY: pinned master grant keys only (CWE-347)
-			verified = true
-			break
-		}
-	}
-	if !verified {
-		return gr, false
-	}
-	dec := json.NewDecoder(bytes.NewReader(payload))
-	dec.DisallowUnknownFields() // SECURITY: closed shape (CWE-20)
-	if dec.Decode(&gr) != nil || dec.More() {
-		return gr, false
-	}
-	// SECURITY: apply can never be granted to the master; observe and propose only (NIST AC-6).
-	if gr.V != 1 || !masterGrantIDRe.MatchString(gr.ID) || (gr.Scope != "observe" && gr.Scope != "propose") ||
-		!hex64Re.MatchString(gr.SessionKey) || gr.Gateway == "" || gr.Expires <= gr.NotBefore ||
-		gr.Expires-gr.NotBefore > masterGrantMaxLife {
+	gr, ok := master.VerifyGrant(h, st.keys)
+	if !ok {
 		return gr, false
 	}
 	st.mu.Lock()
@@ -229,24 +186,13 @@ func (st *masterGrantState) verifyGrant(h string) (masterGrant, bool) {
 
 // verifyRequest checks the per-request proof and the nonce, and records the use.
 func (st *masterGrantState) verifyRequest(req *http.Request, gr masterGrant, h, method, path string, body []byte, now int64) bool {
-	parts := strings.Split(h, ".")
-	if len(parts) != 3 || !masterNonceRe.MatchString(parts[1]) {
-		return false
-	}
-	ts, err := strconv.ParseInt(parts[0], 10, 64)
-	sig, err2 := hex.DecodeString(parts[2])
-	if err != nil || err2 != nil || len(sig) != ed25519.SignatureSize || ts < now-masterReqWindow || ts > now+masterReqWindow {
-		return false
-	}
-	pub, _ := hex.DecodeString(gr.SessionKey)
-	sum := sha256.Sum256(body)
-	msg := masterRequestDomain + method + "\n" + path + "\n" + parts[0] + "\n" + parts[1] + "\n" + hex.EncodeToString(sum[:]) + "\n" + gr.ID
-	if !ed25519.Verify(ed25519.PublicKey(pub), []byte(msg), sig) {
+	ts, nonce, ok := master.VerifyRequestProof(gr, h, method, path, body, now)
+	if !ok {
 		return false
 	}
 	st.mu.Lock()
 	defer st.mu.Unlock()
-	if prev, used := st.nonces[parts[1]]; used {
+	if prev, used := st.nonces[nonce]; used {
 		return prev.req == req // the same request checked twice is fine; any other use is a replay (CWE-294)
 	}
 	for n, rec := range st.nonces { // prune past the window, so the map stays small
@@ -257,7 +203,7 @@ func (st *masterGrantState) verifyRequest(req *http.Request, gr masterGrant, h, 
 	if len(st.nonces) >= masterNonceMax {
 		return false // SECURITY: nonce flood refused (CWE-770)
 	}
-	st.nonces[parts[1]] = nonceRec{t: ts, req: req}
+	st.nonces[nonce] = nonceRec{t: ts, req: req}
 	u := st.seen[gr.ID]
 	if u == nil {
 		if len(st.seen) >= 256 {

@@ -125,8 +125,8 @@ func (r *run) read(ctx context.Context) (cur wireTask, code int, err error) {
 }
 
 // applyLocked brings the session up to date with one answer of the gateway: the task must still be running, the
-// lease is renewed from a newer heartbeat, and the newest revocation list is applied. It sets the stop word when
-// the task is over. The caller holds r.mu.
+// lease is renewed from a newer heartbeat, and the newest revocation list and the owner's list of requesters
+// (requesters.go) are applied. It sets the stop word when the task is over. The caller holds r.mu.
 //
 // Security: cur is untrusted. A wrong status can only stop the task. A heartbeat time can only renew a lease that
 // has not lapsed, by the lease length the requester signed, and never past the scope's end (Session.Renew).
@@ -149,7 +149,12 @@ func (r *run) applyLocked(cur wireTask) {
 	if r.p.Revocations != nil {
 		if r.sess.Revoke(r.p.Revocations()); r.sess.Stopped() {
 			r.stopLocked(embodiedscope.ErrRevoked)
+			return
 		}
+	}
+	// ENW-37: a requester that was taken off the owner's list meanwhile is stopped the same way.
+	if err := r.p.requesterAllowed(r.sess.Scope().Requester); err != nil {
+		r.stopLocked(err)
 	}
 }
 

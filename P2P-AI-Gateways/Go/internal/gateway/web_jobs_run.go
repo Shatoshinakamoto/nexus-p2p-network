@@ -726,7 +726,7 @@ func jsonObject(fields map[string]any) map[string]any {
 	return map[string]any{"type": "object", "required": req, "properties": fields}
 }
 
-var jsonText = map[string]any{"type": "string"}
+var jsonString = map[string]any{"type": "string"}
 
 // research answers a question from pages that a search found (DSV-26).
 //
@@ -745,7 +745,7 @@ func (r *webRun) research(ctx context.Context) *apiErr {
 	}
 	if len(f.Queries) == 0 {
 		var a struct{ Queries []string }
-		if e := ask("Write 1 to 3 short web search queries that find pages answering this question:\n"+q.Question, nil, jsonList("queries", jsonText),
+		if e := ask("Write 1 to 3 short web search queries that find pages answering this question:\n"+q.Question, nil, jsonList("queries", jsonString),
 			func(b []byte) error { return json.Unmarshal(b, &a) }); e != nil {
 			return e
 		}
@@ -793,7 +793,7 @@ func (r *webRun) research(ctx context.Context) *apiErr {
 			}
 			if e := ask("Question: "+q.Question+"\n\nList what the page says that helps to answer the question, at most 6 notes. In each note \"statement\" is one short "+
 				"sentence in your words and \"quote\" is the exact words of the page that say so, copied without a change. Give an empty list when the page does not help.",
-				p, jsonList("notes", jsonObject(map[string]any{"statement": jsonText, "quote": jsonText})), func(b []byte) error { return json.Unmarshal(b, &a) }); e != nil {
+				p, jsonList("notes", jsonObject(map[string]any{"statement": jsonString, "quote": jsonString})), func(b []byte) error { return json.Unmarshal(b, &a) }); e != nil {
 				if e.code != "model_answer_invalid" {
 					return e
 				}
@@ -829,7 +829,7 @@ func (r *webRun) research(ctx context.Context) *apiErr {
 			"When notes contradict each other, say so. When they do not answer the question, give an empty list.",
 			// SECURITY: a model wrote the notes from foreign pages, so they stand between the marks like a page (OWASP LLM01).
 			&webPage{Title: "notes", Text: b.String()},
-			jsonList("sentences", jsonObject(map[string]any{"text": jsonText, "sources": map[string]any{"type": "array", "items": map[string]any{"type": "integer"}}})),
+			jsonList("sentences", jsonObject(map[string]any{"text": jsonString, "sources": map[string]any{"type": "array", "items": map[string]any{"type": "integer"}}})),
 			func(b []byte) error { return json.Unmarshal(b, &a) }); e != nil {
 			return e
 		}

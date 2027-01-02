@@ -1,0 +1,11 @@
+id: 2026-12-26_231153Z_ci_c169228
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 3
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 1498.7
+commit: c1692288d27a3dfc8b02044be76cefb9c9155def
+machine: cloud

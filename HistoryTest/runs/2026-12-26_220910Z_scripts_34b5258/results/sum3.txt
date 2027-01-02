@@ -1,0 +1,13 @@
+test_p2p_runner.py:
+Ran 90 tests in 0.361s
+
+OK
+test_backup.py:
+Ran 10 tests in 0.380s
+
+OK
+test_release.py:
+PASS signature ghcr.io/o/p2p-ai-test-gateway@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (SBOM and provenance checked per platform)
+PASS provenance and SBOM attestations gateway linux/amd64
+PASS signature and SBOM attestation ghcr.io/o/p2p-ai-test-gateway@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+Windows: not run for p2p.py and release-pc.ps1 (no PowerShell here).

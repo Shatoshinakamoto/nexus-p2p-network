@@ -171,8 +171,8 @@ Answers of the proxy when it refuses: the HTTP status and the header `X-Egress-R
 | `busy` | 503 | Too many connections at once. |
 | `not_lending` | 503 | Modes `docs` and `open`: the computer's [limits file](../configuration/lend-limits.md) says not now (paused, hours, `web` off, or unreadable). |
 | `resolve_failed`, `connect_failed` | 502 | The name does not resolve, or no judged address answered. |
-| `post_quantum_required` | 502, or the log line only | Mode `gateway` with `P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM=1`: the session with a gateway reached by relay name has no post-quantum key exchange ([reach-post-quantum.md](reach-post-quantum.md)). Once the tunnel is open the node gets a TLS alert instead of a status. |
-| `address_not_allowed` | (log only) | Mode `socket`: the target resolved to an address outside the bridge's rule (not private, or loopback, link-local, metadata). The bridge answers no HTTP: it closes the connection and logs the code. |
+| `post_quantum_required` | implemented (502, or the log line only) | Mode `gateway` with `P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM=1`: the session with a gateway reached by relay name has no post-quantum key exchange ([reach-post-quantum.md](reach-post-quantum.md)). Once the tunnel is open the node gets a TLS alert instead of a status. |
+| `address_not_allowed` | implemented (log only) | Mode `socket`: the target resolved to an address outside the bridge's rule (not private, or loopback, link-local, metadata). The bridge answers no HTTP: it closes the connection and logs the code. |
 
 In mode `socket` the bridge sends no answer of its own: a refused connection is closed without a byte and the code
 appears only in its log line (`refused:busy`, `refused:rate_limited`, `refused:resolve_failed`,
@@ -357,3 +357,5 @@ Socket bridge (mode `socket`, 2026-11-12, cloud Linux, Docker 29):
 
 Not covered yet: Docker Desktop on macOS. The recorder blanks private addresses in the stored logs, so some probe
 lines read `[REDACTED:private-ip]`.
+
+Related gateway guardrails (`2027-01-01`): `P2P-AI-Gateways/Go/internal/egressguard` (`egressguard_test.go`) provides pure-code TLS 1.3 `X25519MLKEM768` post-quantum enforcement (`post_quantum_required`), strict IP/CIDR blocking (`address_not_allowed`), and MFA step-up authorization contracts; live wiring into the gateway relay remains pending.

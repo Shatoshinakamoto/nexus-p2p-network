@@ -61,6 +61,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/rsmath"
 )
 
 const (
@@ -74,6 +76,13 @@ const (
 	payQuoteMinTTL       = 30
 	payQuoteMaxTTL       = 600
 	payQuoteRequestLimit = 4 * 1024
+
+	// PayMaxTakeRateBPS caps protocol/gateway take-rate at 15% (Whitepaper v6.0 §2.18).
+	PayMaxTakeRateBPS = 1500
+	// PayMaxOverageMultBPS caps overage multiplier at 1.15x (11500 bps; Whitepaper v6.0 §2.18).
+	PayMaxOverageMultBPS = 11500
+	// PayAlwaysFreeCore records that free core network access stays mandatory beside optional paid quotes.
+	PayAlwaysFreeCore = true
 )
 
 // payChainNetworks maps each supported chain (dual_ledger.go supportedCryptoChains) to its CAIP-2 network id,
@@ -150,6 +159,62 @@ var paySolanaTokenPrograms = map[string]string{
 // payEIP712Re allow-lists EIP-712 domain strings (printable ASCII, no "|" or quotes; CWE-20).
 var payEIP712Re = regexp.MustCompile(`^[A-Za-z0-9 ._()-]{1,64}$`)
 
+// PayFairCorridorPolicy holds optional Whitepaper v6.0 fair-corridor metadata for paid quotes.
+// When omitted from payQuotesFile, existing default quote behavior is unchanged.
+// All amounts and ratios use exact integers (CWE-681: no floats in money files).
+type PayFairCorridorPolicy struct {
+	UnitCostMicroUSDPer1M uint64 `json:"unit_cost_micro_usd_per_1m"`
+	FeeBPS                int    `json:"fee_bps"`
+	OverageMultBPS        int    `json:"overage_mult_bps"`
+	AlwaysFreeCore        bool   `json:"always_free_core"`
+	RefundableUnused      bool   `json:"refundable_unused"`
+	SoftThrottle          bool   `json:"soft_throttle"`
+}
+
+// CheckPayQuoteFairCorridor validates explicit integer pricing metadata against
+// rsmath.CheckFairCorridorMicroUSD and caps fee_bps at PayMaxTakeRateBPS (1500 = 15%),
+// failing closed on any violation.
+func CheckPayQuoteFairCorridor(policy PayFairCorridorPolicy, priceMicroUSDPer1M uint64) (rsmath.CorridorResult, error) {
+	if policy.UnitCostMicroUSDPer1M == 0 {
+		return rsmath.CorridorResult{}, errors.New("unit_cost_micro_usd_per_1m must be > 0")
+	}
+	if policy.FeeBPS < 0 || policy.FeeBPS > 10000 {
+		return rsmath.CorridorResult{}, fmt.Errorf("fee_bps must be in 0..%d", PayMaxTakeRateBPS)
+	}
+	if policy.OverageMultBPS < 0 {
+		return rsmath.CorridorResult{}, fmt.Errorf("overage_mult_bps must be in 0..%d", PayMaxOverageMultBPS)
+	}
+	res, err := rsmath.CheckFairCorridorMicroUSD(
+		policy.UnitCostMicroUSDPer1M,
+		priceMicroUSDPer1M,
+		policy.FeeBPS,
+		policy.OverageMultBPS,
+		policy.AlwaysFreeCore,
+		policy.RefundableUnused,
+		policy.SoftThrottle,
+	)
+	if err != nil {
+		return res, err
+	}
+	if !res.InViableCorridor {
+		return res, fmt.Errorf("fair corridor violation: %s", strings.Join(res.Violations, ", "))
+	}
+	return res, nil
+}
+
+// payFeeExceedsTakeRateCap checks fee/total > PayMaxTakeRateBPS/10000 without float rounding or uint64 overflow.
+func payFeeExceedsTakeRateCap(fee, total uint64) bool {
+	if fee == 0 {
+		return false
+	}
+	if total == 0 {
+		return true
+	}
+	lhsHi, lhsLo := bits.Mul64(fee, 10000)
+	rhsHi, rhsLo := bits.Mul64(total, PayMaxTakeRateBPS)
+	return lhsHi > rhsHi || (lhsHi == rhsHi && lhsLo > rhsLo)
+}
+
 // payQuotesFile is the operator price list: the default rate card (node rate cards replace it when NSR-33
 // routes a job to a node that publishes one), the gateway fee (default 0) and the accepted payment options.
 type payQuotesFile struct {
@@ -160,6 +225,8 @@ type payQuotesFile struct {
 	PriceRefreshS int `json:"price_refresh_s,omitempty"`
 	// Units prices work that is not counted in tokens, in micro-USD for one unit; absent or 0 is free (pay_units.go).
 	Units map[string]uint64 `json:"units,omitempty"`
+	// FairCorridor optionally enables Whitepaper v6.0 anti-greed / sustainability checks (batch54).
+	FairCorridor *PayFairCorridorPolicy `json:"fair_corridor,omitempty"`
 }
 
 // loadPayQuotesFile reads and validates the price list. Any problem stops the start (fail closed, NIST CM-6).
@@ -254,6 +321,34 @@ func (pf *payQuotesFile) validate() error {
 			return fmt.Errorf("accepts[%d]: chain %s with this asset is listed twice", i, a.Chain)
 		}
 		seen[key] = true
+	}
+	if pf.FairCorridor != nil {
+		fc := *pf.FairCorridor
+		strategy := strings.ToLower(strings.TrimSpace(pf.RateCard.Strategy))
+		if strategy == "per_token_linear" && pf.RateCard.OutputPer1MMicroUSD > 0 {
+			if _, err := CheckPayQuoteFairCorridor(fc, pf.RateCard.OutputPer1MMicroUSD); err != nil {
+				return fmt.Errorf("fair_corridor: %w", err)
+			}
+		} else {
+			if fc.UnitCostMicroUSDPer1M == 0 {
+				return errors.New("fair_corridor: unit_cost_micro_usd_per_1m must be > 0")
+			}
+			if fc.FeeBPS < 0 || fc.FeeBPS > PayMaxTakeRateBPS {
+				return fmt.Errorf("fair_corridor: fee_bps must be in 0..%d", PayMaxTakeRateBPS)
+			}
+			if !fc.AlwaysFreeCore {
+				return errors.New("fair_corridor: always_free_core must be true")
+			}
+			if !fc.RefundableUnused {
+				return errors.New("fair_corridor: refundable_unused must be true")
+			}
+			if !fc.SoftThrottle {
+				return errors.New("fair_corridor: soft_throttle must be true")
+			}
+			if fc.OverageMultBPS < 0 || fc.OverageMultBPS > PayMaxOverageMultBPS {
+				return fmt.Errorf("fair_corridor: overage_mult_bps must be in 0..%d", PayMaxOverageMultBPS)
+			}
+		}
 	}
 	return nil
 }
@@ -468,6 +563,12 @@ func (pq *payQuoter) priceOf(req payQuoteRequest) (uint64, uint64, error) {
 	if _, carry := bits.Add64(price, pq.prices.GatewayFeeMicroUSD, 0); carry != 0 {
 		return 0, 0, errors.New("price overflow")
 	}
+	if pq.prices.FairCorridor != nil {
+		total := price + pq.prices.GatewayFeeMicroUSD
+		if total > 0 && payFeeExceedsTakeRateCap(pq.prices.GatewayFeeMicroUSD, total) {
+			return 0, 0, fmt.Errorf("fair corridor violation: gateway fee exceeds %d bps take-rate cap", PayMaxTakeRateBPS)
+		}
+	}
 	return price, pq.prices.GatewayFeeMicroUSD, nil
 }
 
@@ -484,9 +585,14 @@ func (pq *payQuoter) signQuote(keyID string, req payQuoteRequest, price, fee uin
 		IssuedAt: now.Unix(), ExpiresAt: now.Add(pq.ttl).Unix(),
 		GatewayPublicKey: hex.EncodeToString(pq.pub),
 	}
+	// OMS-N1: one dated copy of the exchange rates for the whole quote.
+	var rates payRates
+	if pq.book != nil {
+		rates = pq.book.snapshot()
+	}
 	for _, a := range pq.prices.Accepts {
 		var amt, usdPrice string
-		var sources int
+		var rate payRate
 		if a.PriceFeed == nil {
 			var okAmt bool
 			if amt, okAmt = payAtomic(total, a.Decimals); !okAmt {
@@ -497,8 +603,8 @@ func (pq *payQuoter) signQuote(keyID string, req payQuoteRequest, price, fee uin
 			if pq.book == nil {
 				continue
 			}
-			p, n, err := pq.book.usdPrice(a.PriceFeed)
-			if err != nil {
+			var err error
+			if rate, err = rates.usd(a.PriceFeed); err != nil {
 				log.Printf("pay quote option skipped chain=%s asset=%s reason=%v", a.Chain, a.AssetSymbol, err)
 				continue
 			}
@@ -508,18 +614,20 @@ func (pq *payQuoter) signQuote(keyID string, req payQuoteRequest, price, fee uin
 				maxBits = 64
 			}
 			var okAmt bool
-			if amt, okAmt = payAtomicFromUSD(total, a.Decimals, p, maxBits); !okAmt {
+			if amt, okAmt = payAtomicFromUSD(total, a.Decimals, rate.usd, maxBits); !okAmt {
 				log.Printf("pay quote option skipped chain=%s asset=%s reason=amount out of range", a.Chain, a.AssetSymbol)
 				continue
 			}
-			usdPrice, sources = strings.TrimRight(strings.TrimRight(p.FloatString(12), "0"), "."), n
+			// FloatString is an exact decimal rounding of the fraction, for display; no float is involved.
+			usdPrice = strings.TrimRight(strings.TrimRight(rate.usd.FloatString(12), "0"), ".")
 		}
 		// x402 convention: extra.name/version = the token's EIP-712 domain on EVM chains.
 		extra := map[string]string{"symbol": a.AssetSymbol, "chain": a.Chain, "name": a.AssetSymbol}
 		// NSR-37: the exchange rate used, for people and wallets to show (not signed: the signed amount and USD
 		// price already fix what is paid).
 		if usdPrice != "" {
-			extra["usdPrice"], extra["priceSources"] = usdPrice, strconv.Itoa(sources)
+			extra["usdPrice"], extra["priceSources"] = usdPrice, strconv.Itoa(rate.sources)
+			extra["ratesAsOf"] = rate.asOf.UTC().Format(time.RFC3339) // OMS-N1: when that rate was read
 		}
 		if a.EIP712Name != "" {
 			extra["name"], extra["version"] = a.EIP712Name, a.EIP712Version

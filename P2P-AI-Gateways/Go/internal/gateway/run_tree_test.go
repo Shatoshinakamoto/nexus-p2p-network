@@ -171,22 +171,24 @@ func TestSpawnChildWaiting(t *testing.T) {
 	if r := ae.call("GET", "/v1/agents/runs/"+id+"/approvals", owner, nil); r.status != 200 || len(r.json["data"].([]any)) != 0 {
 		t.Fatalf("parent approvals: %d %s", r.status, r.text)
 	}
-	mustStatus(t, decide(ae, owner, kid, Map{"approval_id": a["id"], "decision": "approve",
-		"arguments_sha256": a["arguments_sha256"]}), 200, "decide on the helper")
-	if run := waitRun(t, ae, owner, id); run["state"] != agentCompleted || run["result"] != "parent done" {
-		t.Fatalf("parent: %v", run)
-	}
+	// The parent announces the card a moment after it appears; an answer before that leaves nothing to announce.
 	seen := false
-	for _, ev := range openEvents(t, ae, owner, id, "").all(t) {
-		pl, _ := ev.data["payload"].(map[string]any)
+	for events := openEvents(t, ae, owner, id, ""); !seen; {
+		ev, more := events.next(t)
+		if !more {
+			t.Fatal("no run.child_waiting on the parent")
+		}
 		if ev.typ == "run.child_waiting" {
+			pl, _ := ev.data["payload"].(map[string]any)
 			if pl["child_run"] != kid || pl["approval_id"] != a["id"] || pl["tool"] != "write_file" || pl["arguments"] != nil {
 				t.Fatalf("child_waiting payload: %v", pl)
 			}
 			seen = true
 		}
 	}
-	if !seen {
-		t.Fatal("no run.child_waiting on the parent")
+	mustStatus(t, decide(ae, owner, kid, Map{"approval_id": a["id"], "decision": "approve",
+		"arguments_sha256": a["arguments_sha256"]}), 200, "decide on the helper")
+	if run := waitRun(t, ae, owner, id); run["state"] != agentCompleted || run["result"] != "parent done" {
+		t.Fatalf("parent: %v", run)
 	}
 }

@@ -35,7 +35,9 @@ sequenceDiagram
   APIs of the exchanges you name (from the 12 in the PAY registry) in the background, takes the **median** of the
   fresh answers and rounds the amount **up**. An option whose feed has too few fresh answers, or answers that
   disagree by more than `max_spread_bps`, is left out of that quote; if no option is left the route answers 503
-  `pay_price_unavailable`. The rate used is shown in the option's `extra.usdPrice` and `extra.priceSources`
+  `pay_price_unavailable`. Every option of a quote is converted from **one dated copy of the rates** (OMS-N1), so a
+  refresh that lands halfway cannot mix old and new rates. The rate used is shown in the option's `extra.usdPrice`,
+  `extra.priceSources` and `extra.ratesAsOf` (UTC time of the oldest answer behind it)
   (not signed: the signed amount and USD price already fix what is paid). The quote's TTL locks the rate: settlement
   checks the signed quote, not today's price.
 - **Chains**: all 13 supported chains map to a CAIP-2 network id:

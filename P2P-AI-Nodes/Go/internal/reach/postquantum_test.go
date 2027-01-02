@@ -135,10 +135,24 @@ func TestDirectPathsRefuseClassical(t *testing.T) {
 		})
 		t.Run(p.name+"/dialer requires", func(t *testing.T) {
 			h, ctx := p.start(t, func(c *TunnelConfig) { c.groups = classicalOnly })
-			d, dl := startPunch(t, h, ctx, p, func(d *Dialer) { d.RequirePostQuantum = true })
-			waitLog(t, dl, "kind=punch gateway="+h.id+" outcome=failed")
-			waitLog(t, dl, "this side requires a post-quantum key exchange")
-			waitLog(t, h.logs, p.agent+`outcome=refused:post_quantum_required by=dialer key_exchange="classical"`)
+			want := p.agent + `outcome=refused:post_quantum_required by=dialer key_exchange="classical"`
+			var d *Dialer
+			var dl *logSink
+			// The dialer closes a QUIC session as soon as its own handshake is done. When the last handshake packet is then
+			// lost or overtaken (seen under load), the other side never gets a session and so has nothing to log: dial
+			// again. The dialer's refusal below is required every time.
+			for try := 1; ; try++ {
+				d, dl = startPunch(t, h, ctx, p, func(d *Dialer) { d.RequirePostQuantum = true })
+				waitLog(t, dl, "kind=punch gateway="+h.id+" outcome=failed")
+				waitLog(t, dl, "this side requires a post-quantum key exchange")
+				for end := time.Now().Add(3 * time.Second); try < 3 && !strings.Contains(h.logs.all(), want) && time.Now().Before(end); {
+					time.Sleep(50 * time.Millisecond)
+				}
+				if try == 3 || strings.Contains(h.logs.all(), want) {
+					break
+				}
+			}
+			waitLog(t, h.logs, want)
 			if got := d.Path(h.id); got != "relay" {
 				t.Errorf("the path is %q", got)
 			}

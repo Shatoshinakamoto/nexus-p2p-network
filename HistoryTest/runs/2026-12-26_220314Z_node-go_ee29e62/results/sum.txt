@@ -1,0 +1,4 @@
+go test ./internal/shard: shard.json {'pass': 26} []
+GOOS=windows go vet ./internal/shard: ok
+g++ -Wall -Wextra -Werror -fsyntax-only secure_file.cpp: ok (POSIX branch; the changed Windows lines are not compiled here)
+The new icacls commands were not run on Windows.
