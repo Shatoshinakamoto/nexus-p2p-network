@@ -2441,6 +2441,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_221923Z_train-board_593fe71,2026-12-26T22:19:23Z,train-board,593fe71,,cloud container,pass,,,,"Training board up to the training, after merging main 9eac6e7c"
 2026-12-26_222408Z_ci_9003c61,2026-12-26T22:24:08Z,ci,9003c61,,cloud container,pass,76,0,14,Workflow replay: node folder repair merged with main
 2026-12-26_223022Z_site_243805f,2026-12-26T22:30:22Z,site,243805f,PR 838,cloud container,pass,,,,"Page checks after the media jobs correction, main merged"
+2026-12-26_223325Z_site_383ffc3,2026-12-26T22:33:25Z,site,383ffc3,,cloud container,pass,40,0,0,"Whole P2P site after the full rebuild of 26 December, 22:40 UTC"
 2026-12-26_230539Z_ci-replay_d5436a7,2026-12-26T23:05:39Z,ci-replay,d5436a7,,cloud container,pass,10,0,0,The workflow on the merged tree before the merge of pull request 819
 2026-12-26_231153Z_ci_c169228,2026-12-26T23:11:53Z,ci,c169228,,cloud container,fail,0,3,0,Workflow replay: teleport and byte-order mark repairs
 2026-12-26_233716Z_reach_c169228,2026-12-26T23:37:16Z,reach,c169228,,cloud container,pass,2,0,0,The reach tests again after one timing failure in the workflow replay
@@ -2448,4 +2449,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_000537Z_ci_cdbab59,2026-12-27T00:05:37Z,ci,cdbab59,,cloud container,pass,76,0,14,Workflow replay: teleport batch with the hang repair
 2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
+2027-01-02_122117Z_site_d47589b,2027-01-02T12:21:17Z,site,d47589b,,cloud container,pass,69,0,0,"Whole P2P site, built at publish time, on main of 2027-01-02"
 2027-01-02_140551Z_directory-listing_bc86421,2027-01-02T14:05:51Z,directory-listing,bc86421,,cloud container,pass,36,0,0,Directory: cached list and ETag

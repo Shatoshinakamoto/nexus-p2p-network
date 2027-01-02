@@ -16,6 +16,18 @@
   dropped before every answer.
 - **Verification:** unit tests, including one for publish and expiry: [`2027-01-02_140551Z_directory-listing_bc86421`](../HistoryTest/runs/2027-01-02_140551Z_directory-listing_bc86421/RUN.md).
 
+## 2027-01-02 — The public site is built at publish time
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-1357 considered for the packages now installed at publish time)
+- **Severity:** not a vulnerability; KEV no
+- **Affected:** `site/vercel.json`, `site/.vercelignore`, `site/tools/build.mjs`
+- **What changed:** Vercel installs the locked build packages (`npm ci --ignore-scripts`) and runs the site builder; the
+  builder and page sources are removed before anything is served.
+- **Why it is secure now:** locked versions with integrity hashes, no install scripts (NIST SA-12), no secrets read,
+  response headers unchanged. The one value taken from the environment into a page is checked to be a commit hash.
+- **Verification:** `npm audit` in `site/tools`, the site checks and a preview deployment; see the run archived in
+  `HistoryTest/` with this change.
+
 ## 2026-12-29 — Lockfile patch bumps for `tiny_http` and `zbus` (RustSec advisories)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0729` (HTTP header injection, CR/LF), `RUSTSEC-2026-0730` (HTTP request smuggling, `Transfer-Encoding`), `RUSTSEC-2026-0724` (D-Bus unknown header field disconnect)
