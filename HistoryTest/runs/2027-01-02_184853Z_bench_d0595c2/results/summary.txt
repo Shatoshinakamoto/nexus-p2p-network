@@ -1,0 +1,11 @@
+id: 2027-01-02_184853Z_bench_d0595c2
+verdict: pass
+verdict_reason: not recorded
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: d0595c26b
+machine: cloud

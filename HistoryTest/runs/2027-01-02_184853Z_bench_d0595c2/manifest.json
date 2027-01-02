@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6994b94a98e87e46b8470ae5e7f589bbafa584b61b3b7e01885f015558fce345",
+   "size": 1733
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "199202e67d71936d254b77ac6e8720134ad213b9d87cea49723464355859e0ad",
+   "size": 124
+  },
+  "logs/record.log": {
+   "sha256": "aca49282322e912b8064f0f7d66a699bf79f1bcb540e66966a113e8a151f20e8",
+   "size": 806
+  },
+  "results/summary.txt": {
+   "sha256": "375c8def95060b305b5f533fb55b8d739ceb9372ef916550f6504ae26800cb76",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1ad539c7246f3ff9aedd85754eb1eda6cf987ced4dc9e6774e6e28a128a4a286",
+  "run_id": "2027-01-02_164741Z_ci_fc786c0"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "2027-01-02T18:48:53Z",
+  "commit": "d0595c26b",
+  "count_unit": "",
+  "date_utc": "2027-01-02T18:48:53Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_184853Z_bench_d0595c2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Low-priority runner is low from its start",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}
