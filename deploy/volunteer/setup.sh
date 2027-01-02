@@ -14,7 +14,7 @@
 #   deploy/volunteer/setup.sh [--linux base|dev-core-debian12|dev-core-ubi9|dev-core-ubuntu2604|
 #       dev-data-debian12|dev-systems-debian12|dev-web-debian12|desktop-commander-debian12|dev-all-debian12|off]
 #       [--web off|docs|open] [--gpu auto|nvidia|amd|none] [--ollama auto|host|bundled] [--models LIST] [--dev-tools]
-#       [--docker-tests] [--spaces N [--spaces-vm]] [--serve-spaces] [--universal] [--windows [--windows-version 11|11e|11l|2025] [--windows-ram GB] [--windows-cpus N]
+#       [--docker-tests] [--spaces N [--spaces-vm] [--spaces-packages]] [--serve-spaces] [--universal] [--windows [--windows-version 11|11e|11l|2025] [--windows-ram GB] [--windows-cpus N]
 #       [--windows-disk GB] [--windows-prepare-minutes N] [--windows-git] [--windows-python] [--windows-node]
 #       [--windows-pwsh]] [--windows-jobs vm|codex-elevated] [--node-role both|models|tools]
 #       [--gateway-sandbox off|tools-node|local] [--tool-host any|gateway|tools-node] [--serve-public-network]
@@ -124,7 +124,7 @@ nexus=0
 nexus_ref="6f1bf532c5a1c5eb75319c2f0e27a8431a68361b"
 node_name="volunteer-node" models="llama3.2:1b" gpu="auto" ollama_mode="auto" linux="base" web="off" dev_tools=0
 serve_nodes=0 public_host="" website=0 tracing=0 website_email="" gpus="" mock=0 start=1 build=1 images_mode=auto probe=1 force=0 gateway_on_lan=0 browser=0
-docker_tests=0 spaces=0 spaces_vm=0 serve_spaces=0 universal=0 offline_lab=0 lab_engines="native" role="" linux_set=0 hardware="auto" apply_ollama=0 models_set=0 relay="" offer_relay="" gateway_relays="" rendezvous="" gateway_rendezvous="" stun_servers="" stun_mode="" master="off" accounts_homes=""
+docker_tests=0 spaces=0 spaces_vm=0 spaces_packages=0 serve_spaces=0 universal=0 offline_lab=0 lab_engines="native" role="" linux_set=0 hardware="auto" apply_ollama=0 models_set=0 relay="" offer_relay="" gateway_relays="" rendezvous="" gateway_rendezvous="" stun_servers="" stun_mode="" master="off" accounts_homes=""
 win_git=0 win_python=0 win_node=0 win_pwsh=0
 split_model=0 split_file="" split_at="auto" split_gpus="0,1" split_backend="vulkan"
 node_role="both" gateway_sandbox="off" tool_host="any" serve_public=0
@@ -168,6 +168,8 @@ What runs:
                        no access to this machine (turns on --docker-tests, the broker that starts them; role both
                        also turns on --serve-spaces; docs/features/peer-spaces.md)
   --spaces-vm          with --spaces: also small virtual machines for kernel work (builds a 1.5 GB image; x86-64)
+  --spaces-packages    with --spaces: a workspace whose owner asks for it may install packages (PyPI, npm, Go,
+                       crates.io, Debian, Ubuntu, Alpine) through a proxy with a fixed list
   --serve-spaces       own gateway: people with a key may open workspaces on nodes that lend them (roles both and
                        gateway; web previews at http://<workspace>.localhost:8095, this computer only)
   --universal          the universal sandbox (ADR-035): a second node with a runner in the universal image
@@ -360,6 +362,7 @@ while [ $# -gt 0 ]; do
         --docker-tests) docker_tests=1; shift ;;
         --spaces) need "$@"; spaces="$2"; shift 2 ;;
         --spaces-vm) spaces_vm=1; shift ;;
+        --spaces-packages) spaces_packages=1; shift ;;
         --serve-spaces) serve_spaces=1; shift ;;
         --universal) universal=1; shift ;;
         --offline-lab) offline_lab=1; shift ;;
@@ -575,6 +578,7 @@ in_range() { match "$1" '^(0|[1-9][0-9]{0,4})$' && [ "$1" -ge "$2" ] && [ "$1" -
 case "$windows_version" in 11|11e|11l|2025) ;; *) die 2 "--windows-version: 11, 11e, 11l or 2025" ;; esac
 in_range "$spaces" 0 32 || die 2 "--spaces: 0-32 (workspaces at a time)"
 [ "$spaces_vm" = 0 ] || [ "$spaces" != 0 ] || die 1 "--spaces-vm goes with --spaces N"
+[ "$spaces_packages" = 0 ] || [ "$spaces" != 0 ] || die 1 "--spaces-packages goes with --spaces N"
 if [ "$mode" = local ]; then
     # Your own node and gateway: lending workspaces is only useful when the gateway hands them out.
     [ "$spaces" = 0 ] || serve_spaces=1
@@ -1699,6 +1703,7 @@ P2P_COMPOSE_BROKER_MEMORY=256m
 P2P_COMPOSE_BROKER_PIDS=128"
     fi
 fi
+[ "$spaces_packages" = 1 ] && files="$files:compose.spaces-packages.yml"
 [ "$serve_spaces" = 1 ] && files="$files:compose.spaces.yml"
 # Universal sandbox (ADR-035 U2b): its node and runner come from one overlay; a remote gateway adds the relay.
 if [ "$universal" = 1 ]; then

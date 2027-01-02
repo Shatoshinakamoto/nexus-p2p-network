@@ -2466,3 +2466,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
 2027-01-02_122117Z_site_d47589b,2027-01-02T12:21:17Z,site,d47589b,,cloud container,pass,69,0,0,"Whole P2P site, built at publish time, on main of 2027-01-02"
 2027-01-02_122458Z_ci-replay_c49939b,2027-01-02T12:24:58Z,ci-replay,c49939b,,cloud container,partial,,,,Local checks after merging main (through #883) into the workspaces branch
+2027-01-02_133638Z_peer-spaces_28f2f58,2027-01-02T13:36:38Z,peer-spaces,28f2f58,,cloud container,partial,,,,"Workspace tools for models and package installs (PSB-16, PSB-10)"

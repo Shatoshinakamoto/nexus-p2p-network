@@ -22,6 +22,7 @@ import (
 )
 
 var (
+	containerNameRe = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{1,127}$`)
 	// localImageRe is an image on this engine: an ID, or a name with an optional tag.
 	localImageRe = regexp.MustCompile(`^(sha256:[0-9a-f]{64}|[a-z0-9][a-z0-9._/-]{0,127}(:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?)$`)
 	// dataPairRe is NAME=VOLUME. SECURITY: a volume's name never starts with "/" or ".", so a folder of the host cannot
@@ -68,6 +69,13 @@ func spaceConfig() (composebroker.SpaceConfig, error) {
 			return c, errors.New(name + " must be a local image name or sha256:<64 hex>")
 		}
 		*dst = v
+	}
+	if v := strings.TrimSpace(os.Getenv("P2P_COMPOSE_SPACES_PACKAGES")); v != "" {
+		// SECURITY: a plain container name; the broker also checks its label before it connects it (CWE-20).
+		if !containerNameRe.MatchString(v) || strings.HasPrefix(v, "p2psp-") {
+			return c, errors.New("P2P_COMPOSE_SPACES_PACKAGES must be the name of the package proxy's container")
+		}
+		c.Packages = v
 	}
 	if v := strings.TrimSpace(os.Getenv("P2P_COMPOSE_SPACES_DATA")); v != "" {
 		for _, p := range strings.Split(v, ",") {

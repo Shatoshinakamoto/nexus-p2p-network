@@ -308,6 +308,12 @@ func (e *Engine) ConnectNetwork(ctx context.Context, network, container string, 
 	return e.call(ctx, http.MethodPost, "/networks/"+url.PathEscape(network)+"/connect", nil, body, nil, 200)
 }
 
+// DisconnectNetwork takes a container off a network.
+func (e *Engine) DisconnectNetwork(ctx context.Context, network, container string) error {
+	body := map[string]any{"Container": container, "Force": true}
+	return e.call(ctx, http.MethodPost, "/networks/"+url.PathEscape(network)+"/disconnect", nil, body, nil, 200)
+}
+
 // CreateVolume makes a local volume backed by tmpfs of size bytes, so a test never writes a volume to the disk.
 func (e *Engine) CreateVolume(ctx context.Context, name string, labels map[string]string, size int64) error {
 	body := map[string]any{"Name": name, "Driver": "local", "Labels": labels,
@@ -348,10 +354,12 @@ type ContainerState struct {
 
 // ContainerInfo is a container inspect: its state and, with size, the bytes written to its own layer.
 type ContainerInfo struct {
+	ID     string         `json:"Id"`
 	State  ContainerState `json:"State"`
 	SizeRw int64          `json:"SizeRw"`
 	Config struct {
-		Tty bool `json:"Tty"`
+		Tty    bool              `json:"Tty"`
+		Labels map[string]string `json:"Labels"`
 	} `json:"Config"`
 	NetworkSettings struct {
 		Networks map[string]struct {

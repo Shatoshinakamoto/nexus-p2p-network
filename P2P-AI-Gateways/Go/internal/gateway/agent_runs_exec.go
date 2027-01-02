@@ -1066,6 +1066,9 @@ func (g *Gateway) agentToolCall(ctx context.Context, run *agentRun, step, n int,
 		}
 	}
 	timeout := defaultToolTimeout
+	if t.Toolkit == spaceToolkit {
+		timeout = spaceToolTimeout // an image is pulled, a build takes its time (space_tools.go)
+	}
 	if dl, has := ctx.Deadline(); has {
 		timeout = min(timeout, max(time.Until(dl), minToolTimeout))
 	}

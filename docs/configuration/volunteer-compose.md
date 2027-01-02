@@ -230,6 +230,7 @@ People ask a gateway for a container, a Compose project or a small virtual machi
 
 | Key | Type | Default | Allowed | Required | Description | Security |
 |---|---|---|---|---|---|---|
+| `GATEWAY_SPACES_AGENTS` | boolean | `false` | `true`, `false` | no | whether models in agent runs may use workspaces | `false` unless you want it |
 | `GATEWAY_SPACES` | word | `all` with the overlay, `off` without | `off`, `admin`, `all` | no | which keys may open workspaces | `admin` when only you should use it |
 | `GATEWAY_SPACES_PER_KEY` | integer | `2` | 1-64 | no | open workspaces per key | CWE-770 |
 | `GATEWAY_SPACES_PREVIEW_PORT` | port | `8095` | 1-65535 | no | port on this computer for previews | bound to 127.0.0.1 |
@@ -245,6 +246,10 @@ People ask a gateway for a container, a Compose project or a small virtual machi
 | `P2P_COMPOSE_SPACES_SNAPSHOT_DAYS` | integer | `7` | 1-90 | no | Days a saved copy is kept. | CWE-404. |
 | `P2P_COMPOSE_SPACES_ISOLATION` | word | `container` | `container`, `gvisor`, `vm` | no | Weakest isolation accepted. The last two need such a runtime in the engine; without it the broker offers no workspace. Register gVisor with `--overlay2=none`, or saved copies are not offered. | `gvisor` or `vm` for a public provider: a container shares the kernel (NIST SC-39). |
 | `P2P_COMPOSE_SPACES_VM_IMAGE` | image | empty | a local image built from `deploy/vm/Dockerfile` | no | Offers the kind `vm`. | Never pulled; you build it. |
+| `P2P_COMPOSE_SPACES_PACKAGES` | string | empty | a container name | no | The package proxy (`compose.spaces-packages.yml` sets it; `setup.sh --spaces-packages`). | Empty = no way out (NIST SC-7). |
+| `P2P_SPACES_EGRESS_NAME` | string | `p2p-ai-spaces-egress` | a container name | no | Name of that proxy's container; change it only when two stacks share one engine. | Only a labelled container is connected. |
+| `P2P_SPACES_EGRESS_HOSTS` | list | the registries in [files/spaces-packages-allowlist.md](../files/spaces-packages-allowlist.md) | host names | no | Replaces the list of hosts. | Every added host is a new way out for strangers' programs (CWE-441). |
+| `P2P_SPACES_EGRESS_RATE_PER_MIN`, `P2P_SPACES_EGRESS_MAX_MB_PER_DAY`, `P2P_SPACES_EGRESS_MAX_CONNS` | integer | `600`, `2048`, `32` | as `P2P_EGRESS_*` | no | Limits for all workspaces together. | Keeps your line usable (CWE-770). |
 | `P2P_COMPOSE_SPACES_DATA` | list | empty | at most 8 `NAME=VOLUME` pairs | no | Engine volumes a workspace may mount read-only, for example a dataset. | Names of volumes, never folders (CWE-668). Everyone who gets a workspace can read them. |
 | `P2P_COMPOSE_SPACES_RELAY_IMAGE` | image | the broker's own image | an image with `/p2pcompose` | no | Carries web previews. | The relay has no network of its own beyond the workspace's. |
 

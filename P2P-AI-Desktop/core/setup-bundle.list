@@ -951,6 +951,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/shared_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/shell_session_tools.go
 644 P2P-AI-Gateways/Go/internal/gateway/shell_session_tools_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/space_tools.go
+644 P2P-AI-Gateways/Go/internal/gateway/space_tools_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/spaces.go
 644 P2P-AI-Gateways/Go/internal/gateway/spaces_preview.go
 644 P2P-AI-Gateways/Go/internal/gateway/spaces_test.go
@@ -1537,6 +1539,8 @@
 644 P2P-AI-Nodes/Go/internal/composebroker/space_integration_test.go
 644 P2P-AI-Nodes/Go/internal/composebroker/space_names.go
 644 P2P-AI-Nodes/Go/internal/composebroker/space_ops.go
+644 P2P-AI-Nodes/Go/internal/composebroker/space_packages.go
+644 P2P-AI-Nodes/Go/internal/composebroker/space_packages_test.go
 644 P2P-AI-Nodes/Go/internal/composebroker/space_test.go
 644 P2P-AI-Nodes/Go/internal/composebroker/space_vm.go
 644 P2P-AI-Nodes/Go/internal/convo/clean.go
@@ -2384,6 +2388,7 @@
 644 deploy/toolkits/quality.json
 644 deploy/toolkits/sec-scan.json
 644 deploy/toolkits/shell-session.json
+644 deploy/toolkits/space.json
 644 deploy/toolkits/task-board.json
 644 deploy/toolkits/web-search.json
 644 deploy/toolkits/web.json
@@ -2407,6 +2412,7 @@
 644 deploy/volunteer/compose.reach-gateway.yml
 644 deploy/volunteer/compose.reach-relay.yml
 644 deploy/volunteer/compose.remote-gateway.yml
+644 deploy/volunteer/compose.spaces-packages.yml
 644 deploy/volunteer/compose.spaces.yml
 644 deploy/volunteer/compose.split.yml
 644 deploy/volunteer/compose.tracing.yml

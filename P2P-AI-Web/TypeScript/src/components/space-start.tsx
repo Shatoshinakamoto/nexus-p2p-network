@@ -8,7 +8,7 @@ import { useState } from "react";
 import { fmt } from "@/lib/client";
 import { Badge, Button, Card, Field, Input } from "@/components/ui";
 
-export type Offer = { provider: string; trust: string; kinds: string[]; isolations: string[]; max: number; free: number; memory_mb: number; disk_mb: number; cpus: number; max_ttl_s: number; max_idle_s: number; snapshots: number; preview: boolean; data: string[] };
+export type Offer = { provider: string; trust: string; kinds: string[]; isolations: string[]; max: number; free: number; memory_mb: number; disk_mb: number; cpus: number; max_ttl_s: number; max_idle_s: number; snapshots: number; preview: boolean; data: string[]; packages?: boolean };
 export type Snapshot = { id: string; kind: string; title: string; provider: string; source: string; expires_at: number; size_bytes: number };
 type Joinable = { id: string; title: string; source: string; state: string; kind: string; network?: string };
 
@@ -36,6 +36,7 @@ export function SpaceStart({ offers, snapshots, spaces, onStart }: { offers: Off
   const [disk, setDisk] = useState("");
   const [preview, setPreview] = useState(true);
   const [join, setJoin] = useState("");
+  const [packages, setPackages] = useState(false);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -45,6 +46,7 @@ export function SpaceStart({ offers, snapshots, spaces, onStart }: { offers: Off
   const walls = [...new Set(fits.flatMap((o) => o.isolations))].filter((w) => w in WALL);
   const maxHours = Math.max(0, ...fits.map((o) => o.max_ttl_s)) / 3600;
   const canPreview = kind !== "vm" && fits.some((o) => o.preview);
+  const canPackage = kind === "container" && !join && fits.some((o) => o.packages);
   const mySnaps = snapshots.filter((s) => s.kind === kind);
 
   async function submit() {
@@ -61,6 +63,7 @@ export function SpaceStart({ offers, snapshots, spaces, onStart }: { offers: Off
     if (kind === "container") {
       if (preview && canPreview) b.private = true;
       if (join) b.join = join;
+      if (packages && canPackage) b.packages = true;
       if (name.trim()) b.name = name.trim();
     }
     try { await onStart(b); } finally { setBusy(false); }
@@ -99,6 +102,9 @@ export function SpaceStart({ offers, snapshots, spaces, onStart }: { offers: Off
             </div>
             {canPreview && kind === "container" && (
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={preview} onChange={(e) => setPreview(e.target.checked)} /> I want to open a web page that runs in it</label>
+            )}
+            {canPackage && (
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={packages} onChange={(e) => setPackages(e.target.checked)} /> Let it install packages (only from the usual package registries)</label>
             )}
             <details className="text-sm">
               <summary className="cursor-pointer text-slate-300">More choices</summary>

@@ -59,8 +59,8 @@ func toolPlace(t workspaceTool) string {
 	case toolKindSpawn:
 		return placeGateway
 	case toolKindGateway:
-		if len(gatewayToolNeeds[t.Name]) > 0 {
-			return placeProvider // it works on the project's copy, which is on a node
+		if len(gatewayToolNeeds[t.Name]) > 0 || t.Toolkit == spaceToolkit {
+			return placeProvider // it works on a node: the project's copy, or a workspace (space_tools.go)
 		}
 		return placeGateway
 	}

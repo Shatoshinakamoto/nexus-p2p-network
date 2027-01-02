@@ -1,3 +1,12 @@
+## 2027-01-02 - Workspaces as tools for models (PSB-16)
+
+### Added
+- Package installs in workspaces (PSB-10), off by default: `setup.sh --spaces N --spaces-packages`, and `"packages": true`
+  when a workspace is opened. Only a fixed list of registries is reached.
+- Agent runs can use the toolkit `space`: open a workspace, write files, run commands, look at the page of a server there,
+  close it. Off unless `GATEWAY_SPACES_AGENTS=true`. Changing tools wait for approval per call.
+  Page: [features/peer-spaces.md](features/peer-spaces.md).
+
 ## 2026-12-26 - Teleport and hand-edited files on Windows
 
 ### Changed

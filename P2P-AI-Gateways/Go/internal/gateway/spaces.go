@@ -97,7 +97,7 @@ type spaceCaps struct {
 	Kinds, Isolations, Data                                      []string
 	Max, Free, MemoryMB, DiskMB, MaxTTLS, MaxIdleS, MaxSnapshots int
 	CPUs                                                         float64
-	Preview                                                      bool
+	Preview, Packages                                            bool
 }
 
 // parseSpaceCaps reads the "spaces" object of a compose capability record; nil when there is none or it is malformed.
@@ -130,6 +130,7 @@ func parseSpaceCaps(v any) *spaceCaps {
 		Data: words("data"), Max: num("max", 64), Free: num("free", 64), MemoryMB: num("memory_mb", 1<<20), DiskMB: num("disk_mb", 10<<20),
 		MaxTTLS: num("max_ttl_s", 30*86400), MaxIdleS: num("max_idle_s", 86400), MaxSnapshots: num("snapshots", 64), CPUs: clampNum(m["cpus"], 256)}
 	c.Preview, _ = m["preview"].(bool)
+	c.Packages, _ = m["packages"].(bool)
 	if len(c.Kinds) == 0 || len(c.Isolations) == 0 || c.Max < 1 || c.MaxTTLS < 60 || m["network"] != "none" {
 		return nil
 	}
@@ -158,6 +159,8 @@ type spaceRec struct {
 	Status   Map    `json:"status,omitempty"` // the broker's last checked answer
 	// Ports maps a previewed port to the service that serves it ("" = the main one).
 	Ports map[string]string `json:"ports,omitempty"`
+	// Scope is the agent run that opened the space, "" when a person did. A run reaches only its own (space_tools.go).
+	Scope string `json:"scope,omitempty"`
 
 	sem    chan struct{}
 	origin string
@@ -332,7 +335,7 @@ func (s *spaceStore) offers(k *APIKey) []Map {
 		out = append(out, Map{"provider": registryName(p.nodeName, p.peerID), "trust": p.node.Trust().String(), "kinds": c.Kinds,
 			"isolations": c.Isolations, "max": c.Max, "free": max(c.Free, 0), "memory_mb": c.MemoryMB, "disk_mb": c.DiskMB,
 			"cpus": c.CPUs, "max_ttl_s": c.MaxTTLS, "max_idle_s": c.MaxIdleS, "snapshots": c.MaxSnapshots,
-			"preview": c.Preview && s.g.Cfg.SpacesPreviewListen != "", "data": append([]string{}, c.Data...), "network": "none"})
+			"preview": c.Preview && s.g.Cfg.SpacesPreviewListen != "", "data": append([]string{}, c.Data...), "network": "none", "packages": c.Packages})
 	}
 	return out
 }
@@ -402,7 +405,7 @@ func badSpaceArg(msg string) *apiErr { return newErr(400, msg, "invalid_request"
 
 // spaceOpenFields are the fields of POST /v1/spaces.
 var spaceOpenFields = map[string]bool{"kind": true, "image": true, "snapshot": true, "compose": true, "main": true, "isolation": true,
-	"name": true, "join": true, "private": true, "memory_mb": true, "disk_mb": true, "cpus": true, "ttl_s": true, "idle_s": true,
+	"name": true, "join": true, "private": true, "packages": true, "memory_mb": true, "disk_mb": true, "cpus": true, "ttl_s": true, "idle_s": true,
 	"env": true, "data": true, "title": true, "provider": true}
 
 // open checks the request, picks a provider, remembers the space and asks for it in the background.
@@ -411,28 +414,44 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	if e != nil {
 		return e
 	}
+	out, e := s.start(k, b, s.g.Keys.TrustOf(k), "")
+	if e != nil {
+		return e
+	}
+	send(w, 202, out, nil)
+	return nil
+}
+
+// start checks a request for a space, picks a provider and asks it to open; the answer is the space as "starting".
+// need is the trust level the provider must meet. scope is the agent run that asked, "" for a person (space_tools.go).
+// SECURITY: the one way a space is opened, so a model's request passes the same checks as a person's (NIST AC-3).
+func (s *spaceStore) start(k *APIKey, b Map, need Trust, scope string) (Map, *apiErr) {
 	for f := range b {
 		if !spaceOpenFields[f] {
-			return badSpaceArg("unknown field " + safeField(f))
+			return nil, badSpaceArg("unknown field " + safeField(f))
 		}
 	}
 	for _, f := range []string{"kind", "image", "snapshot", "main", "isolation", "name", "join", "title", "provider"} {
 		if _, isStr := b[f].(string); b[f] != nil && !isStr {
-			return badSpaceArg(f + " must be a string")
+			return nil, badSpaceArg(f + " must be a string")
 		}
 	}
 	if _, isBool := b["private"].(bool); b["private"] != nil && !isBool {
-		return badSpaceArg("private must be true or false")
+		return nil, badSpaceArg("private must be true or false")
+	}
+	packages, isBool := b["packages"].(bool)
+	if b["packages"] != nil && !isBool {
+		return nil, badSpaceArg("packages must be true or false")
 	}
 	str := func(f string) string { v, _ := b[f].(string); return v }
 	rec := &spaceRec{ID: "sp_" + randHex(16), Owner: k.ID, Kind: str("kind"), Title: str("title"), State: "starting",
-		Created: time.Now().Unix(), sem: make(chan struct{}, spaceParallel), origin: runOrigin(k), need: s.g.Keys.TrustOf(k),
+		Created: time.Now().Unix(), sem: make(chan struct{}, spaceParallel), origin: runOrigin(k), need: need, Scope: scope,
 		Account: s.g.Keys.lookup(k.ID) == nil, Ports: map[string]string{}}
 	if rec.Kind == "" {
 		rec.Kind = "container"
 	}
 	if rec.Title != "" && !spaceTitleRe.MatchString(rec.Title) {
-		return badSpaceArg("title must be 1 to 80 characters on one line")
+		return nil, badSpaceArg("title must be 1 to 80 characters on one line")
 	}
 	cmd := Map{"space_id": rec.ID, "kind": rec.Kind}
 	var findings any
@@ -440,21 +459,21 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	switch rec.Kind {
 	case "container", "vm":
 		if b["compose"] != nil || b["main"] != nil || (rec.Kind == "vm" && b["image"] != nil) {
-			return badSpaceArg("this kind takes no compose document, and a vm no image")
+			return nil, badSpaceArg("this kind takes no compose document, and a vm no image")
 		}
 		img, snap := str("image"), str("snapshot")
 		if rec.Kind == "container" && (img == "") == (snap == "") {
-			return badSpaceArg("a container space needs either image or snapshot")
+			return nil, badSpaceArg("a container space needs either image or snapshot")
 		}
 		if img != "" && !spaceImageRe.MatchString(img) {
-			return badSpaceArg("image must be a registry image, for example node:22-alpine")
+			return nil, badSpaceArg("image must be a registry image, for example node:22-alpine")
 		}
 		if snap != "" {
 			s.mu.Lock()
 			sr := s.Snaps[snap]
 			s.mu.Unlock()
 			if sr == nil || sr.Owner != k.ID || sr.Kind != rec.Kind {
-				return newErr(404, "there is no such snapshot", "not_found")
+				return nil, newErr(404, "there is no such snapshot", "not_found")
 			}
 			peer, cmd["snapshot"], rec.Source = sr.Peer, snap, snap // a snapshot stays where it was made
 		} else if img != "" {
@@ -462,19 +481,19 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 		}
 	case "compose":
 		if b["image"] != nil || b["snapshot"] != nil || b["join"] != nil {
-			return badSpaceArg("a compose space takes compose and main only")
+			return nil, badSpaceArg("a compose space takes compose and main only")
 		}
 		doc, main, f, e := spaceCompose(b["compose"], str("main"))
 		if e != nil {
-			return e
+			return nil, e
 		}
 		cmd["compose"], cmd["main"], findings, rec.Source = doc, main, f, "compose"
 	default:
-		return badSpaceArg("kind must be container, compose or vm")
+		return nil, badSpaceArg("kind must be container, compose or vm")
 	}
 	if v := str("name"); v != "" {
 		if !spaceNameRe.MatchString(v) {
-			return badSpaceArg("name must be 1 to 31 lower-case letters, digits or '-'")
+			return nil, badSpaceArg("name must be 1 to 31 lower-case letters, digits or '-'")
 		}
 		cmd["name"] = v
 	}
@@ -484,18 +503,25 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	case "container", "gvisor", "vm":
 		cmd["isolation"] = iso
 	default:
-		return badSpaceArg("isolation must be container, gvisor or vm")
+		return nil, badSpaceArg("isolation must be container, gvisor or vm")
 	}
 	if v, set := b["private"].(bool); set {
 		cmd["private"] = v
 	}
+	if packages {
+		// SECURITY: a way out is asked for per workspace, never shared with a joined one (NIST AC-4, CWE-668).
+		if rec.Kind != "container" || str("join") != "" {
+			return nil, badSpaceArg("packages goes with a container space that joins no other")
+		}
+		cmd["packages"] = true
+	}
 	if j := str("join"); j != "" {
 		parent, e := s.find(k, j)
 		if e != nil {
-			return e
+			return nil, e
 		}
 		if peer != "" && peer != parent.Peer {
-			return badSpaceArg("the snapshot and the space to join are on different providers")
+			return nil, badSpaceArg("the snapshot and the space to join are on different providers")
 		}
 		peer, cmd["join"], rec.Parent = parent.Peer, j, j
 	}
@@ -504,7 +530,7 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 		if v, has := b[f]; has && v != nil {
 			n, isNum := v.(float64)
 			if !isNum || n != float64(int(n)) || int(n) < lim[0] || int(n) > lim[1] {
-				return badSpaceArg(f + " must be a whole number from " + strconv.Itoa(lim[0]) + " to " + strconv.Itoa(lim[1]))
+				return nil, badSpaceArg(f + " must be a whole number from " + strconv.Itoa(lim[0]) + " to " + strconv.Itoa(lim[1]))
 			}
 			cmd[f], want[f] = n, int(n)
 		}
@@ -513,12 +539,12 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	if v, has := b["cpus"]; has && v != nil {
 		n, isNum := v.(float64)
 		if !isNum || !(n >= 0.1 && n <= 256) {
-			return badSpaceArg("cpus must be a number from 0.1 to 256")
+			return nil, badSpaceArg("cpus must be a number from 0.1 to 256")
 		}
 		cmd["cpus"], cpus = n, n
 	}
 	if e := checkSpaceEnv(b["env"]); e != nil {
-		return e
+		return nil, e
 	}
 	if b["env"] != nil {
 		cmd["env"] = b["env"]
@@ -535,7 +561,7 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 			data = append(data, n)
 		}
 		if !isList {
-			return badSpaceArg("data must be a list of at most 8 names from the provider's offer")
+			return nil, badSpaceArg("data must be a list of at most 8 names from the provider's offer")
 		}
 		cmd["data"] = l
 	}
@@ -549,7 +575,7 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 				return false
 			}
 		}
-		return listHasStr(c.Kinds, rec.Kind) && (iso == "" || listHasStr(c.Isolations, iso)) && want["memory_mb"] <= c.MemoryMB &&
+		return (!packages || c.Packages) && listHasStr(c.Kinds, rec.Kind) && (iso == "" || listHasStr(c.Isolations, iso)) && want["memory_mb"] <= c.MemoryMB &&
 			want["disk_mb"] <= c.DiskMB && want["ttl_s"] <= c.MaxTTLS && want["idle_s"] <= c.MaxIdleS && cpus <= c.CPUs+1e-9
 	}
 	a := s.g.attach
@@ -570,9 +596,9 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	a.mu.Unlock()
 	if best == nil {
 		if any {
-			return newErr(409, "no provider that serves you can hold this space; compare it with GET /v1/spaces/offers", "space_unavailable")
+			return nil, newErr(409, "no provider that serves you can hold this space; compare it with GET /v1/spaces/offers", "space_unavailable")
 		}
-		return newErr(409, "no provider offers spaces to this key right now", "space_unavailable")
+		return nil, newErr(409, "no provider offers spaces to this key right now", "space_unavailable")
 	}
 	// SECURITY: counted and taken under one lock (CWE-367, CWE-770).
 	s.mu.Lock()
@@ -584,7 +610,7 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	}
 	if n >= s.g.Cfg.SpacesPerKey {
 		s.mu.Unlock()
-		return newErr(429, "this key has as many spaces as the gateway allows; close one first", "space_limit")
+		return nil, newErr(429, "this key has as many spaces as the gateway allows; close one first", "space_limit")
 	}
 	s.Recs[rec.ID] = rec
 	s.saveLocked()
@@ -595,8 +621,7 @@ func (s *spaceStore) open(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	if findings != nil {
 		out["findings"] = findings
 	}
-	send(w, 202, out, nil)
-	return nil
+	return out, nil
 }
 
 // spaceCompose reads a compose document (YAML text or an object) and makes it safe with the same allow-list as
@@ -685,7 +710,7 @@ func (r *spaceRec) take(res Map) {
 			st[k] = clampNum(res[k], hi)
 		}
 	}
-	for k, allowed := range map[string][]string{"isolation": {"container", "gvisor", "vm"}, "network": {"none", "private"}} {
+	for k, allowed := range map[string][]string{"isolation": {"container", "gvisor", "vm"}, "network": {"none", "private", "packages"}} {
 		if v, _ := res[k].(string); listHasStr(allowed, v) {
 			st[k] = v
 		}
@@ -733,6 +758,7 @@ var spaceReasons = map[string]string{
 	"too_large": "the answer is larger than a preview carries (8 MiB)",
 	"preview":   "this provider offers no web preview",
 	"vm":        "this provider offers no virtual machines",
+	"packages":  "this provider offers no package installs",
 	"vm_param":  "a kernel parameter is not on the list of parameters a run may set (docs/features/peer-spaces.md)",
 	"isolation": "this provider does not have, or requires more than, the isolation you asked for",
 	"kind":      "this kind of space does not support that",
