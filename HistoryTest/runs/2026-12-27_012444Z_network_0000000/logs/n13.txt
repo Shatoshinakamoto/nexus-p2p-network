@@ -1,0 +1,14 @@
+P2P-AI-Gateways vet exit 0
+P2P-AI-Gateways exit 0, 4.2 minutes: pass 2269 fail 0 skip 36
+P2P-AI-Nodes vet exit 0
+P2P-AI-Nodes exit 1, 2.7 minutes: pass 1197 fail 2 skip 68
+  --- FAIL: TestStoreTwoProcesses (60.72s)
+  FAIL
+  FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleetci	62.525s
+  --- FAIL: TestBrowseOutcomes (13.59s)
+      --- FAIL: TestBrowseOutcomes/www_counts_as_the_same_site (10.27s)
+  FAIL
+  FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	17.764s
+  FAIL
+P2P-AI-Clients vet exit 0
+P2P-AI-Clients exit 0, 0.1 minutes: pass 31 fail 0 skip 1

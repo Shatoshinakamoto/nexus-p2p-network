@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "36d85279d6527ca74e2442ace8632af290cbedc31bc3b80e09a5b970bc422fb8",
+   "size": 1803
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "66cda5653c621d459ce7314e9ef0ab06cc0c1d6659970c1922bbd38633cfe37d",
+   "size": 128
+  },
+  "logs/p841.txt": {
+   "sha256": "90db716fe1ab4af80942e6396ff549c7d38954c2cd777d1778fc11ab51ab601f",
+   "size": 1293
+  },
+  "results/summary.txt": {
+   "sha256": "1fc39336357bbce0c319a9ce519016db5b2ca142b6e571a918b9db13f5e69597",
+   "size": 236
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1b2d925ee758cd56ddcf7fe382bd5ffe8ef77e811ee51c5deb636f9b6c94b6a1",
+  "run_id": "2027-01-02_174343Z_library_e0cec38"
+ },
+ "run": {
+  "area": "network",
+  "branch_or_pr": "",
+  "collected_utc": "2027-01-02T18:03:47Z",
+  "commit": "05441e1c4",
+  "count_unit": "",
+  "date_utc": "2026-12-27T01:09:53Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-27_010953Z_network_05441e1",
+  "kind": "unit",
+  "machine": "pc",
+  "passed": 127,
+  "record": "imported",
+  "redactions": {
+   "logs/p841.txt": {
+    "username": 1
+   }
+  },
+  "requested_by": "Full PC test pass",
+  "shortened_logs": [],
+  "skipped": 3,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PR 841: bench kit and provider tests on Windows, second repair",
+  "verdict": "pass",
+  "verdict_reason": "The three skips are expected."
+ },
+ "schema": 1
+}

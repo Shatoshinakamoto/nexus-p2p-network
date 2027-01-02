@@ -1,0 +1,25 @@
+ollama {"version":"0.40.26"}
+create 0
+text: 139014 characters, about 34726 tokens; reading speed 83 tokens/s; says 'Interesting! This text seems to be'
+graphics memory in use by the model: [0]
+node offers ['mistral7b-test:latest']
+== defaults: HTTP 200, 693 s
+p2p {"merge_rounds": 0, "mode": "map_reduce", "model_calls": 14, "notes_cut_short": 0, "part_model": "mistral7b-test:latest", "parts": 13, "parts_without_notes": 0}
+answer: 1. The name of the keeper of the lighthouse at Morvane is not provided in the text.
+2. The Tarn bakery uses exactly 37 grams of cardamom, as mentioned in part 6 of the text.
+3. The ferry Quillon sank on the ninth of October, but this information is not provided in the parts of the text that were given. However, it is mentioned in part 11 of the text.
+facts right: [False, True, True] | usage {'completion_tokens': 1027, 'prompt_tokens': 39886, 'total_tokens': 40913}
+== part_tokens 1500: HTTP 200, 910 s
+p2p {"merge_rounds": 1, "mode": "map_reduce", "model_calls": 29, "notes_cut_short": 0, "part_model": "mistral7b-test:latest", "parts": 26, "parts_without_notes": 0}
+answer: Based on the provided notes, the answers to the questions are as follows:
+
+1. The name of the keeper of the lighthouse at Morvane is Odalys Brenn (part 4 of 26).
+2. The recipe of the Tarn bakery uses exactly 37 grams of cardamom (part 12 of 26 and part 13 of 26).
+3. The ferry Quillon sank on the ninth of October (part 18 of 26).
+
+The text does not provide answers to the following questions:
+
+1. What is the name of the keeper of the lighthouse at Morvane? (Answer: Unknown)
+2. How many grams of cardamom does the recipe of the Tarn bakery use? (Answer: Unknown)
+3. On which date did the ferry Quillon sink? (Answer: Unknown)
+facts right: [True, True, True] | usage {'completion_tokens': 2374, 'prompt_tokens': 44021, 'total_tokens': 46395}

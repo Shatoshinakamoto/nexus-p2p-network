@@ -1,0 +1,11 @@
+id: 2026-12-26_231655Z_runtime_0000000
+verdict: partial
+verdict_reason: With default settings one fact was missed. Ollama 0.40.26 writes manifests-v2, which the engine did not read then. The tested commit is not recorded here.
+passed: 5
+failed: 1
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 0000000
+machine: pc

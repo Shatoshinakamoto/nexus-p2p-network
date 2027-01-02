@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d0a0490150ff02acba60a0aad7cb0286ff2cefeef647dbe2db53dae5e223aa1f",
+   "size": 1728
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "7ee83dfc2afb4cc3f80b6d3391db1bd1b217c0fc5ceb0f420ddc5c05818a61a7",
+   "size": 128
+  },
+  "logs/result.txt": {
+   "sha256": "7a2c8e1ca257fbb27abc32ffa4338d936101e4812ce381dc843a44b03dfc06df",
+   "size": 1880
+  },
+  "results/summary.txt": {
+   "sha256": "eb262b0f21f7e77fe7ebb5aaa8590244e816a1adf3317c39a80c8506b42bc27e",
+   "size": 371
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1b2d925ee758cd56ddcf7fe382bd5ffe8ef77e811ee51c5deb636f9b6c94b6a1",
+  "run_id": "2027-01-02_174343Z_library_e0cec38"
+ },
+ "run": {
+  "area": "runtime",
+  "branch_or_pr": "",
+  "collected_utc": "2027-01-02T18:03:45Z",
+  "commit": "0000000",
+  "count_unit": "",
+  "date_utc": "2026-12-26T23:16:55Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_231655Z_runtime_0000000",
+  "kind": "manual",
+  "machine": "pc",
+  "passed": 5,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Full PC test pass",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Long texts through a node: questions about a text of 139014 characters",
+  "verdict": "partial",
+  "verdict_reason": "With default settings one fact was missed. Ollama 0.40.26 writes manifests-v2, which the engine did not read then. The tested commit is not recorded here."
+ },
+ "schema": 1
+}
