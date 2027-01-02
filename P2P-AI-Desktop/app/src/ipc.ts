@@ -824,3 +824,6 @@ export const canaryProbe = (dir: string, request: CanaryProbeRequestWire) =>
 /** Evaluates residency pinning and HHI concentration via POST /v1/governance/residency-hhi. */
 export const residencyHhi = (dir: string, request: ResidencyHhiRequestWire) =>
   call<GatewayHttpReply>("residency_hhi", { dir, request });
+/** Manually fetches GET /v1/p2p/ledger/dual (13 chains / 12 exchanges, counts, admin-only receipts; CCR-5). */
+export const dualLedger = (dir: string) =>
+  call<GatewayHttpReply>("dual_ledger", { dir });
