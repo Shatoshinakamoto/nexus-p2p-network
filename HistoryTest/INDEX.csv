@@ -2445,3 +2445,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_230547Z_web-trim_7c6d08d,2026-12-26T23:05:47Z,web-trim,7c6d08d,claude/project-thread-teq3go,cloud container,pass,2,0,0,Web research trim and the gateway's web and bucket tests
 2026-12-27_000533Z_peerhost_fea6339,2026-12-27T00:05:33Z,peerhost,fea6339,claude/project-thread-teq3go,cloud container,pass,1,0,0,Shared page leak check run 30 times
 2026-12-27_003700Z_fuzz-job_0233b93,2026-12-27T00:37:00Z,fuzz-job,0233b93,claude/project-thread-teq3go,cloud container,pass,9,0,0,Fuzz job time limit check
+2027-01-02_122551Z_media-music_e935d93,2027-01-02T12:25:51Z,media-music,e935d93,claude/project-thread-teq3go,cloud container,pass,,,,"Media jobs end to end with music (MusicGen small, testing only)"
