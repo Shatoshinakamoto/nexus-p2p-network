@@ -2453,3 +2453,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_122424Z_client-go_cc89d46,2027-01-02T12:24:24Z,client-go,cc89d46,claude/shp-n9,cloud container,pass,33,0,0,SHP-N9 Go client tests (p2pai remote)
 2027-01-02_122426Z_gateway_cc89d46,2027-01-02T12:24:26Z,gateway,cc89d46,claude/shp-n9,cloud container,pass,11,0,0,SHP-N9 remote control tests with the race detector
 2027-01-02_122545Z_remote-e2e_cc89d46,2027-01-02T12:25:45Z,remote-e2e,cc89d46,claude/shp-n9,cloud container,pass,1,0,0,SHP-N9 headless Chrome pairing and approval
+2027-01-02_131709Z_ci_993b0f1,2027-01-02T13:17:09Z,ci,993b0f1,,cloud container,fail,0,1,0,SHP-N8 and SHP-N9: workflow replay before the push
+2027-01-02_134432Z_ci_993b0f1,2027-01-02T13:44:32Z,ci,993b0f1,,cloud container,fail,0,1,0,"The one failed gateway test again, 30 times with the race detector"
+2027-01-02_134451Z_ci_fb16371,2027-01-02T13:44:51Z,ci,fb16371,,cloud container,pass,1,0,0,"The allow-list relay test after its repair, 60 times with the race detector"
