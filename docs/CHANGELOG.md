@@ -1,5 +1,10 @@
 ## 2026-12-26 - Teleport and hand-edited files on Windows
 
+### Changed
+- Public site: Vercel now builds the pages when it publishes (`site/vercel.json`), and `site/reference/` is no longer
+  committed, so published reference pages cannot fall behind the documents. Settings:
+  [`configuration/site-vercel.md`](configuration/site-vercel.md).
+
 ### Fixed
 - `p2pnode --teleport-op` no longer fails with "an object of the repository ends early" or "git cat-file: no message" for a
   checkout with a changed file and much new content (about 90 MiB or more on the PC that found it).
@@ -180,6 +185,17 @@ Tests: [`2026-12-26_143459Z_gateway_1251931`](../HistoryTest/runs/2026-12-26_143
   Page: [features/embodied-commons.md](features/embodied-commons.md) section 10. Test evidence:
   [`HistoryTest/runs/2026-12-26_154729Z_gateway-embodied_4092e21`](../HistoryTest/runs/2026-12-26_154729Z_gateway-embodied_4092e21/RUN.md)
   (whole `internal/gateway` package, 1,803 test functions, 0 failures).
+
+## 2026-12-26 — Public site: rebuilt, one diagram draws again
+
+### Changed
+- The committed pages of `site/` are built again from the current documents and sources. They had fallen behind: the
+  reference section lists every document on every page, and route pages name source lines, so any new document or moved
+  handler changes many built pages until somebody rebuilds.
+
+### Fixed
+- The sequence diagram in [features/fleet-host-access.md](features/fleet-host-access.md) draws again (a `;` in a note
+  ends a statement in Mermaid).
 
 ## 2026-12-26 - Training board: one provider can serve many jobs
 

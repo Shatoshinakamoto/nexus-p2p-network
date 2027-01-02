@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "318d6a42ea42a69f154ca5dfec8e73a284c6c6985d21a1f0a920180802adff73",
+   "size": 1649
+  },
+  "command.txt": {
+   "sha256": "b6138704b19ec73d82a1f3d350ccd6e6b60cad93873448f489463b81988ad1c8",
+   "size": 456
+  },
+  "environment.md": {
+   "sha256": "69bd798642215e56fd31029ff7a3b2ce49370d864393060a980af3b13f5ebb92",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "90c512e4fb68c99c303d08dec77e2429b93385ed966185f6b195467dfab6c040",
+   "size": 15477
+  },
+  "results/summary.txt": {
+   "sha256": "8d4aae8e40e638d4292a7fbd52a4c50750aa2fdb2b5154e19624429b8a39968f",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "23872d51255be9cf04674a11edae30724921327800a48770377cd8d6c8832a2f",
+  "run_id": "2026-12-27_004817Z_ci_9bcafbd"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d47589b7a33583ac06d880cef36b9a3a3677a9fb",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T12:21:17Z",
+  "dirty": false,
+  "duration_s": 208.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_122117Z_site_d47589b",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 69,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Whole P2P site, built at publish time, on main of 2027-01-02",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

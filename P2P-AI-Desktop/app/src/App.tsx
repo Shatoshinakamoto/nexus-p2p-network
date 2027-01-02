@@ -38,8 +38,9 @@ import { CodingAgentsPage } from "./pages/CodingAgents.tsx";
 import { AgentRunsPage, ExperimentalPage, ExplainPage, FederationPage, GatewaySettingsPage, MissionsPage } from "./pages/Insight.tsx";
 import { WaitDagPhysicsCard } from "./components/WaitDagPhysicsCard.tsx";
 import { OpenLifeCanaryCard } from "./components/OpenLifeCanaryCard.tsx";
+import { HardwareKvSwarmCard } from "./components/HardwareKvSwarmCard.tsx";
 
-type WaitsPanelView = "all" | "waits" | "safety";
+type WaitsPanelView = "all" | "waits" | "safety" | "hardware";
 
 const ICONS: Record<PageId, LucideIcon> = {
   home: House, overview: LayoutDashboard, usage: ChartColumn, jobs: ListChecks, audit: ClipboardList, tools: Wrench, catalog: Library, explain: Route, agents: Bot, waits: Clock, missions: Target, federation: Network, experimental: FlaskConical, gwsettings: Settings2, activity: Activity, files: GitBranch, models: Boxes, coding: SquareCode, nodes: Server, keys: KeyRound, network: Globe, connectivity: Cable,
@@ -193,6 +194,7 @@ function Shell() {
                   ["all", "All panels"],
                   ["waits", "WaitDAG & physics"],
                   ["safety", "OpenLife & safety"],
+                  ["hardware", "Dual-lane & KV advisor"],
                 ] as const
               ).map(([id, label]) => (
                 <Button
@@ -208,6 +210,7 @@ function Shell() {
             </div>
             {(waitsView === "all" || waitsView === "waits") && <WaitDagPhysicsCard />}
             {(waitsView === "all" || waitsView === "safety") && <OpenLifeCanaryCard />}
+            {(waitsView === "all" || waitsView === "hardware") && <HardwareKvSwarmCard />}
           </section>
         )}
         {shown === "missions" && <MissionsPage />}
