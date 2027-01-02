@@ -398,6 +398,9 @@ func (g *Gateway) initAgentRuns() error {
 		return err
 	}
 	g.agents = st
+	if g.Cfg.RemoteControl {
+		g.remote = newRemoteStore() // SHP-N9 (remote_control.go); nil keeps every route at 404
+	}
 	st.startSweeper()
 	return nil
 }

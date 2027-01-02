@@ -261,6 +261,9 @@ type Config struct {
 	// AgentRuns (GATEWAY_AGENT_RUNS, default false; agent_runs.go, docs/features/agent-runs.md)
 	// turns on durable agent runs (/v1/agents/runs). Tools in a run also need WorkspaceTools.
 	AgentRuns bool
+	// RemoteControl (GATEWAY_REMOTE_CONTROL, default false; remote_control.go, SHP-N9): a phone paired with a key
+	// follows that key's agent runs and answers their approvals on /remote. Needs AgentRuns.
+	RemoteControl bool
 	// AutoImprove (GATEWAY_AUTO_IMPROVE, default false; missions.go,
 	// docs/features/autopilot-and-auto-improve.md) turns on experimental Auto Improve missions:
 	// background model requests that only write proposals. It also needs the owner's per-project
@@ -1343,6 +1346,10 @@ func parseEnv(get func(string) string) (Config, error) {
 	case "1", "true", "yes", "on":
 		c.AgentRuns = true
 	}
+	switch strings.ToLower(g("REMOTE_CONTROL", "false")) {
+	case "1", "true", "yes", "on":
+		c.RemoteControl = true
+	}
 	switch strings.ToLower(g("AUTO_IMPROVE", "false")) {
 	case "1", "true", "yes", "on":
 		c.AutoImprove = true
@@ -2170,6 +2177,9 @@ func (c *Config) validateRules() error {
 		c.MissionMinCycleS < 60 || c.MissionMinCycleS > 86400,
 		c.MissionTokensPerDay < 1000 || c.MissionTokensPerDay > 1e9:
 		return errors.New("GATEWAY_MISSION_* caps are out of range (active 1-32, per key 1-8, cycles 1-1000, hours 1-720, min cycle 60-86400 s, tokens per day 1000-1e9)")
+	}
+	if c.RemoteControl && !c.AgentRuns {
+		return errors.New("GATEWAY_REMOTE_CONTROL needs GATEWAY_AGENT_RUNS")
 	}
 	if c.Autopilot && (!c.AgentRuns || !c.WorkspaceTools || c.Exec == "" || c.Exec == "off") {
 		// SECURITY: Autopilot runs code and starts agent runs; refuse to start without the policies

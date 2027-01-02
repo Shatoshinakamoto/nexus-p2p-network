@@ -1,0 +1,11 @@
+id: 2027-01-02_122426Z_gateway_cc89d46
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 11
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 78.5
+commit: cc89d466957292c3e251d0a0906cf211e816dff0
+machine: cloud

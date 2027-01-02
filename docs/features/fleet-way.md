@@ -13,10 +13,10 @@ machine and `p2preach forward` on the other one first. When both machines use th
 ## 2. How it works
 
 * **The machine that serves** connects out to every relay of the list with its device key and tells it who may dial: the members of its
-  fleet log. Every service has a fixed number inside the tunnel (`view` 4711, `ci` 4712, `teleport` 4713, `host` 4714). These are no ports on the network.
+  fleet log. Every service has a fixed number inside the tunnel (`view` 4711, `ci` 4712, `teleport` 4713, `host` 4714, `box` 4715). These are no ports on the network.
 * **The machine that asks** dials the device key and the number through a relay and proves its own key.
 * Inside, the service's own TLS session with both device keys runs as before. The relay sees ciphertext. It also learns which of the
-  four services is used, from the service number and from the protocol name in the first TLS message, and both device keys, times and sizes.
+  five services is used, from the service number and from the protocol name in the first TLS message, and both device keys, times and sizes.
 * **Several services on one machine** share one connection to the relays, because a relay keeps one for each key. The first program keeps it. When that
   one ends, another takes over within a few seconds. They find each other through `FLEET_LOG.way`, next to the fleet log.
 

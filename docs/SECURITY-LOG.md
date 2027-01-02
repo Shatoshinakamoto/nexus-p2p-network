@@ -410,6 +410,34 @@
   not that it is true; that is what confirmations by admitted keys are for. What is sent is public.
 - **Verification:** Go race tests [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), SAST and vulnerability scan [225401Z](../HistoryTest/runs/2026-12-26_225401Z_sast_83854f9/RUN.md); real runtime and model [225405Z](../HistoryTest/runs/2026-12-26_225405Z_bench_fdd7d95/RUN.md), [225406Z](../HistoryTest/runs/2026-12-26_225406Z_bench_fdd7d95/RUN.md), [225409Z](../HistoryTest/runs/2026-12-26_225409Z_bench_fdd7d95/RUN.md).
 
+## 2027-01-02 — Lending sandbox boxes to other machines of the fleet (SHP-N8): new surface and accepted risks
+- **Type:** hardening | accepted risk
+- **CVE / CWE / advisory:** none; controls for CWE-78, CWE-306, CWE-639, CWE-693, CWE-863, CWE-400, CWE-613, CWE-1188
+- **Severity:** not scored. A new way to run commands on a machine, off by default. No new dependency.
+- **Affected:** `P2P-AI-Nodes/Go/internal/fleetci` (`box.go`, `boxnet.go`; input file in `supervise.go`, `exec.go`),
+  `cmd/p2pnode/box.go`, `internal/fleetway` (service `box`).
+- **What changed:** see [features/fleet-borrow-box.md](features/fleet-borrow-box.md), section 3.
+- **Why it is secure:** deny by default (borrowers and programs), fleet membership and device-key TLS before a request is
+  read, a working sandbox required, limits on places, time, output, disk, processes and input (NIST AC-3, AC-6, IA-3, SC-5).
+- **Accepted risks:** listed programs can run any code inside the sandbox; with `writes` that code can read the account's
+  files and keys (needs a second explicit key); disk is measured, not reserved.
+- **Verification:** `go test -race`, `go vet` (3 systems), gosec with `sast_gate.py` (pass), gitleaks:
+  [2027-01-02_121952Z_fleet_9871470](../HistoryTest/runs/2027-01-02_121952Z_fleet_9871470/RUN.md), 432 passed, 0 failed, 7 skipped.
+
+## 2027-01-02 — Phone remote control: a new unauthenticated surface, off by default (SHP-N9)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-287, CWE-307, CWE-352, CWE-79, CWE-384, CWE-639, CWE-319
+- **Severity:** not scored (new feature, no known vulnerability)
+- **Affected:** gateway `remote_control.go`, `assets/remote.*`; Go client `p2pai remote`.
+- **What changed:** routes under `/remote` can be reached without an API key: pairing by one-time code with dual
+  approval, then a cookie session that answers held approvals of one key.
+- **Why it is secure now:** off by default; limits on code guesses; CSRF checks; strict CSP; HTTPS required off this
+  machine; a phone approves only project file writes unless the host opts in (NIST AC-3, AC-6, AC-7, CM-7).
+- **Accepted risk:** whoever holds the unlocked phone can decide within its scope until revoked; `allow_publish` is all
+  or nothing; pairings are per process.
+- **Verification:** Go tests with hostile input and a headless Chrome run; HistoryTest run folders are listed in the
+  SHP-N9 plan row. No real phone, HTTPS certificate or proxy was tested.
+
 ## 2026-12-30 — Lockfile patch bumps for `zbus` and `zvariant` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)

@@ -1,5 +1,5 @@
 // Package fleetway opens the way between two machines of one fleet over the relays of a signed relay list, so that nobody has
-// to start `p2preach serve` and `p2preach forward` by hand for the services of p2pnode (SHP-N6, N7, N10, N11, N12, N14).
+// to start `p2preach serve` and `p2preach forward` by hand for the services of p2pnode (SHP-N6, N7, N8, N10, N11, N12, N14).
 //
 // How: every service has a fixed port number that means something inside the tunnel only. The machine that offers services
 // registers once at every relay of the list, with its device key, and tells the relays which keys may dial it: the live members
@@ -49,9 +49,10 @@ const (
 	CI       = "ci"
 	Teleport = "teleport"
 	Host     = "host"
+	Box      = "box" // borrowed sandboxes (SHP-N8)
 )
 
-var ports = map[string]int{View: 4711, CI: 4712, Teleport: 4713, Host: 4714}
+var ports = map[string]int{View: 4711, CI: 4712, Teleport: 4713, Host: 4714, Box: 4715}
 
 const (
 	lookEvery = 2 * time.Second // at the fleet log, and whether the program that keeps the way is still there

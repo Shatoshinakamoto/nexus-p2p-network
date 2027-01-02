@@ -1,0 +1,333 @@
+2027/01/02 13:44:34 reach relay offer: serving on 127.0.0.1:38873; relay url=https://127.0.0.1:38873/pin/2a38f68d8148f2ab7e676a66c915667077aa006920dbdf026415481d32928a10
+2027/01/02 13:44:34 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:34 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:34 reach relay kind=register gateway=c67bab8def0719ffc7afc97fd3d81769ef85dcdc outcome=ok
+2027/01/02 13:44:34 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:34 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:34 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:34 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:34 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=190
+2027/01/02 13:44:34 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:34 reach relay kind=unregister gateway=c67bab8def0719ffc7afc97fd3d81769ef85dcdc
+2027/01/02 13:44:34 reach relay offer: serving on 127.0.0.1:33283; relay url=https://127.0.0.1:33283/pin/f23d4c7d6f4adffa2fce95a246b5024d34345864268783f2802e92cb48ac985e
+2027/01/02 13:44:34 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:34 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:34 reach relay kind=register gateway=2aca3efe9bc1af0e2b8653fe07244a7d0f53ca18 outcome=ok
+2027/01/02 13:44:34 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:34 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:34 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:34 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:34 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=187
+2027/01/02 13:44:34 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:34 reach relay kind=unregister gateway=2aca3efe9bc1af0e2b8653fe07244a7d0f53ca18
+2027/01/02 13:44:34 reach relay offer: serving on 127.0.0.1:43951; relay url=https://127.0.0.1:43951/pin/a1f277ae0495a018827814d514f4093a101be87eeaf4cd81e663091ee57b51f7
+2027/01/02 13:44:34 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:34 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:34 reach relay kind=register gateway=414e51ef77c1603de0da60638733dfc7170ef52c outcome=ok
+2027/01/02 13:44:34 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:34 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:34 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:35 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:35 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach relay kind=unregister gateway=414e51ef77c1603de0da60638733dfc7170ef52c
+2027/01/02 13:44:35 reach relay offer: serving on 127.0.0.1:33947; relay url=https://127.0.0.1:33947/pin/70cc1de2e6087ad74a3710aff9a21c458965b3e6c242b30b470b5f5f99c6cd31
+2027/01/02 13:44:35 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach relay kind=register gateway=64e86f0781b7bd26b76af5067d9f99fcbe5a56ec outcome=ok
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:35 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:35 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach relay kind=unregister gateway=64e86f0781b7bd26b76af5067d9f99fcbe5a56ec
+2027/01/02 13:44:35 reach relay offer: serving on 127.0.0.1:35157; relay url=https://127.0.0.1:35157/pin/ccfedc377255029632686acf2029c2fd14a5fa6d4d93282968fc8601c4705128
+2027/01/02 13:44:35 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach relay kind=register gateway=709886b51ef82bed45f9dfa1cbd04e64a8aed866 outcome=ok
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:35 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:35 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=187
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach relay kind=unregister gateway=709886b51ef82bed45f9dfa1cbd04e64a8aed866
+2027/01/02 13:44:35 reach relay offer: serving on 127.0.0.1:33269; relay url=https://127.0.0.1:33269/pin/2c0a426b1428c1457caadc2763a536d874cf826994e6b200bfd59fd60f00e966
+2027/01/02 13:44:35 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach relay kind=register gateway=8b1e4aba7c81205a9bdd69fa7a77c3c4813818d4 outcome=ok
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:35 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:35 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach relay kind=unregister gateway=8b1e4aba7c81205a9bdd69fa7a77c3c4813818d4
+2027/01/02 13:44:35 reach relay offer: serving on 127.0.0.1:34229; relay url=https://127.0.0.1:34229/pin/68065628c8b378ec77f73f578348e6b60d6ed6a9092f728c3f82ae6fc99a9b89
+2027/01/02 13:44:35 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:35 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:35 reach relay kind=register gateway=3462c3bcd27ace8a9d1be8e4e6fa264c5ce8f689 outcome=ok
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:36 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:36 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=185
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach relay kind=unregister gateway=3462c3bcd27ace8a9d1be8e4e6fa264c5ce8f689
+2027/01/02 13:44:36 reach relay offer: serving on 127.0.0.1:35211; relay url=https://127.0.0.1:35211/pin/b049c3ad4cd747eeba063b9bb7aa5c4a93076e0f6287d3a496ace25dd3682524
+2027/01/02 13:44:36 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach relay kind=register gateway=da379c59e4b047d2ccd0b63e2c0448b23d0924f8 outcome=ok
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:36 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:36 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=185
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach relay kind=unregister gateway=da379c59e4b047d2ccd0b63e2c0448b23d0924f8
+2027/01/02 13:44:36 reach relay offer: serving on 127.0.0.1:39047; relay url=https://127.0.0.1:39047/pin/dddb735ac9c00e8d8e827df6193660a4a7d4dc759dd115a8af24f814fedcad9e
+2027/01/02 13:44:36 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:36 reach relay kind=register gateway=d33a082a6e93e3dd53d95428186441d03f0aa0ab outcome=ok
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:36 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:36 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=187
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach relay kind=unregister gateway=d33a082a6e93e3dd53d95428186441d03f0aa0ab
+2027/01/02 13:44:36 reach relay offer: serving on 127.0.0.1:44955; relay url=https://127.0.0.1:44955/pin/295711619383d47f94d8bb85dd315c5bd042cec13fd9e96d0d5c03802685d772
+2027/01/02 13:44:36 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:36 reach relay kind=register gateway=50fc617d31a19d736d82b39fb56ef89ab9244e12 outcome=ok
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:36 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:37 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:37 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach relay kind=unregister gateway=50fc617d31a19d736d82b39fb56ef89ab9244e12
+2027/01/02 13:44:37 reach relay offer: serving on 127.0.0.1:35159; relay url=https://127.0.0.1:35159/pin/89140538b986454eb27438d100272b211cfd8b03b3c4b53a950650f7fa426a54
+2027/01/02 13:44:37 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach relay kind=register gateway=63d5b42c46c58648f53b754ff170f1ae1582cfb6 outcome=ok
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:37 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:37 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=187
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach relay kind=unregister gateway=63d5b42c46c58648f53b754ff170f1ae1582cfb6
+2027/01/02 13:44:37 reach relay offer: serving on 127.0.0.1:45197; relay url=https://127.0.0.1:45197/pin/d14ef19a4c48f3c32915b016d7a0bf6ef9c093e1e89c94381ccef4bf34079393
+2027/01/02 13:44:37 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach relay kind=register gateway=46a76dc2d5d80115b3635d631d371b0a2f83fc39 outcome=ok
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:37 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:37 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach relay kind=unregister gateway=46a76dc2d5d80115b3635d631d371b0a2f83fc39
+2027/01/02 13:44:37 reach relay offer: serving on 127.0.0.1:32893; relay url=https://127.0.0.1:32893/pin/17fe0b78716c4e9f30e3e4b169cbecf295a14e5e37130a2847f1460a7ee301ba
+2027/01/02 13:44:37 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:37 reach relay kind=register gateway=d056342bd022fbbe79897fc4a4fa0038cecff87f outcome=ok
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:37 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:37 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=185
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach relay kind=unregister gateway=d056342bd022fbbe79897fc4a4fa0038cecff87f
+2027/01/02 13:44:37 reach relay offer: serving on 127.0.0.1:43833; relay url=https://127.0.0.1:43833/pin/034ac4694405640c5ea614b25607f2aac9fb68b047a055dfaca7b3e192e68964
+2027/01/02 13:44:37 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach relay kind=register gateway=3c7dc942e272020186b35034c62aa07eef26cd41 outcome=ok
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:37 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:38 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:38 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=187
+2027/01/02 13:44:38 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach relay kind=unregister gateway=3c7dc942e272020186b35034c62aa07eef26cd41
+2027/01/02 13:44:38 reach relay offer: serving on 127.0.0.1:35153; relay url=https://127.0.0.1:35153/pin/7b25f423dc7162db1966f6021f08c9f25e2d76055dbc6ef01edb30c2160a5363
+2027/01/02 13:44:38 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:38 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach relay kind=register gateway=04a0e53c0de29700d2122c5cb100709f3877ea7d outcome=ok
+2027/01/02 13:44:38 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:38 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:38 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=185
+2027/01/02 13:44:38 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach relay kind=unregister gateway=04a0e53c0de29700d2122c5cb100709f3877ea7d
+2027/01/02 13:44:38 reach relay offer: serving on 127.0.0.1:44483; relay url=https://127.0.0.1:44483/pin/0a543d4a1d493f6c8fb78cf37c51646065ac7d6ee3e330b8f63a31f24bab8e43
+2027/01/02 13:44:38 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:38 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach relay kind=register gateway=47fec91b41036d6040dd1692fc16e76cd2b07902 outcome=ok
+2027/01/02 13:44:38 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:38 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:38 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=188
+2027/01/02 13:44:38 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach relay kind=unregister gateway=47fec91b41036d6040dd1692fc16e76cd2b07902
+2027/01/02 13:44:38 reach relay offer: serving on 127.0.0.1:36691; relay url=https://127.0.0.1:36691/pin/5d86b74f875d5542ec0c520cee63b8a96affaa1ac8cde2ac4522198d84bc0628
+2027/01/02 13:44:38 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:38 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach relay kind=register gateway=702e0c43ba4a4558493280736a97c8c38e8c0556 outcome=ok
+2027/01/02 13:44:38 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:38 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:39 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:39 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach relay kind=unregister gateway=702e0c43ba4a4558493280736a97c8c38e8c0556
+2027/01/02 13:44:39 reach relay offer: serving on 127.0.0.1:37515; relay url=https://127.0.0.1:37515/pin/fd2880a9bcc48b4db5cf06b7e1aa98ff334e52665200efd4a6b58d499406ded9
+2027/01/02 13:44:39 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:39 reach relay kind=register gateway=1a39184277f9c9929b852142b03c923ec2ce7250 outcome=ok
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:39 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:39 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=184
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach relay kind=unregister gateway=1a39184277f9c9929b852142b03c923ec2ce7250
+2027/01/02 13:44:39 reach relay offer: serving on 127.0.0.1:33783; relay url=https://127.0.0.1:33783/pin/3c3f0915260611acbcbcfd6ad7cdf828a115cddbbc2e2f869f910f6769918f60
+2027/01/02 13:44:39 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach relay kind=register gateway=be393783d1d19881911bafcdf74afcfe7e7966f7 outcome=ok
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:39 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:39 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=187
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach relay kind=unregister gateway=be393783d1d19881911bafcdf74afcfe7e7966f7
+2027/01/02 13:44:39 reach relay offer: serving on 127.0.0.1:44151; relay url=https://127.0.0.1:44151/pin/73dceca25387a54c8c1eb32b6c992aa880ea11c2c0719254d464cbd7d808b42f
+2027/01/02 13:44:39 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:39 reach relay kind=register gateway=31f8781ce4b70e6e6a16065841ea1778c37c4c96 outcome=ok
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:39 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:39 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach relay kind=unregister gateway=31f8781ce4b70e6e6a16065841ea1778c37c4c96
+2027/01/02 13:44:39 reach relay offer: serving on 127.0.0.1:42131; relay url=https://127.0.0.1:42131/pin/d9c2a734fa736ab2152f94ee1b144c0487cfeb09ac1d49351f9341861ddce502
+2027/01/02 13:44:39 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:39 reach relay kind=register gateway=23d9a28ad5c00e87f9f97ebd3c1d9bd70f3c9ec1 outcome=ok
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:39 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:40 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:40 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach relay kind=unregister gateway=23d9a28ad5c00e87f9f97ebd3c1d9bd70f3c9ec1
+2027/01/02 13:44:40 reach relay offer: serving on 127.0.0.1:44353; relay url=https://127.0.0.1:44353/pin/85631aea0a973c261277da03fadf56a8f1c8baacdfb640f9848ce6f6d502327d
+2027/01/02 13:44:40 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach relay kind=register gateway=33edafc08e34d461c75a457677c83d91b1883ca0 outcome=ok
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:40 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:40 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach relay kind=unregister gateway=33edafc08e34d461c75a457677c83d91b1883ca0
+2027/01/02 13:44:40 reach relay offer: serving on 127.0.0.1:37885; relay url=https://127.0.0.1:37885/pin/b20cf89c84753a0aab5ab9ed6c387a8c1c136e7c8cede95689982400d279bade
+2027/01/02 13:44:40 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach relay kind=register gateway=2821539270981b0c998febb817506dbec8eefb94 outcome=ok
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:40 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:40 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=184
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach relay kind=unregister gateway=2821539270981b0c998febb817506dbec8eefb94
+2027/01/02 13:44:40 reach relay offer: serving on 127.0.0.1:35721; relay url=https://127.0.0.1:35721/pin/5a429073a4b85d3194676baed5da1c894664e22e2e11e02cffe97ecea68646a3
+2027/01/02 13:44:40 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:40 reach relay kind=register gateway=97690e88c0e5bab0c1bfeb5fe1404e8d52820818 outcome=ok
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:40 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:40 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=187
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach relay kind=unregister gateway=97690e88c0e5bab0c1bfeb5fe1404e8d52820818
+2027/01/02 13:44:40 reach relay offer: serving on 127.0.0.1:44827; relay url=https://127.0.0.1:44827/pin/506cc137b54423f5bf76f270366c65e3b77f9941f082d53bf5a7954367afa731
+2027/01/02 13:44:40 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach relay kind=register gateway=eb469d360ef21ba47def7f37495f019893f2d9bb outcome=ok
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:40 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:41 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:41 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:41 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach relay kind=unregister gateway=eb469d360ef21ba47def7f37495f019893f2d9bb
+2027/01/02 13:44:41 reach relay offer: serving on 127.0.0.1:46343; relay url=https://127.0.0.1:46343/pin/631435a5039e7a0c98ceb01686ddee9d734cb8fa18922c29c14cbfdfc8db3111
+2027/01/02 13:44:41 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:41 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach relay kind=register gateway=e353450a943495efb3f958745f26701e0c90b46e outcome=ok
+2027/01/02 13:44:41 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:41 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:41 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:41 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach relay kind=unregister gateway=e353450a943495efb3f958745f26701e0c90b46e
+2027/01/02 13:44:41 reach relay offer: serving on 127.0.0.1:45089; relay url=https://127.0.0.1:45089/pin/3f98cc7332add8f5b38cbebc9dac8956e7ff3bfef5608dff4f7d3c967ec5711b
+2027/01/02 13:44:41 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:41 reach relay kind=register gateway=cbf97310ec2ce0b208428ac7139c6b6d78cfa0dc outcome=ok
+2027/01/02 13:44:41 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:41 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:41 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:41 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach relay kind=unregister gateway=cbf97310ec2ce0b208428ac7139c6b6d78cfa0dc
+2027/01/02 13:44:41 reach relay offer: serving on 127.0.0.1:46365; relay url=https://127.0.0.1:46365/pin/dde4f6ccf46b58318432c94d9fd3500368ab3e9a4318cea8e420363a0d8bbdcc
+2027/01/02 13:44:41 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:41 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach relay kind=register gateway=7447a9bc5987db73126bf69b46aa16826c19d66b outcome=ok
+2027/01/02 13:44:41 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:41 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:41 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:41 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=187
+2027/01/02 13:44:42 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:42 reach relay kind=unregister gateway=7447a9bc5987db73126bf69b46aa16826c19d66b
+2027/01/02 13:44:42 reach relay offer: serving on 127.0.0.1:35215; relay url=https://127.0.0.1:35215/pin/fd891e3b48cefb978a45137ff98d10400a38624807a2208e6b720e0f6f9c1c48
+2027/01/02 13:44:42 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:42 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:42 reach relay kind=register gateway=b7782ddc1394044740737ec175da863940f9acbc outcome=ok
+2027/01/02 13:44:42 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:42 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:42 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:42 reach relay kind=dialk outcome=ok bytes_up=2 bytes_down=2 ms=24
+2027/01/02 13:44:42 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:42 reach relay kind=unregister gateway=b7782ddc1394044740737ec175da863940f9acbc
+--- FAIL: TestReachDialAllowListThroughVolunteerRelay (0.26s)
+    reach_dial_allow_test.go:125: a bad file changed the list: EOF
+2027/01/02 13:44:42 reach relay offer: serving on 127.0.0.1:45369; relay url=https://127.0.0.1:45369/pin/783ffeb85f2d9aac04bba1cb869703a455d14e5d74d8a5c21f7ddf5892a48136
+2027/01/02 13:44:42 reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list
+2027/01/02 13:44:42 reach relay kind=register gateway=466e596e3b4f88db80bb56a8f8f892426daf50a7 outcome=ok
+2027/01/02 13:44:42 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:42 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:42 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:42 reach: dial allow-list reload failed (list unchanged)
+2027/01/02 13:44:42 reach: dial allow-list reloaded, 0 device keys
+2027/01/02 13:44:42 reach relay kind=dialk outcome=ok bytes_up=4 bytes_down=4 ms=186
+2027/01/02 13:44:42 reach relay kind=dialk outcome=offline
+2027/01/02 13:44:42 reach relay kind=unregister gateway=466e596e3b4f88db80bb56a8f8f892426daf50a7
+FAIL
+FAIL	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	8.448s
+FAIL

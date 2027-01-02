@@ -1,0 +1,33 @@
+package gateway
+
+import (
+	"os"
+	"testing"
+	"time"
+)
+
+func TestZZRemoteE2E(t *testing.T) {
+	dir := os.Getenv("N9_E2E")
+	if dir == "" {
+		t.Skip()
+	}
+	ae := agentEnv(t, remoteCfg)
+	f, tn := newToolNode(t, ae, toolCaps(false))
+	owner, _, pid := copiedProject(t, ae)
+	newScript(f, callTools(toolCallOf("write_file", Map{"path": "b.txt", "text": "<img src=x onerror=alert(1)>"})))
+	id := startRun(t, ae, owner, runBody(pid, "write_file"))
+	pendingOf(t, ae, owner, id)
+	os.WriteFile(dir+"/env", []byte(ae.srv.URL+"\n"+owner+"\n"), 0o600)
+	waitRun(t, ae, owner, id)
+	if tn.count() != 1 {
+		t.Fatalf("node calls %d", tn.count())
+	}
+	os.WriteFile(dir+"/ran", []byte("1"), 0o600)
+	for i := 0; i < 600; i++ {
+		if _, err := os.Stat(dir + "/done"); err == nil {
+			return
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	t.Fatal("browser did not finish")
+}

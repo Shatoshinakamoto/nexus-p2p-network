@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- remote.html: the phone/browser page of SHP-N9 (remote_control.go). No inline script or style (CSP). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote control</title>
+<link rel="stylesheet" href="/remote/remote.css">
+</head>
+<body>
+<h1>Remote control</h1>
+<p id="msg" role="status"></p>
+
+<section id="claim" hidden>
+  <p>On the host, run <code>p2pai remote pair</code> and enter the code here.</p>
+  <form id="claimForm">
+    <label>Code <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" required></label>
+    <label>Name of this device <input id="name" value="phone" maxlength="64" required></label>
+    <button type="submit">Enter code</button>
+  </form>
+</section>
+
+<section id="confirm" hidden>
+  <p>Number to type on the host:</p>
+  <p id="check" class="check"></p>
+  <p>Press the button only if you started this pairing yourself.</p>
+  <button id="confirmBtn" type="button">Pair this device</button>
+  <button class="forget" type="button">Cancel</button>
+</section>
+
+<section id="home" hidden>
+  <p id="scope"></p>
+  <div id="runs"></div>
+  <button class="forget" type="button">Unpair this device</button>
+</section>
+
+<script src="/remote/remote.js"></script>
+</body>
+</html>

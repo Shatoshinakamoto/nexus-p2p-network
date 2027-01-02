@@ -235,6 +235,8 @@ type Gateway struct {
 	parity *parityList
 	// agents keeps the agent runs (GATEWAY_AGENT_RUNS, agent_runs.go); nil when it is off.
 	agents *agentStore
+	// remote (GATEWAY_REMOTE_CONTROL) holds paired phones (remote_control.go).
+	remote *remoteStore
 	// windows holds the open approval windows in memory (approval_window.go, ADR-060); nil unless GATEWAY_APPROVAL_WINDOW.
 	windows *windowStore
 	// missions holds experimental missions and proposals when GATEWAY_AUTO_IMPROVE or GATEWAY_AUTOPILOT is on (missions.go).
@@ -2069,6 +2071,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.handleProjects(w, r, ip)
 	case strings.HasPrefix(p, injectRoutePrefix):
 		return g.handleInject(w, r, ip) // ADR-039 M9 injection relay (routing_inject.go); own key check inside
+	case isRemotePath(p):
+		return g.handleRemote(w, r, ip) // SHP-N9 phone remote control (remote_control.go); GATEWAY_REMOTE_CONTROL only
 	case p == "/v1/agents/runs" || strings.HasPrefix(p, "/v1/agents/runs/") || p == "/v1/agents/bundles":
 		return g.handleAgentRuns(w, r, ip)
 	case p == "/v1/admin/reach/stats":

@@ -322,6 +322,9 @@
 644 P2P-AI-Gateways/Go/internal/gateway/assets/admin.css
 644 P2P-AI-Gateways/Go/internal/gateway/assets/admin.html
 644 P2P-AI-Gateways/Go/internal/gateway/assets/admin.js
+644 P2P-AI-Gateways/Go/internal/gateway/assets/remote.css
+644 P2P-AI-Gateways/Go/internal/gateway/assets/remote.html
+644 P2P-AI-Gateways/Go/internal/gateway/assets/remote.js
 644 P2P-AI-Gateways/Go/internal/gateway/attachments.go
 644 P2P-AI-Gateways/Go/internal/gateway/attachments_api.go
 644 P2P-AI-Gateways/Go/internal/gateway/attachments_test.go
@@ -876,6 +879,8 @@
 644 P2P-AI-Gateways/Go/internal/gateway/registry_facade.go
 644 P2P-AI-Gateways/Go/internal/gateway/registry_seams_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/reject_drain_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/remote_control.go
+644 P2P-AI-Gateways/Go/internal/gateway/remote_control_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/reputation.go
 644 P2P-AI-Gateways/Go/internal/gateway/reputation_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/rerun_failures_tool.go
@@ -1449,6 +1454,8 @@
 644 P2P-AI-Nodes/Go/cmd/p2plab/main.go
 644 P2P-AI-Nodes/Go/cmd/p2plab/replica.go
 644 P2P-AI-Nodes/Go/cmd/p2plab/replica_test.go
+644 P2P-AI-Nodes/Go/cmd/p2pnode/box.go
+644 P2P-AI-Nodes/Go/cmd/p2pnode/box_test.go
 644 P2P-AI-Nodes/Go/cmd/p2pnode/ci.go
 644 P2P-AI-Nodes/Go/cmd/p2pnode/ci_test.go
 644 P2P-AI-Nodes/Go/cmd/p2pnode/dispatch.go
@@ -1635,6 +1642,9 @@
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_unix.go
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_windows.go
 644 P2P-AI-Nodes/Go/internal/fleet/keeper_windows_test.go
+644 P2P-AI-Nodes/Go/internal/fleetci/box.go
+644 P2P-AI-Nodes/Go/internal/fleetci/box_test.go
+644 P2P-AI-Nodes/Go/internal/fleetci/boxnet.go
 644 P2P-AI-Nodes/Go/internal/fleetci/client.go
 644 P2P-AI-Nodes/Go/internal/fleetci/config.go
 644 P2P-AI-Nodes/Go/internal/fleetci/config_test.go

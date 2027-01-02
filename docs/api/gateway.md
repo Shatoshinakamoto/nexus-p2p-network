@@ -239,6 +239,7 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](..
 | `GET` | `/v1/agents/runs/{id}` | the run's key or admin | State, counters, final answer; `reduced_tool_bytes` when `GATEWAY_TOOL_OUTPUT_REDUCERS` shortened tool output ([tool-output-reducers.md](../features/tool-output-reducers.md)) | |
 | `GET` | `/v1/agents/runs/{id}/events` | the run's key or admin | Event log as SSE, replay with `Last-Event-ID` or `?after=` | |
 | `POST` | `/v1/agents/runs/{id}/cancel` | the run's key or admin | Stop the run and the node job it waits on; `?tree=1` (the run's key only) also stops its child runs | |
+| `POST` `GET` `DELETE` | `/v1/remote/pairings`, `/v1/remote/pairings/{id}[/confirm]`, `/v1/remote/devices[/{id}]` | key (user or admin) | Pair, confirm, list and revoke phones; `/remote` and `/remote/api/*` are the phone page (cookie, no key) | `REMOTE_CONTROL`; [remote-control.md](../features/remote-control.md) |
 | `GET` | `/v1/agents/runs/{id}/tools` | the run's key or admin | Tool policy and every call's outcome | |
 | `GET` | `/v1/agents/runs/{id}/approvals` | the run's key | The write call waiting for a decision | |
 | `POST` | `/v1/agents/runs/{id}/approvals` | the run's key | Approve or reject it `{approval_id, decision, arguments_sha256}` | |

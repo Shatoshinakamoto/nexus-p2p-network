@@ -383,6 +383,23 @@ Runs: [225359Z](../HistoryTest/runs/2026-12-26_225359Z_bench_83854f9/RUN.md), [2
   checks later that no chain was written anew. Only a SHA-256 is sent. The ledger works without it
   ([page](commands/p2pwitness.md), row DST-11).
 
+## 2027-01-02 - Borrow a sandbox box on another of my machines (SHP-N8)
+
+### Added
+- `p2pnode --box-op claim|run|release|list|lend`: a sandboxed box on this machine, or, when all places here are taken,
+  borrowed on another machine of the fleet with the same commands. Off by default; the lender's rules file lists the
+  devices and programs. Linux lends; virtual machines are not part of it. Page:
+  [features/fleet-borrow-box.md](features/fleet-borrow-box.md).
+- The fleet way (`--relays-file`) knows a fifth service, `box`.
+
+## 2027-01-02 - Phone and browser remote control, first slice (SHP-N9)
+
+### Added
+- Off-by-default `GATEWAY_REMOTE_CONTROL`: pair a phone or browser with an API key (both sides confirm), see that key's
+  agent runs at `/remote`, approve or reject held calls, revoke. Host command
+  [`p2pai remote`](commands/p2pai-remote.md). Page: [features/remote-control.md](features/remote-control.md).
+- No push notifications and no free-text questions yet.
+
 ## 2026-12-26 - Teleport and hand-edited files on Windows
 
 ### Changed

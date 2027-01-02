@@ -155,7 +155,10 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2027-01-02 14:29:15 | go | `5a3fcd7` | pass | [PR 821 after merging main with PR 884: gateway vet and tests, desktop app tests and type check](runs/2027-01-02_142915Z_go_5a3fcd7/RUN.md) |
 | 2027-01-02 14:15:49 | ci | `0fc6459` | fail | [Windows test-all on PR 841: one priority test failed](runs/2027-01-02_141549Z_ci_0fc6459/RUN.md) |
 | 2027-01-02 13:52:55 | dsv-815-ci | `d01b160` | pass | [815: two failed checks repaired](runs/2027-01-02_135255Z_dsv-815-ci_d01b160/RUN.md) |
+| 2027-01-02 13:44:51 | ci | `fb16371` | pass | [The allow-list relay test after its repair, 60 times with the race detector](runs/2027-01-02_134451Z_ci_fb16371/RUN.md) |
+| 2027-01-02 13:44:32 | ci | `993b0f1` | fail | [The one failed gateway test again, 30 times with the race detector](runs/2027-01-02_134432Z_ci_993b0f1/RUN.md) |
 | 2027-01-02 13:28:07 | ci-replay | `b66356f` | pass | [Local replay of the CI workflow after merging main](runs/2027-01-02_132807Z_ci-replay_b66356f/RUN.md) |
+| 2027-01-02 13:17:09 | ci | `993b0f1` | fail | [SHP-N8 and SHP-N9: workflow replay before the push](runs/2027-01-02_131709Z_ci_993b0f1/RUN.md) |
 | 2027-01-02 13:11:36 | desktop | `7dd5356` | pass | [Setup file list and desktop core tests with the new p2preach test file](runs/2027-01-02_131136Z_desktop_7dd5356/RUN.md) |
 | 2027-01-02 13:06:17 | sast | `b75693d` | pass | [SAST gate after the review of five findings in p2pwitness](runs/2027-01-02_130617Z_sast_b75693d/RUN.md) |
 | 2027-01-02 12:57:54 | sast | `b75693d` | fail | [Static security scans with p2pwitness on new main](runs/2027-01-02_125754Z_sast_b75693d/RUN.md) |
@@ -172,7 +175,12 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2027-01-02 12:27:02 | node-go | `cbafb75` | pass | [Node: vet, build, all tests with race detection after the merge with #884 and the p2preach fix](runs/2027-01-02_122702Z_node-go_cbafb75/RUN.md) |
 | 2027-01-02 12:27:01 | gateway-go | `cbafb75` | pass | [Gateway: vet, build, all tests with race detection after the merge with #884 and the p2preach fix](runs/2027-01-02_122701Z_gateway-go_cbafb75/RUN.md) |
 | 2027-01-02 12:25:51 | media-music | `e935d93` | pass | [Media jobs end to end with music (MusicGen small, testing only)](runs/2027-01-02_122551Z_media-music_e935d93/RUN.md) |
+| 2027-01-02 12:25:45 | remote-e2e | `cc89d46` | pass | [SHP-N9 headless Chrome pairing and approval](runs/2027-01-02_122545Z_remote-e2e_cc89d46/RUN.md) |
+| 2027-01-02 12:24:26 | gateway | `cc89d46` | pass | [SHP-N9 remote control tests with the race detector](runs/2027-01-02_122426Z_gateway_cc89d46/RUN.md) |
+| 2027-01-02 12:24:24 | client-go | `cc89d46` | pass | [SHP-N9 Go client tests (p2pai remote)](runs/2027-01-02_122424Z_client-go_cc89d46/RUN.md) |
 | 2027-01-02 12:21:17 | site | `d47589b` | pass | [Whole P2P site, built at publish time, on main of 2027-01-02](runs/2027-01-02_122117Z_site_d47589b/RUN.md) |
+| 2027-01-02 12:19:54 | gateway | `cc89d46` | pass | [SHP-N9 gateway Go tests (whole module)](runs/2027-01-02_121954Z_gateway_cc89d46/RUN.md) |
+| 2027-01-02 12:19:52 | fleet | `9871470` | pass | [SHP-N8 borrow a sandbox box: fleetci, fleetway, p2pnode, hostapi, sandbox, reach with race detector, vet, gosec](runs/2027-01-02_121952Z_fleet_9871470/RUN.md) |
 | 2027-01-02 12:19:32 | node-go | `57cfac3` | pass | [Node: cmd/p2preach again, 3 times with race detection](runs/2027-01-02_121932Z_node-go_57cfac3/RUN.md) |
 | 2027-01-02 12:19:28 | merge-815 | `cabfd6c` | pass | [Gateway and node Go tests after merging main into PR 815](runs/2027-01-02_121928Z_merge-815_cabfd6c/RUN.md) |
 | 2027-01-02 12:18:21 | go | `d701c29` | pass | [PR 821 after a merge of main on 2027-01-02: Go vet and tests of nodes, gateway, clients; desktop format](runs/2027-01-02_121821Z_go_d701c29/RUN.md) |

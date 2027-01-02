@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a64ba2cea89cfa4a2b5aae9d7e55990005eeb371c135b211978e53eeab0b7b3f",
+   "size": 1350
+  },
+  "command.txt": {
+   "sha256": "157f788f65b0b8fde4e212480be421e912413d379fe7e0d41e4ba7e19a7de0b0",
+   "size": 173
+  },
+  "environment.md": {
+   "sha256": "3e7e834a986bfc29ce9fe16928d01c8655b9a03a66ac67c390c2067bf000804e",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "572a368a9f3f83bdda182211407922d7fd0fea3a24921f6dc837e3028ef7a3a4",
+   "size": 72
+  },
+  "results/summary.txt": {
+   "sha256": "ddfb7342e4f9fc9c5e62a21ce6947bed508517c485f9abaa3d542954a6012102",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c7a5916832b9c582b99ec7acb6473c632cde85c67bcf3ecee6bcf9c83851ea5d",
+  "run_id": "2027-01-02_134432Z_ci_993b0f1"
+ },
+ "run": {
+  "area": "ci",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "fb16371afcf566604ddb84035f7d6fa35b8d4cd8",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T13:44:51Z",
+  "dirty": false,
+  "duration_s": 61.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_134451Z_ci_fb16371",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "The allow-list relay test after its repair, 60 times with the race detector",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

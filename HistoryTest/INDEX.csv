@@ -2593,7 +2593,12 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_121821Z_go_d701c29,2027-01-02T12:18:21Z,go,d701c29,821,cloud container,pass,171,0,,"PR 821 after a merge of main on 2027-01-02: Go vet and tests of nodes, gateway, clients; desktop format"
 2027-01-02_121928Z_merge-815_cabfd6c,2027-01-02T12:19:28Z,merge-815,cabfd6c,claude/project-thread-teq3go,cloud container,pass,173,0,16,Gateway and node Go tests after merging main into PR 815
 2027-01-02_121932Z_node-go_57cfac3,2027-01-02T12:19:32Z,node-go,57cfac3,claude/project-thread-1v2ag8,cloud container,pass,1,0,0,"Node: cmd/p2preach again, 3 times with race detection"
+2027-01-02_121952Z_fleet_9871470,2027-01-02T12:19:52Z,fleet,9871470,claude/shp-n8,cloud container,pass,432,0,7,"SHP-N8 borrow a sandbox box: fleetci, fleetway, p2pnode, hostapi, sandbox, reach with race detector, vet, gosec"
+2027-01-02_121954Z_gateway_cc89d46,2027-01-02T12:19:54Z,gateway,cc89d46,claude/shp-n9,cloud container,pass,121,0,5,SHP-N9 gateway Go tests (whole module)
 2027-01-02_122117Z_site_d47589b,2027-01-02T12:21:17Z,site,d47589b,,cloud container,pass,69,0,0,"Whole P2P site, built at publish time, on main of 2027-01-02"
+2027-01-02_122424Z_client-go_cc89d46,2027-01-02T12:24:24Z,client-go,cc89d46,claude/shp-n9,cloud container,pass,33,0,0,SHP-N9 Go client tests (p2pai remote)
+2027-01-02_122426Z_gateway_cc89d46,2027-01-02T12:24:26Z,gateway,cc89d46,claude/shp-n9,cloud container,pass,11,0,0,SHP-N9 remote control tests with the race detector
+2027-01-02_122545Z_remote-e2e_cc89d46,2027-01-02T12:25:45Z,remote-e2e,cc89d46,claude/shp-n9,cloud container,pass,1,0,0,SHP-N9 headless Chrome pairing and approval
 2027-01-02_122551Z_media-music_e935d93,2027-01-02T12:25:51Z,media-music,e935d93,claude/project-thread-teq3go,cloud container,pass,,,,"Media jobs end to end with music (MusicGen small, testing only)"
 2027-01-02_122701Z_gateway-go_cbafb75,2027-01-02T12:27:01Z,gateway-go,cbafb75,claude/project-thread-1v2ag8,cloud container,pass,122,0,5,"Gateway: vet, build, all tests with race detection after the merge with #884 and the p2preach fix"
 2027-01-02_122702Z_node-go_cbafb75,2027-01-02T12:27:02Z,node-go,cbafb75,claude/project-thread-1v2ag8,cloud container,pass,47,0,9,"Node: vet, build, all tests with race detection after the merge with #884 and the p2preach fix"
@@ -2610,7 +2615,10 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_125754Z_sast_b75693d,2027-01-02T12:57:54Z,sast,b75693d,,cloud container,fail,,,,Static security scans with p2pwitness on new main
 2027-01-02_130617Z_sast_b75693d,2027-01-02T13:06:17Z,sast,b75693d,,cloud container,pass,,,,SAST gate after the review of five findings in p2pwitness
 2027-01-02_131136Z_desktop_7dd5356,2027-01-02T13:11:36Z,desktop,7dd5356,claude/project-thread-1v2ag8,cloud container,pass,,,,Setup file list and desktop core tests with the new p2preach test file
+2027-01-02_131709Z_ci_993b0f1,2027-01-02T13:17:09Z,ci,993b0f1,,cloud container,fail,0,1,0,SHP-N8 and SHP-N9: workflow replay before the push
 2027-01-02_132807Z_ci-replay_b66356f,2027-01-02T13:28:07Z,ci-replay,b66356f,841,cloud container,pass,,,,Local replay of the CI workflow after merging main
+2027-01-02_134432Z_ci_993b0f1,2027-01-02T13:44:32Z,ci,993b0f1,,cloud container,fail,0,1,0,"The one failed gateway test again, 30 times with the race detector"
+2027-01-02_134451Z_ci_fb16371,2027-01-02T13:44:51Z,ci,fb16371,,cloud container,pass,1,0,0,"The allow-list relay test after its repair, 60 times with the race detector"
 2027-01-02_135255Z_dsv-815-ci_d01b160,2027-01-02T13:52:55Z,dsv-815-ci,d01b160,claude/project-thread-teq3go,cloud container,pass,2,0,0,815: two failed checks repaired
 2027-01-02_141549Z_ci_0fc6459,2027-01-02T14:15:49Z,ci,0fc6459,841,CI runner,fail,129,1,,Windows test-all on PR 841: one priority test failed
 2027-01-02_142915Z_go_5a3fcd7,2027-01-02T14:29:15Z,go,5a3fcd7,821,cloud container,pass,206,0,,"PR 821 after merging main with PR 884: gateway vet and tests, desktop app tests and type check"
