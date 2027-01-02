@@ -50,6 +50,8 @@ before you touch `compressneg` (`R-042`) or `sharddrift` (`PRC-F-37`).
 The C++ side is the same: the contracts in `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/protocol_contracts.hpp` are
 checked alone. Open: live gateway control channel, Ed25519 signatures with mutual TLS on live links, two-machine run.
 
+The open closure rows, with steps and run setups, are in [build-guide/CLOSURE-ROWS.md](build-guide/CLOSURE-ROWS.md).
+
 ### B. Test gates that block a release (`NEXT_TODO.md` gates G6 to G9)
 
 1. G6: three or more nodes with overload and memory limits (`PRC-A-05`). Check: the load accounting matches, and a killed
