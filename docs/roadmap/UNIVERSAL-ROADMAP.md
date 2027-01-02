@@ -31,6 +31,7 @@ is left out on purpose, because it repeats every page.
 | Document | Category | What it plans |
 |---|---|---|
 | [MASTER-TODO.md](../MASTER-TODO.md) | Master to-do | Every open goal from every document, grouped in sections 1-16b |
+| [DECENTRALIZED-SERVICES-PLAN.md](DECENTRALIZED-SERVICES-PLAN.md) | Decentralized services (A-10) | Peer-run versions of popular services: hosting, storage, web research, documents, canvas, media, app back ends, provider limits and money (`DSV-nn`) |
 | [NEXT_TODO.md](../../NEXT_TODO.md) | Test ladder and release gates | Gates G0-G9, the evidence format |
 | [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md) | Requirements | R-ids with status and evidence |
 | [production-readiness.md](../production-readiness.md) | Release | Release checklist |

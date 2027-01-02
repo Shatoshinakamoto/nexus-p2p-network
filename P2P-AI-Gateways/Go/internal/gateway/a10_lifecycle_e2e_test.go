@@ -33,7 +33,7 @@ func TestA10EndToEndLifecycle(t *testing.T) {
 	if err != nil || svc.SandboxBackend != SandboxBackendPodman {
 		t.Fatalf("unexpected marketplace decision: %+v err=%v", svc, err)
 	}
-	dec, err := reg.Reserve(ProviderReservationRequest{
+	dec, _, err := reg.Reserve("tenant-e2e", ProviderReservationRequest{
 		ReservationID:  "res-e2e-1",
 		ProviderID:     offer.ProviderID,
 		StorageBytes:   10 << 30,
@@ -99,7 +99,7 @@ func TestA10EndToEndLifecycle(t *testing.T) {
 	if _, dup, err := ledger.Record(rcpt); err != nil || dup {
 		t.Fatalf("record receipt failed: dup=%v err=%v", dup, err)
 	}
-	if err := reg.Release("res-e2e-1"); err != nil {
+	if err := reg.Release("tenant-e2e", "res-e2e-1", now); err != nil {
 		t.Fatal(err)
 	}
 }

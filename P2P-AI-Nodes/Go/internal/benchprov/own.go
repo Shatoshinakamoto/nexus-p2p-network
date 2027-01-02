@@ -41,6 +41,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/diskfree"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
 )
@@ -384,7 +385,7 @@ func (o *Own) Step(ctx context.Context) (st OwnStep) {
 func (o *Own) score(ctx context.Context, suite, cid, setup string) (stopped bool, err error) {
 	free := o.FreeDisk
 	if free == nil {
-		free = freeDiskBytes
+		free = diskfree.Bytes
 	}
 	if free(o.Scratch)/mib < o.FloorMB {
 		return false, errors.New("not enough free disk")

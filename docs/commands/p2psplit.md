@@ -67,6 +67,9 @@ It listens on one address, never `0.0.0.0`.
 | `P2P_SPLIT_BIN` | Read by `setup.sh`, not by `p2psplit`: the folder with the helper programs |
 | `P2P_SPLIT_PORT` | Read by `compose.split.yml`, not by `p2psplit` (2026-12-22): the port of `--listen`, default `11500`. Set it in `deploy/volunteer/.env` when you ran `init` yourself with another port; the gateway calls the head node only on this port |
 
+**Limits file:** this program follows the computer's [limits file](../configuration/lend-limits.md) (`P2P_LEND_LIMITS`), row DSV-72. It starts `p2pshard`, which refuses new requests while
+you do not lend. Your own gateway counts as lending unless its id is in `own_gateways`.
+
 ## Files
 | Path | Mode | Holds |
 |---|---|---|

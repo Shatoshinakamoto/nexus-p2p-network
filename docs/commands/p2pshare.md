@@ -9,6 +9,9 @@ The block store folder has the same layout as nexus-engine's `nexus-share --stor
 CID), and the key file is the same PKCS#8 Ed25519 form as `nexus-share`'s `share-ed25519.pk8`. A node can share one
 folder and one key between the two tools.
 
+`serve` obeys the computer's [limits file](../configuration/lend-limits.md) (`P2P_LEND_LIMITS`): outside it, and when the day's upload is
+used, callers get "busy".
+
 ## Synopsis
 
 ```

@@ -1,0 +1,11 @@
+id: 2026-12-26_161115Z_node-go_ff2c40f
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 3.8
+commit: ff2c40fb817ac7faec199590865e842de521b084
+machine: cloud

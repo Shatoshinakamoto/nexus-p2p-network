@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "727dc577949fba4bcfb42cfe8bb287e6e69e9b1cc41179bc6208b9231e8843e2",
+   "size": 1470
+  },
+  "command.txt": {
+   "sha256": "430411be7f4d00bbb82041c127b5736101acbeae1dea76ba4e135d89a0ce7688",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "306646e8595dbe11cfc8a7ea5f728caf35b1dadfa5d259bb6bda26135f938842",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "cb43cde943fcf7d55d5b359b65b5a5c1be37fe58b7a28f6699c024d4d1fd59aa",
+   "size": 340262
+  },
+  "results/summary.txt": {
+   "sha256": "d4b8af01fec561a649301e0a9d2e47b0348d3d430b3244853e118dcdf99945ee",
+   "size": 295
+  }
+ },
+ "previous": {
+  "manifest_sha256": "15504d58b73195a0d3ef984b88d498a3328f4c0f72c8de71865d34c327c73c55",
+  "run_id": "2026-12-26_183656Z_desktop_b6c7939"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "claude/project-thread-teq3go,PR815",
+  "collected_utc": "",
+  "commit": "b6c7939071bf7dcc678f80f14c211b18045637c2",
+  "count_unit": "",
+  "date_utc": "2026-12-26T18:38:39Z",
+  "dirty": false,
+  "duration_s": 238.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_183839Z_security-scan_b6c7939",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate after the repairs",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

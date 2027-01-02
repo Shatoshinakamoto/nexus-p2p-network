@@ -25,6 +25,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 )
 
 const testKey = "0123456789abcdef0123456789abcdef-test-key"
@@ -346,6 +348,38 @@ func TestChatBusyIs429(t *testing.T) {
 }
 
 // SECURITY: a failed run answers a fixed message; the head's detail stays in the log (CWE-209).
+// TestLimitsFileStopsAnswers (DSV-72): a pause gives 429 without a run; work of the person's own gateways goes on, but only
+// when every trusted gateway is their own; a broken file stops too (SECURITY: CWE-636).
+func TestLimitsFileStopsAnswers(t *testing.T) {
+	for _, c := range []struct {
+		name, file string
+		trusted    []string
+		want       int
+	}{
+		{"paused", `{"format":"nexus-lend-limits-v1","paused":true}`, []string{"gw-1"}, 429},
+		{"kind off", `{"format":"nexus-lend-limits-v1","off":["compute"]}`, []string{"gw-1"}, 429},
+		{"other kind off", `{"format":"nexus-lend-limits-v1","off":["web"]}`, []string{"gw-1"}, 200},
+		{"own gateway", `{"format":"nexus-lend-limits-v1","paused":true,"own_gateways":["gw-1"]}`, []string{"gw-1"}, 200},
+		{"one is not own", `{"format":"nexus-lend-limits-v1","paused":true,"own_gateways":["gw-1"]}`, []string{"gw-1", "gw-2"}, 429},
+	} {
+		run := &fakeRunner{}
+		s, ts := newTestServer(t, run)
+		s.cfg.Head.TrustedGateways = c.trusted
+		p := filepath.Join(t.TempDir(), "limits.json")
+		if err := os.WriteFile(p, []byte(c.file), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		var err error
+		if s.Lend, err = lendlimits.OpenFile(p, true, nil, nil); err != nil {
+			t.Fatal(err)
+		}
+		body := chatBody(nil)
+		if code, _, raw := post(t, ts.URL, body, signedHeaders(body)); code != c.want || (run.plan != "") != (c.want == 200) {
+			t.Errorf("%s: status %d, ran %v: %s", c.name, code, run.plan != "", raw)
+		}
+	}
+}
+
 func TestChatRunFailureHidesDetail(t *testing.T) {
 	_, ts := newTestServer(t, &fakeRunner{err: &RunError{ExitCode: 2, Detail: "plan refused [Expired]: secret detail"}})
 	body := chatBody(nil)

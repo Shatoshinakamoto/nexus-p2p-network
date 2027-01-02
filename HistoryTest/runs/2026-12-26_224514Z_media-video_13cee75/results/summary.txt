@@ -1,0 +1,11 @@
+id: 2026-12-26_224514Z_media-video_13cee75
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 108.1
+commit: 13cee7537c57c5c7d037f06bdca2509cdd608d61
+machine: cloud

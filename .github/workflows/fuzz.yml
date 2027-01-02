@@ -36,8 +36,8 @@ jobs:
   fuzz:
     name: Fuzz (${{ matrix.module }})
     runs-on: ubuntu-24.04
-    # SECURITY/cost: about 45 minutes of work; a stuck run ends here (NIST SC-5, CWE-400).
-    timeout-minutes: 75
+    # SECURITY/cost: about 55 minutes of work; a stuck run ends here (NIST SC-5, CWE-400).
+    timeout-minutes: 90
     strategy:
       # A finding in one module must not hide a finding in the other.
       fail-fast: false

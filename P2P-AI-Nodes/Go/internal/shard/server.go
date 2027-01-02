@@ -31,6 +31,8 @@ import (
 	"strconv"
 	"sync"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 )
 
 // Turn is one chat message for the head: role is system, user or assistant.
@@ -97,12 +99,29 @@ type Server struct {
 	now    func() time.Time
 	slot   chan struct{} // capacity 1: one head run at a time
 	nonces *nonceCache
+
+	// Lend is the computer's own limits file (DSV-72); nil allows everything. Set it before the first request.
+	Lend *lendlimits.Guard
 }
 
 // NewServer builds the handler state. key is GATEWAY_SIGNING_KEY's value (from cfg.SigningKeyFile).
 func NewServer(cfg *Config, key []byte, run Runner, log *slog.Logger) *Server {
 	return &Server{cfg: cfg, key: key, run: run, log: log, now: time.Now, slot: make(chan struct{}, 1),
 		nonces: newNonceCache(100000)}
+}
+
+// lending says why the limits file stops new answers now, or "". Work of the person's own gateways is not lending: the
+// head only runs plans signed by one of head.trusted_gateways, so when all of those are the person's own, so is the work.
+// SECURITY: the ids come from this program's own settings, never from the request (CWE-290).
+func (s *Server) lending() string {
+	own := len(s.cfg.Head.TrustedGateways) > 0
+	for _, g := range s.cfg.Head.TrustedGateways {
+		own = own && s.Lend.Own(g)
+	}
+	if own {
+		return ""
+	}
+	return s.Lend.Refuse(lendlimits.Compute)
 }
 
 type apiError struct {
@@ -270,6 +289,11 @@ func (s *Server) chat(w http.ResponseWriter, r *http.Request) *apiError {
 	}
 	if _, err := base64.StdEncoding.DecodeString(plan); err != nil {
 		return fail(400, "a gateway-signed execution plan is required")
+	}
+	// The person's own limits come before the slot: 429 sends the gateway to another node (DSV-72).
+	if why := s.lending(); why != "" {
+		s.log.Info("request refused by the limits file", "reason", why)
+		return fail(http.StatusTooManyRequests, "busy")
 	}
 	// SECURITY: one run at a time; a second request gets 429 and the gateway tries another node (NIST SC-5).
 	select {

@@ -337,6 +337,15 @@ created owner-only. **Stop** ends both, and closing the app stops them too. The 
 gets a `reach` block and the node dials the relays itself ([native-reach.md](native-reach.md)). Details:
 [native-sandbox.md](native-sandbox.md).
 
+**Storage and sites** (added 2026-12-26, DSV-70 and DSV-15). Lend disk space and upload within your own limits, and publish a
+folder as a site on other people's computers, with a preview in your own browser first. The app runs `p2phost` from
+`native-bin/` as a hidden program of below-normal priority; the settings are in `hosting/` of the setup folder, owner-only.
+Steps and security: [peer-hosting.md](peer-hosting.md). The card **Limits for everything** edits the one
+[limits file](../configuration/lend-limits.md) of all lending programs, and pauses them with one button.
+
+**Shared pages** (added 2026-12-26, DSV-30 to 32). Write pages, [tables with forms](shared-tables.md) and a [canvas](shared-canvas.md) with other people, also offline; providers carry sealed copies. The page shows
+all text as text, and an invite code only once. Steps and security: [shared-pages.md](shared-pages.md).
+
 ## 5. Dependencies
 
 | Name | Version | Purpose | CVE check (2026-11-15) |

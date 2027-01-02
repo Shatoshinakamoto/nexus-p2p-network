@@ -2344,6 +2344,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_125917Z_gateway_271869e,2026-12-26T12:59:17Z,gateway,271869e,claude/net-windows-gateway-files-1797948600,cloud container,pass,2169,0,20,"Go gateway module on Linux with the race detector, with main of 2026-12-26 merged in (pull request 773)"
 2026-12-26_130214Z_gateway_271869e,2026-12-26T13:02:14Z,gateway,271869e,claude/net-windows-gateway-files-1797948600,cloud container,partial,1872,14,54,"The gateway's Windows build under Wine, with main of 2026-12-26 merged in (pull request 773)"
 2026-12-26_130500Z_gateway_271869e,2026-12-26T13:05:00Z,gateway,271869e,claude/net-windows-gateway-files-1797948600,cloud container,pass,20,0,0,"Every old fault of the gateway's stop, ledger and queue makes a test fail (pull request 773)"
+2026-12-26_130944Z_node-go_7500757,2026-12-26T13:09:44Z,node-go,7500757,claude/project-thread-teq3go,cloud container,pass,144,0,1,"Peer hosting: sites and private files, also through a relay"
+2026-12-26_130950Z_gateway_7500757,2026-12-26T13:09:50Z,gateway,7500757,claude/project-thread-teq3go,cloud container,pass,12,0,0,A-10 routes: the API key decides the tenant
 2026-12-26_131430Z_sast_d2ba2c1,2026-12-26T13:14:30Z,sast,d2ba2c1,claude/net-windows-gateway-files-1797948600,cloud container,pass,4,0,0,"SAST gate after pull request 812 came in from main (pull request 773), with the workflow's own steps"
 2026-12-26_131500Z_gateway_d2ba2c1,2026-12-26T13:15:00Z,gateway,d2ba2c1,claude/net-windows-gateway-files-1797948600,cloud container,pass,1836,0,18,The gateway package on Linux after pull request 812 came in from main (pull request 773)
 2026-12-26_132147Z_site_5ab818c,2026-12-26T13:21:47Z,site,5ab818c,,cloud container,fail,64,0,0,"Documentation site: every page opened in a real browser, page checks, site tools"
@@ -2358,10 +2360,15 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_133442Z_ci-checks_23597fd,2026-12-26T13:34:42Z,ci-checks,23597fd,claude/project-thread-asvsel,cloud container,pass,187,0,,"Script job, web app, component stack, protocol and secret scan"
 2026-12-26_135335Z_sandbox-label_303b039,2026-12-26T13:53:35Z,sandbox-label,303b039,,cloud container,pass,1,0,0,Windows job runner: a refused workspace label says which right is missing
 2026-12-26_135543Z_ci-secret-scan_bced16d,2026-12-26T13:55:43Z,ci-secret-scan,bced16d,,cloud container,pass,20,0,0,The secret scan judges the change under test and warns about other branches
+2026-12-26_140231Z_node-go_3ca9080,2026-12-26T14:02:31Z,node-go,3ca9080,815,cloud container,pass,37,0,0,"Buckets, hosting and p2phost with the race detector"
+2026-12-26_140245Z_gateway_3ca9080,2026-12-26T14:02:45Z,gateway,3ca9080,815,cloud container,pass,112,0,0,Bucket routes of the gateway with the race detector
 2026-12-26_140331Z_ci-replay_0bf3f7e,2026-12-26T14:03:31Z,ci-replay,0bf3f7e,,cloud container,pass,10,0,0,"The affected parts of the CI workflow once more after merging main (gateway stop and file locks, pull request 773)"
+2026-12-26_140332Z_desktop_3ca9080,2026-12-26T14:03:32Z,desktop,3ca9080,815,cloud container,pass,,,,Desktop hosting commands with the real p2phost
+2026-12-26_140337Z_desktop_3ca9080,2026-12-26T14:03:37Z,desktop,3ca9080,815,cloud container,pass,,,,Every page of the desktop app in a browser
 2026-12-26_141315Z_gateway_8c4f450,2026-12-26T14:13:15Z,gateway,8c4f450,PR 817,cloud container,pass,2576,0,20,"Gateway race tests, code scan, script checks and secret scan after merging main 1c9a22df5"
 2026-12-26_141417Z_site_12ac6df,2026-12-26T14:14:17Z,site,12ac6df,,cloud container,pass,66,0,0,"Public site: all 64 Visual Labs, page checks and a browser check of every lab"
 2026-12-26_141638Z_ci-replay_12ac6df,2026-12-26T14:16:38Z,ci-replay,12ac6df,,cloud container,pass,250,0,1,"CI job 'Script and Compose validation', replayed before the push"
+2026-12-26_141935Z_gateway_aba6619,2026-12-26T14:19:35Z,gateway,aba6619,815,cloud container,pass,,,,All gateway packages after the merge with main
 2026-12-26_142133Z_sandbox-windows_ad3b94a,2026-12-26T14:21:33Z,sandbox-windows,ad3b94a,,user PC (Windows),pass,80,0,3,"Windows job runner after the job-variable fix: Go and Rust halves, long paths, refusals (PC)"
 2026-12-26_142146Z_embodied-own-machines_6fb645c,2026-12-26T14:21:46Z,embodied-own-machines,6fb645c,,cloud container,pass,36,0,0,Remote hands only for the owner's own machines (ENW-37)
 2026-12-26_142324Z_ci-replay_ba30c5c,2026-12-26T14:23:24Z,ci-replay,ba30c5c,,cloud container,pass,,,,"CI steps for the Go node, the scripts and the code scan with ENW-37 merged in"
@@ -2375,8 +2382,14 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_143933Z_gateway_9e07525,2026-12-26T14:39:33Z,gateway,9e07525,claude/project-thread-asvsel,cloud container,pass,2628,0,20,Gateway and Go client race tests: sections B to E of the fault list
 2026-12-26_143933Z_nodes_8aa3518,2026-12-26T14:39:33Z,nodes,8aa3518,claude/project-thread-asvsel,cloud container,pass,1860,0,17,"Node, client, desktop and web suites: sections B to E of the fault list"
 2026-12-26_143934Z_ci-checks_8aa3518,2026-12-26T14:39:34Z,ci-checks,8aa3518,claude/project-thread-asvsel,cloud container,pass,56,0,0,"Code scan, script checks and container stack: sections B to E of the fault list"
+2026-12-26_144310Z_gateway_8f94341,2026-12-26T14:43:10Z,gateway,8f94341,815,cloud container,pass,45,1,0,Bucket and hosting tests as Windows programs
 2026-12-26_145959Z_gateway-gaps_2eda616,2026-12-26T14:59:59Z,gateway-gaps,2eda616,,cloud container,pass,15,0,0,Gap rows have one order
 2026-12-26_150205Z_gateway_1bfe773,2026-12-26T15:02:05Z,gateway,1bfe773,,cloud container,pass,31,0,0,"Policy file guard, package updates and test recorder: checks before the pull request"
+2026-12-26_151143Z_gateway_4a2783a,2026-12-26T15:11:43Z,gateway,4a2783a,claude/project-thread-teq3go,cloud container,pass,29,0,5,"Go gateway: all packages, with unit prices, web research and the provider directory"
+2026-12-26_151641Z_node-go_4a2783a,2026-12-26T15:16:41Z,node-go,4a2783a,claude/project-thread-teq3go,cloud container,pass,43,0,10,"Go node module: all packages, with the limits file, takedown and signed prices"
+2026-12-26_152312Z_security-scan_4a2783a,2026-12-26T15:23:12Z,security-scan,4a2783a,claude/project-thread-teq3go,cloud container,pass,,,,"SAST gate: Bandit, gosec for three systems, Semgrep"
+2026-12-26_152313Z_security-scan_4a2783a,2026-12-26T15:23:13Z,security-scan,4a2783a,claude/project-thread-teq3go,cloud container,pass,,,,govulncheck of the gateway and the node module
+2026-12-26_152439Z_node-go_4a2783a,2026-12-26T15:24:39Z,node-go,4a2783a,claude/project-thread-teq3go,cloud container,partial,101,1,,"Windows builds of the new packages, run with Wine 9"
 2026-12-26_153031Z_gateway_b03f8c8,2026-12-26T15:30:31Z,gateway,b03f8c8,,cloud container,pass,28,0,0,"Client selection: tiers, combos, peers, auto and the served record"
 2026-12-26_153818Z_ci-checks_92b79ee,2026-12-26T15:38:18Z,ci-checks,92b79ee,PR 817,cloud container,pass,20,0,0,Script checks and secret scan after merging main ee32cb1c5
 2026-12-26_154544Z_train-board_9b5c8eb,2026-12-26T15:45:44Z,train-board,9b5c8eb,,cloud container,pass,,,,"Training board end to end with a real model: job, choice, sealed data, training, own check, credits, ledger exchange"
@@ -2384,6 +2397,15 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_155349Z_go_53d5fe2,2026-12-26T15:53:49Z,go,53d5fe2,,cloud container,pass,70,0,13,"Go modules with the race detector: gateway, node, client, with the training board"
 2026-12-26_155403Z_web_53d5fe2,2026-12-26T15:54:03Z,web,53d5fe2,,cloud container,pass,77,0,0,"Web app and desktop view: lint, types, tests, production build"
 2026-12-26_155718Z_sast_1ae939f,2026-12-26T15:57:18Z,sast,1ae939f,,cloud container,pass,,,,"SAST gate as CI runs it: Bandit 1.9.4, gosec 2.31.0 for three systems, Semgrep 1.184.0"
+2026-12-26_160810Z_node-go_ff2c40f,2026-12-26T16:08:10Z,node-go,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,fail,0,1,0,"Shared pages, guests and the limits file in every lending program (DSV-30, 70, 72)"
+2026-12-26_161115Z_node-go_ff2c40f,2026-12-26T16:11:15Z,node-go,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,1,0,0,"Offline lab package again, without the scanners on the PATH"
+2026-12-26_161119Z_desktop_ff2c40f,2026-12-26T16:11:19Z,desktop,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,Desktop commands with the real p2phost: shared pages and the limits file
+2026-12-26_161126Z_desktop_ff2c40f,2026-12-26T16:11:26Z,desktop,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,Desktop core tests
+2026-12-26_161133Z_desktop_ff2c40f,2026-12-26T16:11:33Z,desktop,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,88,0,0,Desktop unit tests of the interface
+2026-12-26_161134Z_desktop_ff2c40f,2026-12-26T16:11:34Z,desktop,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,Desktop interface in a browser: shared pages and limits
+2026-12-26_161402Z_security-scan_ff2c40f,2026-12-26T16:14:02Z,security-scan,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,SAST gate after shared pages
+2026-12-26_161402Z_security-scan_ff2c40f-2,2026-12-26T16:14:02Z,security-scan,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,pass,,,,Known vulnerabilities in the node module
+2026-12-26_161428Z_node-go_ff2c40f,2026-12-26T16:14:28Z,node-go,ff2c40f,"claude/project-thread-teq3go, PR 815",cloud container,partial,125,2,,"Windows builds under Wine: shared pages, limits file, p2pshard, p2pegress"
 2026-12-26_161429Z_fleet-views_3c4e4c2,2026-12-26T16:14:29Z,fleet-views,3c4e4c2,claude/shp-net-views,cloud container,pass,0,0,4,"Layout, sessions and use between my machines (SHP-N12, SHP-N11): checks of the changed Go packages"
 2026-12-26_162155Z_gateway_dd9ccf1,2026-12-26T16:21:55Z,gateway,dd9ccf1,claude/network-9router-sign-in-1798300428,cloud container,pass,,,,All gateway tests with the sign-in route
 2026-12-26_162254Z_fuzz_dd9ccf1,2026-12-26T16:22:54Z,fuzz,dd9ccf1,claude/network-9router-sign-in-1798300428,cloud container,pass,36,0,0,"All 36 Go fuzz tests, ten seconds each"
@@ -2397,11 +2419,27 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_164502Z_release-workflow_9b3d917,2026-12-26T16:45:02Z,release-workflow,9b3d917,,cloud container,pass,2,0,0,"Rules of the release workflow, with the installer list"
 2026-12-26_165518Z_gateway_74c250e,2026-12-26T16:55:18Z,gateway,74c250e,PR 829,cloud container,pass,2132,0,18,"Context pool vectors after a passing read error, and the lab's gosec test"
 2026-12-26_172839Z_fleet_09b59ed,2026-12-26T17:28:39Z,fleet,09b59ed,,cloud container,fail,13,1,1,"Fleet rows SHP-N6, N7, N11, N12, N14 joined with main: full local replay"
+2026-12-26_175702Z_node-go_352eaea,2026-12-26T17:57:02Z,node-go,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,44,0,10,"Shared tables, sealed forms and canvas (DSV-31, 32, 35)"
+2026-12-26_175952Z_desktop_352eaea,2026-12-26T17:59:52Z,desktop,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,"Desktop commands with the real p2phost: table, form, canvas"
+2026-12-26_180000Z_desktop_352eaea,2026-12-26T18:00:00Z,desktop,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,Desktop core tests
+2026-12-26_180007Z_desktop_352eaea,2026-12-26T18:00:07Z,desktop,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,102,0,0,Desktop interface logic tests
+2026-12-26_180009Z_desktop_352eaea,2026-12-26T18:00:09Z,desktop,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,"Desktop interface in a browser: tables, forms, canvas"
+2026-12-26_180147Z_security-scan_352eaea,2026-12-26T18:01:47Z,security-scan,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,SAST gate after shared tables and canvas
+2026-12-26_180147Z_security-scan_352eaea-2,2026-12-26T18:01:47Z,security-scan,352eaea,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,Known vulnerabilities in the node module
+2026-12-26_180240Z_node-go_352eaea,2026-12-26T18:02:40Z,node-go,352eaea,"claude/project-thread-teq3go,PR815",cloud container,partial,139,2,,"Windows builds under Wine: shared tables, forms, canvas"
 2026-12-26_181341Z_go_8d1ee0c,2026-12-26T18:13:41Z,go,8d1ee0c,,cloud container,pass,70,0,13,"All three Go modules with the race detector: carry command, repeat and effect records"
 2026-12-26_182144Z_ci-replay_f236262,2026-12-26T18:21:44Z,ci-replay,f236262,,cloud container,pass,10,0,0,The affected CI steps with the screen map check of the pack commons
 2026-12-26_182305Z_train-board_8d1ee0c,2026-12-26T18:23:05Z,train-board,8d1ee0c,,cloud container,pass,,,,"Training board from the desktop's side with a real model (LTS-8): order, offers, release, carry, own check, credits"
+2026-12-26_182748Z_node-go_b6c7939,2026-12-26T18:27:48Z,node-go,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,44,0,10,Node programs after the repairs
+2026-12-26_183108Z_gateway_b6c7939,2026-12-26T18:31:08Z,gateway,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,29,0,5,Gateway after the repairs
+2026-12-26_183636Z_desktop_b6c7939,2026-12-26T18:36:36Z,desktop,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,103,0,0,Desktop interface logic after the repairs
+2026-12-26_183638Z_desktop_b6c7939,2026-12-26T18:36:38Z,desktop,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,Desktop commands with the real program after the repairs
+2026-12-26_183656Z_desktop_b6c7939,2026-12-26T18:36:56Z,desktop,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,Desktop interface in a browser after the repairs
+2026-12-26_183839Z_security-scan_b6c7939,2026-12-26T18:38:39Z,security-scan,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,SAST gate after the repairs
 2026-12-26_183943Z_ci-checks_62900df,2026-12-26T18:39:43Z,ci-checks,62900df,,cloud container,pass,44,0,1,Script checks and secret scan of the training board batch
 2026-12-26_183952Z_sast_62900df,2026-12-26T18:39:52Z,sast,62900df,,cloud container,pass,,,,SAST gate for the training board batch
+2026-12-26_184239Z_security-scan_b6c7939,2026-12-26T18:42:39Z,security-scan,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,pass,,,,govulncheck after the repairs
+2026-12-26_184348Z_node-go_b6c7939,2026-12-26T18:43:48Z,node-go,b6c7939,"claude/project-thread-teq3go,PR815",cloud container,partial,151,2,,Windows builds under Wine after the repairs
 2026-12-26_184828Z_gateway_ae1b7ea,2026-12-26T18:48:28Z,gateway,ae1b7ea,PR 829,cloud container,fail,2133,1,18,"GitHub's Windows job on PR 829, and the gateway suite with the fix"
 2026-12-26_185709Z_gateway_68a9b5d,2026-12-26T18:57:09Z,gateway,68a9b5d,PR 829,cloud container,pass,4285,0,35,The second fault branch with main 543e46957
 2026-12-26_191633Z_fleet_020dea0,2026-12-26T19:16:33Z,fleet,020dea0,,cloud container,fail,0,4,0,"Fleet rows SHP-N6, N7, N10 to N14 joined with main: full local replay"
@@ -2431,6 +2469,9 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_212024Z_test-all_ec506d6,2026-12-26T21:20:24Z,test-all,ec506d6,PR 829,user PC (Windows),partial,,,,Windows job of PR 829 on the owner's PC (report)
 2026-12-26_212025Z_gateway_e6fca78,2026-12-26T21:20:25Z,gateway,e6fca78,PR 829,cloud container,pass,4647,0,39,"Final tree of the second fault branch, main fdd4e6554 merged"
 2026-12-26_212559Z_gateway_413c012,2026-12-26T21:25:59Z,gateway,413c012,third fault branch,cloud container,pass,4650,0,39,Third fault branch on main 2d880ac4c
+2026-12-26_214110Z_media-flow_029e9b3,2026-12-26T21:41:10Z,media-flow,029e9b3,claude/project-thread-teq3go,cloud container,fail,0,1,0,Gateway and node tests with media tool jobs
+2026-12-26_214504Z_media-flow_029e9b3,2026-12-26T21:45:04Z,media-flow,029e9b3,claude/project-thread-teq3go,cloud container,pass,,,,"Media tool jobs through a real gateway, node and runtime"
+2026-12-26_214530Z_media-flow_332bd20,2026-12-26T21:45:30Z,media-flow,332bd20,claude/project-thread-teq3go,cloud container,fail,0,1,0,Gateway and node tests after the snapshot list fix
 2026-12-26_214627Z_node-go_166146a,2026-12-26T21:46:27Z,node-go,166146a,PR 837,cloud container,pass,42,0,0,Lab package after the Windows path repair
 2026-12-26_215737Z_test-all_43f552a,2026-12-26T21:57:37Z,test-all,43f552a,PR 837,user PC (Windows),partial,,,,Windows job of PR 837 on the owner's PC (report)
 2026-12-26_220140Z_go_593fe71,2026-12-26T22:01:40Z,go,593fe71,,cloud container,pass,76,0,14,All Go tests with the race detector after merging main 9eac6e7c
@@ -2440,15 +2481,26 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_220910Z_scripts_34b5258,2026-12-26T22:09:10Z,scripts,34b5258,PR 838,cloud container,partial,,,,Script tests after the access-list repair
 2026-12-26_221025Z_ci-checks_593fe71,2026-12-26T22:10:25Z,ci-checks,593fe71,,cloud container,pass,69,0,1,"Script checks, API docs, licence mirrors and secret scan for the training board repair"
 2026-12-26_221036Z_sast_593fe71,2026-12-26T22:10:36Z,sast,593fe71,,cloud container,pass,,,,Code scan and its gate after merging main 9eac6e7c
+2026-12-26_221515Z_media-flow_69e264e,2026-12-26T22:15:15Z,media-flow,69e264e,claude/project-thread-teq3go,cloud container,pass,79,0,16,Gateway and node tests after the reader test repair
 2026-12-26_221923Z_train-board_593fe71,2026-12-26T22:19:23Z,train-board,593fe71,,cloud container,pass,,,,"Training board up to the training, after merging main 9eac6e7c"
 2026-12-26_222408Z_ci_9003c61,2026-12-26T22:24:08Z,ci,9003c61,,cloud container,pass,76,0,14,Workflow replay: node folder repair merged with main
+2026-12-26_222419Z_media-flow_2e90d65,2026-12-26T22:24:19Z,media-flow,2e90d65,claude/project-thread-teq3go,cloud container,pass,,,,"Tool, picture and speech jobs through real programs"
 2026-12-26_223022Z_site_243805f,2026-12-26T22:30:22Z,site,243805f,PR 838,cloud container,pass,,,,"Page checks after the media jobs correction, main merged"
+2026-12-26_223141Z_desktop_f7b2a61,2026-12-26T22:31:41Z,desktop,f7b2a61,claude/project-thread-teq3go,cloud container,pass,103,0,0,Desktop with the payment receipts page
 2026-12-26_223325Z_site_383ffc3,2026-12-26T22:33:25Z,site,383ffc3,,cloud container,pass,40,0,0,"Whole P2P site after the full rebuild of 26 December, 22:40 UTC"
+2026-12-26_224514Z_media-video_13cee75,2026-12-26T22:45:14Z,media-video,13cee75,claude/project-thread-teq3go,cloud container,pass,,,,"A video job through a real gateway, node and NEXUS Engine"
+2026-12-26_225349Z_media-video_3c1b40f,2026-12-26T22:53:49Z,media-video,3c1b40f,claude/project-thread-teq3go,cloud container,pass,79,0,16,All gateway and node Go tests with video jobs
 2026-12-26_230539Z_ci-replay_d5436a7,2026-12-26T23:05:39Z,ci-replay,d5436a7,,cloud container,pass,10,0,0,The workflow on the merged tree before the merge of pull request 819
+2026-12-26_230547Z_web-trim_7c6d08d,2026-12-26T23:05:47Z,web-trim,7c6d08d,claude/project-thread-teq3go,cloud container,pass,2,0,0,Web research trim and the gateway's web and bucket tests
 2026-12-26_231153Z_ci_c169228,2026-12-26T23:11:53Z,ci,c169228,,cloud container,fail,0,3,0,Workflow replay: teleport and byte-order mark repairs
 2026-12-26_233716Z_reach_c169228,2026-12-26T23:37:16Z,reach,c169228,,cloud container,pass,2,0,0,The reach tests again after one timing failure in the workflow replay
 2026-12-26_233922Z_gateway_d3b6157,2026-12-26T23:39:22Z,gateway,d3b6157,context pool test repair,cloud container,pass,,,,Cause and repair of the unsteady TestContextPoolEmbeddings
+2026-12-27_000533Z_peerhost_fea6339,2026-12-27T00:05:33Z,peerhost,fea6339,claude/project-thread-teq3go,cloud container,pass,1,0,0,Shared page leak check run 30 times
 2026-12-27_000537Z_ci_cdbab59,2026-12-27T00:05:37Z,ci,cdbab59,,cloud container,pass,76,0,14,Workflow replay: teleport batch with the hang repair
+2026-12-27_003700Z_fuzz-job_0233b93,2026-12-27T00:37:00Z,fuzz-job,0233b93,claude/project-thread-teq3go,cloud container,pass,9,0,0,Fuzz job time limit check
 2026-12-27_003906Z_network_1f3fb41,2026-12-27T00:39:06Z,network,1f3fb41,826,cloud container,pass,1065,0,0,"PR 826 on main with 819: full test script, Go race tests, scans, desktop"
 2026-12-27_004817Z_ci_9bcafbd,2026-12-27T00:48:17Z,ci,9bcafbd,,cloud container,pass,77,0,14,Workflow replay: teleport batch on main after 826
+2027-01-02_121928Z_merge-815_cabfd6c,2027-01-02T12:19:28Z,merge-815,cabfd6c,claude/project-thread-teq3go,cloud container,pass,173,0,16,Gateway and node Go tests after merging main into PR 815
 2027-01-02_122117Z_site_d47589b,2027-01-02T12:21:17Z,site,d47589b,,cloud container,pass,69,0,0,"Whole P2P site, built at publish time, on main of 2027-01-02"
+2027-01-02_122551Z_media-music_e935d93,2027-01-02T12:25:51Z,media-music,e935d93,claude/project-thread-teq3go,cloud container,pass,,,,"Media jobs end to end with music (MusicGen small, testing only)"
+2027-01-02_135255Z_dsv-815-ci_d01b160,2027-01-02T13:52:55Z,dsv-815-ci,d01b160,claude/project-thread-teq3go,cloud container,pass,2,0,0,815: two failed checks repaired

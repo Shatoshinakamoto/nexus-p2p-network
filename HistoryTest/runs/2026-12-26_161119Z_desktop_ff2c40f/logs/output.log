@@ -1,0 +1,14 @@
+   Compiling p2p-desktop-core v0.1.0 (/home/user/nexus-p2p-network/P2P-AI-Desktop/core)
+   Compiling p2p-desktop v0.1.0 (/home/user/nexus-p2p-network/P2P-AI-Desktop/app/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.61s
+     Running unittests src/main.rs (target/debug/build/p2p-desktop/9a502984664673bc/out/p2p_desktop-9a502984664673bc)
+
+running 5 tests
+test tests::setup_dir_must_hold_our_files ... ok
+test tests::pump_sends_masked_bounded_lines ... ok
+test tests::verbatim_windows_paths_become_plain ... ok
+test tests::output_masks_secret_shapes_and_is_bounded ... ok
+test hosting_cmds::tests::lend_publish_send_and_preview_with_the_real_program ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+

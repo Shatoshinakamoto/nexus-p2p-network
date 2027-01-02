@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "79c9fb669e18c8718038894674ba9c5994aa1043e2d763cf99d93840a95ceafb",
+   "size": 1691
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "612524f0364d6672370fe5defc45d071266f8685ad599bc4e3b8c4cacc0e4caf",
+   "size": 126
+  },
+  "logs/wine5.log": {
+   "sha256": "657394d5605fb1938dff7c3b9a617f5254c8e5250f10fa9af122ba223eff6581",
+   "size": 8344
+  },
+  "results/summary.txt": {
+   "sha256": "6fc440637ede9bb3685350439bfa4160e998732828c0d1bd4080cbe35bc4683c",
+   "size": 267
+  }
+ },
+ "previous": {
+  "manifest_sha256": "583b6faf90d498d2b90571db11a002fba9ad985e9edb9766eea372aff5881dca",
+  "run_id": "2026-12-26_180147Z_security-scan_352eaea-2"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/project-thread-teq3go,PR815",
+  "collected_utc": "2026-12-26T18:02:41Z",
+  "commit": "352eaea17c795848f129b7d615c61d9cfb34e101",
+  "count_unit": "",
+  "date_utc": "2026-12-26T18:02:40Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 2,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_180240Z_node-go_352eaea",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 139,
+  "record": "imported",
+  "redactions": {
+   "logs/wine5.log": {
+    "username": 1
+   }
+  },
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows builds under Wine: shared tables, forms, canvas",
+  "verdict": "partial",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

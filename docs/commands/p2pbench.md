@@ -3,6 +3,9 @@
 Source: `P2P-AI-Nodes/Go/cmd/p2pbench` and `P2P-AI-Nodes/Go/internal/benchprov`. Queue side:
 [benchmark queue](../features/benchmark-queue.md). Plan rows: [NETWORK-BENCHMARK-SCORING](../roadmap/NETWORK-BENCHMARK-SCORING.md).
 
+As a provider it obeys the computer's [limits file](../configuration/lend-limits.md) (`P2P_LEND_LIMITS`): pause, hours, `off: ["compute"]` and
+free disk space.
+
 ## Purpose
 
 Lets a machine owner donate benchmark runs. `p2pbench` measures what the host can offer (free disk above a floor,

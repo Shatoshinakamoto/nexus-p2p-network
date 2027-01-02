@@ -16,6 +16,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 )
 
 const (
@@ -341,6 +343,8 @@ type Config struct {
 	// WorkflowWorker (WFR-8, default nil/off): opt-in configuration allowing this node to accept signed
 	// workflow-v1 leased task commands (`run_workflow_task`, `cancel_workflow_task`) with local policy ceilings.
 	WorkflowWorker *WorkflowWorkerConfig `json:"workflow_worker,omitempty"`
+	// Lend is the computer's own limits file (lend.go, DSV-72). Never read from this config; the program that starts sets it.
+	Lend *lendlimits.Guard `json:"-"`
 	// FleetUsageFile (SHP-N11, fleet_usage.go, default "" = off): the file in which this node counts its model jobs,
 	// tokens and agent loops per day and model, for the owner's own machines (`p2pnode --view-op usage-show`).
 	// SECURITY: numbers and model names only, never a prompt, answer, goal or file name (CWE-532).

@@ -94,6 +94,7 @@ type nativeLane struct {
 	// mediaKinds is media_kinds (ADR-062 MJ1, media_job.go); mediaKey the runtime's signing key while known.
 	mediaKinds []string
 	mediaKey   atomic.Pointer[mediaKey]
+	mediaTools atomic.Pointer[[]string] // ready flow tools (media_flow_job.go)
 }
 
 // validateNativeLane checks the nexus_runtime_* keys of c (called from ParseConfig).
@@ -157,6 +158,7 @@ func (l *nativeLane) refreshModels(_ context.Context, info *NexusInfo) {
 		l.models.Store(nil)
 		l.swarm.rec.Store(nil)
 		l.mediaKey.Store(nil)
+		l.mediaTools.Store(nil)
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), NativeListTimeout)
@@ -173,6 +175,7 @@ func (l *nativeLane) refreshModels(_ context.Context, info *NexusInfo) {
 	}
 	if len(l.mediaKinds) > 0 {
 		l.refreshMediaKey(ctx) // ADR-062 MJ1: the key that signs the runtime's media marks (media_job.go)
+		l.refreshMediaTools(ctx)
 	}
 }
 

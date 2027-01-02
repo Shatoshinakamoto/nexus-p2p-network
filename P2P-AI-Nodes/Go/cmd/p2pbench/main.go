@@ -37,6 +37,7 @@ import (
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lendlimits"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
 )
 
@@ -199,6 +200,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if n := c.SweepStale(); n > 0 {
 		logger.Printf("bench: removed %d workspace(s) left by an earlier crash", n)
 	}
+	lend, err := lendlimits.Open(logger.Printf)
+	if err != nil {
+		fmt.Fprintln(stderr, "p2pbench:", err)
+		return 2
+	}
+	c.Lend = lend
 	ctx, stop := benchprov.SignalContext()
 	defer stop()
 	if cmd == "once" {

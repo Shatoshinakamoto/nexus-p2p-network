@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "da1cdeac2d2dde0fa36b7e8299306cb8d051e948083a95dba33a77ef22b58a49",
+   "size": 1402
+  },
+  "command.txt": {
+   "sha256": "2005fe071f737c9a9a343158315ba6e242b9ac460f7d08511b8a8f41ce81f539",
+   "size": 81
+  },
+  "environment.md": {
+   "sha256": "0f1ec5235f784b133220297913fe592e13b1fa214380ea37daec6967a5aad072",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "cd6159bb5c15423890f53ad2a95fcb5e05518bf9e64086ae325eaecbfa2fe879",
+   "size": 93
+  },
+  "results/summary.txt": {
+   "sha256": "13f21775a4dcbd13ac5041e7770615b1382c6a2d69fe088be5c7d71c6c1b84bc",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c0b87f2de2c71876fa6b75e0b2ceaf300056f12225b33bb767f064e434ea7484",
+  "run_id": "2026-12-26_152312Z_security-scan_4a2783a"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "claude/project-thread-teq3go",
+  "collected_utc": "",
+  "commit": "4a2783a3b9a44774165b41328dfe3d77ac66182c",
+  "count_unit": "",
+  "date_utc": "2026-12-26T15:23:13Z",
+  "dirty": true,
+  "duration_s": 5.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_152313Z_security-scan_4a2783a",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "govulncheck of the gateway and the node module",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

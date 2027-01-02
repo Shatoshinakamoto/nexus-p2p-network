@@ -246,3 +246,60 @@ func FuzzHTMLToText(f *testing.F) {
 		}
 	})
 }
+
+func TestMarkdownKeepsTheShapeOfAPage(t *testing.T) {
+	base, _ := url.Parse("https://docs.example.org/a/b")
+	src := `<title>T</title><main><h2>How to <a href="../start?x=1#top">start [now]</a></h2>
+<p>Run <code>go test</code> and read <a href="https://other.example/p(1)">the   guide</a>.</p>
+<ol><li>one</li><li>two<ul><li>inner</li></ul></li></ol>
+<table><tr><th>Name</th><th>Size</th></tr><tr><td>a</td><td>1</td></tr></table>
+<a href="/card"><h3>A card</h3><div>with lines</div></a>
+<a href="javascript:alert(1)">bad</a> <a href="//evil.example/x"><img src="https://evil.example/?q=secret" alt="p"></a>
+<pre>x := "<a href='/in-code'>[y]</a>"</pre></main>` + strings.Repeat("<p>more words here</p>", 40)
+	_, md, links, cut := HTMLToMarkdown(src, base, 1<<20, 50)
+	for _, want := range []string{
+		`## How to [start \[now\]](https://docs.example.org/start?x=1)`,
+		"Run `go test` and read [the guide](https://other.example/p%281%29).",
+		"1. one\n2. two\n", "  - inner",
+		"| Name | Size\n| --- | --- |\n| a | 1",
+		"[A card with lines](https://docs.example.org/card)",
+	} {
+		if !strings.Contains(md, want) {
+			t.Errorf("missing %q in\n%s", want, md)
+		}
+	}
+	// SECURITY: no script address, no picture, no address that only a picture had.
+	for _, bad := range []string{"javascript:", "secret", "![", "evil.example"} {
+		if strings.Contains(md, bad) {
+			t.Errorf("%q came through:\n%s", bad, md)
+		}
+	}
+	if cut || len(links) != 4 {
+		t.Errorf("cut %v, links %v", cut, links)
+	}
+	// The plain text does not change: tools that read it stay as they are.
+	if _, plain, _, _ := HTMLToText(src, base, 1<<20, 50); strings.Contains(plain, "](") || strings.Contains(plain, "`go") || !strings.Contains(plain, "- one") {
+		t.Errorf("plain text changed:\n%s", plain)
+	}
+}
+
+func TestMarkdownStaysWithinItsLimit(t *testing.T) {
+	base, _ := url.Parse("https://a.example/")
+	src := strings.Repeat(`<p>w <a href="/`+strings.Repeat("p", 300)+`">label</a></p>`, 50)
+	for _, n := range []int{1, 7, 100, 311, 4000} {
+		if _, md, _, cut := HTMLToMarkdown(src, base, n, 0); len(md) > n || !cut {
+			t.Errorf("limit %d: %d bytes, cut %v", n, len(md), cut)
+		}
+	}
+}
+
+func FuzzMarkdown(f *testing.F) {
+	f.Add(`<a href=x><ol><li><table><td><code></a>`)
+	base, _ := url.Parse("https://a.example/")
+	f.Fuzz(func(t *testing.T, s string) {
+		_, md, _, _ := HTMLToMarkdown(strings.ToValidUTF8(s, ""), base, 500, 10)
+		if len(md) > 500 || !utf8.ValidString(md) {
+			t.Fatalf("%d bytes, valid %v", len(md), utf8.ValidString(md))
+		}
+	})
+}

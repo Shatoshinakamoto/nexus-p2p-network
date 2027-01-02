@@ -17,43 +17,54 @@ package gateway
 import (
 	"crypto/ed25519"
 	"encoding/hex"
+	"slices"
 )
 
-// mediaCapsOf returns the kinds (image, speech, music; at most 4, no repeats) and the signing key of a node's
+// mediaCapsOf returns the kinds (image, speech, music, video; no repeats) and the signing key of a node's
 // `media` capability, or nil, nil when anything is off.
-func mediaCapsOf(v any) ([]string, []byte) {
+func mediaCapsOf(v any) (kinds, tools []string, key []byte) {
 	m, isMap := v.(Map)
 	if !isMap {
-		return nil, nil
+		return nil, nil, nil
 	}
 	if ver, _ := m["v"].(float64); ver != 1 {
-		return nil, nil
+		return nil, nil, nil
+	}
+	// "tools" (nodes since 2026-12-26) are the flow tools the runtime has ready; ids this gateway does not know are
+	// dropped. They are a separate field so that an older gateway still takes the rest of the offer.
+	offered, _ := m["tools"].([]any)
+	for _, x := range offered {
+		if s, _ := x.(string); slices.Contains(mediaFlowTools, s) && !slices.Contains(tools, s) {
+			tools = append(tools, s)
+		}
 	}
 	list, _ := m["kinds"].([]any)
-	if len(list) == 0 || len(list) > len(mediaKnownKinds) {
-		return nil, nil
+	if (len(list) == 0 && len(tools) == 0) || len(list) > len(mediaKnownKinds) {
+		return nil, nil, nil
 	}
-	var kinds []string
 	for _, x := range list {
 		s, _ := x.(string)
-		if _, known := mediaFormat[s]; !known || contains(kinds, s) {
-			return nil, nil
+		if _, known := mediaFormat[s]; !known || s == "flow" || contains(kinds, s) {
+			return nil, nil, nil
 		}
 		kinds = append(kinds, s)
 	}
+	if len(tools) > 0 {
+		kinds = append(kinds, "flow")
+	}
 	k, isKey := m["signing_key"].(map[string]any)
 	if !isKey {
-		return nil, nil
+		return nil, nil, nil
 	}
 	alg, _ := k["alg"].(string)
 	id, _ := k["key_id"].(string)
 	pub, _ := k["public_key"].(string)
 	if alg != "ed25519" || !mediaHex16.MatchString(id) || !mediaHex64.MatchString(pub) {
-		return nil, nil
+		return nil, nil, nil
 	}
 	b, err := hex.DecodeString(pub)
 	if err != nil || len(b) != ed25519.PublicKeySize || mediaKeyID(b) != id {
-		return nil, nil
+		return nil, nil, nil
 	}
-	return kinds, b
+	return kinds, tools, b
 }

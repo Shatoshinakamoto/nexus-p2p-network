@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+python3 -I scripts/media_flow_e2e.py --runtime /home/user/nexus-engine/target/release/nexus-runtime --models /tmp/models --recording /tmp/jfk16.wav --also image,speech,music

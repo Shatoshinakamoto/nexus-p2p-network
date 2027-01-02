@@ -175,7 +175,9 @@ func (l *UsageReceiptLedger) Record(r UsageReceipt) (UsageReceipt, bool, error) 
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if prev, ok := l.byIdempKey[r.IdempotencyKey]; ok {
+	// The key is the provider's own: two providers may pick the same one ('/' is not allowed in either part).
+	idemp := r.ProviderID + "/" + r.IdempotencyKey
+	if prev, ok := l.byIdempKey[idemp]; ok {
 		if prev.DigestSHA256 == r.DigestSHA256 && prev.PublicKeyHex == r.PublicKeyHex {
 			return prev, true, nil
 		}
@@ -188,7 +190,7 @@ func (l *UsageReceiptLedger) Record(r UsageReceipt) (UsageReceipt, bool, error) 
 	if !strings.EqualFold(r.PrevDigestHex, expectedPrev) {
 		return UsageReceipt{}, false, errors.New("broken dispute-evidence prev_digest_hex chain")
 	}
-	l.byIdempKey[r.IdempotencyKey] = r
+	l.byIdempKey[idemp] = r
 	l.tailDigest[r.ProviderID] = r.DigestSHA256
 	return r, false, nil
 }
