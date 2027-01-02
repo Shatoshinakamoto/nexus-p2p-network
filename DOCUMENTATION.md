@@ -30559,7 +30559,7 @@ sequenceDiagram
   Note over B: member of the fleet log? line in the access file? switches on?
   B->>A: ready: what A may do, names of the folders
   A->>B: one question: ls, get, put, chats, chat or terminal
-  Note over B: the session is in the list; checked again twice a second
+  Note over B: the session is in the list, checked again twice a second
   B->>A: answer
 ```
 
@@ -85617,8 +85617,14 @@ No package is installed and no action is used.
 *Added 2026-12-22. The file cannot hold comments (JSON), so every key is explained here.*
 
 `site/vercel.json` configures the Vercel project `p2p-ai-docs`, which serves the folder `site/` of this
-repository at `https://p2p-ai-docs.vercel.app/`. Vercel reads the file from the commit it deploys. The files in `site/` are built and
-committed in this repository, so Vercel runs no build step and installs nothing.
+repository at `https://p2p-ai-docs.vercel.app/`. Vercel reads the file from the commit it deploys. Since 2027-01-02 Vercel builds the pages at
+publish time from `site/content/`, `site/tools/` and the repository's documents, so the published pages always match the
+commit. The reference pages (`site/reference/`) are no longer committed. Diagram pictures still are, because the
+publishing machine has no browser: run `node site/tools/build.mjs` after adding a diagram and commit the new files in
+`site/diagrams/` (without them the page shows the diagram's source text).
+
+The build reads folders above `site/`, so the Vercel project setting **Include source files outside of the Root Directory**
+must stay on.
 
 ### Location, load order and reload
 
@@ -85638,6 +85644,9 @@ committed in this repository, so Vercel runs no build step and installs nothing.
 | `$schema` | string | none | `https://openapi.vercel.sh/vercel.json` | no | Lets editors check the file. | None. |
 | `cleanUrls` | boolean | `false` | `false` | no | `false` keeps the `.html` in page addresses, which is what every link on the site uses. | None. |
 | `trailingSlash` | boolean | not set | `true` | no | Folder addresses end in `/`, so relative links inside a folder resolve the same way everywhere. | None. |
+| `installCommand` | string | detected | `cd tools && npm ci --ignore-scripts` | yes | Installs the six build packages of `site/tools/package.json` from the lock file. | `npm ci` installs only the locked versions with their integrity hashes, and `--ignore-scripts` stops packages running code while installing (CWE-1357, NIST SA-12/SR-3). |
+| `buildCommand` | string | detected | `cd tools && node build.mjs && cd .. && rm -rf tools content README.md .generated.json diagrams/*.failed diagrams/.style-version` | yes | Builds the pages, then removes the builder and page sources so they are not served. | Only fixed names are removed, inside the deployment's own copy. No secret is read; the build uses only `VERCEL` and `VERCEL_GIT_COMMIT_SHA`. |
+| `outputDirectory` | string | detected | `.` | yes | Serves the folder `site/` itself. | Everything left in `site/` after the build is public. |
 | `git.deploymentEnabled` | object of branch pattern to boolean | every branch `true` | `{"**": false, "site-live": true, "site-preview/**": true}` | no | Which branches Vercel deploys. Patterns use minimatch; a branch is deployed when any matching pattern is `true`. Here: only `site-live` (production; a workflow moves it when `site/` changed on `main`) and branches named `site-preview/...` (previews on request). A push to `main` itself makes no deployment. | Fewer public preview copies of unfinished pages (CWE-200), and pushes that do not touch the site cannot use up the daily deployment allowance (CWE-400, NIST SC-5). Recommended: keep `"**": false` and keep `main` out of the list. |
 | `redirects` | array | none | see the table below | no | Old addresses that still have links on the web are sent to the page that replaced them. | Every destination is a fixed path on this site, so none can be used to send a visitor elsewhere (CWE-601). Keep destinations relative. |
 | `headers` | array | none | see the table below | yes for this site | Response headers per path pattern. | These are the site's main browser-side controls. `check.mjs` fails when the policy is weakened. |

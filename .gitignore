@@ -84,3 +84,6 @@ enroll.token
 /.lab-replica-e2e-*/
 .vercel
 .env*
+
+# The public site's reference pages are built from docs/ at publish time (site/vercel.json).
+/site/reference/

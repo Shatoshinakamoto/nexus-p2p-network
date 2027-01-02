@@ -154,6 +154,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2027-01-02 13:52:55 | dsv-815-ci | `d01b160` | pass | [815: two failed checks repaired](runs/2027-01-02_135255Z_dsv-815-ci_d01b160/RUN.md) |
 | 2027-01-02 12:25:51 | media-music | `e935d93` | pass | [Media jobs end to end with music (MusicGen small, testing only)](runs/2027-01-02_122551Z_media-music_e935d93/RUN.md) |
+| 2027-01-02 12:21:17 | site | `d47589b` | pass | [Whole P2P site, built at publish time, on main of 2027-01-02](runs/2027-01-02_122117Z_site_d47589b/RUN.md) |
 | 2027-01-02 12:19:28 | merge-815 | `cabfd6c` | pass | [Gateway and node Go tests after merging main into PR 815](runs/2027-01-02_121928Z_merge-815_cabfd6c/RUN.md) |
 | 2026-12-27 00:48:17 | ci | `9bcafbd` | pass | [Workflow replay: teleport batch on main after 826](runs/2026-12-27_004817Z_ci_9bcafbd/RUN.md) |
 | 2026-12-27 00:39:06 | network | `1f3fb41` | pass | [PR 826 on main with 819: full test script, Go race tests, scans, desktop](runs/2026-12-27_003906Z_network_1f3fb41/RUN.md) |
@@ -167,6 +168,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 23:05:39 | ci-replay | `d5436a7` | pass | [The workflow on the merged tree before the merge of pull request 819](runs/2026-12-26_230539Z_ci-replay_d5436a7/RUN.md) |
 | 2026-12-26 22:53:49 | media-video | `3c1b40f` | pass | [All gateway and node Go tests with video jobs](runs/2026-12-26_225349Z_media-video_3c1b40f/RUN.md) |
 | 2026-12-26 22:45:14 | media-video | `13cee75` | pass | [A video job through a real gateway, node and NEXUS Engine](runs/2026-12-26_224514Z_media-video_13cee75/RUN.md) |
+| 2026-12-26 22:33:25 | site | `383ffc3` | pass | [Whole P2P site after the full rebuild of 26 December, 22:40 UTC](runs/2026-12-26_223325Z_site_383ffc3/RUN.md) |
 | 2026-12-26 22:31:41 | desktop | `f7b2a61` | pass | [Desktop with the payment receipts page](runs/2026-12-26_223141Z_desktop_f7b2a61/RUN.md) |
 | 2026-12-26 22:30:22 | site | `243805f` | pass | [Page checks after the media jobs correction, main merged](runs/2026-12-26_223022Z_site_243805f/RUN.md) |
 | 2026-12-26 22:24:19 | media-flow | `2e90d65` | pass | [Tool, picture and speech jobs through real programs](runs/2026-12-26_222419Z_media-flow_2e90d65/RUN.md) |
