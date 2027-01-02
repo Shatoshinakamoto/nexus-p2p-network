@@ -181,9 +181,9 @@ func (o *opened) open(limit int64) (*os.File, int64, error) {
 	return f, st.Size(), nil
 }
 
-// gitName reports a part of a path that git would take for its own folder.
+// gitName reports a part of a path that git would take for its own folder, also the one of a bare repository (name.git).
 func gitName(p string) bool {
-	return slices.ContainsFunc(strings.Split(strings.ToLower(p), "/"), func(s string) bool { return s == ".git" || strings.HasPrefix(s, "git~") })
+	return slices.ContainsFunc(strings.Split(strings.ToLower(p), "/"), func(s string) bool { return strings.HasSuffix(s, ".git") || strings.HasPrefix(s, "git~") })
 }
 
 // commits makes the last step of two uploads one after the other, so that both cannot replace the same version.
@@ -248,12 +248,22 @@ func (in *incoming) there() error {
 	if !st.Mode().IsRegular() {
 		return refuse(RefusedProtected, "only a plain file can be replaced")
 	}
-	f, _, err := in.o.open(in.limit)
+	f, size, err := in.o.open(in.limit)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
 	h := sha256.New()
+	if size <= maxControl { // SECURITY: CWE-94; a file that decides what runs here is never replaced from another machine
+		b, err := io.ReadAll(io.LimitReader(f, maxControl+1))
+		if err != nil {
+			return refuse(RefusedFailed, "the file cannot be read")
+		}
+		if decides(b) {
+			return refuse(RefusedProtected, "this file decides what this machine runs or who may use it")
+		}
+		h.Write(b)
+	}
 	if _, err := io.Copy(h, io.LimitReader(f, in.limit+1)); err != nil {
 		return refuse(RefusedFailed, "the file cannot be read")
 	}

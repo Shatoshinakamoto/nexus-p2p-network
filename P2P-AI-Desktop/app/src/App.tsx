@@ -10,7 +10,7 @@
  */
 import { useEffect, useState } from "react";
 import {
-  Activity, Bot, Boxes, Cable, ChartColumn, ClipboardList, FlaskConical, Network, Route, Settings2, Target, GitBranch, Globe, House, KeyRound, LayoutDashboard, ListChecks, Moon, Server, Settings,
+  Activity, Bot, Boxes, Cable, ChartColumn, ClipboardList, Clock, FlaskConical, Network, Route, Settings2, Target, GitBranch, Globe, House, KeyRound, LayoutDashboard, ListChecks, Moon, Server, Settings,
   ShieldCheck, SlidersHorizontal, SquareCode, SquareTerminal, Sun, UserRound, Wrench, Library, type LucideIcon,
 } from "lucide-react";
 import * as ipc from "./ipc.ts";
@@ -36,9 +36,14 @@ import { AuditPage, CatalogPage, JobsPage, OverviewPage, ToolsPage } from "./pag
 import { UsagePage } from "./pages/Usage.tsx";
 import { CodingAgentsPage } from "./pages/CodingAgents.tsx";
 import { AgentRunsPage, ExperimentalPage, ExplainPage, FederationPage, GatewaySettingsPage, MissionsPage } from "./pages/Insight.tsx";
+import { WaitDagPhysicsCard } from "./components/WaitDagPhysicsCard.tsx";
+import { OpenLifeCanaryCard } from "./components/OpenLifeCanaryCard.tsx";
+import { HardwareKvSwarmCard } from "./components/HardwareKvSwarmCard.tsx";
+
+type WaitsPanelView = "all" | "waits" | "safety" | "hardware";
 
 const ICONS: Record<PageId, LucideIcon> = {
-  home: House, overview: LayoutDashboard, usage: ChartColumn, jobs: ListChecks, audit: ClipboardList, tools: Wrench, catalog: Library, explain: Route, agents: Bot, missions: Target, federation: Network, experimental: FlaskConical, gwsettings: Settings2, activity: Activity, files: GitBranch, models: Boxes, coding: SquareCode, nodes: Server, keys: KeyRound, network: Globe, connectivity: Cable,
+  home: House, overview: LayoutDashboard, usage: ChartColumn, jobs: ListChecks, audit: ClipboardList, tools: Wrench, catalog: Library, explain: Route, agents: Bot, waits: Clock, missions: Target, federation: Network, experimental: FlaskConical, gwsettings: Settings2, activity: Activity, files: GitBranch, models: Boxes, coding: SquareCode, nodes: Server, keys: KeyRound, network: Globe, connectivity: Cable,
   security: ShieldCheck, containers: SquareTerminal, account: UserRound, setup: SlidersHorizontal, settings: Settings,
 };
 const ROLE_LABEL: Record<Role, [string, string]> = {
@@ -57,6 +62,7 @@ function Shell() {
   const app = useApp();
   const { pref, theme, setPref } = useTheme();
   const [page, setPage] = useState<PageId>("setup");
+  const [waitsView, setWaitsView] = useState<WaitsPanelView>("all");
   const shown = resolvePage(app.role, page);
   const go = (p: PageId) => { setPage(p); app.clearNotice(); };
   const def = pageDef(shown);
@@ -180,6 +186,33 @@ function Shell() {
         {shown === "catalog" && <CatalogPage />}
         {shown === "explain" && <ExplainPage />}
         {shown === "agents" && <AgentRunsPage />}
+        {shown === "waits" && (
+          <section aria-label="Agent waits and safety" className="flex flex-col gap-5">
+            <div role="radiogroup" aria-label="Agent waits and safety view" className="flex flex-wrap gap-2">
+              {(
+                [
+                  ["all", "All panels"],
+                  ["waits", "WaitDAG & physics"],
+                  ["safety", "OpenLife & safety"],
+                  ["hardware", "Dual-lane & KV advisor"],
+                ] as const
+              ).map(([id, label]) => (
+                <Button
+                  key={id}
+                  role="radio"
+                  aria-checked={waitsView === id}
+                  variant={waitsView === id ? "primary" : "default"}
+                  onClick={() => setWaitsView(id)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+            {(waitsView === "all" || waitsView === "waits") && <WaitDagPhysicsCard />}
+            {(waitsView === "all" || waitsView === "safety") && <OpenLifeCanaryCard />}
+            {(waitsView === "all" || waitsView === "hardware") && <HardwareKvSwarmCard />}
+          </section>
+        )}
         {shown === "missions" && <MissionsPage />}
         {shown === "federation" && <FederationPage />}
         {shown === "experimental" && <ExperimentalPage />}

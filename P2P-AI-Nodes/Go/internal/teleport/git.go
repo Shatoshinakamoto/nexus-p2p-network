@@ -45,6 +45,10 @@ const (
 	maxGitAlloc = 256 << 20
 )
 
+// gitWaitDelay is how long Wait still waits for a command's output after the command is gone (something it started may hold
+// the pipe). A variable for the tests.
+var gitWaitDelay = 10 * time.Second
+
 // git runs git commands in one folder.
 type git struct {
 	exe     string // absolute path of the program
@@ -238,15 +242,44 @@ func cleanLine(text string) string {
 // Security: none of the person's settings are active, only the pinned ones (args, env). When ctx ends, git and everything
 // it started are ended.
 func (g *git) run(ctx context.Context, stdin io.Reader, stdout io.Writer, args ...string) error {
+	cmd, errText := g.prepare(ctx, stdin, args)
+	cmd.Stdout = stdout
+	if err := cmd.Start(); err != nil {
+		return notStarted(ctx)
+	}
+	return g.ended(ctx, cmd, errText, args)
+}
+
+// prepare sets up one git command; the caller says where its output goes and starts it.
+func (g *git) prepare(ctx context.Context, stdin io.Reader, args []string) (*exec.Cmd, *capWriter) {
 	cmd := g.command(ctx, g.args(args))
-	cmd.Env, cmd.Stdin, cmd.Stdout = g.env(), stdin, stdout
+	cmd.Env, cmd.Stdin = g.env(), stdin
 	errText := &capWriter{max: maxGitStderr}
 	cmd.Stderr = errText
-	cmd.WaitDelay = 10 * time.Second
+	cmd.WaitDelay = gitWaitDelay
 	ownGroup(cmd)
-	if err := cmd.Start(); err != nil {
-		return refuse(RefusedFailed, "git could not be started")
+	return cmd, errText
+}
+
+// stoppedInstead gives the "stopped" refusal for any failure of a run that was stopped meanwhile: the step that noticed
+// would otherwise name a wrong reason, such as "not a git checkout".
+func stoppedInstead(ctx context.Context, err error) error {
+	if err != nil && ctx.Err() != nil {
+		return refuse(RefusedFailed, "stopped, or it took too long")
 	}
+	return err
+}
+
+// notStarted says why git did not start: a run that was stopped meanwhile is not a missing git.
+func notStarted(ctx context.Context) error {
+	if ctx.Err() != nil {
+		return refuse(RefusedFailed, "stopped, or it took too long")
+	}
+	return refuse(RefusedFailed, "git could not be started")
+}
+
+// ended waits for a started command and turns what happened into the package's errors.
+func (g *git) ended(ctx context.Context, cmd *exec.Cmd, errText *capWriter, args []string) error {
 	err := cmd.Wait()
 	endGroup(cmd)
 	if ctx.Err() != nil {
@@ -334,17 +367,17 @@ func (g *git) objects(ctx context.Context, ids []string, each func(i int, kind s
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	in := strings.NewReader(strings.Join(ids, "\n") + "\n")
-	pr, pw := io.Pipe()
-	done := make(chan error, 1)
-	go func() {
-		err := g.run(ctx, in, pw, "cat-file", "--batch", "--buffer")
-		_ = pw.CloseWithError(io.EOF)
-		done <- err
-	}()
+	// git's own pipe is read here, and Wait comes only after the last byte: each may take long (it reads files), and git may
+	// be gone by then with the rest still in the pipe. With a copy through Wait, WaitDelay would cut that rest off.
+	args := []string{"cat-file", "--batch", "--buffer"}
+	cmd, errText := g.prepare(ctx, in, args)
+	pr, err := cmd.StdoutPipe()
+	if err != nil || cmd.Start() != nil {
+		return notStarted(ctx)
+	}
 	fail := func(err error) error {
 		cancel()
-		_ = pr.CloseWithError(io.ErrClosedPipe)
-		<-done
+		_ = g.ended(ctx, cmd, errText, args)
 		return err
 	}
 	br := bufio.NewReaderSize(pr, 64<<10)
@@ -371,7 +404,7 @@ func (g *git) objects(ctx context.Context, ids []string, each func(i int, kind s
 		}
 	}
 	_, _ = io.Copy(io.Discard, br) // nothing is expected; a reader must be there until git has ended
-	return <-done
+	return g.ended(ctx, cmd, errText, args)
 }
 
 // personalSetting reads one value of the person's own git settings. The value is only ever used as a value (a word that is

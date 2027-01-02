@@ -1,0 +1,11 @@
+id: 2026-12-26_205858Z_fleet_709f06d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 3
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 763.8
+commit: 709f06d9f191d65a6944484a8a4b141932972564
+machine: cloud

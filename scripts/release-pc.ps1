@@ -189,16 +189,22 @@ try {
                 Rename-Item -LiteralPath $kd -NewName (Split-Path -Leaf $old)
                 Write-Host "retired the old key folder to $old"
             }
+            # SECURITY: owner and SYSTEM only on the key folder, set BEFORE the key is written into it
+            # (NIST SP 800-57, CWE-732). /reset first: the folder may exist already, and /inheritance:r alone
+            # keeps entries set on it or on a file in it.
+            New-Item -ItemType Directory -Path $kd -Force | Out-Null
+            & icacls $kd /reset /t | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw 'icacls failed on the key folder' }
+            & icacls $kd /inheritance:r /grant:r "$($env:USERNAME):(OI)(CI)F" 'SYSTEM:(OI)(CI)F' | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw 'icacls failed on the key folder' }
             $env:COSIGN_PASSWORD = $p1
             $p1 = $null
             Invoke-Step $Py @('-I', 'scripts\release.py', 'keygen')
-            # SECURITY: owner and SYSTEM only on the key folder (NIST SP 800-57, CWE-732).
-            & icacls $kd /inheritance:r /grant:r "$($env:USERNAME):(OI)(CI)F" 'SYSTEM:(OI)(CI)F' | Out-Null
-            if ($LASTEXITCODE -ne 0) { throw 'icacls failed on the key folder' }
             $bk = Join-Path $BackupDir "key-$stamp"
             New-Item -ItemType Directory -Path $bk -Force | Out-Null
-            Copy-Item (Join-Path $kd 'cosign.key'), (Join-Path $kd 'cosign.pub') -Destination $bk
             & icacls $bk /inheritance:r /grant:r "$($env:USERNAME):(OI)(CI)F" 'SYSTEM:(OI)(CI)F' | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw 'icacls failed on the backup folder' }
+            Copy-Item (Join-Path $kd 'cosign.key'), (Join-Path $kd 'cosign.pub') -Destination $bk
             Copy-Item (Join-Path $kd 'cosign.pub') -Destination (Join-Path $P2P 'docs\files\release-signing-key.pub') -Force
             $hash = (Get-FileHash -Algorithm SHA256 (Join-Path $kd 'cosign.pub')).Hash.ToLower()
             Write-Host "new key: $kd (backup copy in $bk)"

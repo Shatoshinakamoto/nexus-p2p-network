@@ -1,0 +1,58 @@
+[   3.2] genesis 0 
+[   3.7] PASS 3 sync laptop: 3 members 
+[   3.8] PASS 3 sync thief: 3 members 
+[  11.3] signal pc build.finished: exit 0: build.finished sent to 2 machine(s); the gateway keeps it for 10 minutes
+[  11.3] PASS 4 sent to 2 machines 
+[  15.1] listen window:
+{"event":"build.finished","from":"8fa4afbad97441f1d19d23dba8a41bf85ed24ed8","label":"home","sent":"2026-12-26T14:24:49Z","age_s":3,"id":"7327245ed177394f451c02190f2f43f7"}
+
+
+[  15.1] PASS 4 laptop hears it 3.6 s
+[  15.1] PASS 4 no odd characters 
+[  18.8] signal laptop lid.closed: exit 0: lid.closed sent to 2 machine(s); the gateway keeps it for 10 minutes
+[  21.4] pc's listen window:
+{"event":"lid.closed","from":"be674023b9bc500c0861b5a1fadd9d2456dbcc62","label":"work","sent":"2026-12-26T14:24:56Z","age_s":1,"id":"ff45ee6f2bb7881404f19c09cebf2d7b"}
+
+
+[  21.4] PASS 4 the other way 2.5 s
+[  21.5] PASS 4 Ctrl-C ends listen with exit 0 ended True, exit 0, 0.1 s
+[ 326.8] PASS 4 keep and listen 5 minutes on one file 322 s
+[ 326.8] keep window:
+t: fleet=8801ea5237d2 synced pulled=0 pushed=0
+{"action":"keep","carrier_behind":0,"fleet_id":"8801ea5237d2a33665a4eacd3c50d3a74aa5dce5a5cf524a3d4b624696880fd6","locked":false,"members":3,"ok":true,"pulled":0,"push_rejected":0,"pushed":0,"refused":"","removed":0,"removed_now":[],"skipped":0}
+fleet audit: fleet=8801ea5237d2 synced pulled=0 pushed=0
+{"action":"keep","carrier_behind":0,"fleet_id":"8801ea5237d2a33665a4eacd3c50d3a74aa5dce5a5cf524a3d4b624696880fd6","locked":false,"members":3,"ok":true,"pulled":0,"push_rejected":0,"pushed":0,"refused":"","removed":0,"removed_now":[],"skipped":0}
+fleet audit: fleet=8801ea5237d2 synced pulled=0 pushed=0
+{"action":"keep","carrier_behind":0,"fleet_id":"8801ea5237d2a33665a4eacd3c50d3a74aa5dce5a5cf524a3d4b624696880fd6","locked":false,"members":3,"ok":true,"pulled":0,"push_rejected":0,"pushed":0,"refused":"","removed":0,"removed_now":[],"skipped":0}
+
+
+[ 326.9] remove 0 
+[ 338.0] keep window after the removal:
+moved device=d2d19e1274e31aa5422104a820c5b367a275c47f
+fleet audit: fleet=8801ea5237d2 synced pulled=1 pushed=0
+{"action":"keep","carrier_behind":0,"fleet_id":"8801ea5237d2a33665a4eacd3c50d3a74aa5dce5a5cf524a3d4b624696880fd6","locked":false,"members":2,"ok":true,"pulled":1,"push_rejected":0,"pushed":0,"refused":"","removed":1,"removed_now":["d2d19e1274e31aa5422104a820c5b367a275c47f"],"skipped":0}
+
+
+[ 338.0] signal thief all.quiet: exit 0: all.quiet sent to 2 machine(s); the gateway keeps it for 10 minutes
+[ 354.2] PASS 5 the removed machine is not heard 
+[ 354.2] signal pc alarm.armed: exit 0: alarm.armed sent to 1 machine(s); the gateway keeps it for 10 minutes
+[ 355.4] PASS 5 the laptop hears the next one 
+[ 355.5] PASS 5 the removed machine hears nothing exit 0: {"event":"build.finished","from":"8fa4afbad97441f1d19d23dba8a41bf85ed24ed8","label":"home","sent":"2026-12-26T14:24:49Z","age_s":344,"id":"7327245ed177394f451c02190f2f43f7"}
+{"event":"lid.closed","fro
+[ 355.6] listen window at the end:
+{"event":"build.finished","from":"8fa4afbad97441f1d19d23dba8a41bf85ed24ed8","label":"home","sent":"2026-12-26T14:24:49Z","age_s":3,"id":"7327245ed177394f451c02190f2f43f7"}
+{"event":"alarm.armed","from":"8fa4afbad97441f1d19d23dba8a41bf85ed24ed8","label":"home","sent":"2026-12-26T14:30:32Z","age_s":0,"id":"0e5adfa76977aa6155a289ea561cd67d"}
+
+
+[ 355.7] PASS 6 closing the window ends listen exit 0
+[ 355.7] A:\nexus-tests\enw-pc7\pc\identity.key <pc>\<user>:(F)
+                                       NT AUTHORITY\SYSTEM:(F)
+[ 355.7] PASS 7 rights pc\identity.key 
+[ 355.7] A:\nexus-tests\enw-pc7\laptop\fleet.json BUILTIN\Administrators:(I)(F)
+                                         NT AUTHORITY\SYSTEM:(I)(F)
+                                         NT AUTHORITY\Authenticated Users:(I)(M)
+                                         BUILTIN\Users:(I)(RX)
+[ 355.7] FAIL 7 rights laptop\fleet.json 
+[ 355.8] keep after Ctrl-C: (True, 0)
+[ 355.8] left: ['att', 'gateway.exe', 'laptop', 'out', 'p2phands.exe', 'p2pnode.exe', 'pc', 'thief', 'tmp', 'ws']
+[ 355.8] RESULT FAIL ['7 rights laptop\\fleet.json']

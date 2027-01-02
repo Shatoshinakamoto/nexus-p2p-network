@@ -253,10 +253,28 @@ func labelWorkspace(dir string) error {
 		// SetNamedSecurityInfo returns a Win32 error code, not a BOOL.
 		if rc, _, _ := procSetNamedSecurityInfoW.Call(uintptr(unsafe.Pointer(name)), seFileObject, labelSecurityInformation,
 			0, 0, 0, sacl); rc != 0 {
-			return fmt.Errorf("SetNamedSecurityInfo(label): %w", syscall.Errno(rc))
+			return labelError(syscall.Errno(rc))
 		}
 		return nil
 	})
+}
+
+// errLabelNoRights is the answer when the account may not label a workspace. A folder on a second drive often gives
+// normal accounts only "Modify"; Windows lets an account set a label only with "Full control" (the right to change
+// the owner), so the person who set the runner up has to grant it.
+var errLabelNoRights = errors.New("this account needs full control of the runner's work folder, \"Modify\" is not enough " +
+	"(docs/features/sandbox-runner.md, Troubleshooting)")
+
+// labelError turns the Win32 error of a refused label into an error that says what to do. code is the answer of
+// SetNamedSecurityInfo and stays in the chain (errors.Is).
+//
+// SECURITY: the text names no path, because it can reach the requester of a job (CWE-209). The job still fails: a
+// missing right is never worked around by running without the label (fail closed, CWE-636).
+func labelError(code syscall.Errno) error {
+	if code == syscall.ERROR_ACCESS_DENIED {
+		return fmt.Errorf("SetNamedSecurityInfo(label): %w: %w", code, errLabelNoRights)
+	}
+	return fmt.Errorf("SetNamedSecurityInfo(label): %w", code)
 }
 
 // protectProcess replaces this process's DACL so that its own account may do everything to it except end it, while

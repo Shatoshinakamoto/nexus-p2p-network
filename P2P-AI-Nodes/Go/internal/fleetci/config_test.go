@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -21,6 +22,15 @@ func load(t *testing.T, text string) (*Config, error) {
 		t.Fatal(err)
 	}
 	return LoadConfig(name)
+}
+
+func TestConfigWithByteOrderMark(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the example uses Unix folders")
+	}
+	if _, err := load(t, "\xef\xbb\xbf"+base); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestConfig(t *testing.T) {
@@ -196,5 +206,29 @@ func TestStoreKeepsItsSize(t *testing.T) {
 		if n := len(s.Jobs()); n != keepJobs+1 {
 			t.Fatalf("%d jobs with one file that others can read", n)
 		}
+	}
+}
+
+// Programs names what whoever can write there decides about, and no folder that is only an argument.
+func TestPrograms(t *testing.T) {
+	dir := t.TempDir()
+	at := func(n string) string { return filepath.Join(dir, n) }
+	script, bare, plain := at("t.sh"), at("bare"), at("clone")
+	for _, d := range []string{bare, plain} {
+		if err := os.Mkdir(d, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, f := range []string{script, filepath.Join(bare, "HEAD")} {
+		if err := os.WriteFile(f, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c := &Config{SandboxHelper: at("box"), Path: []string{at("bin")}, Clones: []string{bare, plain},
+		Checks: map[string]Check{"a": {Steps: [][]string{{"bash", script, dir, at("none")}, {at("prog"), "x"}}}}}
+	want := []string{bare, at("bin"), at("box"), at("prog"), script}
+	slices.Sort(want)
+	if got := c.Programs(); !slices.Equal(got, want) {
+		t.Errorf("%q, want %q", got, want)
 	}
 }

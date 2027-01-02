@@ -18,6 +18,8 @@ import (
 	"errors"
 	"fmt"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/waitboard"
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/wave4gov"
 	"io"
 	"log"
 	"log/slog"
@@ -79,6 +81,9 @@ type job struct {
 	// Moves counts how often a running job was moved to another node (job_failover.go); a count only, never node
 	// identity (CWE-200).
 	Moves int
+	// fileBytes is the unpacked size of the attachments sent with the request; nodes write their text into the
+	// prompt, so it counts towards the limit of a node's prompt token count (node_counts.go).
+	fileBytes int
 }
 
 func (j *job) pub() Map {
@@ -278,6 +283,12 @@ type Gateway struct {
 	// uaclMesh: UACL Master Gateway granular opt-in, decentralized diagnostics feed & polyglot mesh discovery state.
 	uaclMesh     *uaclMeshState
 	uaclMeshOnce sync.Once
+	// waitBoard: U40 bounded non-interrupting parallel wait timers, allocated lazily on first use (CCR-5).
+	waitBoard     *waitboard.Board
+	waitBoardOnce sync.Once
+	// wave4Canary: Wave N4 tenant-isolated canary governors, allocated lazily on first use (CCR-5).
+	wave4Canary     *wave4gov.CanaryRegistry
+	wave4CanaryOnce sync.Once
 }
 
 func New(cfg Config) *Gateway {
@@ -1131,6 +1142,9 @@ func (g *Gateway) shutdown() {
 	if g.scheds != nil {
 		g.scheds.close() // stops the schedule clock and cancels scheduled runs in flight (schedules.go)
 	}
+	if g.waitBoard != nil {
+		g.waitBoard.Close() // releases any active OS wait timers cleanly (U40 / WAIT-04)
+	}
 	if g.channels != nil {
 		g.channels.close() // stops the Telegram poll and waits for channel answers in flight (channels.go)
 	}
@@ -1806,6 +1820,38 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	}
 	// A-10 opt-in marketplace, capacity adverts/reservations, deploy previews & usage receipts (a10_http.go).
 	if handled, e := g.a10MarketplaceRoute(w, r, ip); handled {
+		return e
+	}
+	// U40/U41/U42: parallel wait timers, 10-domain starter packs, SPEC2PROJ DAG check & benchmeta badges.
+	if handled, e := g.waitPackBenchRoute(w, r, ip); handled {
+		return e
+	}
+	// Batch 46: OWASP LLM06 MCP tool-poisoning canary scan, MPA k-of-n export gate & off-hours anomaly audit.
+	if handled, e := g.securityAuditRoute(w, r, ip); handled {
+		return e
+	}
+	// Batch 47: offline llms.txt sheets, capability contracts, format allow-list, affected tests & GPU TEE profiles.
+	if handled, e := g.batch47Route(w, r, ip); handled {
+		return e
+	}
+	// Batch 48: Phase 1 opt-in Blood/FTLC toolchains, Anti-Goodhart promotion gate & Rattle contracts.
+	if handled, e := g.batch48Route(w, r, ip); handled {
+		return e
+	}
+	// Batch 49: OpenLife safety invariants, StrideKV scheduler, 4-bucket HorizonKV receipts & SmolSwarm board.
+	if handled, e := g.batch49Route(w, r, ip); handled {
+		return e
+	}
+	// Batch 50: NEXUS-UMFS-v1 validator, 3-axis hardware/k-pool/Möbius placement & Heretic CLI descriptor.
+	if handled, e := g.batch50Route(w, r, ip); handled {
+		return e
+	}
+	// Batch 51: Octopus-SI-OS recomputed grant/proofs, BloodV2/nexus-polycc toolchains & clean-room LittleBit math.
+	if handled, e := g.batch51Route(w, r, ip); handled {
+		return e
+	}
+	// Wave N4: WaitDAG v2 routes, physics telemetry (M/G/1 429 shed), and enterprise governance endpoints.
+	if handled, e := g.wave4Route(w, r, ip); handled {
 		return e
 	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.
@@ -3851,6 +3897,7 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 		}
 		mv.begin(n)
 		tried++
+		before := g.rawBytes(j)
 		resp, err := g.postNode(ctx, n, body, j)
 		if err != nil {
 			if ctx.Err() != nil {
@@ -3904,6 +3951,9 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 			}
 			continue
 		}
+		// SECURITY: the node's own token counts, limited to what this request can have, before anything reads them:
+		// metering, credits, speed estimate (node_counts.go, CWE-1284).
+		boundNodeCounts(out, body, g.rawBytes(j)-before+j.fileBytes, g.Cfg.MaxOutputTokens)
 		g.Reg.Release(l, genStats(out))
 		g.observeNodeStats(n, out)
 		g.notePrefix(ctx, n) // ADR-050 prefix affinity, opt-in
@@ -3949,6 +3999,7 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 		mv.begin(n)
 		tried++
 		sent := time.Now() // latency: this attempt's time to its first chunk
+		before := g.rawBytes(j)
 		resp, err := g.postNode(ctx, n, body, j)
 		if err != nil {
 			if ctx.Err() != nil {
@@ -4022,6 +4073,8 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 			}
 			started = true
 			if d, _ := chunk["done"].(bool); d {
+				// SECURITY: see callNonStream; before emit, which keeps this chunk for the metering (CWE-1284).
+				boundNodeCounts(chunk, body, g.rawBytes(j)-before+j.fileBytes, g.Cfg.MaxOutputTokens)
 				final = chunk
 			}
 			if err := emit(chunk); err != nil {
@@ -4149,7 +4202,8 @@ func (g *Gateway) preStages(ctx context.Context, c *Canon, pre []*Node, j *job) 
 	for i, n := range pre {
 		g.noteStage(j, "tier:"+n.Cluster, len(pre)-i)
 		t0 := time.Now()
-		r, err := g.callNonStream(ctx, []*Node{n}, c.nodeBody(prompt, false, nil, Map{"num_predict": 128, "temperature": 0.2}), j, nil)
+		body := c.nodeBody(prompt, false, nil, Map{"num_predict": 128, "temperature": 0.2})
+		r, err := g.callNonStream(ctx, []*Node{n}, body, j, nil)
 		if err != nil {
 			continue // failed lower tier is skipped
 		}
@@ -4158,13 +4212,7 @@ func (g *Gateway) preStages(ctx context.Context, c *Canon, pre []*Node, j *job) 
 		g.mu.Lock()
 		g.avgStageS = 0.7*g.avgStageS + 0.3*time.Since(t0).Seconds()
 		g.mu.Unlock()
-		p, k := asInt(r["prompt_eval_count"]), asInt(r["eval_count"])
-		if p == 0 {
-			p = EstimateTokens(msgText(prompt))
-		}
-		if k == 0 {
-			k = EstimateTokens(txt)
-		}
+		p, k := g.answerTokens(r, body, txt)
 		pt, ct = pt+p, ct+k
 		if g.Cfg.TierPromptCheck {
 			// PRC-G-08 (R-012, Jidoka) / PRC-H-05: check the note against the ORIGINAL prompt; a drifted note is
@@ -4174,20 +4222,14 @@ func (g *Gateway) preStages(ctx context.Context, c *Canon, pre []*Node, j *job) 
 			chk := checkNote(origPrompt, txt, i)
 			for attempt := 0; !chk.OK() && attempt < 1; attempt++ {
 				t0 := time.Now()
-				r, err := g.callNonStream(ctx, []*Node{n}, c.nodeBody(prompt, false, nil, Map{"num_predict": 128, "temperature": 0.2}), j, nil)
+				r, err := g.callNonStream(ctx, []*Node{n}, body, j, nil)
 				if err != nil {
 					chk = promptCheck{Consistent: false, Confidence: 0, Risk: true}
 					break
 				}
 				msg, _ := r["message"].(Map)
 				txt = strings.TrimSpace(contentOf(msg))
-				p, k := asInt(r["prompt_eval_count"]), asInt(r["eval_count"])
-				if p == 0 {
-					p = EstimateTokens(msgText(prompt))
-				}
-				if k == 0 {
-					k = EstimateTokens(txt)
-				}
+				p, k := g.answerTokens(r, body, txt)
 				pt, ct = pt+p, ct+k
 				g.mu.Lock()
 				g.avgStageS = 0.7*g.avgStageS + 0.3*time.Since(t0).Seconds()
@@ -4544,6 +4586,7 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 			if len(data) > int(g.Cfg.MaxAttachmentBytes) {
 				return fail(newErr(413, "attachment too large", "too_large"))
 			}
+			j.fileBytes += len(data)
 			gz := gzipAlways(data) // the node always unpacks this field, so a small file must be packed as well
 			nodeFiles = append(nodeFiles, Map{
 				"name":         rec.Filename,
@@ -4573,13 +4616,7 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 			txt, _ = res["response"].(string)
 		}
 		calls := FilterToolCalls(msg["tool_calls"], c.Tools)
-		p, k := asInt(res["prompt_eval_count"]), asInt(res["eval_count"])
-		if p == 0 {
-			p = EstimateTokens(msgText(msgs))
-		}
-		if k == 0 {
-			k = EstimateTokens(txt)
-		}
+		p, k := g.answerTokens(res, body, txt)
 		pt, ct = pt+p, ct+k
 		g.setJobState(j, "done")
 		sv := g.servedOf(j, c)
@@ -4588,7 +4625,7 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 		return nil
 	}
 
-	so := &streamOut{g: g, w: w, c: c, j: j, oid: "chatcmpl-" + randHex(8), created: time.Now().Unix(), msgs: msgs,
+	so := &streamOut{g: g, w: w, c: c, j: j, oid: "chatcmpl-" + randHex(8), created: time.Now().Unix(), body: body,
 		ri: ri, accepted: accepted}
 	if c.API == "completions" {
 		so.oid = "cmpl-" + randHex(8)
@@ -4693,7 +4730,7 @@ type streamOut struct {
 	j       *job
 	oid     string
 	created int64
-	msgs    []Map
+	body    Map // the request as sent to the node, for answerTokens
 	started bool
 	acc     strings.Builder
 	calls   []Map
@@ -4885,13 +4922,7 @@ func (s *streamOut) errorEvent(e *apiErr) {
 
 func (s *streamOut) finish() (int, int) {
 	txt := s.acc.String()
-	p, k := asInt(s.final["prompt_eval_count"]), asInt(s.final["eval_count"])
-	if p == 0 {
-		p = EstimateTokens(msgText(s.msgs))
-	}
-	if k == 0 {
-		k = EstimateTokens(txt)
-	}
+	p, k := s.g.answerTokens(s.final, s.body, txt)
 	if s.c.isDialect() {
 		s.dialectFinish(p, k)
 		return p, k

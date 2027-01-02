@@ -387,6 +387,24 @@ func TestRefusedAndLostAnswers(t *testing.T) {
 	}
 }
 
+// TestRemoveSurvivesImmediateClosedKeepAlive verifies DELETE retries once on a
+// keep-alive socket closed immediately before End (NXH-W8-13).
+func TestRemoveSurvivesImmediateClosedKeepAlive(t *testing.T) {
+	r := newRelay(t)
+	s := sender(t, r)
+	for i := range 50 {
+		m, err := s.Start(context.Background(), draft("x"), Guest{Name: "a"})
+		must(t, err)
+		r.srv.CloseClientConnections()
+		if err := s.List.End(context.Background(), s.Carrier, m.Share.ID, time.Now); err != nil {
+			t.Fatalf("iteration %d: End failed after immediate CloseClientConnections: %v", i, err)
+		}
+		if r.count() != 0 {
+			t.Fatalf("iteration %d: %d parts remained after End", i, r.count())
+		}
+	}
+}
+
 // lines writes messages in the form of a coding agent's file.
 func lines(t *testing.T, path string, texts ...string) {
 	t.Helper()
@@ -534,6 +552,11 @@ func TestDraft(t *testing.T) {
 	if _, err := LoadDraft(out, clean); err != nil {
 		t.Fatal(err)
 	}
+	// Notepad and Windows PowerShell save with a byte-order mark and Windows line ends.
+	must(t, os.WriteFile(out, []byte("\xef\xbb\xbf"+strings.ReplaceAll(string(b), "\n", "\r\n")), 0o600))
+	if _, err := LoadDraft(out, clean); err != nil {
+		t.Fatal("byte-order mark:", err)
+	}
 	for name, change := range map[string][2]string{"word": {`"ok"`, `"ask mueller"`}, "home": {`"ok"`, `"/Users/anna/x"`}, "role": {`"agent"`, `"system"`}, "empty": {`"ok"`, `" "`},
 		"field": {`"v": 1`, `"v": 1, "cmd": "x"`}, "version": {`"v": 1`, `"v": 2`}, "title": {`"Conversation"`, `""`}} {
 		must(t, os.WriteFile(out, []byte(strings.Replace(string(b), change[0], change[1], 1)), 0o600))
@@ -548,11 +571,34 @@ func FuzzOpen(f *testing.F) {
 	if err != nil {
 		f.Fatal(err)
 	}
-	env, _ := k.seal(Part{Title: "x", Parts: 1, Expires: 1, Messages: []convo.Message{{Role: convo.Agent, Text: "y"}}})
+	// Separate key used to check arbitrary fuzz inputs: seal() uses a fresh random GCM nonce
+	// per process, so comparing parent seed bytes against a worker-local env would always differ.
+	otherKey, err := newKeys(bytes.Repeat([]byte{0x42}, 32), nil)
+	if err != nil {
+		f.Fatal(err)
+	}
+	env, err := k.seal(Part{Title: "x", Parts: 1, Expires: 1, Messages: []convo.Message{{Role: convo.Agent, Text: "y"}}})
+	if err != nil {
+		f.Fatal(err)
+	}
 	f.Add(env)
 	f.Fuzz(func(t *testing.T, b []byte) {
-		if p, err := k.open(b, 0); err == nil && !bytes.Equal(b, env) {
-			t.Fatalf("a made-up envelope opened: %+v", p)
+		// Arbitrary input (including a valid envelope from another key) must never open under otherKey.
+		if p, err := otherKey.open(b, 0); err == nil {
+			t.Fatalf("a made-up or cross-key envelope opened: %+v", p)
+		}
+		// Any byte mutation to a real freshly sealed envelope must fail authentication under k.
+		if len(b) > 0 {
+			tampered := append([]byte(nil), env...)
+			idx := int(b[0]) % len(tampered)
+			mask := b[0]
+			if mask == 0 {
+				mask = 0x55
+			}
+			tampered[idx] ^= mask
+			if p, err := k.open(tampered, 0); err == nil {
+				t.Fatalf("a tampered envelope opened: %+v", p)
+			}
 		}
 	})
 }
