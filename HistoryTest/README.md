@@ -311,8 +311,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 18:05:46 | node-go | `3654526` | pass | [Offline lab with main's coverage report and the audit catalogue together](runs/2026-12-26_180546Z_node-go_3654526/RUN.md) |
 | 2026-12-26 18:05:45 | gateway | `3654526` | pass | [Audit plans after merging main of 26 December, evening](runs/2026-12-26_180545Z_gateway_3654526/RUN.md) |
 | 2026-12-26 18:02:40 | node-go | `352eaea` | partial | [Windows builds under Wine: shared tables, forms, canvas](runs/2026-12-26_180240Z_node-go_352eaea/RUN.md) |
-| 2026-12-26 18:01:47 | security-scan | `352eaea` | pass | [SAST gate after shared tables and canvas](runs/2026-12-26_180147Z_security-scan_352eaea/RUN.md) |
 | 2026-12-26 18:01:47 | security-scan | `352eaea` | pass | [Known vulnerabilities in the node module](runs/2026-12-26_180147Z_security-scan_352eaea-2/RUN.md) |
+| 2026-12-26 18:01:47 | security-scan | `352eaea` | pass | [SAST gate after shared tables and canvas](runs/2026-12-26_180147Z_security-scan_352eaea/RUN.md) |
 | 2026-12-26 18:00:09 | desktop | `352eaea` | pass | [Desktop interface in a browser: tables, forms, canvas](runs/2026-12-26_180009Z_desktop_352eaea/RUN.md) |
 | 2026-12-26 18:00:07 | desktop | `352eaea` | pass | [Desktop interface logic tests](runs/2026-12-26_180007Z_desktop_352eaea/RUN.md) |
 | 2026-12-26 18:00:00 | desktop | `352eaea` | pass | [Desktop core tests](runs/2026-12-26_180000Z_desktop_352eaea/RUN.md) |
@@ -347,8 +347,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-26 16:21:55 | gateway | `dd9ccf1` | pass | [All gateway tests with the sign-in route](runs/2026-12-26_162155Z_gateway_dd9ccf1/RUN.md) |
 | 2026-12-26 16:14:29 | fleet-views | `3c4e4c2` | pass | [Layout, sessions and use between my machines (SHP-N12, SHP-N11): checks of the changed Go packages](runs/2026-12-26_161429Z_fleet-views_3c4e4c2/RUN.md) |
 | 2026-12-26 16:14:28 | node-go | `ff2c40f` | partial | [Windows builds under Wine: shared pages, limits file, p2pshard, p2pegress](runs/2026-12-26_161428Z_node-go_ff2c40f/RUN.md) |
-| 2026-12-26 16:14:02 | security-scan | `ff2c40f` | pass | [SAST gate after shared pages](runs/2026-12-26_161402Z_security-scan_ff2c40f/RUN.md) |
 | 2026-12-26 16:14:02 | security-scan | `ff2c40f` | pass | [Known vulnerabilities in the node module](runs/2026-12-26_161402Z_security-scan_ff2c40f-2/RUN.md) |
+| 2026-12-26 16:14:02 | security-scan | `ff2c40f` | pass | [SAST gate after shared pages](runs/2026-12-26_161402Z_security-scan_ff2c40f/RUN.md) |
 | 2026-12-26 16:11:34 | desktop | `ff2c40f` | pass | [Desktop interface in a browser: shared pages and limits](runs/2026-12-26_161134Z_desktop_ff2c40f/RUN.md) |
 | 2026-12-26 16:11:33 | desktop | `ff2c40f` | pass | [Desktop unit tests of the interface](runs/2026-12-26_161133Z_desktop_ff2c40f/RUN.md) |
 | 2026-12-26 16:11:26 | desktop | `ff2c40f` | pass | [Desktop core tests](runs/2026-12-26_161126Z_desktop_ff2c40f/RUN.md) |
