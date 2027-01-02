@@ -1,0 +1,11 @@
+id: 2026-12-26_234036Z_network_940910b
+verdict: pass
+verdict_reason: The attached log shows two failures in 7b: the step named the command devices, which reads the log only and never opens fleet.json. Repeated by hand with a command that opens the file, 7b passes; that part has no log file.
+passed: 129
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 940910bbb
+machine: pc
